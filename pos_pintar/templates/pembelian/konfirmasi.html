@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load humanize %}
+<h3>Konfirmasi Pembelian</h3>
+<p>Supplier: {{ supplier.nama_supplier }}</p>
+
+<table>
+  <thead>
+    <tr><th>Kode</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr>
+  </thead>
+  <tbody>
+    {% for p in produk_terpilih %}
+    <tr>
+      <td>{{ p.kode_produk }}</td>
+      <td>{{ p.qty }}</td>
+      <td>Rp {{ p.harga_beli|intcomma }}</td>
+      <td>Rp {{ p.qty|mul:p.harga_beli|intcomma }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<p>Total: Rp {{ total_harga|intcomma }}</p>
+
+<form method="post" action="{% url 'pembelian_simpan' %}">
+  {% csrf_token %}
+  <input type="hidden" name="supplier_id" value="{{ supplier.id_supplier }}">
+  {% for p in produk_terpilih %}
+    <input type="hidden" name="kode_produk" value="{{ p.kode_produk }}">
+    <input type="hidden" name="qty_{{ p.kode_produk }}" value="{{ p.qty }}">
+    <input type="hidden" name="harga_beli_{{ p.kode_produk }}" value="{{ p.harga_beli }}">
+  {% endfor %}
+  <button type="submit">Simpan</button>
+  <a href="{% url 'pembelian_form' %}">Batal</a>
+</form>
+
+{% endblock %}

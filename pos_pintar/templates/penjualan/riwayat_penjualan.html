@@ -1,0 +1,27 @@
+
+{% load humanize %}
+<div class="container mt-4">
+  <h3>Riwayat Transaksi</h3>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Tanggal</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in transaksi_list %}
+      <tr>
+        <td>{{ t.id_transaksi }}</td>
+        <td>{{ t.tanggal|date:"Y-m-d H:i" }}</td>
+        <td>Rp{{ t.total_harga|intcomma }}</td>
+        <td>{{ t.status }}</td>
+        <td><a href="{% url 'preview_nota' t.id_transaksi %}" class="btn btn-sm btn-info">Lihat Nota</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

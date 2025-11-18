@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+
+<div class="container mt-4">
+    <h3>Laporan</h3>
+
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="form-label">Dari Tanggal</label>
+            <input type="date" name="tanggal_awal" class="form-control" value="{{ tanggal_awal }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Sampai Tanggal</label>
+            <input type="date" name="tanggal_akhir" class="form-control" value="{{ tanggal_akhir }}">
+        </div>
+        <input type="hidden" name="tab" value="{{ tab }}">
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">Tampilkan</button>
+        </div>
+    </form>
+    {% if tanggal_awal and tanggal_akhir %}
+    <div class="alert alert-info d-flex align-items-center gap-2">
+        <i class="bi bi-calendar-range"></i>
+        <div>
+            Menampilkan laporan dari <strong>{{ tanggal_awal|date:"j F Y" }}</strong>
+            Sampai <strong>{{ tanggal_akhir|date:"j F Y" }}</strong>
+        </div>
+    </div>
+    {% endif %}
+    <ul class="nav nav-tabs mb-3" id="laporanTabs" role="tablist">
+        <li class="nav-item"><a class="nav-link {% if tab == 'ringkasan' %}active{% endif %}" href="?tab=ringkasan&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}">Ringkasan</a></li>
+        <li class="nav-item"><a class="nav-link {% if tab == 'penjualan' %}active{% endif %}" href="?tab=penjualan&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}">Penjualan</a></li>
+        <li class="nav-item"><a class="nav-link {% if tab == 'pembelian' %}active{% endif %}" href="?tab=pembelian&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}">Pembelian</a></li>
+        <li class="nav-item"><a class="nav-link {% if tab == 'pengeluaran' %}active{% endif %}" href="?tab=pengeluaran&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}">Pengeluaran</a></li>
+        <li class="nav-item"><a class="nav-link {% if tab == 'member' %}active{% endif %}" href="?tab=member&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}">Stok (Coming soon)</a></li>
+        <pre>Tab aktif: {{ tab }}</pre>
+        <pre>Jumlah transaksi: {{ histori_penjualan|length }}</pre>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show {% if tab == 'ringkasan' %}show active{% endif %}" id="ringkasan">
+            <div class="row">
+                <div class="col-md-4"><div class="alert alert-success">Total Penjualan: Rp{{ ringkasan.penjualan|intcomma }}</div></div>
+                <div class="col-md-4"><div class="alert alert-info">Total Pembelian: Rp{{ ringkasan.pembelian|intcomma }}</div></div>
+                <div class="col-md-4"><div class="alert alert-warning">Total Pengeluaran: Rp{{ ringkasan.pengeluaran|intcomma }}</div></div>
+            </div>
+        </div>
+        <div class="tab-pane fade {% if tab == 'penjualan' %}show active{% endif %}" id="penjualan">
+        <p class="text-muted mb-2">
+            Menampilkan laporan penjualan dari <strong>{{ tanggal_awal|date:"j F Y" }}</strong>
+            sampai <strong>{{ tanggal_akhir|date:"j F Y" }}</strong>
+        </p>
+        <form method="get" class="row g-2 mb-3">
+            <input type="hidden" name="tab" value="penjualan">
+            <input type="hidden" name="subtab" value="{{ subtab }}">
+            <div class="col-auto">
+                <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Tampilkan</button>
+            </div>
+        </form>
+
+        <!-- 🔹 Sub-tab navigation -->
+        <ul class="nav nav-pills mb-3">
+            <li class="nav-item">
+            <a class="nav-link {% if subtab == 'ringkasan' %}active{% endif %}"
+                href="?tab=penjualan&subtab=ringkasan&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}">
+                Ringkasan
+            </a>
+            </li>
+            <li class="nav-item">
+            <a class="nav-link {% if subtab == 'produk' %}active{% endif %}"
+                href="?tab=penjualan&subtab=produk&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}">
+                Produk Terjual
+            </a>
+            </li>
+            <li class="nav-item">
+            <a class="nav-link {% if subtab == 'member' %}active{% endif %}"
+                href="?tab=penjualan&subtab=member&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}">
+                Member Aktif
+            </a>
+            </li>
+        </ul>
+
+        <!-- 🔹 Sub-tab content -->
+        {% if subtab == 'ringkasan' %}
+            <h5>Ringkasan Penjualan Harian</h5>
+              <div class="card mb-3">
+                <div class="card-body">
+                <p><strong>Jumlah Hari Transaksi:</strong> {{ ringkasan_harian|length }} hari</p>
+                <p><strong>Jumlah Transaksi:</strong> {{ total_transaksi }}</p>
+                <p><strong>Total Penjualan:</strong> Rp{{ total_penjualan|intcomma }}</p>
+                <p><strong>Total Laba:</strong> Rp{{ total_laba|intcomma }}</p>
+                </div>
+            </div>
+
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                    <th>Tanggal</th>
+                    <th>Jumlah Transaksi</th>
+                    <th>Total Penjualan</th>
+                    <th>Laba</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in ringkasan_harian %}
+                    <tr>
+                        <td>{{ row.tanggal|date:"d M Y" }}</td>
+                        <td>{{ row.jumlah_transaksi }}</td>
+                        <td>Rp{{ row.total_harian|intcomma }}</td>
+                        <td>Rp{{ row.laba_harian|intcomma }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">Tidak ada data</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% elif subtab == 'produk' %}
+            <h5>Produk Terjual</h5>
+            <table class="table table-bordered">
+                <thead>
+                    <tr><th>Produk</th><th>Jumlah Terjual</th><th>Total Pendapatan</th><th>Laba</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in produk_terjual %}
+                    <tr>
+                    <td>{{ row.nama_produk }}</td>
+                    <td>{{ row.jumlah }}</td>
+                    <td>Rp{{ row.total|intcomma }}</td>
+                    <td>Rp{{ row.laba|intcomma }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4">Tidak ada data</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% elif subtab == 'member' %}
+            <h5>Member Aktif</h5>
+            <table class="table table-bordered">
+            <thead>
+                <tr><th>Nama</th><th>Tipe</th><th>Ranting</th><th>Total Belanja</th><th>Kontribusi (Laba)</th><th>Frekuensi</th></tr>
+            </thead>
+            <a href="{% url 'export_laporan_member_excel' %}?tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}" class="btn btn-success">
+                Export ke Excel
+            </a>
+            <tbody>
+                {% for row in ringkasan_member %}
+                <tr>
+                <td>{{ row.nama }}</td>
+                <td>{{ row.tipe }}</td>
+                <td>{{ row.ranting }}</td>
+                <td>Rp{{ row.total_belanja|intcomma }}</td>
+                <td>Rp{{ row.kontribusi|intcomma }}</td>
+                <td>{{ row.frekuensi }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">Tidak ada data</td></tr>
+                {% endfor %}
+            </tbody>
+            </table>
+        {% endif %}
+        </div>
+
+        <div class="tab-pane fade {% if tab == 'pembelian' %}show active{% endif %}" id="pembelian">
+            <table class="table table-bordered">
+                <thead><tr><th>Tanggal</th><th>Supplier</th><th>Total</th></tr></thead>
+                <tbody>
+                    {% for row in histori_pembelian %}
+                    <tr><td>{{ row.tanggal|date:"d M Y"}}</td><td>{{ row.supplier_nama}}</td><td>Rp{{ row.total_harga|intcomma }}</td></tr>
+                    {% empty %}<tr><td colspan="3">Tidak ada data</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+         
+        <div class="tab-pane fade {% if tab == 'pengeluaran' %}show active{% endif %}" id="pengeluaran">
+            <table class="table table-bordered">
+                <thead><tr><th>Tanggal</th><th>Kategori</th><th>Nominal</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                    {% for row in histori_pengeluaran %}
+                    <tr><td>{{ row.tanggal|date:"d M Y"}}</td><td>Rp{{ row.kategori}}</td><td>Rp{{ row.nominal|intcomma }}</td><td>{{ row.keterangan }}</td></tr>
+                    {% empty %}<tr><td colspan="4">Tidak ada data</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="tab-pane fade {% if tab == 'member' %}show active{% endif %}" id="member">
+            <table class="table table-bordered">
+                <thead><tr><th>Nama</th><th>Total Belanja</th><th>Kontribusi</th><th>Frekuensi</th></tr></thead>
+                <tbody>
+                    {% for row in ringkasan_member %}
+                    <tr><td>{{ row.nama}}</td><td>Rp{{ row.total_belanja|intcomma}}</td><td>Rp{{ row.kontribusi|intcomma }}</td><td>{{ row.frekuensi }}</td></tr>
+                    {% empty %}<tr><td colspan="4">Tidak ada data</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>            
+    </div>
+        {% if not histori_penjualan and not histori_pembelian and not histori_pengeluaran and not ringkasan_member %}
+        <div class="alert alert-info">Tidak ada data untuk rentang tanggal tersebut.</div>
+        {% endif %}
+</div>
+{% endblock %}

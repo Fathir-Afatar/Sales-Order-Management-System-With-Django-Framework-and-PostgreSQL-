@@ -1,0 +1,24 @@
+<table class="table table-bordered table-sm">
+    <tbody>
+        {% for row in final_rows %}
+        <tr {% if "hpp" in rows.0} style="color:red;" {% endif %}>
+            <td>{{ row.0 }}</td>
+            <td>{{ row.1 }}</td>
+            <td>{{ row.2 }}</td>
+            <td>{{ row.3 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+><script>
+  function copyFlatNota() {
+    const text = document.getElementById("flatNotaText").innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      alert("Flat nota berhasil disalin di clipboard!");
+    }).catch(err => {
+      alert("Gagal menyalin: " + err)
+    });
+  }
+</script>

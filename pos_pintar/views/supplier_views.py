@@ -1,0 +1,87 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from pos_pintar.models.master import Supplier
+from pos_pintar.services.supplier_services import tambah_supplier, edit_supplier, hapus_supplier, semua_supplier
+import pandas as pd
+
+def supplier_list(request):
+    keyword = request.GET.get("q", "")
+    if keyword:
+        supplier = Supplier.objects.filter(nama_supplier__icontains=keyword)
+    else:
+        supplier = Supplier.objects.all()
+    return render(request, "supplier/list.html", {"suppliers": supplier, "keyword": keyword})
+
+def supplier_add(request):
+    if request.method == "POST":
+        data = {
+            "kode_supplier": request.POST.get("kode_supplier"),
+            "nama_supplier": request.POST.get("nama_supplier"),
+            "alamat": request.POST.get("alamat"),
+            "no_hp": request.POST.get("no_hp")
+
+        }
+        print("Data POST:", data)
+        try:
+            tambah_supplier(data)
+            messages.success(request, "Supplier berhasil ditambahkan.")
+            return redirect("supplier_list")
+        except Exception as e:
+            messages.error(request, f"Gagal tambah supplier: {e}")
+    return render(request, "supplier/form.html", {"mode": "add"})
+
+def supplier_edit(request, pk):
+    supplier = get_object_or_404(Supplier, pk=pk)
+    if request.method == "POST":
+        data = {
+            "nama_supplier": request.POST.get("nama_supplier"),
+            "alamat": request.POST.get("alamat"),
+            "no_hp": request.POST.get("no_hp"),
+            "kode_supplier": request.POST.get("kode_supplier")
+        }
+        try:
+            edit_supplier(pk, data)
+            messages.success(request, "Supplier berhasil diperbarui.")
+            return redirect("supplier_list")
+        except Exception as e:
+            messages.error(request, f"Gagal edit supplier: {e}")
+    return render(request, "supplier/form.html", {"mode": "edit", "supplier": supplier})
+
+def supplier_delete(request, pk):
+    hapus_supplier(pk)
+    messages.success(request, "Supplier berhasil dihapus.")
+    return redirect("supplier_list")
+
+def supplier_import(request):
+    if request.method == "POST":
+        file = request.FILES.get("file")
+        if not file:
+            messages.error(request, "File tidak ditemukan.")
+            return redirect("supplier_import")
+        
+        try:
+            df = pd.read_excel(file) if file.name.endswith(".xlsx") else pd.read_csv(file)
+            required = {"Nama Supplier", "Alamat", "No HP", "Kode Supplier"}
+            if not required.issubset(df.columns):
+                messages.error(request, "Format kolom salah.")
+                return redirect("supplier_import")
+            
+            count = 0
+            for _, row in df.iterrows():
+                data = {
+                    "nama_supplier": row["Nama Supplier"],
+                    "alamat": row["Alamat"],
+                    "no_hp": row["No HP"],
+                    "kode_supplier": row["Kode Supplier"]
+                }
+                try:
+                    tambah_supplier(data)
+                    count += 1
+                except Exception as e:
+                    print("[ERROR]", row["Nama Supplier"], e)
+            
+            messages.success(request, f"{count} supplier berhasil diimport.")
+            return redirect("supplier_list")
+        except Exception as e:
+            messages.error(request, f"Gagal import: {e}")
+    return render(request, "supplier/import.html")

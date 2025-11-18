@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block content %}
+{% with active_tab=request.GET.tab|default:"kartu" %}
+<ul class="nav nav-tabs" id="stokTab" role="tablist">
+  <li class="nav-item">
+    <a class="nav-link {% if active_tab == 'kartu' %}active{% endif %}" data-bs-toggle="tab" href="#kartu">Kartu Stok</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if active_tab == 'ringkasan' %}active{% endif %}" data-bs-toggle="tab" href="#ringkasan">Ringkasan</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if active_tab == 'rekap' %}active{% endif %}" data-bs-toggle="tab" href="#rekap">Rekap Stok</a>
+  </li>
+</ul>
+
+<div class="tab-content mt-3">
+  <div class="tab-pane fade {% if active_tab == 'kartu' %}show active{% endif %}" id="kartu">
+    {% include "stok/kartu_stok.html" %}
+  </div>
+  <div class="tab-pane fade {% if active_tab == 'ringkasan' %}show active{% endif %}" id="ringkasan">
+    {% include "stok/ringkasan_stok.html" %}
+  </div>
+  <div class="tab-pane fade {% if active_tab == 'rekap' %}show active{% endif %}" id="rekap">
+    {% include "stok/rekap_stok.html" %}
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

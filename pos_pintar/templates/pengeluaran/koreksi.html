@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+<h3>Koreksi Transaksi #{{ pembelian_id }}</h3>
+<p>Supplier: {{ header.supplier.nama_supplier }}</p>
+<p>Tanggal: {{ header.tanggal }}</p>
+
+<form method="post">
+  {% csrf_token %}
+  <table>
+    <thead>
+      <tr><th>Kode</th><th>Nama</th><th>Qty</th><th>Harga</th></tr>
+    </thead>
+    <tbody>
+      {% for item in detail %}
+      <tr>
+        <td>{{ item.kode_produk }}</td>
+        <td>{{ item.nama_produk }}</td>
+        <td><input type="number" name="qty_{{ item.kode_produk }}" value="{{ item.qty }}" min="0"></td>
+        <td><input type="number" name="harga_beli_{{ item.kode_produk }}" value="{{ item.harga_beli }}" step="0.01"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button type="submit">Simpan Koreksi</button>
+  <a href="{% url 'pembelian_list' %}">Batal</a>
+</form>
+{% endblock %}
+

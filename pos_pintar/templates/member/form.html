@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Edit Member{% endblock %}
+{% block content %}
+
+<h2 class="mb-4">{% if member.id_member %}Edit Member{% else %}Tambah Member{% endif %}</h2>
+<form method="post" class="row g-3">
+    {% csrf_token %}
+    <div class="col-md-6">
+        <label class="form-label">Kode Member</label>
+        <input name="kode_member" class="form-control" value="{{ member.kode_member}}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Nama</label>
+        <input name="nama" class="form-control" value="{{ member.nama }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Nomor HP</label>
+        <input name="no_hp" class="form-control" value="{{ member.no_hp }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Alamat</label>
+        <input name="alamat" class="form-control" value="{{ member.alamat }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Tipe</label>
+        <input name="tipe" class="form-control" value="{{ member.tipe }}">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Ranting</label>
+        <input name="ranting" class="form-control" value="{{ member.ranting }}">
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Simpan</button>
+        <a href="{% url 'member_list' %}" class="btn btn-secondary">Kembali</a>
+    </div>
+</form>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} mt-3">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+{% endblock %}

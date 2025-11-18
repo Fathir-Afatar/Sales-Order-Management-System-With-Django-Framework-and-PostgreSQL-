@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load format_filter %}
+
+<div class="container mt-4">
+  <h2 class="mb-4">{% if produk %}Edit Produk{% else %}Tambah Produk{% endif %}</h2>
+
+  <form method="post" class="row g-3">
+    {% csrf_token %}
+
+    <div class="col-md-6">
+      <label class="form-label">Nama Produk:</label>
+      <input type="text" name="nama_produk" class="form-control" value="{{ produk.nama_produk|default:'' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Kode Produk:</label>
+      <input type="text" name="kode_produk" class="form-control" value="{{ produk.kode_produk|default:'' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Kategori:</label>
+      <input type="text" name="kategori_produk" class="form-control" value="{{ produk.kategori_produk|default:'' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Merk:</label>
+      <input type="text" name="merk" class="form-control" value="{{ produk.merk|default:'' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Harga Beli:</label>
+      <input type="text" name="harga_beli" class="form-control" value="{{ produk.harga_beli|default:'' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Harga Jual:</label>
+      <input type="text" name="harga_jual" class="form-control" value="{{ produk.harga_jual|default:'' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Stok:</label>
+      <input type="number" name="stok" class="form-control" value="{{ produk.stok|default:'' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Berat (gram):</label>
+      <input type="number" step="0.01" name="berat" class="form-control" value="{{ produk.berat|default:'' }}" required>
+    </div>
+
+    <div class="col-12">
+      <button type="submit" class="btn btn-primary">Simpan</button>
+      <a href="{% url 'produk_list' %}" class="btn btn-secondary">Kembali</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

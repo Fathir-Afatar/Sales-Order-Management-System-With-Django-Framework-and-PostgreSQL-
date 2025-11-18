@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  <label for="supplier">Pilih Supplier:</label>
+  <select name="supplier_id" required>
+    {% for s in supplier_list %}
+      <option value="{{ s.id_supplier }}">{{ s.nama_supplier }}</option>
+    {% endfor %}
+  </select>
+
+  <table>
+    <thead>
+      <tr><th>Pilih</th><th>Kode</th><th>Nama</th><th>Jumlah</th><th>Harga</th></tr>
+    </thead>
+    <tbody>
+      {% for p in produk_list %}
+      <tr>
+        <td><input type="checkbox" name="kode_produk" value="{{ p.kode_produk }}"></td>
+        <td>{{ p.kode_produk }}</td>
+        <td>{{ p.nama_produk }}</td>
+        <td><input type="number" name="qty_{{ p.kode_produk }}" min="0" value="0"></td>
+        <td><input type="number" name="harga_beli_{{ p.kode_produk }}" min="0" step="0.01" value="{{ p.harga_beli }}"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <button type="submit">Simpan Pembelian</button>
+</form>
+{% endblock %}

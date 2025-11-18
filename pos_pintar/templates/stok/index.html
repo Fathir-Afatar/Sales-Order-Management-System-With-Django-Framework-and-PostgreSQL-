@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <ul class="nav nav-tabs" id="stokTab" role="tablist">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#kartu">Kartu Stok</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#ringkasan">Ringkasan</a></li>
+    </ul>
+    <div class="tab-content mt-3">
+        <div class="tab-pane fade show active" id="kartu">{% include "stok/kartu_stok.html" %}</div>
+        <div class="tab-pane fade" id="ringkasan">{% include "stok/ringkasan_stok.html" %}</div>
+    </div>
+</div>
+{% endblock %}
