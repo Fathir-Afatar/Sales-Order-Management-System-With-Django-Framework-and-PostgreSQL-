@@ -155,7 +155,7 @@ load_dotenv(ENV_FILE)
 # Gunakan variabel dari .env
 DEBUG = os.getenv("DEBUG") == "True"
 SECRET_KEY = os.getenv("SECRET_KEY")
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS").split(",")
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1").split(",")
 
 DATABASES = {
     "default": {
