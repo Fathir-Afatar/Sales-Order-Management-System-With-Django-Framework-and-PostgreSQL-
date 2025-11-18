@@ -1,0 +1,26 @@
+from django.db import models
+
+class LogHargaBeliHargaJual(models.Model):
+    kode_produk = models.TextField(blank=True, null=True)
+    harga_beli = models.IntegerField(blank=True, null=True)
+    harga_jual = models.IntegerField(blank=True, null=True)
+    tanggal = models.DateField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'log_harga_beli_harga_jual'
+
+
+class LogStok(models.Model):
+    id_log = models.AutoField(primary_key=True)
+    produk = models.ForeignKey('Produk', models.DO_NOTHING, blank=True, null=True)
+    tanggal = models.DateField(blank=True, null=True)
+    stok_awal = models.IntegerField(blank=True, null=True)
+    stok_akhir = models.IntegerField(blank=True, null=True)
+    jenis_perubahan = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'log_stok'
+
+        

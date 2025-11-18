@@ -1,0 +1,103 @@
+{% load humanize %}
+
+<div class="container mt-4">
+  <h2>Transaksi Penjualan</h2>
+<form method="post" action="{% url 'simpan_penjualan' %}">
+  {% csrf_token %}
+
+  <!-- Produk -->
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label for="produk_id" class="form-label">Pilih Produk</label>
+      <input list="produkList" name="produk_id" id="produk_id" class="form-control" placeholder="Cari produk...">
+      <datalist id="produkList">
+        {% for produk in daftar_produk %}
+          <option value="{{ produk.id_produk }} - {{ produk.nama_produk }}">{{ produk.nama_produk }} (Stok: {{ produk.stok }})</option>
+        {% endfor %}
+      </datalist>
+    </div>
+    <div class="col-md-2">
+      <label for="jumlah" class="form-label">Jumlah</label>
+      <input type="number" name="jumlah" id="jumlah" class="form-control" value="1" min="1">
+    </div>
+    <div class="col-md-4">
+      <label for="harga_manual" class="form-label">Harga Manual (Opsional)</label>
+      <input type="number" name="harga_manual" id="harga_manual" class="form-control">
+    </div>
+  </div>
+
+  <!-- Member & Ongkir -->
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label for="member_nama" class="form-label">Nama Member</label>
+      <input type="text" name="member_nama" id="member_nama" class="form-control" value="{{ member_nama }}" list="member_list">
+      <datalist id="member_list">
+        {% for member in daftar_member %}
+          <option value="{{ member.nama }}">{{ member.nama }}</option>
+        {% endfor %}
+      </datalist>
+    </div>
+    <div class="col-md-6">
+      <label for="ongkir" class="form-label">Ongkos Kirim</label>
+      <input type="number" name="ongkir" id="ongkir" class="form-control" value="{{ ongkir|default:0 }}">
+    </div>
+  </div>
+  <div class="mb-3">
+    <label for="tanggal_transaksi" class="form-label">Tanggal Transaksi</label>
+    <input type="date" name="tanggal_transaksi" id="tanggal_transaksi" class="form-control" value="{{ tanggal_transaksi }}">
+  </div>
+  <!-- Tombol Aksi -->
+  <div class="d-flex gap-2 mt-3">
+    <button type="submit" name="action" value="tambah" class="btn btn-primary">Tambah ke Keranjang</button>
+    <button type="submit" name="action" value="reset" class="btn btn-warning">Reset</button>
+    <button type="submit" name="action" value="simpan" class="btn btn-success">Simpan Transaksi</button>
+  </div>
+</form>
+
+  <h4>Keranjang</h4>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Produk</th>
+        <th>Jumlah</th>
+        <th>Harga Satuan</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in keranjang %}
+        <tr>
+          <td>{{ item.nama_produk }}</td>
+          <td>{{ item.jumlah }}</td>
+          <td>Rp{{ item.harga_satuan|intcomma }}</td>
+          <td>Rp{{ item.subtotal|intcomma }}</td>
+          <td>
+            <form method="post" action="{% url 'hapus_produk' %}">
+              {% csrf_token %}
+              <input type="hidden", name="produk_id" value="{{ item.produk_id }}">
+              <button type="submit" class="btn btn-danget btn-sm">Hapus</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3" class="text-end"><strong>Subtotal</strong></td>
+        <td><strong>Rp{{ total|intcomma }}</strong></td>
+      </tr>
+      <tr>
+        <td colspan="3" class="text-end"><strong>Ongkir</strong></td>
+        <td><strong>Rp{{ ongkir|intcomma }}</strong></td>
+      </tr>
+      <tr>
+        <td colspan="3" class="text-end"><strong>Total + Ongkir</strong></td>
+        <td>
+          <strong>
+            Rp{{ total|add:ongkir|intcomma }}
+          </strong>
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>

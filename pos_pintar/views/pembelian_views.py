@@ -1,0 +1,145 @@
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from pos_pintar.services import pembelian_services
+from pos_pintar.models import Produk, Supplier
+from pos_pintar.models import TransaksiPembelian, DetailPembelian, Produk, Supplier
+
+def pembelian_form(request):
+    produk_list = Produk.objects.all()
+    supplier_list = Supplier.objects.all()
+
+    if request.method == "POST":
+        supplier_id = request.POST.get("supplier_id")
+        daftar_barang = []
+
+        for kode_produk in request.POST.getlist("kode_produk"):
+            qty = int(request.POST.get(f"qty_{kode_produk}", 0))
+            harga_beli = float(request.POST.get(f"harga_beli_{kode_produk}", 0))
+            if qty > 0 and harga_beli > 0:
+                daftar_barang.append({
+                    "kode_produk": kode_produk,
+                    "qty": qty,
+                    "harga_beli": harga_beli
+                })
+
+        try:
+            pembelian_services.tambah_pembelian(supplier_id, daftar_barang)
+            messages.success(request, "Pembelian berhasil disimpan.")
+            return redirect("pembelian_list")
+        except Exception as e:
+            messages.error(request, f"Gagal menyimpan pembelian: {e}")
+
+    return render(request, "pembelian/form.html", {
+        "produk_list": produk_list,
+        "supplier_list": supplier_list
+    })
+
+def pembelian_konfirmasi(request):
+    if request.method == "POST":
+        supplier_id = request.POST.get("supplier_id")
+        produk_terpilih = []
+
+        for kode_produk in request.POST.getlist("kode_produk"):
+            qty = int(request.POST.get(f"qty_{kode_produk}", 0))
+            harga_beli = float(request.POST.get(f"harga_beli_{kode_produk}", 0))
+            if qty > 0 and harga_beli > 0:
+                produk_terpilih.append({
+                    "kode_produk": kode_produk,
+                    "qty": qty,
+                    "harga_beli": harga_beli
+                })
+
+        if not produk_terpilih:
+            messages.warning(request, "Tidak ada produk yang dipilih.")
+            return redirect("pembelian_form")
+
+        supplier = Supplier.objects.filter(id_supplier=supplier_id).first()
+        total_harga = sum(p["qty"] * p["harga_beli"] for p in produk_terpilih)
+
+        return render(request, "pembelian/konfirmasi.html", {
+            "supplier": supplier,
+            "produk_terpilih": produk_terpilih,
+            "total_harga": total_harga
+        })
+    
+def pembelian_simpan(request):
+    if request.method == "POST":
+        supplier_id = request.POST.get("supplier_id")
+        produk_terpilih = []
+
+        for kode_produk in request.POST.getlist("kode_produk"):
+            qty = int(request.POST.get(f"qty_{kode_produk}", 0))
+            harga_beli = float(request.POST.get(f"harga_beli_{kode_produk}", 0))
+            if qty > 0 and harga_beli > 0:
+                produk_terpilih.append({
+                    "kode_produk": kode_produk,
+                    "qty": qty,
+                    "harga_beli": harga_beli
+                })
+
+        try:
+            pembelian_services.tambah_pembelian(supplier_id, produk_terpilih)
+            messages.success(request, "Pembelian berhasil disimpan.")
+        except Exception as e:
+            messages.error(request, f"Gagal menyimpan pembelian: {e}")
+        return redirect("pembelian_list")
+
+def pembelian_list(request):
+    histori = pembelian_services.get_histori_pembelian()
+    return render(request, "pembelian/list.html", {
+        "pembelian_list": histori
+    })
+
+def bersihkan_rupiah(rp_string):
+    try:
+        angka = rp_string.replace("Rp", "").replace(",", "").strip()
+        return float(angka)
+    except:
+        return 0.0
+
+def pembelian_koreksi(request, pembelian_id):
+    pembelian = pembelian_services.get_pembelian_untuk_koreksi(pembelian_id)
+    if not pembelian["detail"]:
+        messages.warning(request, "Detail transaksi tidak ditemukan.")
+        return redirect("pembelian_list")
+
+    if request.method == "POST":
+        hasil_koreksi = []
+        for item in pembelian["detail"]:
+            kode = item["kode_produk"]
+            qty = int(request.POST.get(f"qty_{kode}", 0))
+            harga = float(request.POST.get(f"harga_beli_{kode}", 0))
+            if qty > 0:
+                hasil_koreksi.append({
+                    "kode_produk": kode,
+                    "qty": qty,
+                    "harga_beli": harga
+                })
+
+        if not hasil_koreksi:
+            messages.warning(request, "Semua jumlah produk nol. Koreksi tidak disimpan.")
+            return redirect("pembelian_koreksi", pembelian_id=pembelian_id)
+
+        try:
+            pembelian_services.update_pembelian(pembelian_id, hasil_koreksi)
+            messages.success(request, "Koreksi berhasil disimpan.")
+            return redirect("pembelian_list")
+        except Exception as e:
+            messages.error(request, f"Gagal menyimpan koreksi: {e}")
+
+    return render(request, "pembelian/koreksi.html", {
+        "pembelian_id": pembelian_id,
+        "header": pembelian["header"],
+        "detail": pembelian["detail"]
+    })
+
+def pembelian_detail(request, pembelian_id):
+    pembelian = TransaksiPembelian.objects.select_related("supplier").filter(id_pembelian=pembelian_id).first()
+    detail = pembelian_services.get_detail_pembelian(pembelian_id)
+    total_harga = sum(item["qty"] * item["harga_beli"] for item in detail)
+    return render(request, "pembelian/detail.html", {
+        "header": pembelian,
+        "detail": detail,
+        "total_harga": total_harga
+    })
+

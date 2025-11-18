@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Koreksi Transaksi Pembelian #{{ pembelian_id }}</h2>
+
+  <p><strong>Supplier:</strong> {{ header.supplier.nama_supplier }}</p>
+  <p><strong>Tanggal:</strong> {{ header.tanggal|date:"d M Y" }}</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+          <tr>
+            <th>Kode Produk</th>
+            <th>Nama Produk</th>
+            <th>Qty</th>
+            <th>Harga Beli</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in detail %}
+          <tr>
+            <td>{{ item.kode_produk }}</td>
+            <td>{{ item.nama_produk }}</td>
+            <td>
+              <input type="number" name="qty_{{ item.kode_produk }}" value="{{ item.qty }}" min="0" class="form-control" required>
+            </td>
+            <td>
+              <input type="number" name="harga_beli_{{ item.kode_produk }}" value="{{ item.harga_beli }}" step="0.01" class="form-control" required>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <button type="submit" class="btn btn-success mt-3">💾 Simpan Koreksi</button>
+    <a href="{% url 'pembelian_list' %}" class="btn btn-secondary mt-3">← Batal</a>
+  </form>
+</div>
+{% endblock %}

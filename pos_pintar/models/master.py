@@ -1,0 +1,39 @@
+from django.db import models
+
+class Supplier(models.Model):
+    id_supplier = models.AutoField(primary_key=True)
+    nama_supplier = models.TextField(blank=True, null=True)
+    alamat = models.TextField(blank=True, null=True)
+    no_hp = models.TextField(blank=True, null=True)
+    kode_supplier = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'supplier'
+
+class Member(models.Model):
+    id_member = models.AutoField(primary_key=True)
+    nama = models.TextField()
+    alamat = models.TextField(blank=True, null=True)
+    no_hp = models.TextField(blank=True, null=True)
+    koordinat = models.TextField(blank=True, null=True)
+    ranting = models.TextField(blank=True, null=True)
+    tipe = models.TextField(blank=True, null=True)
+    kode_member = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'member'
+
+
+class Pengeluaran(models.Model):
+    id_pengeluaran = models.AutoField(primary_key=True)
+    tanggal = models.DateField(blank=True, null=True)
+    nama_pengeluaran = models.TextField(blank=True, null=True)
+    nominal = models.FloatField(blank=True, null=True)
+    keterangan = models.TextField(blank=True, null=True)
+    kategori = models.TextField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'pengeluaran'

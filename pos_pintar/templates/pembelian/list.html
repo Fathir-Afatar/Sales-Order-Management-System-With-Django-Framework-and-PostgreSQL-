@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+
+<div class="container mt-4">
+  <h2 class="container mt-4">Histori Pembelian</h2>
+  <a href="{% url 'pembelian_form' %}" class="btn btn-primary" style="margin-bottom: 15px;">➕ Tambah Pembelian</a>
+  <div class="table-responsiver">
+    <table class="table table-bordered table-striped table-hover">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Tanggal</th>
+          <th scope="col">Supplier</th>
+          <th scope="col">Total Harga</th>
+          <th scope="col">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pembelian_list %}
+        <tr>
+          <td>{{ p.id_pembelian }}</td>
+          <td>{{ p.tanggal }}</td>
+          <td>{{ p.supplier.nama_supplier }}</td>
+          <td>Rp {{ p.total_harga|intcomma }}</td>
+          <td>
+            <a href="{% url 'pembelian_detail' p.id_pembelian %}" class="btn btn-info">Detail</a>
+            <a href="{% url 'pembelian_koreksi' p.id_pembelian %}" class="btn btn-danger">Koreksi</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted">Belum ada transaksi pembelian.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+from pos_pintar.models.sistem import LogSistem
+from django.utils import timezone
+from django.db import connection
+
+
+def simpan_log(level, pesan, sumber=None):
+    LogSistem.objects.create(
+        waktu=timezone.now(),
+        level = level,
+        pesan=pesan,
+        sumber=sumber
+    )
+
+def log_info(pesan, sumber=None):
+    simpan_log("INFO", pesan, sumber)
+
+def log_error(pesan, sumber=None):
+    simpan_log("ERROR", pesan, sumber)
+
+def log_debug(pesan, sumber=None):
+    simpan_log("DEBUG", pesan, sumber)
+
+def ambil_log_terakhir(jumlah=50):
+    return LogSistem.objects.order_by('-waktu')[:jumlah]
+
+def cek_status_database():
+    try:
+        with connection.cursor() as cursor:
+            # PostgreSQL: ambil semua tabel dari schema publik
+            cursor.execute("""
+                SELECT tablename FROM pg_catalog.pg_tables
+                WHERE schemaname = 'public'
+            """)
+            tabel = cursor.fetchall()
+
+        log_info("Database OK: {} tabel ditemukan".format(len(tabel)), sumber="debug")
+
+        return {
+            "status": "OK",
+            "jumlah_tabel": len(tabel),
+            "engine": connection.settings_dict.get("ENGINE"),
+            "nama_database": connection.settings_dict.get("NAME"),
+            "user": connection.settings_dict.get("USER"),
+            "host": connection.settings_dict.get("HOST"),
+            "port": connection.settings_dict.get("PORT"),
+        }
+
+    except Exception as e:
+        log_info("Gagal koneksi ke database: {}".format(str(e)), sumber="debug")
+        return {
+            "status": "ERROR",
+            "error": str(e)
+        }
+
+
+def log_transaksi_berhasil(transaksi_id):
+    log_info(f"Transasksi #{transaksi_id} berhasil disimpan")
+
+def log_transaksi_gagal(transaksi_id, error):
+    log_error(f"Transaksi #{transaksi_id} gagal: {error}")
+
+def log_cetak_berhasil(transaksi_id):
+    log_info(f"Nota transaksi #{transaksi_id} berhasil dicetak ke printer")
+
+def log_cetak_gagal(transaksi_id, error):
+    log_error(f"Cetak nota transaksi #{transaksi_id} gagal: {error}")
+
+# catatan, tambah log di fungsi penting di semua Modul
+
+def log_fungsi(nama_fungsi):
+    from functools import wraps
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            log_info(f"Fungsi {nama_fungsi} dipanggil")
+            return func(*args, **kwargs)
+        return wrapper
+    return decorator
+
+def cek_status_printer():
+    from pos_pintar.services.pengaturan_services import ambil_printer_default
+    import usb.core
+    import usb.backend.libusb1
+    try:
+        printer = ambil_printer_default()
+        log_info(f"[DEBUG] Printer default: {printer}")
+        if not printer or not printer.vendor_id or not printer.product_id:
+            return {"status": "TIDAK TERDETEKSI", "error": "Konfigurasi printer tidak lengkap"}
+        
+        vendor_id = int(printer.vendor_id, 16)
+        product_id = int(printer.product_id, 16)
+
+        # Gunakan backed liusb1 secara eksplisit
+        backend = usb.backend.libusb1.get_backend()
+        if backend is None:
+            return {"status":"TIDAK TERDETEKSI", "error": "Backend libusb1 tidak tersedia"}
+        # Coba deteksi printer tanpa membuka koneksi penuh
+        dev = usb.core.find(idVendor=vendor_id, idProduct=product_id, backend=backend)
+        log_info("Backend aktif: usb.backend.libusb1")
+        if dev is None:
+            return {"status": "TIDAK TERDETEKSI", "error": "Printer tidak ditemukan "}
+        return {
+            "status": "TERDETEKSI",
+            "vendor_id": printer.vendor_id,
+            "product_id": printer.product_id
+        }
+    except Exception as e:
+        return {
+            "status": "TIDAK TERDETEKSI",
+            "error": str(e)
+        }
+
+
+# cara panggil log_fungsi(nama_fungsi)
+# from app.core.debug_core import log_fungsi
+#@log_fungsi("simpan_member")
+#def simpan_member():
+#   . . .. . . 
+

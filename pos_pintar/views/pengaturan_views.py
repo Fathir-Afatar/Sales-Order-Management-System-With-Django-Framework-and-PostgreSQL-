@@ -1,0 +1,68 @@
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from pos_pintar.services.pengaturan_services import ambil_format_nota, simpan_format_nota, get_usb_printer_list, simpan_printer_default, test_cetak_usb, cetak_nota_perayaan
+
+def pengaturan_view(request):
+    nota_config = ambil_format_nota()
+    printer_list = get_usb_printer_list()
+
+    if request.method == "POST":
+        printer_id = request.POST.get("printer_usb")
+        if "simpan_nota" in request.POST:
+            data = {
+                "header": request.POST.get("header", "").strip(),
+                "footer": request.POST.get("footer", "").strip(),
+                "font_size": int(request.POST.get("font_size", 12)),
+                "margin_kiri": 5,
+                "margin_kanan": 5,
+                "lebar_kertas": "58mm"
+            }
+            simpan_format_nota(data)
+            messages.success(request, "Format nota berhasil disimpan.")
+        elif "preview_nota" in request.POST:
+            header = request.POST.get("header", "").strip()
+            footer = request.POST.get("footer", "").strip()
+            font_size = int(request.POST.get("font_size", 12))
+            lebar = 32
+            isi_nota = f"""{header.center(32)}
+    Produk A x2 Rp10.000
+    Produk B x1 Rp5.000
+
+    Total       Rp25.000
+
+    {footer.center(32)}"""
+            request.session["preview_nota"] = isi_nota
+            request.session["font_size"] = font_size
+        
+        elif "simpan_printer" in request.POST:
+            if printer_id:
+                vendor, product = printer_id.split(":")
+                simpan_printer_default(vendor, product)
+                messages.success(request, "Printer default berhasil disimpan.")
+            else:
+                messages.error(request, "Pilih printer terlebih dahulu.")
+        elif "test_printer" in request.POST:
+            if printer_id:
+                vendor, product = printer_id.split(":")
+                vendor_id = int(vendor, 16)
+                product_id = int(product, 16)
+                success = test_cetak_usb(vendor_id, product_id)
+                if success:
+                    messages.success(request, "Tes cetak berhasil.")
+                else:
+                    messages.error(request, "Tes cetak gagal.")
+            else:
+                messages.error(request, "Pilih printer terlebih dahulu.")
+        return redirect("pengaturan")
+    return render(request, "pengaturan/pengaturan_panel.html", {
+        "nota_config": nota_config,
+        "printer_list": printer_list,
+        "preview_nota": request.session.pop("preview_nota", ""),
+        "font_size": request.session.pop("font_size", nota_config.font_size),
+    })
+
+def cetak_nota_perayaan_view(request):
+    if request.method == "POST":
+        cetak_nota_perayaan()
+        messages.success(request, "Nota perayaan berhasil dicetak.")
+    return redirect("pengaturan")

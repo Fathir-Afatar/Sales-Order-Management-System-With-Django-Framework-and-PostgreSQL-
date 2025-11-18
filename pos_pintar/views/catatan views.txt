@@ -1,0 +1,3 @@
+isi dari folder views adalah
+Logika tampilan per modul
+missal produk_views, penjualan_views, dll

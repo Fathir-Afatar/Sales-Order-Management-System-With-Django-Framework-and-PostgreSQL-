@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+<div class="container mt-4">
+  <h4>Preview Nota - Transaksi #{{ transaksi_id }}</h4>
+
+  <!-- Nota Text -->
+  <pre style="font-family: Courier New; background:#f8f9fa; padding:1rem; border:1px solid #dee2e6;">
+{{ nota_text }}
+  </pre>
+
+  <!-- Tombol Aksi -->
+<div class="mt-3 d-flex flex-wrap gap-2">
+  <a href="{% url 'cetak_nota' transaksi_id %}" class="btn btn-success" title="Cetak nota ke Printer Thermal">Cetak ke Printer Thermal</a>
+  <a href="{% url 'download_nota_image' transaksi_id %}" class="btn btn-info" title="Unduh nota sebagai gambar">Unduh Nota sebagai Gambar</a>
+  <button class="btn btn-secondary" onclick="copyFlatNota()" title="Salin flat nota ke clipboard">📋 Copy Flat Nota</button>
+</div>
+
+<textarea id="flatNotaText" style="position:absolute; left:-9999px;">
+{% for row in flat_rows %}{{ row.text }}	{{ row.empty }}	{{ row.subtotal }}	{{ row.total }}
+{% endfor %}
+</textarea>
+<pre>{{ flat_rows|length }} rows loaded</pre>
+<script>
+function copyFlatNota() {
+  const textarea = document.getElementById("flatNotaText");
+  textarea.select();
+  document.execCommand("copy");
+  alert("Flat nota berhasil disalin ke clipboard!");
+}
+</script>
+{% endblock %}

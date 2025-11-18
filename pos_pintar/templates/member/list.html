@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Daftar Member{% endblock %}
+{% block content %}
+
+
+<h2 class="mb-4">Daftar Member</h2>
+<div class="d-flex gap-2 mb-3">
+    <a href="{% url 'member_form' %}" class="btn btn-success">➕ Tambah Member</a>
+    <a href="{% url 'import_member' %}" class="btn btn-secondary">📥 Import dari Excel</a>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <input type="text" name="q" class="form-control" placeholder="Cari nama atau no HP" value="{{ request.GET.q }}">
+    </div>
+    <div class="col-md-4">
+
+    </div>
+    <div class="col-md-2">
+        <label>Tipe</label>
+        <select name="tipe" class="form-select">
+            <option value="">Semua Tipe</option>
+            {% for t in tipe_values %}
+            <option value="{{ t }}" {% if request.GET.tipe == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label>Ranting</label>
+        <select name="ranting" class="form-select">
+            <option value="">Semua Ranting</option>
+            {% for r in ranting_values %}
+            <option value="{{ r }}" {% if request.GET.ranting == r %}selected{% endif %}>{{ r }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{% url 'member_list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+    <dic class="alert alert-info mt-2">
+        Jumlah Member:
+        <strong>{{ jumlah_member }}</strong>
+        {% if tipe_selected or ranting_selected %}
+            <span class="text-muted">
+                (Filter:
+                {% if tipe_selected %}Tipe: {{ tipe_selected }}{% endif %}
+                {% if tipe_selected and ranting_selected  %}, {% endif %}
+                {% if ranting_selected %}Ranting: {{ ranting_selected }}{% endif %}
+                )
+            </span>
+        {% endif %}
+    </dic>
+</form>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Kode</th><th>Nama</th><th>No HP</th><th>Alamat</th><th>Tipe</th><th>Ranting</th><th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for m in members %}
+        <tr>
+            <td>{{ m.kode_member }}</td>
+            <td>{{ m.nama }}</td>
+            <td>{{ m.no_hp }}</td>
+            <td>{{ m.alamat }}</td>
+            <td>{{ m.tipe }}</td>
+            <td>{{ m.ranting }}</td>
+            <td>
+                <a href="{% url 'member_edit' m.id_member %}" class="btn btn-sm btn-warning">Edit</a> |
+                <a href="{% url 'hapus_member' m.id_member %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">Hapus</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
