@@ -123,6 +123,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -144,10 +145,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Tentukan environment
 DJANGO_ENV = os.getenv("DJANGO_ENV", "development")
 
-if DJANGO_ENV == "production":
-    ENV_FILE = BASE_DIR / ".env.production"
-else:
-    ENV_FILE = BASE_DIR / ".env.development"
+ENV_FILE = BASE_DIR / ".env.production"
 
 # Load file .env sesuai environment
 load_dotenv(ENV_FILE)
