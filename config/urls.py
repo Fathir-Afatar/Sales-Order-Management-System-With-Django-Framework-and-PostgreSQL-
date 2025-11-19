@@ -17,9 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from pos_pintar.views.beranda_views import beranda_view
+from pos_pintar.views.nota_views import nota_json
 
 urlpatterns = [
     path('', beranda_view, name='beranda'),
+    path('api/nota/<int:transaksi_id>/', nota_json, name='nota_json'),
     path('admin/', admin.site.urls),
     path('member/', include('pos_pintar.urls.member_urls')),
     path('supplier/', include('pos_pintar.urls.supplier_urls')),
