@@ -16,6 +16,7 @@ def nota_json(request, transaksi_id):
             "catatan": d.catatan,
         })
     pengaturan = PengaturanPrinter.objects.first()
+    print("DEBUG pengaturan:", pengaturan)
 
     data = {
         "transaksi_id": transaksi.id_transaksi,
