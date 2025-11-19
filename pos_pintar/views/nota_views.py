@@ -29,7 +29,7 @@ def nota_json(request, transaksi_id):
         "pengaturan": {
             "header": pengaturan.header if pengaturan else "POS Pintar",
             "footer": pengaturan.footer if pengaturan else "Terima kasih",
-            "lebar_kertas": pengaturan.lebar_kertas if pengaturan else "58mm"
+            "lebar_kertas": pengaturan.lebar_kertas if pengaturan else "80mm"
         }
     }
     return JsonResponse(data)
