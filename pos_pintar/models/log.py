@@ -7,7 +7,7 @@ class LogHargaBeliHargaJual(models.Model):
     tanggal = models.DateField(blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'log_harga_beli_harga_jual'
 
 
@@ -20,7 +20,7 @@ class LogStok(models.Model):
     jenis_perubahan = models.TextField(blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'log_stok'
 
         
