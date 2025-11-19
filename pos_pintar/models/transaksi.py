@@ -8,7 +8,7 @@ class TransaksiPembelian(models.Model):
     total_harga = models.FloatField(blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'transaksi_pembelian'
 
 
@@ -25,7 +25,7 @@ class TransaksiPenjualan(models.Model):
     status = models.TextField(blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'transaksi_penjualan'
 
 class DetailPembelian(models.Model):
@@ -37,7 +37,7 @@ class DetailPembelian(models.Model):
     total = models.FloatField(blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'detail_pembelian'
 
 
@@ -54,5 +54,5 @@ class DetailPenjualan(models.Model):
     catatan = models.TextField(blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'detail_penjualan'

@@ -5,7 +5,7 @@ class Kategori(models.Model):
     nama_kategori = models.TextField(blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'kategori'
 
 class Produk(models.Model):
@@ -21,6 +21,6 @@ class Produk(models.Model):
     is_aktif = models.BooleanField(default=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'produk'
 

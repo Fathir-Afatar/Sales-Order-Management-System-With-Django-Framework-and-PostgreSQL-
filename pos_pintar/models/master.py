@@ -8,7 +8,7 @@ class Supplier(models.Model):
     kode_supplier = models.TextField(blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'supplier'
 
 class Member(models.Model):
@@ -22,7 +22,7 @@ class Member(models.Model):
     kode_member = models.TextField(blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'member'
 
 
@@ -35,5 +35,5 @@ class Pengeluaran(models.Model):
     kategori = models.TextField(blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'pengeluaran'
