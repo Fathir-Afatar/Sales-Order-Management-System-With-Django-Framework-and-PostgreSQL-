@@ -1,7 +1,7 @@
 from django.http import JsonResponse
 from django.utils import timezone
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan
-from pos_pintar.models.pengaturan import PengaturanPrinter
+from pos_pintar.models.pengaturan import FormatNota
 
 def nota_json(request, transaksi_id):
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
@@ -15,7 +15,7 @@ def nota_json(request, transaksi_id):
             "diskon": d.diskon,
             "catatan": d.catatan,
         })
-    pengaturan = PengaturanPrinter.objects.first()
+    pengaturan = FormatNota.objects.first()
     print("DEBUG pengaturan:", pengaturan)
 
     data = {
