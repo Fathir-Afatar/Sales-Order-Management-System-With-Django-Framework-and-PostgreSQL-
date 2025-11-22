@@ -461,8 +461,8 @@ def generate_flat_rows(transaksi, detail_list):
         flat_rows.append({
             "text": r[0],
             "empty": r[1],
-            "subtotal": r[2],
-            "total": r[3]
+            "subtotal": int(r[2]),
+            "total": int(r[3]) if r[3] else ""
         })
     return flat_rows
 
