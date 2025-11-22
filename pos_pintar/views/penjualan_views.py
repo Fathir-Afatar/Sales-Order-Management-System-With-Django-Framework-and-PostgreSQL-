@@ -430,14 +430,24 @@ def generate_flat_rows(transaksi, detail_list):
     rows, hpp_rows = [], []
 
     for item in detail_list:
-        gabungan = f"{transaksi.nama_member} {item.jumlah} {item.produk.nama_produk}"
+        # fallback nama_member
+        nama_member = transaksi.nama_member if transaksi.nama_member else "Member dihapus"
+        
+        if item.produk:
+            nama_produk = item.produk.nama_produk
+            harga_beli = item.produk.harga_beli
+        else:
+            nama_produk = item.nama_produk
+            harga_beli = item.harga_satuan
+
+        gabungan = f"{nama_member} {item.jumlah} {nama_produk}"
         subtotal = item.subtotal
         rows.append([gabungan, "", subtotal, ""])
 
         # Mirror HPP
 
-        hpp_gabungan = f"{transaksi.nama_member} {item.jumlah} {item.produk.nama_produk} hpp"
-        hpp_subtotal = item.produk.harga_beli * item.jumlah
+        hpp_gabungan = f"{nama_member} {item.jumlah} {nama_produk} hpp"
+        hpp_subtotal = harga_beli * item.jumlah
         hpp_rows.append([hpp_gabungan, "", hpp_subtotal, ""])
     # Tambahkan total transaksi di baris terakhir
 
