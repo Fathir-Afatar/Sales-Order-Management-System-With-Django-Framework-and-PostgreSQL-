@@ -18,7 +18,11 @@ def proses_penjualan(data):
             daftar_barang = data.get("daftar_barang", [])
             member_id = data.get("member_id")
             member_obj = Member.objects.filter(id_member=member_id).first()
-            nama_member = data.get("nama_member", "Tanpa Member")
+            # fallback nama_member
+            if member_obj:
+                nama_member = member_obj.nama_member
+            else:
+                nama_member = data.get("nama_member", "Tanpa Member")
             ongkos_kirim = data.get("ongkos_kirim", 0)
             voucher = data.get("voucher", 0)
             metode_bayar = data.get("metode_bayar", "-")
