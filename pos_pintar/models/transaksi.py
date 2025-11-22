@@ -4,7 +4,7 @@ from pos_pintar.models.master import Supplier, Member
 class TransaksiPembelian(models.Model):
     id_pembelian = models.AutoField(primary_key=True)
     tanggal = models.DateField(blank=True, null=True)
-    supplier = models.ForeignKey(Supplier, models.DO_NOTHING, blank=True, null=True)
+    supplier = models.ForeignKey(Supplier, on_delete=models.SET_NULL, blank=True, null=True)
     total_harga = models.FloatField(blank=True, null=True)
 
     class Meta:
