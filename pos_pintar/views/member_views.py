@@ -140,7 +140,7 @@ def import_member(request):
                         alamat=row["Alamat"],
                         tipe=row["Tipe"],
                         ranting=row["Ranting"],
-                        kode_member_id=row["Kode Member"] if pd.notna(row["Kode Member"]) else None
+                        kode_member=row["Kode Member"] if pd.notna(row["Kode Member"]) else None
                     )
                     count += 1
                 except Exception as e:
