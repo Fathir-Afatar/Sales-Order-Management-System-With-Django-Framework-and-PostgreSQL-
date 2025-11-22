@@ -5,6 +5,8 @@ from django.contrib import messages
 from django.utils import timezone
 from datetime import datetime
 from PIL import Image, ImageDraw, ImageFont
+import os
+from django.conf import settings
 from django.http import HttpResponse
 import io
 from local_escpos.printer import Usb
@@ -489,8 +491,16 @@ def download_nota_as_image(request, transaksi_id):
     )
 
     # Generate Picture from text
-    font_path = "C:\\Windows\\Fonts\\cour.ttf"
-    font = ImageFont.truetype(font_path, size=14)
+    
+    # path font di dalam project
+    font_path = os.path.join(settings.BASE_DIR, "pos_pintar", "static", "fonts", "cour.ttf")
+
+    # load font dengan fallback
+
+    try:
+        font = ImageFont.truetype(font_path, size=14)
+    except OSError:
+        font_path = ImageFont.load_default()
 
     lines = nota_text.split("\n")
     max_width = max([font.getbbox(line)[2] for line in lines]) + 40
@@ -510,6 +520,7 @@ def download_nota_as_image(request, transaksi_id):
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     buffer.seek(0)
+    
     response = HttpResponse(buffer.getvalue(), content_type="image/png")
     response['Content-Disposition'] = f'attachment; filename="nota_{transaksi.id_transaksi}.png"'
     return response
