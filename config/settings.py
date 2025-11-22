@@ -76,19 +76,16 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-load_dotenv(BASE_DIR.parent / ".env.production")
-load_dotenv(BASE_DIR.parent / ".env.development")
-
-DJANGO_ENV = os.getenv("DJANGO_ENV", "development")
-
 # pilih file .env sesuai environment
 
-if DJANGO_ENV == "production":
+if (BASE_DIR.parent / ".env.production").exists:
     ENV_FILE = BASE_DIR.parent / ".env.production"
 else:
     ENV_FILE = BASE_DIR.parent / ".env.development"
 
 load_dotenv(ENV_FILE)
+
+DJANGO_ENV = os.getenv("DJANGO_ENV", "development")
 
 print("ENV_FILE path:", ENV_FILE)
 print("DB_USER:", os.getenv("DB_USER"))
