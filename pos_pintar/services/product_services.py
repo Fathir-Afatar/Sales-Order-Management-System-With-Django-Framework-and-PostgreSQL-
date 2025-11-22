@@ -49,7 +49,7 @@ def edit_harga_produk(id_produk, harga_baru):
 def hapus_produk(id_produk):
     produk = Produk.objects.filter(id_produk=id_produk).first()
     if produk:
-        produk.save()
+        produk.delete()
 
 # Get Product Data by ID
 
