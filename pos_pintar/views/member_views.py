@@ -163,7 +163,8 @@ def import_member(request):
                             alamat=row.get("alamat", ""),
                             tipe=row["tipe"],
                             ranting=row["ranting"],
-                            kode_member=row["kode_member"]
+                            # kode member pakai _id untuk foreign key
+                            kode_member_id=row.get("kode_member") if row.get("kode_member") else None
                         )
                         count += 1
                     except Exception as e:
