@@ -14,7 +14,7 @@ class LogHargaBeliHargaJual(models.Model):
 
 class LogStok(models.Model):
     id_log = models.AutoField(primary_key=True)
-    produk = models.ForeignKey('Produk', models.DO_NOTHING, blank=True, null=True)
+    produk = models.ForeignKey('Produk', on_delete=models.SET_NULL, blank=True, null=True)
     tanggal = models.DateField(blank=True, null=True)
     stok_awal = models.IntegerField(blank=True, null=True)
     stok_akhir = models.IntegerField(blank=True, null=True)
