@@ -3,6 +3,7 @@ from django.contrib import messages
 from pos_pintar.models.master import Supplier
 from pos_pintar.services.supplier_services import tambah_supplier, edit_supplier, hapus_supplier, semua_supplier
 import pandas as pd
+from django.db.models import ProtectedError
 
 def supplier_list(request):
     keyword = request.GET.get("q", "")
@@ -48,8 +49,12 @@ def supplier_edit(request, pk):
     return render(request, "supplier/form.html", {"mode": "edit", "supplier": supplier})
 
 def supplier_delete(request, pk):
-    hapus_supplier(pk)
-    messages.success(request, "Supplier berhasil dihapus.")
+    supplier = get_object_or_404(Supplier, pk=pk)
+    try:
+        supplier.delete()
+        messages.success(request, "Supplier berhasil dihapus.")
+    except ProtectedError:
+        messages.error(request, "Supplier tidak bisa dihapus karena masih dipakai di produk/pembelian.")
     return redirect("supplier_list")
 
 def supplier_import(request):
