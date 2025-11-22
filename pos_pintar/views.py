@@ -6,4 +6,4 @@ from .models import Produk
 
 def produk_list(request):
     produk = Produk.objects.all()
-    return render(request, 'produk_list.html', {'produk': produk})
+    return render(request, 'list.html', {'produk': produk})

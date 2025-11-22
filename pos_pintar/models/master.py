@@ -19,7 +19,7 @@ class Member(models.Model):
     koordinat = models.TextField(blank=True, null=True)
     ranting = models.TextField(blank=True, null=True)
     tipe = models.TextField(blank=True, null=True)
-    kode_member = models.TextField(blank=True, null=True)
+    kode_member = models.ForeignKey('Member', models.DO_NOTHING, db_column='kode_member', blank=True, null=True)
 
     class Meta:
         managed = True
