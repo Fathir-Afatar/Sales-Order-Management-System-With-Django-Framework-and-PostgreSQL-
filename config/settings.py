@@ -78,14 +78,12 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # pilih file .env sesuai environment
 
-if (BASE_DIR.parent / ".env.production").exists:
-    ENV_FILE = BASE_DIR.parent / ".env.production"
-else:
-    ENV_FILE = BASE_DIR.parent / ".env.development"
+env = os.getenv("DJANGO_ENV", "development")
+
+# tentukan file.env sesuai selector
+ENV_FILE = BASE_DIR / f".env.{env}"
 
 load_dotenv(ENV_FILE, override=True)
-
-DJANGO_ENV = os.getenv("DJANGO_ENV", "development")
 
 print("ENV_FILE path:", ENV_FILE)
 print("DB_USER:", os.getenv("DB_USER"))
