@@ -118,62 +118,39 @@ def member_form(request, id_member=None):
     })
 
 def import_member(request):
-    if request.method == 'POST':
-        print("POST keys:", request.POST.keys())
-        print("POST confirm:", request.POST.get("confirm"))
-        print("Session keys:", request.session.keys())
+    if request.method == "POST":
+        file = request.FILES.get("file")
+        if not file:
+            messages.error(request, "File tidak ditemukan.")
+            return redirect("import_member")
 
-        if 'preview' in request.POST:
-            file = request.FILES.get('file')
-            if not file:
-                messages.error(request, "File tidak ditemukan.")
-                return redirect('import_member')
-            
-            try:
-                if file.name.endswith('.xlsx'):
-                    df = pd.read_excel(file)
+        try:
+            df = pd.read_excel(file) if file.name.endswith(".xlsx") else pd.read_csv(file)
+            required = {"Kode Member", "Nama", "Nomor HP", "Alamat", "Tipe", "Ranting"}
+            if not required.issubset(df.columns):
+                messages.error(request, "Format kolom salah.")
+                return redirect("import_member")
 
-                else:
-                    df = pd.read_csv(file)
-                df.columns = [col.strip().lower().replace(" ", "_") for col in df.columns]
-                required = {"kode_member", "nama", "nomor_hp", "alamat", "tipe", "ranting"}
-                print("Kolom Excel:", df.columns)
-                if not required.issubset(df.columns):
-                    messages.error(request, "Format kolom salah.")
-                    return redirect('import_member')
-                request.session['import_data'] = df.to_dict(orient='records') # simpan di session
-                
-                return render(request, 'member/import_preview.html', {'data': df.to_dict(orient='records')})
-            
-            except Exception as e:
-                messages.error(request, f"Gagal membaca file: {e}")
-                return redirect('import_member')
-        elif 'confirm' in request.POST:
-                data = request.session.get('import_data')
-                if not data:
-                    messages.error(request, "Tidak ada data untuk diimport.")
-                    return redirect('import_member')
+            count = 0
+            for _, row in df.iterrows():
+                try:
+                    Member.objects.create(
+                        nama=row["Nama"],
+                        no_hp=row["Nomor HP"],
+                        alamat=row["Alamat"],
+                        tipe=row["Tipe"],
+                        ranting=row["Ranting"],
+                        kode_member_id=row["Kode Member"] if pd.notna(row["Kode Member"]) else None
+                    )
+                    count += 1
+                except Exception as e:
+                    print("[ERROR]", row["Nama"], e)
 
-                count = 0
-                for row in data:
-                    try:
-                        Member.objects.create(
-                            nama=row["nama"],
-                            no_hp=row["nomor_hp"],
-                            alamat=row.get("alamat", ""),
-                            tipe=row["tipe"],
-                            ranting=row["ranting"],
-                            # kode member pakai _id untuk foreign key
-                            kode_member_id=row.get("kode_member") if row.get("kode_member") else None
-                        )
-                        count += 1
-                    except Exception as e:
-                        print("[ERROR]", row.get("nama", "Unkown"), e)
-                del request.session['import_data']
-                messages.success(request, f"{count} member berhasil diimport.")
-                return redirect('member_list')
-        
-    return render(request, 'member/import.html')
+            messages.success(request, f"{count} member berhasil diimport.")
+            return redirect("member_list")
+        except Exception as e:
+            messages.error(request, f"Gagal import: {e}")
+    return render(request, "member/import.html")
 
 def hapus_member(request, id):
     try:
