@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from datetime import datetime
-from pos_pintar.services.pengeluaran_services import tambah_pengeluaran, semua_pengeluaran, pengeluaran_per_bulan, pengeluaran_bulan_kategori, pengeluaran_per_kategori, hapus_pengeluaran
+from pos_pintar.services.pengeluaran_services import tambah_pengeluaran, semua_pengeluaran, pengeluaran_per_bulan, pengeluaran_bulan_kategori, pengeluaran_per_kategori, hapus_pengeluaran, edit_pengeluaran
 from pos_pintar.models.master import Pengeluaran
 
 def pengeluaran_form(request, pk=None):
@@ -19,12 +19,15 @@ def pengeluaran_form(request, pk=None):
         }
         print("Data POST:", data)
         try:
-            tambah_pengeluaran(data)
-            messages.success(request, "Pengeluaran berhasil ditambahkan.")
-            return redirect("pengeluaran_list")
+            if pk:  # ← kalau ada pk, berarti edit
+                edit_pengeluaran(pk, data)
+                messages.success(request, "Pengeluaran berhasil diupdate.")
+            else:   # ← kalau tidak ada pk, berarti tambah
+                tambah_pengeluaran(data)
+                messages.success(request, "Pengeluaran berhasil ditambahkan.")
         except Exception as e:
             messages.error(request, f"Gagal menyimpan: {e}")
-    return render(request, "pengeluaran/form.html")
+    return render(request, "pengeluaran/form.html", {"pengeluaran": pengeluaran})
 
 def pengeluaran_list(request):
     bulan =request.GET.get("bulan")
