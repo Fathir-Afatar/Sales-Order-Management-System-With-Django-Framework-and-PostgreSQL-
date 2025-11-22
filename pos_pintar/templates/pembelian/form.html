@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load humanize %}
 {% block content %}
-<form method="post">
+<form method="post" id="pembelianForm">
   {% csrf_token %}
   <label for="supplier">Pilih Supplier:</label>
   <select name="supplier_id" required>
@@ -10,8 +10,8 @@
     {% endfor %}
   </select>
 
-  <table>
-    <thead>
+  <table class="table table-bordered mt-3">
+    <thead class="table-light">
       <tr><th>Pilih</th><th>Kode</th><th>Nama</th><th>Jumlah</th><th>Harga</th></tr>
     </thead>
     <tbody>
@@ -20,15 +20,21 @@
         <td><input type="checkbox" name="kode_produk" value="{{ p.kode_produk }}"></td>
         <td>{{ p.kode_produk }}</td>
         <td>{{ p.nama_produk }}</td>
-        <td><input type="number" name="qty_{{ p.kode_produk }}" min="0" value="0"></td>
-        <td><input type="number" name="harga_beli_{{ p.kode_produk }}" min="0" step="0.01" value="{{ p.harga_beli }}"></td>
+        <td><input type="number" name="qty_{{ p.kode_produk }}" min="0" value="0" class="form-control"></td>
+        <td><input type="number" name="harga_beli_{{ p.kode_produk }}" min="0" step="0.01" value="{{ p.harga_beli }}" class="form-control"></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 
-  <button type="submit">Simpan Pembelian</button>
+  <!-- Alert untuk validasi -->
+  <div id="alertBox" class="alert alert-danger d-none" role="alert">
+    Silakan centang minimal satu produk sebelum menyimpan!
+  </div>
+
+  <button type="submit" class="btn btn-primary">Simpan Pembelian</button>
 </form>
+
 <script>
 document.getElementById("pembelianForm").addEventListener("submit", function(e) {
     const checked = document.querySelectorAll('input[name="kode_produk"]:checked');
