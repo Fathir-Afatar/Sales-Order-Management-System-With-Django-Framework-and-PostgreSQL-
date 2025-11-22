@@ -15,7 +15,7 @@ class TransaksiPembelian(models.Model):
 class TransaksiPenjualan(models.Model):
     id_transaksi = models.AutoField(primary_key=True)
     tanggal = models.DateTimeField(blank=True, null=False)
-    kode_member = models.ForeignKey(Member, models.DO_NOTHING, db_column='kode_member', blank=True, null=True)
+    kode_member = models.ForeignKey(Member, on_delete=models.SET_NULL, db_column='kode_member', blank=True, null=True)
     nama_member = models.TextField(blank=True, null=True)
     total_harga = models.FloatField()
     ongkos_kirim = models.FloatField(blank=True, null=True)
@@ -44,10 +44,10 @@ class DetailPembelian(models.Model):
 class DetailPenjualan(models.Model):
     id_detail = models.AutoField(primary_key=True)
     transaksi = models.ForeignKey('TransaksiPenjualan', models.DO_NOTHING)
-    produk = models.ForeignKey('Produk', models.DO_NOTHING)
+    produk = models.ForeignKey('Produk', on_delete=models.SET_NULL, null=True, blank=True)
     nama_produk = models.TextField()
     jumlah = models.IntegerField()
-    harga_satuan = models.FloatField()
+    harga_satuan = models.FloatField() 
     diskon = models.FloatField(blank=True, null=True)
     subtotal = models.FloatField()
     satuan = models.TextField(blank=True, null=True)
