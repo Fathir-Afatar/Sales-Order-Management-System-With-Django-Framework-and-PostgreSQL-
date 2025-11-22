@@ -81,9 +81,9 @@ DJANGO_ENV = os.getenv("DJANGO_ENV", "development")
 # pilih file .env sesuai environment
 
 if DJANGO_ENV == "production":
-    ENV_FILE = BASE_DIR / ".env.production"
+    ENV_FILE = BASE_DIR.parent / ".env.production"
 else:
-    ENV_FILE = BASE_DIR / ".env.development"
+    ENV_FILE = BASE_DIR.parent / ".env.development"
 
 load_dotenv(ENV_FILE)
 
