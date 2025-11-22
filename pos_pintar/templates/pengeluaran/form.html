@@ -6,23 +6,27 @@
     {% csrf_token %}
     <div class="col-md-4">
         <label class="form-label">Tanggal</label>
-        <input type="date" name="tanggal" class="form-control">
+        <input type="date" name="tanggal" class="form-control"
+               value="{{ pengeluaran.tanggal|date:'Y-m-d' }}">
     </div>
     <div class="col-md-8">
         <label class="form-label">Nama Pengeluaran</label>
-        <input type="text" name="nama_pengeluaran" class="form-control">
+        <input type="text" name="nama_pengeluaran" class="form-control"
+               value="{{ pengeluaran.nama_pengeluaran }}">
     </div>
     <div class="col-md-6">
         <label class="form-label">Kategori</label>
-        <input type="text" name="kategori" class="form-control">
+        <input type="text" name="kategori" class="form-control"
+               value="{{ pengeluaran.kategori }}">
     </div>
     <div class="col-md-6">
         <label class="form-label">Nominal</label>
-        <input type="text" name="nominal" class="form-control">
+        <input type="text" name="nominal" class="form-control"
+               value="{{ pengeluaran.nominal }}">
     </div>
     <div class="col-12">
         <label class="form-label">Keterangan</label>
-        <textarea name="keterangan" class="form-control"></textarea>
+        <textarea name="keterangan" class="form-control">{{ pengeluaran.keterangan }}</textarea>
     </div>
     <div class="col-12">
         <button type="submit" class="btn btn-primary">Simpan</button>
