@@ -20,7 +20,7 @@ def proses_penjualan(data):
             member_obj = Member.objects.filter(id_member=member_id).first()
             # fallback nama_member
             if member_obj:
-                nama_member = member_obj.nama_member
+                nama_member = member_obj.nama
             else:
                 nama_member = data.get("nama_member", "Tanpa Member")
             ongkos_kirim = data.get("ongkos_kirim", 0)
