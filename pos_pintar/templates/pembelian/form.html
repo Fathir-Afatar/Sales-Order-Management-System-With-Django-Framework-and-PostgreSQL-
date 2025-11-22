@@ -29,4 +29,19 @@
 
   <button type="submit">Simpan Pembelian</button>
 </form>
+<script>
+document.getElementById("pembelianForm").addEventListener("submit", function(e) {
+    const checked = document.querySelectorAll('input[name="kode_produk"]:checked');
+    const alertBox = document.getElementById("alertBox");
+    if (checked.length === 0) {
+        e.preventDefault(); // hentikan submit
+        alertBox.classList.remove("d-none"); // tampilkan alert
+        alertBox.scrollIntoView({behavior: "smooth"}); // auto scroll ke alert
+    } else {
+        alertBox.classList.add("d-none"); // sembunyikan alert kalau valid
+    }
+});
+</script>
+{% endblock %}
+
 {% endblock %}
