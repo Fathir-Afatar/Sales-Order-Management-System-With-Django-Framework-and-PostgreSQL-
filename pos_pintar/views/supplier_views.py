@@ -61,7 +61,7 @@ def supplier_import(request):
         
         try:
             df = pd.read_excel(file) if file.name.endswith(".xlsx") else pd.read_csv(file)
-            required = {"Nama Supplier", "Alamat", "No HP", "Kode Supplier"}
+            required = {"Nama", "Alamat", "No HP", "Kode Supplier"}
             if not required.issubset(df.columns):
                 messages.error(request, "Format kolom salah.")
                 return redirect("supplier_import")
@@ -69,7 +69,7 @@ def supplier_import(request):
             count = 0
             for _, row in df.iterrows():
                 data = {
-                    "nama_supplier": row["Nama Supplier"],
+                    "nama_supplier": row["Nama"],
                     "alamat": row["Alamat"],
                     "no_hp": row["No HP"],
                     "kode_supplier": row["Kode Supplier"]
