@@ -86,6 +86,9 @@ else:
     ENV_FILE = BASE_DIR.parent / ".env.development"
 
 load_dotenv(ENV_FILE)
+print("ENV_FILE path:", ENV_FILE)
+print("DB_USER:", os.getenv("DB_USER"))
+print("DB_PASSWORD:", os.getenv("DB_PASSWORD"))
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 DEBUG = os.getenv("DEBUG") == "True"
