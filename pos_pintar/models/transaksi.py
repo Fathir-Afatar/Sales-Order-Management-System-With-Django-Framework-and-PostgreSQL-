@@ -14,7 +14,7 @@ class TransaksiPembelian(models.Model):
 
 class TransaksiPenjualan(models.Model):
     id_transaksi = models.AutoField(primary_key=True)
-    tanggal = models.DateTimeField()
+    tanggal = models.DateTimeField(blank=True, null=False)
     kode_member = models.ForeignKey(Member, models.DO_NOTHING, db_column='kode_member', blank=True, null=True)
     nama_member = models.TextField(blank=True, null=True)
     total_harga = models.FloatField()

@@ -5,6 +5,7 @@ class LogHargaBeliHargaJual(models.Model):
     harga_beli = models.IntegerField(blank=True, null=True)
     harga_jual = models.IntegerField(blank=True, null=True)
     tanggal = models.DateField(blank=True, null=True)
+    id = models.BigAutoField(primary_key=True)
 
     class Meta:
         managed = True
