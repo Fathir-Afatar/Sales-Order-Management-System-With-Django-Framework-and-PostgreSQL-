@@ -83,7 +83,7 @@ if (BASE_DIR.parent / ".env.production").exists:
 else:
     ENV_FILE = BASE_DIR.parent / ".env.development"
 
-load_dotenv(ENV_FILE)
+load_dotenv(ENV_FILE, override=True)
 
 DJANGO_ENV = os.getenv("DJANGO_ENV", "development")
 
