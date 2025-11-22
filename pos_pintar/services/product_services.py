@@ -49,7 +49,6 @@ def edit_harga_produk(id_produk, harga_baru):
 def hapus_produk(id_produk):
     produk = Produk.objects.filter(id_produk=id_produk).first()
     if produk:
-        produk.is_aktif = False
         produk.save()
 
 # Get Product Data by ID
