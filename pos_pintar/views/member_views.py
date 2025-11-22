@@ -152,9 +152,9 @@ def import_member(request):
             messages.error(request, f"Gagal import: {e}")
     return render(request, "member/import.html")
 
-def hapus_member(request, id):
+def hapus_member(request, id_member):
     try:
-        Member.objects.get(pk=id).delete()
+        Member.objects.get(pk=id_member).delete()
         messages.success(request, "Member berhasil dihapus.")
     except Exception as e:
         messages.error(request, f"Gagal hapus: {e}")
