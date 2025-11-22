@@ -65,7 +65,7 @@ def edit_pengeluaran(id_pengeluaran, data):
     pengeluaran = get_pengeluaran_by_id(id_pengeluaran)
     if not pengeluaran:
         raise ValueError("Data pengeluaran tidak ditemukan")
-    pengeluaran.tanggal = data("tanggal") or pengeluaran.tanggal
+    pengeluaran.tanggal = data.get("tanggal") or pengeluaran.tanggal
     pengeluaran.nama_pengeluaran = data.get("nama_pengeluaran")
     pengeluaran.kategori = data.get("kategori")
     pengeluaran.nominal = float(data.get("nominal"))
