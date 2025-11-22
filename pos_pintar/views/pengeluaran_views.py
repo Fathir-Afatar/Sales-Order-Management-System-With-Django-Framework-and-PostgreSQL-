@@ -25,6 +25,8 @@ def pengeluaran_form(request, pk=None):
             else:   # ← kalau tidak ada pk, berarti tambah
                 tambah_pengeluaran(data)
                 messages.success(request, "Pengeluaran berhasil ditambahkan.")
+            return redirect("pengeluaran_list")
+        
         except Exception as e:
             messages.error(request, f"Gagal menyimpan: {e}")
     return render(request, "pengeluaran/form.html", {"pengeluaran": pengeluaran})
