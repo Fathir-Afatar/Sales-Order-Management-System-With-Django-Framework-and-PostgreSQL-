@@ -76,6 +76,9 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+load_dotenv(BASE_DIR.parent / ".env.production")
+load_dotenv(BASE_DIR.parent / ".env.development")
+
 DJANGO_ENV = os.getenv("DJANGO_ENV", "development")
 
 # pilih file .env sesuai environment
@@ -86,6 +89,7 @@ else:
     ENV_FILE = BASE_DIR.parent / ".env.development"
 
 load_dotenv(ENV_FILE)
+
 print("ENV_FILE path:", ENV_FILE)
 print("DB_USER:", os.getenv("DB_USER"))
 print("DB_PASSWORD:", os.getenv("DB_PASSWORD"))
