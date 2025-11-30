@@ -168,10 +168,10 @@
 
         <div class="tab-pane fade {% if tab == 'pembelian' %}show active{% endif %}" id="pembelian">
             <table class="table table-bordered">
-                <thead><tr><th>Tanggal</th><th>Supplier</th><th>Total</th></tr></thead>
+                <thead><tr><th>Supplier</th><th>Frekuensi</th><th>Total</th></tr></thead>
                 <tbody>
                     {% for row in histori_pembelian %}
-                    <tr><td>{{ row.tanggal|date:"d M Y"}}</td><td>{{ row.supplier_nama}}</td><td>Rp{{ row.total_harga|intcomma }}</td></tr>
+                    <tr><td>{{ row.supplier_nama }}</td><td>{{ row.frekuensi }}</td><td>Rp{{ row.total_harga|intcomma }}</td></tr>
                     {% empty %}<tr><td colspan="3">Tidak ada data</td></tr>{% endfor %}
                 </tbody>
             </table>

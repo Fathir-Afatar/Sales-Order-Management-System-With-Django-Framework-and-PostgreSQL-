@@ -306,7 +306,7 @@ def riwayat_penjualan_view(request):
 
 # format nota nanti ambil dari modul Pengaturan, ini sementara
 def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ongkir=0, tanggal=None, pengaturan=None):
-    tanggal_str = (tanggal or datetime.now()).strftime("%d %B %Y %H:%M")
+    tanggal_str = (tanggal or datetime.now()).strftime("%d %B %Y")
     lines = []
     header_lines = [line.strip() for line in pengaturan.header.splitlines() if line.strip()] 
     footer_lines = [line.strip() for line in pengaturan.footer.splitlines() if line.strip()]
@@ -337,11 +337,15 @@ def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ong
         if item.get("catatan"):
             lines.append(f"Catatan: {item['catatan'][:LEBAR_BARIS-9]}")
     # Ringkasan
-    subtotal = total - ongkir
+    subtotal = sum(item["subtotal"] for item in items) # hitung ulang dari items
+    grand_total = subtotal + ongkir
+
     lines.append("-" * LEBAR_BARIS)
     lines.append(f"{'Subtotal':<24}{f'Rp {subtotal:,.0f}':>18}")
-    lines.append(f"{'Ongkir':<24}{f'Rp {ongkir:,.0f}':>18}")
-    lines.append(f"{'Total':<24}{f'Rp {total:,.0f}':>18}")
+    if ongkir: # hanya tampilkan kalau ongkir>0
+        
+        lines.append(f"{'Ongkir':<24}{f'Rp {ongkir:,.0f}':>18}")
+    lines.append(f"{'Total':<24}{f'Rp {grand_total:,.0f}':>18}")
     lines.append("=" * LEBAR_BARIS)
     #Footer
     for line in footer_lines:

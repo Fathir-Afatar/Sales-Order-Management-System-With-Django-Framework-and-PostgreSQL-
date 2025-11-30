@@ -5,17 +5,29 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q
 from django.contrib import messages
 
-def tambah_member(nama, alamat=None, nomor=None, tipe=None, ranting=None, kode_member=None):
-    if not nama or not kode_member:
-        raise ValueError("Nama dan kode member wajib diisi")
-    Member.objects.create(
-        nama=nama,
-        alamat=alamat,
-        no_hp=nomor,
-        tipe=tipe,
-        ranting=ranting,
-        kode_member=kode_member
-    )
+def tambah_member(request):
+    if request.method == "POST":
+        nama = request.POST.get("nama")
+        kode_member = request.POST.get("kode_member")
+
+        if not nama or not kode_member:
+            messages.error(request, "Nama dan kode member wajib diisi.")
+            return redirect("member_add")
+        
+        if Member.objects.filter(kode_member=kode_member).exists():
+            messages.error(request, "Kode member sudah digunakan.")
+            return redirect("member_add")
+        
+        Member.objects.create(
+            nama=nama,
+            alamat=request.POST.get("alamat"),
+            no_hp=request.POST.get("no_hp"),
+            tipe=request.POST.get("tipe"),
+            ranting=request.POST.get("ranting"),
+            kode_member=kode_member
+        )
+        messages.success(request, "Member berhasil ditambahkan")
+        return redirect("member_list")
 
 def update_member(id_member, nama, no_hp, alamat, tipe, ranting, kode_member):
     if not id_member or not nama or not kode_member:
