@@ -7,7 +7,6 @@ from django.contrib import messages
 import openpyxl # type: ignore
 from django.http import HttpResponse
 
-
 def tambah_member(request):
     if request.method == "POST":
         nama = request.POST.get("nama")
