@@ -73,6 +73,7 @@ def penjualan_view(request):
         "tanggal_transaksi": tanggal_transaksi,
         "ongkir": ongkir,
         "member_nama": member_nama,
+        "harga_produk": {str(p.id_produk): p.harga_jual for p in daftar_produk},
     })
 
 def tambah_ke_keranjang_view(request):

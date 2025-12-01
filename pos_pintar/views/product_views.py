@@ -2,6 +2,9 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from pos_pintar.services import product_services
 import pandas as pd
+import openpyxl # type: ignore
+from pos_pintar.models.produk import Produk
+from django.http import HttpResponse
 
 def produk_form(request, pk=None):
 
@@ -101,6 +104,9 @@ def produk_list(request):
     total_nilai_beli = sum(p.stok * p.harga_beli for p in hasil)
     total_nilai_jual = sum(p.stok * p.harga_jual for p in hasil)
 
+    total_selisih = sum((p.harga_jual - p.harga_beli) * p.stok for p in hasil)
+    total_berat = sum(p.berat for p in hasil if p.berat)
+
     return render(request, "produk/list.html", {
         "produk_list": hasil,
         "kategori_list": sorted(set(p.kategori_produk for p in produk_list if p.kategori_produk)),
@@ -110,4 +116,36 @@ def produk_list(request):
         "total_stok": total_stok,
         "total_nilai_beli": total_nilai_beli,
         "total_nilai_jual": total_nilai_jual,
+        "total_selisih": total_selisih,
+        "total_berat": total_berat,
     })
+
+def export_products_excel(request):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Products"
+
+    # Header Kolom 
+
+    ws.append(["Nama", "Kode", "Kategori", "Merk", "Harga Beli", "Harga Jual", "Selisih(Laba)","% Margin", "Stok", "Berat"])
+
+    # Isi data dari database
+    for produk in Produk.objects.all():
+        ws.append([
+            produk.nama_produk,
+            produk.kode_produk,
+            produk.kategori_produk,
+            produk.merk,
+            produk.harga_beli,
+            produk.harga_jual,
+            produk.selisih,
+            produk.margin,
+            produk.stok,
+            produk.berat
+        ])
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response['Content-Disposition'] = 'attachment; filename=products.xlsx'
+    wb.save(response)
+    return response
