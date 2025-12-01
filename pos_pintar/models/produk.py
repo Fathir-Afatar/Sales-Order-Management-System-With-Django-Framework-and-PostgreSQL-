@@ -24,3 +24,14 @@ class Produk(models.Model):
         managed = True
         db_table = 'produk'
 
+    @property
+    def selisih(self):
+        if self.harga_beli is not None and self.harga_jual is not None:
+            return self.harga_jual - self.harga_beli
+        return 0
+    
+    @property
+    def margin(self):
+        if self.harga_jual and self.harga_jual > 0:
+            return (self.selisih / self.harga_jual) * 100
+        return 0
