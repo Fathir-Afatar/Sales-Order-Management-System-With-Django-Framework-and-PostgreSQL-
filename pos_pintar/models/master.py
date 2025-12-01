@@ -21,6 +21,14 @@ class Member(models.Model):
     tipe = models.TextField(blank=True, null=True)
     kode_member = models.CharField(max_length=50, unique=True, blank=True, null=True)
 
+    influencer = models.ForeignKey(
+        'self',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='referrals'
+    )
+
     class Meta:
         managed = True
         db_table = 'member'
