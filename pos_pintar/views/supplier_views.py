@@ -4,6 +4,8 @@ from pos_pintar.models.master import Supplier
 from pos_pintar.services.supplier_services import tambah_supplier, edit_supplier, hapus_supplier, semua_supplier
 import pandas as pd
 from django.db.models import ProtectedError
+import openpyxl # type: ignore
+from django.http import HttpResponse
 
 def supplier_list(request):
     keyword = request.GET.get("q", "")
@@ -90,3 +92,30 @@ def supplier_import(request):
         except Exception as e:
             messages.error(request, f"Gagal import: {e}")
     return render(request, "supplier/import.html")
+
+def export_suppliers_excel(request):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Supplier"
+
+    # Header Kolom
+
+    ws.append(["Kode Supplier", "Nama", "Alamat", "No HP"])
+
+    # isi data dari database
+
+    for supplier in Supplier.objects.all():
+        ws.append([
+            supplier.kode_supplier,
+            supplier.nama_supplier,
+            supplier.alamat,
+            supplier.no_hp
+        ])
+    
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response['Content-Disposition'] = 'attachment; filname=suppliers.xlsx'
+    wb.save(response)
+    return response
+
