@@ -4,6 +4,9 @@ from django.db import models
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q
 from django.contrib import messages
+import openpyxl # type: ignore
+from django.http import HttpResponse
+
 
 def tambah_member(nama, alamat=None, nomor=None, tipe=None, ranting=None, kode_member=None):
     if not nama or not kode_member:
@@ -159,3 +162,27 @@ def hapus_member(request, id_member):
     except Exception as e:
         messages.error(request, f"Gagal hapus: {e}")
     return redirect('member_list')
+
+def export_member_excel(request):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Member"
+    # Header Kolom
+    ws.append(["Kode", "Nama", "No HP", "Alamat", "Tipe", "Ranting"])
+    # isi data dari database
+    for member in Member.objects.all():
+        ws.append([
+            member.kode_member,
+            member.nama,
+            member.no_hp,
+            member.alamat,
+            member.tipe,
+            member.ranting
+        ])
+    # Response sebagai file Excel
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response['Content-Disposition'] = 'attachment; filename=members.xlsx'
+    wb.save(response)
+    return response
