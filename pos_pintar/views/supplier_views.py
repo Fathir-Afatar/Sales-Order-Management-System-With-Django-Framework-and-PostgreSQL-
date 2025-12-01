@@ -6,6 +6,7 @@ import pandas as pd
 from django.db.models import ProtectedError
 import openpyxl # type: ignore
 from django.http import HttpResponse
+from pos_pintar.models.produk import Produk
 
 def supplier_list(request):
     keyword = request.GET.get("q", "")
@@ -118,4 +119,3 @@ def export_suppliers_excel(request):
     response['Content-Disposition'] = 'attachment; filname=suppliers.xlsx'
     wb.save(response)
     return response
-
