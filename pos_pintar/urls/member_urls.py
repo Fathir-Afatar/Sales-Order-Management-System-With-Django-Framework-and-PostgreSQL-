@@ -7,4 +7,5 @@ urlpatterns = [
     path('form/<int:id_member>/', member_views.member_form, name='member_edit'),
     path('import/', member_views.import_member, name='import_member'),
     path('hapus/<int:id_member>/', member_views.hapus_member, name='hapus_member'),
+    path('export/member/', member_views.export_member_excel, name='export_member_excel'),
 ]
