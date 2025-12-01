@@ -7,4 +7,5 @@ urlpatterns = [
     path("edit/<int:pk>/", product_views.produk_form, name="produk_edit"),
     path("hapus/<int:pk>/", product_views.produk_delete, name="produk_delete"),
     path("import/", product_views.produk_import, name="produk_import"),
+    path("export/products/", product_views.export_products_excel, name="export_products_excel"),
 ]
