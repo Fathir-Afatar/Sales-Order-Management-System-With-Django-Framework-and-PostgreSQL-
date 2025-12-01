@@ -1,7 +1,10 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from pos_pintar.services import product_services
+from pos_pintar.models.produk import Produk
 import pandas as pd
+import openpyxl # type: ignore
+from django.http import HttpResponse
 
 def produk_form(request, pk=None):
 
@@ -111,3 +114,31 @@ def produk_list(request):
         "total_nilai_beli": total_nilai_beli,
         "total_nilai_jual": total_nilai_jual,
     })
+
+def export_products_excel(request):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Products"
+
+    # Header Kolom 
+
+    ws.append(["Nama", "Kode", "Kategori", "Merk", "Harga Beli", "Harga Jual", "Stok", "Berat"])
+
+    # Isi data dari database
+    for produk in Produk.objects.all():
+        ws.append([
+            produk.nama_produk,
+            produk.kode_produk,
+            produk.kategori_produk,
+            produk.merk,
+            produk.harga_beli,
+            produk.harga_jual,
+            produk.stok,
+            produk.berat
+        ])
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response['Content-Disposition'] = 'attachment; filename=products.xlsx'
+    wb.save(response)
+    return response
