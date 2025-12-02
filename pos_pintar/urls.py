@@ -1,14 +1,16 @@
 from django.urls import path, include
 from django.shortcuts import redirect
 from pos_pintar.views.beranda_views import beranda_view
-from . import views
 from pos_pintar.views.nota_views import nota_json
+from . import views
+from pos_pintar import auth_views
+from pos_pintar.views.ringkasan_views import ringkasan_view
 
 def home_redirect(requests):
     return redirect('/member/')
 # url untuk semua modul, bukan fungsi atau link didalam modul
 urlpatterns = [
-    path('', beranda_view, name='beranda'),
+    path('', auth_views.login_view, name='login'),
     path('api/nota/<int:transaksi_id>/', nota_json, name='nota_json'),
     path('member/', include('pos_pintar.urls.member_urls')),
     path('supplier/', include('pos_pintar.urls.supplier_urls')),
@@ -20,4 +22,9 @@ urlpatterns = [
     path('debug/', include('pos_pintar.urls.debug_urls')),
     path('pengaturan/', include('pos_pintar.urls.pengaturan_urls')),
     path('laporan/', include('pos_pintar.urls.laporan_urls')),
+    path('login/', auth_views.login_view, name='login'),
+    path('logout/', auth_views.logout_view, name='logout'),
+    path('guest/', auth_views.guest_home, name='guest_home'),
+    path("dashboard/", auth_views.dashboard_view, name="dashboard"),
+    path('ringkasan/', ringkasan_view, name="ringkasan"),
 ]

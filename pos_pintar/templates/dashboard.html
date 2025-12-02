@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Menu Utama POS Pintar</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <!-- Supplier -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Supplier</h5>
+                    <a href="{% url 'supplier_list' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <!-- Member -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Member</h5>
+                    <a href="{% url 'member_list' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <!-- Produk -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Produk</h5>
+                    <a href="{% url 'produk_list' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <!-- Pengeluaran -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Pengeluaran</h5>
+                    <a href="{% url 'pengeluaran_list' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <!-- Pembelian -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Pembelian</h5>
+                    <a href="{% url 'pembelian_list' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <!-- Stok -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Stok</h5>
+                    <a href="{% url 'stok_tab' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <!-- Penjualan -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Penjualan</h5>
+                    <a href="{% url 'penjualan_view' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <!-- Debug -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Debug</h5>
+                    <a href="{% url 'debug_view' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <!-- Pengaturan -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Pengaturan</h5>
+                    <a href="{% url 'pengaturan' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <!-- Laporan -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Laporan</h5>
+                    <a href="{% url 'laporan' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <!-- Ringkasan -->
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Ringkasan</h5>
+                    <a href="{% url 'ringkasan' %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tombol Logout -->
+    <div class="text-end mt-4">
+        <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+    </div>
+</div>
+{% endblock %}
