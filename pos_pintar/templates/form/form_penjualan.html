@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>Pilih Transaksi Penjualan</h4>
+<form method="post">
+  {% csrf_token %}
+  <table class="table table-bordered table-sm">
+    <thead>
+      <tr><th>Pilih</th><th>ID</th>Nama<th></th><th>Tanggal</th><th>Total</th></tr>
+    </thead>
+    <tbody>
+      {% for p in penjualan_list %}
+      <tr>
+        <td><input type="checkbox" name="penjualan_id" value="{{ p.id_transaksi }}"></td>
+        <td>{{ p.id_transaksi }}</td>
+        <td>{{ p.nama_member }}</td>
+        <td>{{ p.tanggal|date:"j F Y" }}</td>
+        <td>{{ p.total_harga }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button type="submit" class="btn btn-primary">Generate Flat Nota</button>
+</form>
+
+{% if final_rows %}
+<hr>
+<h4>Flat Nota Gabungan</h4>
+<table class="table table-bordered table-sm" id="flatNotaText">
+  <tbody>
+    {% for row in final_rows %}
+    <tr {% if "hpp" in row.text %} style="color:red;" {% endif %}>
+      <td>{{ row.text }}</td>
+      <td>{{ row.empty }}</td>
+      <td>{{ row.subtotal }}</td>
+      <td></td>
+      <td>{{ row.total }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  
+</table>
+
+<button class="btn btn-secondary" onclick="copyFlatNota()">📋 Copy Flat Nota</button>
+{% endif %}
+
+
+<script>
+function copyFlatNota() {
+  console.log("Fungsi copyFlatNota dipanggil!");
+  const table = document.getElementById("flatNotaText");
+  if (!table) {
+    alert("Tabel flat nota tidak ditemukan.");
+    return;
+  }
+
+  let text = "";
+  for (let row of table.rows) {
+    let cells = [];
+    for (let cell of row.cells) {
+      cells.push(cell.innerText.trim());
+    }
+    text += cells.join("\t") + "\n";
+  }
+
+  navigator.clipboard.writeText(text).then(() => {
+    alert("✅ Flat nota berhasil disalin ke clipboard!");
+  }).catch(err => {
+    alert("❌ Gagal menyalin: " + err);
+  });
+}
+</script>
+{% endblock %}
