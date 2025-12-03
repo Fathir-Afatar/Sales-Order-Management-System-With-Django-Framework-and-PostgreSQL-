@@ -62,11 +62,27 @@ function copyFlatNota() {
     text += cells.join("\t") + "\n";
   }
 
-  navigator.clipboard.writeText(text).then(() => {
-    alert("✅ Flat nota berhasil disalin ke clipboard!");
-  }).catch(err => {
-    alert("❌ Gagal menyalin: " + err);
-  });
+  if (navigator.clipboard && window.isSecureContext) {
+    // cara modern (HTTPS/***REMOVED***)
+    navigator.clipboard.writeText(text).then(() => {
+      alert("✅ Flat nota berhasil disalin ke clipboard!");
+    }).catch(err => {
+      alert("❌ Gagal menyalin: " + err);
+    });
+  } else {
+    // fallback untuk http / browser lama
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      document.execCommand("copy");
+      alert("✅ Flat nota berhasil disalin (fallback)!");
+    } catch (err) {
+      alert("❌ Gagal menyalin (fallback): " + err);
+    }
+    document.body.removeChild(textarea);
+  }
 }
 </script>
 {% endblock %}
