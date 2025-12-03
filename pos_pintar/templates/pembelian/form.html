@@ -3,49 +3,137 @@
 {% block content %}
 <form method="post" id="pembelianForm">
   {% csrf_token %}
-  <label for="supplier">Pilih Supplier:</label>
-  <select name="supplier_id" required>
+
+  <!-- Input Supplier -->
+  <label for="supplier">Nama Supplier:</label>
+  <input list="supplierList" name="supplier_id" class="form-control" required>
+  <datalist id="supplierList">
     {% for s in supplier_list %}
       <option value="{{ s.id_supplier }}">{{ s.nama_supplier }}</option>
     {% endfor %}
-  </select>
+  </datalist>
 
-  <table class="table table-bordered mt-3">
+  <!-- Input Produk -->
+  <div id="produkContainer" class="mt-3">
+    <div class="row mb-2 align-items-end">
+      <!-- Kolom Produk -->
+      <div class="col-5">
+        <label for="produkInput" class="form-label">Nama Produk:</label>
+        <input list="produkList" id="produkInput" class="form-control" placeholder="Ketik nama produk">
+        <datalist id="produkList">
+          {% for p in produk_list %}
+            <option value="{{ p.kode_produk }} - {{ p.nama_produk }}" data-harga="{{ p.harga_beli }}">
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <!-- Kolom Qty -->
+      <div class="col-2">
+        <label for="qtyInput" class="form-label">Jumlah:</label>
+        <input type="number" id="qtyInput" min="1" value="1" class="form-control">
+      </div>
+
+      <!-- Kolom Harga Beli -->
+      <div class="col-3">
+        <label for="hargaInput" class="form-label">Harga Beli:</label>
+        <input type="number" id="hargaInput" min="0" step="0.01" class="form-control">
+      </div>
+
+      <!-- Kolom Tombol -->
+      <div class="col-2">
+        <label class="form-label d-block">&nbsp;</label>
+        <button type="button" class="btn btn-success w-100" onclick="tambahProduk()">Tambah</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabel Produk -->
+  <table class="table table-bordered mt-3" id="produkTable">
     <thead class="table-light">
-      <tr><th>Pilih</th><th>Kode</th><th>Nama</th><th>Jumlah</th><th>Harga</th></tr>
+      <tr><th>Kode</th><th>Nama</th><th>Jumlah</th><th>Harga Beli</th><th>Aksi</th></tr>
     </thead>
-    <tbody>
-      {% for p in produk_list %}
-      <tr>
-        <td><input type="checkbox" name="kode_produk" value="{{ p.kode_produk }}"></td>
-        <td>{{ p.kode_produk }}</td>
-        <td>{{ p.nama_produk }}</td>
-        <td><input type="number" name="qty_{{ p.kode_produk }}" min="0" value="0" class="form-control"></td>
-        <td><input type="number" name="harga_beli_{{ p.kode_produk }}" min="0" step="0.01" value="{{ p.harga_beli }}" class="form-control"></td>
-      </tr>
-      {% endfor %}
-    </tbody>
+    <tbody></tbody>
   </table>
 
   <!-- Alert untuk validasi -->
   <div id="alertBox" class="alert alert-danger d-none" role="alert">
-    Silakan centang minimal satu produk sebelum menyimpan!
+    Silakan tambahkan minimal satu produk sebelum menyimpan!
   </div>
 
   <button type="submit" class="btn btn-primary">Simpan Pembelian</button>
 </form>
 
 <script>
-document.getElementById("pembelianForm").addEventListener("submit", function(e) {
-    const checked = document.querySelectorAll('input[name="kode_produk"]:checked');
-    const alertBox = document.getElementById("alertBox");
-    if (checked.length === 0) {
-        e.preventDefault(); // hentikan submit
-        alertBox.classList.remove("d-none"); // tampilkan alert
-        alertBox.scrollIntoView({behavior: "smooth"}); // auto scroll ke alert
-    } else {
-        alertBox.classList.add("d-none"); // sembunyikan alert kalau valid
+document.getElementById('produkInput').addEventListener('input', function() {
+  const val = this.value;
+  const options = document.querySelectorAll('#produkList option');
+  options.forEach(opt => {
+    if (opt.value === val) {
+      document.getElementById('hargaInput').value = opt.dataset.harga;
     }
+  });
+});
+
+function tambahProduk() {
+  const produkVal = document.getElementById('produkInput').value;
+  const qty = document.getElementById('qtyInput').value;
+  const harga = document.getElementById('hargaInput').value;
+
+  if (!produkVal) return;
+
+  // cari option yang cocok di datalist
+  const options = document.querySelectorAll('#produkList option');
+  let kodeProduk = '';
+  let namaProduk = '';
+  options.forEach(opt => {
+    if (opt.value === produkVal) {
+      const parts = opt.value.split(' - ');
+      kodeProduk = parts[0];
+      namaProduk = parts[1];
+    }
+  });
+
+  // fallback kalau tidak ketemu
+  if (!kodeProduk) {
+    const parts = produkVal.split(' - ');
+    kodeProduk = parts[0];
+    namaProduk = parts[1] || '';
+  }
+
+  // tambahkan ke tabel dengan nama field sesuai view
+  const tableBody = document.querySelector('#produkTable tbody');
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td><input type="hidden" name="kode_produk" value="${kodeProduk}">${kodeProduk}</td>
+    <td>${namaProduk}</td>
+    <td><input type="hidden" name="qty_${kodeProduk}" value="${qty}">${qty}</td>
+    <td><input type="hidden" name="harga_beli_${kodeProduk}" value="${harga}">${harga}</td>
+    <td><button type="button" class="btn btn-danger btn-sm" onclick="hapusProduk(this)">Hapus</button></td>
+  `;
+  tableBody.appendChild(row);
+
+  // reset input
+  document.getElementById('produkInput').value = '';
+  document.getElementById('qtyInput').value = 1;
+  document.getElementById('hargaInput').value = '';
+}
+
+function hapusProduk(button) {
+  const row = button.closest('tr');
+  row.remove();
+}
+
+// validasi sebelum submit
+document.getElementById("pembelianForm").addEventListener("submit", function(e) {
+  const tableBody = document.querySelector('#produkTable tbody');
+  const alertBox = document.getElementById("alertBox");
+  if (tableBody.children.length === 0) {
+    e.preventDefault();
+    alertBox.classList.remove("d-none");
+    alertBox.scrollIntoView({behavior: "smooth"});
+  } else {
+    alertBox.classList.add("d-none");
+  }
 });
 </script>
 {% endblock %}

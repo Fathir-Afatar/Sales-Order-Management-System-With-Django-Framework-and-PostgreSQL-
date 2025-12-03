@@ -16,14 +16,16 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from pos_pintar.views.beranda_views import beranda_view
+from pos_pintar.auth_views import dashboard_view
 from pos_pintar.views.nota_views import nota_json
 from pos_pintar import views
 from pos_pintar import auth_views
 from pos_pintar.views.ringkasan_views import ringkasan_view
+from pos_pintar.views.form_penjualan import form_penjualan
 
 urlpatterns = [
     path('',auth_views.login_view, name='login'),
+    path('dashboard/', dashboard_view, name='dashboard'),
     path('api/nota/<int:transaksi_id>/', nota_json, name='nota_json'),
     path('admin/', admin.site.urls),
     path('member/', include('pos_pintar.urls.member_urls')),
@@ -41,4 +43,6 @@ urlpatterns = [
     path('guest/', auth_views.guest_home, name='guest_home'),
     path("dashboard/", auth_views.dashboard_view, name="dashboard"),
     path('ringkasan/', ringkasan_view, name="ringkasan"),
+    path('about/', auth_views.about_view, name="about"),
+    path("form/", form_penjualan, name="form_penjualan"),
 ]

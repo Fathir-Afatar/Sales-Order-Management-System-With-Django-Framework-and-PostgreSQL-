@@ -30,9 +30,15 @@ def guest_home(request):
 
 @login_required
 def dashboard_view(request):
-    return render(request, "dashboard.html")
+    context = {
+        "user": request.user,
+    }
+    return render(request, "dashboard.html", context)
 
 
 @login_required
 def ringkasan_view(request):
     return render(request, "ringkasan.html")
+
+def about_view(request):
+    return render(request, "about.html")
