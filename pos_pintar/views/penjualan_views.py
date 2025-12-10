@@ -15,12 +15,14 @@ from django.shortcuts import get_object_or_404
 from pos_pintar.services.penjualan_services import proses_penjualan, get_nama_pembeli, get_daftar_member
 from pos_pintar.services.product_services import semua_produk
 from pos_pintar.services.pengaturan_services import ambil_printer_default
+from pos_pintar.models.produk import Paket
 
 def penjualan_view(request):
     daftar_produk = semua_produk()
+    daftar_paket = Paket.objects.all()
     daftar_member = get_daftar_member()
     keranjang = request.session.get("keranjang", [])
-
+    
     if request.method == "POST":
         # Ambil data dari form
         produk_id_raw = request.POST.get("produk_id", "")
@@ -34,18 +36,33 @@ def penjualan_view(request):
         if member_nama:
             request.session["member_nama"] = member_nama
 
-        # Tambah ke keranjang
-        produk = next((p for p in daftar_produk if str(p.id_produk) == produk_id), None)
-        if produk:
-            harga = int(harga_manual) if harga_manual else produk.harga_jual
-            keranjang.append({
-                "produk_id": produk.id_produk,
-                "nama_produk": produk.nama_produk,
-                "jumlah": jumlah,
-                "harga_satuan": harga,
-                "subtotal": harga * jumlah
-            })
-            request.session["keranjang"] = keranjang
+        if produk_id.startswith("PAKET-"): # cek bila produk_id berasal dari paket
+            paket_id = produk_id.replace("PAKET-", "")
+            paket = Paket.objects.filter(id_paket=paket_id).first()
+            if paket: 
+                harga = int(harga_manual) if harga_manual else paket.harga_paket
+                keranjang.append({
+                    "produk_id": paket.id_paket,
+                    "nama_produk": f"Paket: {paket.nama_paket}",
+                    "jumlah": jumlah,
+                    "harga_satuan": harga,
+                    "subtotal": harga * jumlah,
+                    "is_paket": True
+                })
+                request.session["keranjang"] = keranjang
+        else: # produk biasa
+            produk = next((p for p in daftar_produk if str(p.id_produk) == produk_id), None)
+            if produk:
+                harga = int(harga_manual) if harga_manual else produk.harga_jual
+                keranjang.append({
+                    "produk_id": produk.id_produk,
+                    "nama_produk": produk.nama_produk,
+                    "jumlah": jumlah,
+                    "harga_satuan": harga,
+                    "subtotal": harga * jumlah,
+                    "is_paket": False
+                })
+                request.session["keranjang"] = keranjang
 
         tanggal_transaksi = request.POST.get("tanggal_transaksi")
         if tanggal_transaksi:
@@ -67,6 +84,7 @@ def penjualan_view(request):
 
     return render(request, "penjualan/penjualan_form.html", {
         "daftar_produk": daftar_produk,
+        "daftar_paket": daftar_paket,
         "daftar_member": daftar_member,
         "keranjang": keranjang,
         "total": total,
@@ -117,40 +135,62 @@ def tambah_ke_keranjang_view(request):
             
             # Ambil produk dari database
             produk_id = produk_id_raw.split(" - ")[0].strip()
-            produk = Produk.objects.filter(id_produk=produk_id).first()
-            if not produk:
-                messages.error(request, "Produk tidak ditemukan.")
-                return redirect("penjualan_view")
+    keranjang = request.session.get("keranjang", [])
 
-            harga_satuan = int(harga_manual) if harga_manual else produk.harga_jual
-            subtotal = harga_satuan * jumlah
-
-            item = {
-                "produk_id": produk.id_produk,
-                "nama_produk": produk.nama_produk,
-                "jumlah": jumlah,
-                "harga_satuan": harga_satuan,
-                "subtotal": subtotal
-            }
-
-            keranjang = request.session.get("keranjang", [])
-            keranjang.append(item)
-            request.session["keranjang"] = keranjang
-            request.session.modified = True
-
-            messages.success(request, f"{produk.nama_produk} ditambahkan ke keranjang.")
+    if produk_id.startswith("PAKET-"):   # <-- cek paket
+        paket_id = produk_id.replace("PAKET-", "")
+        paket = Paket.objects.filter(id_paket=paket_id).first()
+        if not paket:
+            messages.error(request, "Paket tidak ditemukan.")
             return redirect("penjualan_view")
 
-        else:
-            messages.error(request, "Aksi tidak dikenali.")
+        harga_satuan = int(harga_manual) if harga_manual else paket.harga_paket
+        subtotal = harga_satuan * jumlah
+
+        item = {
+            "produk_id": paket.id_paket,
+            "nama_produk": f"Paket: {paket.nama_paket}",
+            "jumlah": jumlah,
+            "harga_satuan": harga_satuan,
+            "subtotal": subtotal,
+            "is_paket": True
+        }
+        keranjang.append(item)
+        request.session["keranjang"] = keranjang
+        request.session.modified = True
+        messages.success(request, f"Paket {paket.nama_paket} ditambahkan ke keranjang.")
+        return redirect("penjualan_view")
+
+    else:   # produk biasa
+        produk = Produk.objects.filter(id_produk=produk_id).first()
+        if not produk:
+            messages.error(request, "Produk tidak ditemukan.")
             return redirect("penjualan_view")
+
+        harga_satuan = int(harga_manual) if harga_manual else produk.harga_jual
+        subtotal = harga_satuan * jumlah
+
+        item = {
+            "produk_id": produk.id_produk,
+            "nama_produk": produk.nama_produk,
+            "jumlah": jumlah,
+            "harga_satuan": harga_satuan,
+            "subtotal": subtotal,
+            "is_paket": False
+        }
+        keranjang.append(item)
+        request.session["keranjang"] = keranjang
+        request.session.modified = True
+        messages.success(request, f"{produk.nama_produk} ditambahkan ke keranjang.")
+        return redirect("penjualan_view")
     
+
 def simpan_penjualan_view(request):
-    # Ambil ongkir dulu
     if request.method == "POST":
         action = request.POST.get("action")
         print("DEBUG action:", action)
 
+        # RESET TRANSAKSI
         if action == "reset":
             request.session["keranjang"] = []
             request.session["ongkir"] = 0
@@ -161,66 +201,98 @@ def simpan_penjualan_view(request):
             messages.warning(request, "Transaksi telah direset.")
             return redirect("penjualan_view")
 
+        # TAMBAH ITEM KE KERANJANG
         elif action == "tambah":
             ongkir = int(request.POST.get("ongkir", 0))
             request.session["ongkir"] = ongkir
             request.session.modified = True
 
             produk_raw = request.POST.get("produk_id", "").strip()
-            # kalau produk kosong -> anggap hanya update ongkir
-            if not produk_raw:
-                messages.info(request, f"Ongkir diperbarui: Rp{ongkir}")
-                return redirect("penjualan_view")
-            # kalau ada produk -> lanjut validasi produk
-            produk_id_str = produk_raw.split(" - ")[0].strip()
-            if not produk_id_str.isdigit():
-                messages.error(request, "Produk ID tidak valid")
-                return redirect("penjualan_view")
-            
+            jumlah_str = request.POST.get("jumlah", 1)
+            harga_manual = request.POST.get("harga_manual")
             member_nama = request.POST.get("member_nama")
             tanggal_transaksi = request.POST.get("tanggal_transaksi")
+
             if member_nama:
                 request.session["member_nama"] = member_nama
             if tanggal_transaksi:
                 request.session["tanggal_transaksi"] = tanggal_transaksi
-            
-            produk_id = int(produk_id_str)
 
-            jumlah_str = request.POST.get("jumlah", 1)
+            # Kalau produk kosong -> hanya update ongkir/member/tanggal
+            if not produk_raw:
+                if ongkir:
+                    messages.info(request, f"Ongkir diperbarui: Rp{ongkir}")
+                elif member_nama or tanggal_transaksi:
+                    messages.info(request, "Data transaksi diperbarui")
+                return redirect("penjualan_view")
+
+            # Ambil ID dari input
+            produk_id_str = produk_raw.split(" - ")[0].strip()
+
             try:
                 jumlah = int(jumlah_str)
             except ValueError:
                 messages.error(request, "Jumlah harus berupa angka")
                 return redirect("penjualan_view")
-            
-            harga_manual = request.POST.get("harga_manual")
-
-            produk = Produk.objects.filter(pk=produk_id).first()
-            if not produk:
-                messages.error(request, "Produk tidak ditemukan.")
-                return redirect("penjualan_view")
-
-            harga_satuan = int(harga_manual) if harga_manual else produk.harga_jual
-            subtotal = harga_satuan * jumlah
-
-            item = {
-                "produk_id": produk.id_produk,
-                "nama_produk": produk.nama_produk,
-                "jumlah": jumlah,
-                "harga_satuan": harga_satuan,
-                "subtotal": subtotal
-            }
 
             keranjang = request.session.get("keranjang", [])
-            keranjang.append(item)
-            request.session["keranjang"] = keranjang
 
-            messages.success(request, f"{produk.nama_produk} ditambahkan ke keranjang.")
-            return redirect("penjualan_view")
+            # --- CEK PAKET ---
+            if produk_id_str.startswith("PAKET-"):
+                paket_id = produk_id_str.replace("PAKET-", "")
+                paket = Paket.objects.filter(pk=paket_id).first()
+                if not paket:
+                    messages.error(request, "Paket tidak ditemukan.")
+                    return redirect("penjualan_view")
 
+                harga_satuan = int(harga_manual) if harga_manual else paket.harga_paket
+                subtotal = harga_satuan * jumlah
+
+                item = {
+                    "produk_id": paket.id_paket,
+                    "nama_produk": f"Paket: {paket.nama_paket}",
+                    "jumlah": jumlah,
+                    "harga_satuan": harga_satuan,
+                    "subtotal": subtotal,
+                    "is_paket": True
+                }
+                keranjang.append(item)
+                request.session["keranjang"] = keranjang
+                request.session.modified = True
+                messages.success(request, f"Paket {paket.nama_paket} ditambahkan ke keranjang.")
+                return redirect("penjualan_view")
+
+            # --- CEK PRODUK BIASA ---
+            elif produk_id_str.isdigit():
+                produk_id = int(produk_id_str)
+                produk = Produk.objects.filter(pk=produk_id).first()
+                if not produk:
+                    messages.error(request, "Produk tidak ditemukan.")
+                    return redirect("penjualan_view")
+
+                harga_satuan = int(harga_manual) if harga_manual else produk.harga_jual
+                subtotal = harga_satuan * jumlah
+
+                item = {
+                    "produk_id": produk.id_produk,
+                    "nama_produk": produk.nama_produk,
+                    "jumlah": jumlah,
+                    "harga_satuan": harga_satuan,
+                    "subtotal": subtotal,
+                    "is_paket": False
+                }
+                keranjang.append(item)
+                request.session["keranjang"] = keranjang
+                request.session.modified = True
+                messages.success(request, f"{produk.nama_produk} ditambahkan ke keranjang.")
+                return redirect("penjualan_view")
+
+            else:
+                messages.error(request, "Produk/Paket ID tidak valid.")
+                return redirect("penjualan_view")
+
+        # SIMPAN TRANSAKSI
         elif action == "simpan":
-            # Ambil tanggal dari POST atau session
-
             tanggal_transaksi_str = request.POST.get("tanggal_transaksi") or request.session.get("tanggal_transaksi")
             try:
                 if tanggal_transaksi_str and "/" in tanggal_transaksi_str:
@@ -233,15 +305,13 @@ def simpan_penjualan_view(request):
                 tanggal_transaksi = datetime.today().date()
 
             keranjang = request.session.get("keranjang", [])
-
-            # Ambil member dari POST atau session
-
             member_nama = request.POST.get("member_nama") or request.session.get("member_nama", "")
             ongkir = int(request.session.get("ongkir", 0))
 
             member = Member.objects.filter(nama__iexact=member_nama).first()
             member_id = member.id_member if member else None
             nama_member = member.nama if member else "Tanpa Member"
+
             try:
                 transaksi_id = proses_penjualan({
                     "member_id": member_id,
@@ -250,6 +320,7 @@ def simpan_penjualan_view(request):
                     "ongkos_kirim": ongkir,
                     "tanggal_transaksi": tanggal_transaksi
                 })
+                # reset session setelah simpan
                 request.session["keranjang"] = []
                 request.session["ongkir"] = 0
                 request.session["member_nama"] = ""
@@ -263,20 +334,42 @@ def simpan_penjualan_view(request):
         else:
             messages.error(request, "Aksi tidak dikenali.")
             return redirect("penjualan_view")
+
+
 LEBAR_BARIS = 42
 
 def preview_nota_view(request, transaksi_id):
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
     detail = DetailPenjualan.objects.filter(transaksi=transaksi)
     pengaturan = FormatNota.objects.first()
-    items = [{
-        "nama_produk": d.nama_produk,
-        "jumlah": d.jumlah,
-        "harga_satuan": d.harga_satuan,
-        "subtotal": d.subtotal,
-        "diskon": getattr(d, "diskon", 0),       # opsional
-        "catatan": getattr(d, "catatan", "")     # opsional
-    } for d in detail]
+    items = []
+    for d in detail:
+        data = {
+            "nama_produk": d.nama_produk,
+            "jumlah": d.jumlah,
+            "harga_satuan": d.harga_satuan,
+            "subtotal": d.subtotal,
+            "diskon": getattr(d, "diskon", 0),
+            "catatan": getattr(d, "catatan", "")
+        }
+        # deteksi paket dari nama_produk
+        if d.nama_produk.startswith("Paket:"):
+            paket_nama = d.nama_produk.replace("Paket:", "").strip()
+            paket = Paket.objects.filter(nama_paket=paket_nama).first()
+            if paket:
+                data["is_paket"] = True
+                data["isi_paket"] = [
+                    {"nama_produk": pi.produk.nama_produk, "jumlah": pi.qty * d.jumlah}
+                    for pi in paket.items.all()
+                ]
+            else:
+                data["is_paket"] = False
+        else:
+            data["is_paket"] = False
+
+        items.append(data)
+        print("[DEBUG] Items after build:", items)
+
 
     nota_text = format_nota_thermal(
         transaksi_id=transaksi.id_transaksi,
@@ -330,8 +423,16 @@ def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ong
         jumlah = item["jumlah"]
         harga = item["harga_satuan"]
         subtotal = item["subtotal"]
-        lines.append(f"{nama[:30]:<30} Rp{subtotal:>10,.0f}")
-        lines.append(f"{jumlah} x Rp{harga:,.0f}")
+        # tampilkan paket
+        if item.get("is_paket"):
+            lines.append(f"{nama[:30]:<30} Rp{subtotal:>10,.0f}")
+            lines.append(f"{jumlah} x Rp{harga:,.0f}")
+            lines.append(" Isi Paket:")
+            for isi in item.get("isi_paket", []):
+                lines.append(f"   - {isi['nama_produk']} x{isi['jumlah']}")
+        else:
+            lines.append(f"{nama[:30]:<30} Rp{subtotal:>10,.0f}")
+            lines.append(f"{jumlah} x Rp{harga:,.0f}")
 
         if item.get("diskon"):
             lines.append(f"{'Diskon':30} Rp{item['diskon']:>10,.0f}")
@@ -411,6 +512,7 @@ def cetak_nota_view(request, transaksi_id):
 def penjualan_tabs_view(request):
     transaksi_list = TransaksiPenjualan.objects.order_by("-tanggal")
     daftar_produk = semua_produk()
+    daftar_paket = Paket.objects.all()
     daftar_member = get_daftar_member()
     member_nama = request.session.get("member_nama", "")
     tanggal_transaksi = request.session.get("tanggal_transaksi", "")
@@ -424,6 +526,7 @@ def penjualan_tabs_view(request):
     return render(request, "penjualan/penjualan_tabs.html", {
         "transaksi_list": transaksi_list,
         "daftar_produk": daftar_produk,
+        "daftar_paket": daftar_paket,
         "daftar_member": daftar_member,
         "keranjang": keranjang,
         "total": total,
@@ -456,7 +559,16 @@ def generate_flat_rows(transaksi, detail_list):
         hpp_gabungan = f"{nama_member} {item.jumlah} {nama_produk} hpp"
         hpp_subtotal = harga_beli * item.jumlah
         hpp_rows.append([hpp_gabungan, "", hpp_subtotal, ""])
-    # Tambahkan total transaksi di baris terakhir
+    
+    if transaksi.ongkos_kirim and transaksi.ongkos_kirim > 0:
+        ongkir_text = f"{transaksi.nama_member} 1 Ongkir"
+        rows.append([ongkir_text, "", transaksi.ongkos_kirim, ""])
+
+        # Mirror hpp untuk ongkir (tanpa angka)
+        ongkir_hpp_text = f"{transaksi.nama_member} 1 Ongkir hpp"
+        hpp_rows.append([ongkir_hpp_text, "", "", ""])
+
+    # Tambahkan total transaksi di baris terakhir (hanya untuk rows)
 
     if rows:
         rows[-1][3] = transaksi.total_harga
@@ -466,7 +578,7 @@ def generate_flat_rows(transaksi, detail_list):
         flat_rows.append({
             "text": r[0],
             "empty": r[1],
-            "subtotal": int(r[2]),
+            "subtotal": int(r[2]) if r[2] else "",
             "total": int(r[3]) if r[3] else ""
         })
     return flat_rows

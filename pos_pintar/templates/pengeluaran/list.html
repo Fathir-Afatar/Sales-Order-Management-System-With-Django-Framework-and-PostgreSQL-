@@ -1,9 +1,13 @@
 {% extends 'base.html' %}
-
+{% load humanize %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="mb-0">Daftar Pengeluaran</h2>
-    <a href="{% url 'pengeluaran_form' %}" class="btn btn-success">Tambah Pengeluaran</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'pengeluaran_form' %}" class="btn btn-success">Tambah Pengeluaran</a>
+        <a href="{% url 'add_account' %}" class="btn btn-outline-secondary">Tambah Akun</a>
+        <a href="{% url 'add_category' %}" class="btn btn-outline-secondary">Tambah Kategori</a>
+    </div>
 </div>
 
 {% if messages %}
@@ -34,10 +38,12 @@
         </select>
     </div>
     <div class="col-md-3">
-        <select name="kategori" class="form-select">
+        <select name="category_id" class="form-select">
             <option value="">Semua Kategori</option>
             {% for k in kategori_list %}
-                <option value="{{ k }}" {% if kategori == k %}selected{% endif %}>{{ k }}</option>
+                <option value="{{ k.id }}" {% if selected_category_id == k.id %}selected{% endif %}>
+                    {{ k.account.name|default:"-" }} - {{ k.name }}
+                </option>
             {% endfor %}
         </select>
     </div>
@@ -50,21 +56,25 @@
 <table class="table table-bordered table-striped">
     <thead class="table-dark">
         <tr>
-            <th>Tanggal</th><th>Nama</th><th>Kategori</th><th>Nominal</th><th>Keterangan</th><th>Aksi</th>
+            <th>Tanggal</th><th>Akun</th><th>Kategori</th><th>Nominal</th><th>Keterangan</th><th>Aksi</th>
         </tr>
     </thead>
     <tbody>
         {% for p in pengeluaran %}
         <tr>
-            <td>{{ p.tanggal }}</td>
-            <td>{{ p.nama_pengeluaran }}</td>
-            <td>{{ p.kategori }}</td>
-            <td>{{ p.nominal|floatformat:0 }}</td>
-            <td>{{ p.keterangan }}</td>
+            <td>{{ p.date|date:"d-m-y" }}</td>
+            <td>{{ p.category.account.name }}</td>
+            <td>{{ p.category.name }}</td>
+            <td>Rp {{ p.amount|intcomma }}</td>
+            <td>{{ p.note }}</td>
             <td>
-                <a href="{% url 'pengeluaran_edit' p.id_pengeluaran %}" class="btn btn-sm btn-warning">Edit</a>
-                <a href="{% url 'pengeluaran_delete' p.id_pengeluaran %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">Hapus</a>
+                <a href="{% url 'pengeluaran_edit' p.id %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'pengeluaran_delete' p.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">Hapus</a>
             </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center">Belum ada data pengeluaran</td>
         </tr>
         {% endfor %}
     </tbody>

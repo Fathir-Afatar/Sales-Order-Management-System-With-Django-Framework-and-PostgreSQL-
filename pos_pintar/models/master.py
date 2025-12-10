@@ -45,3 +45,17 @@ class Pengeluaran(models.Model):
     class Meta:
         managed = True
         db_table = 'pengeluaran'
+
+class ExpenseAccount(models.Model):
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True, null=True)
+
+class ExpenseCategory(models.Model):
+    account = models.ForeignKey(ExpenseAccount, on_delete=models.CASCADE, related_name="categories")
+    name = models.CharField(max_length=100)
+
+class ExpenseTransaction(models.Model):
+    category = models.ForeignKey(ExpenseCategory, on_delete=models.CASCADE, related_name="transactions")
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    date = models.DateField(auto_now_add=True)
+    note = models.TextField(blank=True, null=True)

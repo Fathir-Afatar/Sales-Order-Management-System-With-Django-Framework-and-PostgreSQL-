@@ -36,6 +36,15 @@
       <td>{{ row.total }}</td>
     </tr>
     {% endfor %}
+    {% if final_rows and final_rows.0.transaksi.ongkos_kirim > 0 %}
+    <tr>
+      <td>Ongkir</td>
+      <td></td>
+      <td>{{ final_rows.0.transaksi.ongkos_kirim }}</td>
+      <td></td>
+      <td></td>
+    </tr>
+    {% endif %}
   </tbody>
   
 </table>

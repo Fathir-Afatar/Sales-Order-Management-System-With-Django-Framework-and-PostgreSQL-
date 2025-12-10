@@ -9,55 +9,75 @@
     <a href="{% url 'import_member' %}" class="btn btn-secondary">📥 Import dari Excel</a>
     <a href="{% url 'export_member_excel' %}" class="btn btn-success">Export ke Excel</a>
 </div>
-
-<form method="get" class="row g-2 mb-4">
+<form method="get" class="row g-2 mb-4 align-items-end">
+    <!-- Cari nama / no HP -->
     <div class="col-md-4">
-        <input type="text" name="q" class="form-control" placeholder="Cari nama atau no HP" value="{{ request.GET.q }}">
+        <label class="form-label">Cari</label>
+        <input type="text" name="q" class="form-control"
+               placeholder="Cari nama atau no HP"
+               value="{{ request.GET.q }}">
     </div>
-    <div class="col-md-4">
 
-    </div>
+    <!-- Filter Tipe -->
     <div class="col-md-2">
-        <label>Tipe</label>
+        <label class="form-label">Tipe</label>
         <select name="tipe" class="form-select">
             <option value="">Semua Tipe</option>
             {% for t in tipe_values %}
-            <option value="{{ t }}" {% if request.GET.tipe == t %}selected{% endif %}>{{ t }}</option>
+                <option value="{{ t }}" {% if request.GET.tipe == t %}selected{% endif %}>{{ t }}</option>
             {% endfor %}
         </select>
     </div>
+
+    <!-- Filter Ranting -->
     <div class="col-md-2">
-        <label>Ranting</label>
+        <label class="form-label">Ranting</label>
         <select name="ranting" class="form-select">
             <option value="">Semua Ranting</option>
             {% for r in ranting_values %}
-            <option value="{{ r }}" {% if request.GET.ranting == r %}selected{% endif %}>{{ r }}</option>
+                <option value="{{ r }}" {% if request.GET.ranting == r %}selected{% endif %}>{{ r }}</option>
             {% endfor %}
         </select>
     </div>
-    <div class="col-md-4 d-flex gap-2">
+
+    <!-- Filter Influencer -->
+    <div class="col-md-2">
+        <label class="form-label">Influencer</label>
+        <select name="influencer_id" class="form-select">
+            <option value="">Semua Influencer</option>
+            {% for inf in influencer_values %}
+                <option value="{{ inf.id_member }}" {% if inf.id_member|stringformat:"s" == influencer_selected %}selected{% endif %}>
+                    {{ inf.nama }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Tombol Filter & Reset -->
+    <div class="col-md-2 d-flex gap-2">
         <button type="submit" class="btn btn-primary">Filter</button>
         <a href="{% url 'member_list' %}" class="btn btn-outline-secondary">Reset</a>
     </div>
-    <dic class="alert alert-info mt-2">
-        Jumlah Member:
-        <strong>{{ jumlah_member }}</strong>
-        {% if tipe_selected or ranting_selected %}
-            <span class="text-muted">
-                (Filter:
-                {% if tipe_selected %}Tipe: {{ tipe_selected }}{% endif %}
-                {% if tipe_selected and ranting_selected  %}, {% endif %}
-                {% if ranting_selected %}Ranting: {{ ranting_selected }}{% endif %}
-                )
-            </span>
-        {% endif %}
-    </dic>
 </form>
+
+<!-- Info jumlah member -->
+<div class="alert alert-info mt-2">
+    Jumlah Member: <strong>{{ jumlah_member }}</strong>
+    {% if tipe_selected or ranting_selected or influencer_selected %}
+        <span class="text-muted">
+            (Filter:
+            {% if tipe_selected %}Tipe{% endif %}
+            {% if ranting_selected %}{% if tipe_selected %}, {% endif %}Ranting{% endif %}
+            {% if influencer_selected %}{% if tipe_selected or ranting_selected %},{% endif %}influencer{% endif %}
+            )
+        </span>
+    {% endif %}
+</div>
 
 <table class="table table-bordered table-striped">
     <thead class="table-dark">
         <tr>
-            <th>Kode</th><th>Nama</th><th>No HP</th><th>Alamat</th><th>Tipe</th><th>Ranting</th><th>Aksi</th>
+            <th>Kode</th><th>Nama</th><th>No HP</th><th>Alamat</th><th>Tipe</th><th>Ranting</th><th>Influencer</th><th>Aksi</th>
         </tr>
     </thead>
     <tbody>
@@ -69,6 +89,7 @@
             <td>{{ m.alamat }}</td>
             <td>{{ m.tipe }}</td>
             <td>{{ m.ranting }}</td>
+            <td>{{ m.influencer.nama|default:"-" }}</td>
             <td>
                 <a href="{% url 'member_edit' m.id_member %}" class="btn btn-sm btn-warning">Edit</a> |
                 <a href="{% url 'hapus_member' m.id_member %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">Hapus</a>

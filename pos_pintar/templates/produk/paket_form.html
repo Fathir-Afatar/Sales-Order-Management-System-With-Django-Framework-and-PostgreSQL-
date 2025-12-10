@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Form Paket{% endblock %}
+{% block content %}
+
+<h2 class="mb-4">{% if paket.id_paket %}Edit Paket{% else %}Tambah Paket{% endif %}</h2>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label class="form-label">Kode Paket</label>
+            <input type="text" name="kode_paket" class="form-control" value="{{ paket.kode_paket }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Nama Paket</label>
+            <input type="text" name="nama_paket" class="form-control" value="{{ paket.nama_paket }}">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label class="form-label">Mode Harga</label>
+            <select name="mode_harga" class="form-select">
+                <option value="manual" {% if paket.mode_harga == "manual" %}selected{% endif %}>Manual</option>
+                <option value="jual" {% if paket.mode_harga == "jual" %}selected{% endif %}>Hitung dari Harga Jual</option>
+                <option value="beli" {% if paket.mode_harga == "beli" %}selected{% endif %}>Hitung dari Harga Beli + Markup</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Harga Manual</label>
+            <input type="number" name="harga_manual" class="form-control" value="{{ paket.harga_manual }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Markup %</label>
+            <input type="number" name="markup_persen" class="form-control" value="{{ paket.markup_persen }}">
+        </div>
+    </div>
+
+    <!-- Produk dalam Paket -->
+    <div class="mb-3">
+        <label class="form-label">Produk dalam Paket</label>
+        <table class="table table-sm table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Pilih</th>
+                    <th>Nama Produk</th>
+                    <th>Harga Beli</th>
+                    <th>Harga Jual</th>
+                    <th>Qty</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in produk_list %}
+                <tr>
+                    <td><input type="checkbox" name="produk_id" value="{{ p.id_produk }}"></td>
+                    <td>{{ p.nama_produk }}</td>
+                    <td>Rp {{ p.harga_beli }}</td>
+                    <td>Rp {{ p.harga_jual }}</td>
+                    <td><input type="number" name="qty" class="form-control form-control-sm"></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mb-3">
+        <button type="submit" class="btn btn-primary">Simpan</button>
+        <a href="{% url 'paket_list' %}" class="btn btn-secondary">Kembali</a>
+    </div>
+</form>
+
+{% endblock %}

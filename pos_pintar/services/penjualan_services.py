@@ -6,10 +6,19 @@ from pos_pintar.models import Produk, Member, TransaksiPenjualan, DetailPenjuala
 # produk
 from pos_pintar.services.product_services import get_field_by_kode, ubah_stok_dan_catat_log
 from pos_pintar.services.stok_services import catat_log_stok, get_stok_terakhir
+from pos_pintar.models.produk import Paket
 
 # ── Hitung Total Penjualan ──
 def hitung_total_penjualan(daftar_barang):
-    return sum(item["harga_satuan"] * item["jumlah"] for item in daftar_barang)
+    total = 0
+    for item in daftar_barang:
+        if item.get("is_paket"): # flag kalau item adalah paket
+            paket = Paket.objects.get(pk=item["produk_id"])
+            total += paket.harga_paket * item["jumlah"]
+        else:
+            total += item["harga_satuan"] * item["jumlah"]
+    return total
+
 # ── Proses Penjualan ──
 def proses_penjualan(data):
     try:
@@ -45,32 +54,67 @@ def proses_penjualan(data):
                 status=status
             )
             print("DATA member_id:", data.get("member_id"))
+            # lopp daftar barang
             for item in daftar_barang:
-                produk = Produk.objects.get(pk=item["produk_id"])
-                if produk.stok < item["jumlah"]:
-                    raise ValueError(f"Stok produk {produk.nama_produk} tidak cukup.")
-                
-                DetailPenjualan.objects.create(
-                    transaksi = transaksi,
-                    produk=produk,
-                    nama_produk = produk.nama_produk,
-                    jumlah=item["jumlah"],
-                    harga_satuan=item["harga_satuan"],
-                    subtotal=item["subtotal"]
-                )
+                if item.get("is_paket"): # jika nanti item adalah paket
+                    paket = Paket.objects.get(pk=item["produk_id"])
+                    # Tambahkan baris paket di DetailPenjualan
+                    DetailPenjualan.objects.create(
+                        transaksi = transaksi,
+                        produk=None, # paket bukan produk tunggal
+                        nama_produk = f"Paket: {paket.nama_paket}",
+                        jumlah= item["jumlah"],
+                        harga_satuan= item["harga_satuan"],
+                        subtotal=item["subtotal"]
+                    )
+                    # expand isi paket
+                    for paket_item in paket.items.all():
+                        produk = paket_item.produk
+                        qty = paket_item.qty * item["jumlah"]
 
-                stok_awal = produk.stok
-                produk.stok -= item["jumlah"]
-                produk.save()
-                stok_akhir = stok_awal - item["jumlah"]
-                LogStok.objects.create(
-                    produk=produk,
-                    tanggal=tanggal,
-                    stok_awal=stok_awal,
-                    stok_akhir=stok_akhir,
-                    jenis_perubahan="KELUAR"
-                )
-                koreksi_stok_berantai(produk, tanggal)
+                        if produk.stok < qty:
+                            raise ValueError(f"Stok produk {produk.nama_produk} tidak cukup.")
+                        stok_awal = produk.stok
+                        produk.stok -= qty
+                        produk.save()
+                        stok_akhir = stok_awal - qty
+                        LogStok.objects.create(
+                            produk=produk,
+                            tanggal=tanggal,
+                            stok_awal=stok_awal,
+                            stok_akhir=stok_akhir,
+                            jenis_perubahan="KELUAR"
+                        )
+                        koreksi_stok_berantai(produk, tanggal)
+                
+                else: # produk biasa
+                    produk = Produk.objects.get(pk=item["produk_id"])
+                    if produk.stok < item["jumlah"]:
+                        raise ValueError(f"Stok produk {produk.nama_produk} tidak cukup.")
+
+                    DetailPenjualan.objects.create(
+                        transaksi=transaksi,
+                        produk=produk,
+                        nama_produk=produk.nama_produk,
+                        jumlah=item["jumlah"],
+                        harga_satuan=item["harga_satuan"],
+                        subtotal=item["subtotal"]
+                    )
+
+                    stok_awal = produk.stok
+                    produk.stok -= item["jumlah"]
+                    produk.save()
+                    stok_akhir = stok_awal - item["jumlah"]
+
+                    LogStok.objects.create(
+                        produk=produk,
+                        tanggal=tanggal,
+                        stok_awal=stok_awal,
+                        stok_akhir=stok_akhir,
+                        jenis_perubahan="KELUAR"
+                    )
+                    koreksi_stok_berantai(produk, tanggal)
+
             return transaksi.id_transaksi
     except Exception as e:
         print ("[ERROR] proses_penjualan", e)

@@ -29,6 +29,30 @@
         <label class="form-label">Ranting</label>
         <input name="ranting" class="form-control" value="{{ member.ranting }}">
     </div>
+    <div class="col-md-6">
+        <label class="form-label">Influencer</label>
+        <select name="influencer_id" class="form-select">
+            <option value="">-- Tidak ada influencer --</option>
+            {% for m in member_list %}
+                {% if m.id_member != member.id_member %}
+                    <option value="{{ m.id_member }}"
+                        {% if member.influencer_id == m.id_member %}selected{% endif %}>
+                        {{ m.kode_member }} - {{ m.nama }}
+                    </option>
+                {% endif %}
+            {% endfor %}
+        </select>
+
+        <script>
+            $(document).ready(function() {
+                $('#influencerSelect').select2({
+                    placeholder: "Cari influencer...",
+                    allowClear: true
+                });
+            });
+        </script>
+        <div class="form-text">Pilih member yang membawa member ini (opsional).</div>
+    </div>
     <div class="col-12">
         <button type="submit" class="btn btn-primary">Simpan</button>
         <a href="{% url 'member_list' %}" class="btn btn-secondary">Kembali</a>
