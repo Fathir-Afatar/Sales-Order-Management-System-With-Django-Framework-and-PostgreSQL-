@@ -50,7 +50,7 @@
   <!-- Tabel Produk -->
   <table class="table table-bordered mt-3" id="produkTable">
     <thead class="table-light">
-      <tr><th>Kode</th><th>Nama</th><th>Jumlah</th><th>Harga Beli</th><th>Aksi</th></tr>
+      <tr><th>Kode</th><th>Nama</th><th>Jumlah</th><th>Harga Beli</th><th>Subtotal</th><th>Aksi</th></tr>
     </thead>
     <tbody></tbody>
   </table>
@@ -100,6 +100,9 @@ function tambahProduk() {
     namaProduk = parts[1] || '';
   }
 
+  // hitung subtotal
+  const subtotal = qty * harga;
+
   // tambahkan ke tabel dengan nama field sesuai view
   const tableBody = document.querySelector('#produkTable tbody');
   const row = document.createElement('tr');
@@ -107,10 +110,14 @@ function tambahProduk() {
     <td><input type="hidden" name="kode_produk" value="${kodeProduk}">${kodeProduk}</td>
     <td>${namaProduk}</td>
     <td><input type="hidden" name="qty_${kodeProduk}" value="${qty}">${qty}</td>
-    <td><input type="hidden" name="harga_beli_${kodeProduk}" value="${harga}">${harga}</td>
+    <td><input type="hidden" name="harga_beli_${kodeProduk}" value="${harga}">Rp ${harga.toLocaleString('id-ID')}</td>
+    <td class="subtotal">${subtotal.toLocaleString('id-ID')}</td>
     <td><button type="button" class="btn btn-danger btn-sm" onclick="hapusProduk(this)">Hapus</button></td>
   `;
   tableBody.appendChild(row);
+
+  // update total
+  updateTotal();
 
   // reset input
   document.getElementById('produkInput').value = '';
@@ -118,9 +125,32 @@ function tambahProduk() {
   document.getElementById('hargaInput').value = '';
 }
 
+function updateTotal() {
+  const subtotals = document.querySelectorAll('#produkTable tbody .subtotal');
+  let total = 0;
+  subtotals.forEach(td => {
+    const val = td.textContent.replace(/\./g, '').replace(/Rp\s?/g, ''); // ambil angka saja
+    total += parseFloat(val)  ||  0; 
+  });
+
+  // tampilkan di footer tabel
+  let tfoot = document.querySelector('#produkTable tfoot');
+  if (!tfoot) {
+    tfoot = document.createElement('tfoot');
+    document.querySelector('#produkTable').appendChild(tfoot);
+  }
+  tfoot.innerHTML = `
+    <tr>
+      <th colspan="4" class="text-end">Total</th>
+      <th colspan="2">Rp ${total.toLocaleString('id-ID')}</th>
+    </tr>
+  `;
+}
+
 function hapusProduk(button) {
   const row = button.closest('tr');
   row.remove();
+  updateTotal();
 }
 
 // validasi sebelum submit

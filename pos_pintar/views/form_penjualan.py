@@ -30,3 +30,4 @@ def form_penjualan(request):
         "penjualan_list": penjualan_list,
         "final_rows": final_rows,
     })
+

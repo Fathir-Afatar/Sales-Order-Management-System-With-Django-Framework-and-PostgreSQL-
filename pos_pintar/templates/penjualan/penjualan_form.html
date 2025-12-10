@@ -14,6 +14,11 @@
         {% for produk in daftar_produk %}
           <option value="{{ produk.id_produk }} - {{ produk.nama_produk }}">{{ produk.nama_produk }} (Stok: {{ produk.stok }}, Harga: Rp{{ produk.harga_jual|intcomma }})</option>
         {% endfor %}
+        {% for paket in daftar_paket %}
+          <option value="PAKET-{{ paket.id_paket }} - {{ paket.nama_paket }}">
+            Paket: {{ paket.nama_paket }} (Harga: Rp{{ paket.harga_paket|intcomma }})
+          </option>
+        {% endfor %}
       </datalist>
     </div>
     <div class="col-md-2">

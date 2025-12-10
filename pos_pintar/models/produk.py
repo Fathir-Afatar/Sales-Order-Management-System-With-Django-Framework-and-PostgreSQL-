@@ -35,3 +35,49 @@ class Produk(models.Model):
         if self.harga_jual and self.harga_jual > 0:
             return (self.selisih / self.harga_jual) * 100
         return 0
+
+class Paket(models.Model):
+    id_paket = models.AutoField(primary_key=True)
+    nama_paket = models.CharField(max_length=100)
+    kode_paket = models.CharField(max_length=50, unique=True)
+    harga_manual = models.FloatField(blank=True, null=True)
+    MODE_CHOICES = (
+        ("jual", "Hitung dari harga jual produk"),
+        ("beli", "Hitung dari harga beli produk"),
+        ("manual", "Harga manual"),
+        )
+    mode_harga = models.CharField(max_length=10, choices=MODE_CHOICES, default="manual")
+    #markup dalam persen, misal 20% atau pilihan sendiri
+    markup_persen = models.FloatField(default=0)
+
+    @property
+    def total_harga_jual(self):
+        return sum(item.qty * item.produk.harga_jual for item in self.items.all())
+    
+    @property
+    def total_harga_beli(self):
+        return sum(item.qty * item.produk.harga_beli for item in self.items.all())
+    
+    @property
+    def harga_paket(self):
+        if self.mode_harga == "manual" and self.harga_manual:
+            return self.harga_manual
+        elif self.mode_harga == "jual":
+            return self.total_harga_jual
+        elif self.mode_harga == "beli":
+            return self.total_harga_beli  * (1 + (self.markup_persen / 100))
+        return self.total_harga_jual
+    
+    @property
+    def margin_paket(self):
+        return self.harga_paket - self.total_harga_beli
+    
+    def margin_persen(self):
+        if self.total_harga_beli > 0:
+            return (self.margin_paket / self.total_harga_beli ) * 100
+        return 0
+
+class PaketItem(models.Model):
+    paket = models.ForeignKey(Paket, on_delete=models.CASCADE, related_name="items")
+    produk = models.ForeignKey(Produk, on_delete=models.CASCADE)
+    qty = models.IntegerField(default=1)

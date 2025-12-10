@@ -1,4 +1,4 @@
-from pos_pintar.models.master import Pengeluaran
+from pos_pintar.models.master import ExpenseAccount, ExpenseCategory, ExpenseTransaction
 from datetime import datetime
 from django.db.models import Sum
 
@@ -7,68 +7,66 @@ def tambah_pengeluaran(data):
         nominal = float(data.get("nominal"))
     except (TypeError, ValueError):
         raise ValueError("Nominal harus berupa angka")
-    if not data.get("kategori"):
+    if not data.get("category_id"):
         raise ValueError("Kategori tidak boleh kosong")
     tanggal = data.get("tanggal") or datetime.now().date()
+    category = ExpenseCategory.objects.get(id=data.get("category_id"))
 
-    Pengeluaran.objects.create(
-        tanggal=tanggal,
-        nama_pengeluaran=data.get("nama_pengeluaran"),
-        nominal=nominal,
-        keterangan=data.get("keterangan"),
-        kategori=data.get("kategori")
+    ExpenseTransaction.objects.create(
+        category=category,
+        amount=nominal,
+        date=tanggal,
+        note=data.get("keterangan")
     )
     return True
 
 def semua_pengeluaran(limit = None):
-    qs = Pengeluaran.objects.all().order_by("-tanggal")
+    qs = ExpenseTransaction.objects.all().order_by("category__account")
     if limit:
         qs = qs[:limit]
     return list(qs)
 
 def pengeluaran_per_bulan(bulan: str, tahun: int):
-    return Pengeluaran.objects.filter(
-        tanggal__month=int(bulan),
-        tanggal__year=tahun
-    ).order_by("-tanggal")
+    return ExpenseTransaction.objects.filter(
+        date__month=int(bulan),
+        date__year=tahun
+    ).select_related("category__account").order_by("-tanggal")
 
-def pengeluaran_per_kategori(kategori: str):
-    return Pengeluaran.objects.filter(
-        kategori=kategori
-    ).order_by("-tanggal")
+def pengeluaran_bulan_kategori(bulan: str, tahun:int, category_id:int):
+    return ExpenseTransaction.objects.filter(
+        date__month=int(bulan),
+        date__year=tahun,
+        category_id=category_id
+    ).order_by("-date")
 
-def pengeluaran_bulan_kategori(bulan: str, tahun: int, kategori:str):
-    return Pengeluaran.objects.filter(
-        tanggal__month=int(bulan),
-        tanggal__year=tahun,
-        kategori=kategori
-    ).order_by("-tanggal")
-
-def total_pengeluaran_kategori(kategori: str):
-    total = Pengeluaran.objects.filter(kategori=kategori).aggregate(Sum("nominal"))["nominal__sum"]
+def total_pengeluaran_kategori(category_id: str):
+    total = ExpenseTransaction.objects.filter(category_id=category_id).aggregate(Sum("amount"))["amount__sum"]
     return total or 0
 
-def get_pengeluaran_by_id(id_pengeluaran):
+def get_pengeluaran_by_id(transaction_id: int):
     try:
-        return Pengeluaran.objects.get(id_pengeluaran=id_pengeluaran)
-    except Pengeluaran.DoesNotExist:
+        return ExpenseTransaction.objects.get(id=transaction_id)
+    except ExpenseTransaction.DoesNotExist:
         return None
 
-def hapus_pengeluaran(id_pengeluaran: int):
-    pengeluaran = get_pengeluaran_by_id(id_pengeluaran)
+def hapus_pengeluaran(transaction_id: int):
+    pengeluaran = get_pengeluaran_by_id(transaction_id)
     if pengeluaran:
         pengeluaran.delete()
         return True
     return False
 
-def edit_pengeluaran(id_pengeluaran, data):
-    pengeluaran = get_pengeluaran_by_id(id_pengeluaran)
+def edit_pengeluaran(transaction_id: int, data):
+    pengeluaran = get_pengeluaran_by_id(transaction_id)
     if not pengeluaran:
         raise ValueError("Data pengeluaran tidak ditemukan")
-    pengeluaran.tanggal = data.get("tanggal") or pengeluaran.tanggal
-    pengeluaran.nama_pengeluaran = data.get("nama_pengeluaran")
-    pengeluaran.kategori = data.get("kategori")
-    pengeluaran.nominal = float(data.get("nominal"))
-    pengeluaran.keterangan = data.get("keterangan")
+    
+    pengeluaran.date = data.get("tanggal") or pengeluaran.date
+    pengeluaran.amount = float(data.get("nominal")) or pengeluaran.amount
+    pengeluaran.note = data.get("keterangan") or pengeluaran.note
+
+    if data.get("category_id"):
+        pengeluaran.category_id = data.get("category_id")
+
     pengeluaran.save()
     return True
