@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Daftar Paket{% endblock %}
+{% block content %}
+
+<h2 class="mb-4">Daftar Paket</h2>
+<table class="table table-bordered table-striped">
+    <thead class="table-light">
+        <tr>
+            <th>Kode Paket</th>
+            <th>Nama Paket</th>
+            <th>Mode Harga</th>
+            <th>Harga Paket</th>
+            <th>Total Harga Beli Isi</th>
+            <th>Margin Paket</th>
+            <th>Margin %</th>
+            <th>Isi Produk</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in paket_list %}
+        <tr>
+            <td>{{ p.kode_paket }}</td>
+            <td>{{ p.nama_paket }}</td>
+            <td>
+                {% if p.mode_harga == "manual" %}Manual
+                {% elif p.mode_harga == "jual" %}Hitung dari Harga Jual
+                {% elif p.mode_harga == "beli" %}Hitung dari Harga Beli + Markup
+                {% endif %}
+            </td>
+            <td>Rp {{ p.harga_paket|floatformat:0 }}</td>
+            <td>Rp {{ p.total_harga_beli|floatformat:0 }}</td>
+            <td>Rp {{ p.margin_paket|floatformat:0 }}</td>
+            <td>{{ p.margin_persen|floatformat:0 }}</td>
+            <td>
+                <ul class="mb-0">
+                    {% for item in p.items.all %}
+                        <li>{{ item.produk.nama_produk }} (Qty: {{ item.qty }})</li>
+                    {% endfor %}
+                </ul>
+            </td>
+            <td>
+                <a href="{% url 'paket_form_edit' p.id_paket %}" class="btn btn-sm btn-primary">Edit</a>
+                <a href="{% url 'hapus_paket' p.id_paket %}" class="btn btn-sm btn-danger"
+                    onclick="return confirm('Yakin hapus paket ini?')">Hapus</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p>Total Paket: {{ paket_list|length }}</p>
+
+<a href="{% url 'paket_form' %}" class="btn btn-success">Tambah Paket Barang Baru</a>
+{% endblock %}

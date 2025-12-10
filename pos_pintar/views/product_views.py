@@ -1,9 +1,9 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from pos_pintar.services import product_services
 import pandas as pd
 import openpyxl # type: ignore
-from pos_pintar.models.produk import Produk
+from pos_pintar.models.produk import Produk, PaketItem, Paket
 from django.http import HttpResponse
 
 def produk_form(request, pk=None):
@@ -149,3 +149,43 @@ def export_products_excel(request):
     response['Content-Disposition'] = 'attachment; filename=products.xlsx'
     wb.save(response)
     return response
+
+def paket_form(request, id_paket=None):
+    if id_paket:
+        paket = get_object_or_404(Paket, pk=id_paket)
+    else:
+        paket = Paket()
+    if request.method == "POST":
+        paket.nama_paket = request.POST.get("nama_paket")
+        paket.kode_paket = request.POST.get("kode_paket")
+        paket.mode_harga = request.POST.get("mode_harga")
+        paket.harga_manual = request.POST.get("harga_manual") or None
+        paket.markup_persen = request.POST.get("markup_persen") or 0
+        paket.save()
+
+        # hapus item lama kalau edit
+
+        PaketItem.objects.filter(paket=paket).delete()
+
+        # ambil produk dari form (misalnya multiple select)
+        produk_ids = request.POST.getlist("produk_id")
+        qtys = request.POST.getlist("qty")
+        for pid, q in zip(produk_ids, qtys):
+            if pid and q:
+                PaketItem.objects.create(
+                    paket=paket, produk_id=pid, qty=int(q)
+                )
+        messages.success(request, "Paket berhasil disimpan.")
+        return redirect("paket_list")
+    produk_list = Produk.objects.all()
+    return render(request, "produk/paket_form.html", {"paket": paket, "produk_list": produk_list,})
+
+def paket_list(request):
+    paket_list = Paket.objects.all()
+    return render(request, "produk/paket_list.html", {"paket_list": paket_list})
+
+def hapus_paket(request, id_paket):
+    paket = get_object_or_404(Paket, pk=id_paket)
+    paket.delete()
+    messages.success(request, f"Paket {paket.nama_paket} berhasil dihapus.")
+    return redirect("paket_list")
