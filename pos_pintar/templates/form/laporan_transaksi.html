@@ -1,0 +1,156 @@
+{% extends "form/form_base.html" %}
+{% block title %}Laporan Transaksi{% endblock %}
+{% load humanize %}
+{% block content %}
+
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
+<style>
+  .table-sticky thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #fff;
+  }
+</style>
+
+<h3>📊 Laporan Transaksi</h3>
+
+<form method="get" class="mb-3 d-flex">
+  <input type="date" name="tanggal" value="{{ tanggal_str }}" class="form-control me-2">
+  <input type="month" name="bulan" value="{{ bulan_str }}" class="form-control me-2">
+  <button type="submit" class="btn btn-outline-primary">Filter</button>
+  <a href="{% url 'laporan_transaksi' %}" class="btn btn-outline-secondary">Reset</a>
+</form>
+
+<div class="row">
+    <!-- Rekap per status -->
+     <div class="col-md-6">
+        <h5>Ringkasan Status</h5>
+        <table class="table table-bordered w-50">
+        <thead>
+            <tr>
+            <th>Status</th>
+            <th>Jumlah</th>
+            <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rekap %}
+            <tr>
+            <td>{{ r.status }}</td>
+            <td>{{ r.jumlah }}</td>
+            <td>Rp {{ r.total|floatformat:0|intcomma }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+            <td colspan="3" class="text-center">Tidak ada data</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <canvas id="statusChart" style="max-width:200px; max-height:200px;"></canvas>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('statusChart').getContext('2d');
+  const statusChart = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: {{ chart_labels|safe }},
+      datasets: [{
+        data: {{ chart_values|safe }},
+        backgroundColor: ['#ffc107', '#198754'], // warna Draft & Selesai
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            boxWidth: 20,
+            padding: 15
+          }
+        },
+        tooltip: {
+            callbacks: {
+                label: function(context) {
+                    let label = context.label || '';
+                    let value = context.raw;
+                    let total = context.chart._metasets[0].total;
+                    let percentage = ((value / total) * 100).toFixed(1);
+                    return `${label}: ${value} (${percentage}%)`;
+                }
+            }
+        }   
+      }
+    }
+  });
+</script>
+
+<h5>Rincian Transaksi</h5>
+<table class="table table-bordered table-sticky">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Tanggal Transaksi</th>
+      <th>Pembeli</th>
+      <th>Total</th>
+      <th>Status</th>
+      <th>Tanggal Kembali</th>
+      <th>Selisih (Hari)</th>
+    </tr>
+  </thead>
+<tbody>
+  {% for item in laporan %}
+  <tr>
+    <td>{{ item.obj.id_transaksi }}</td>
+    <td>{{ item.obj.tanggal|date:"d M Y" }}</td>
+    <td>{{ item.obj.nama_member|default:"Umum" }}</td>
+    <td>Rp {{ item.obj.total_harga|floatformat:0|intcomma }}</td>
+    <td>
+      {% if item.obj.status == "SELESAI" %}
+        <span class="badge bg-success">Selesai</span>
+      {% else %}
+        <span class="badge bg-warning">Draft</span>
+      {% endif %}
+    </td>
+    <td>
+      {% if item.obj.tanggal_aksi %}
+        {{ item.obj.tanggal_aksi|date:"d M Y" }}
+      {% else %}
+        -
+      {% endif %}
+    </td>
+    <td>
+      {% if item.selisih_hari is not None %}
+        {{ item.selisih_hari }}
+      {% else %}
+        -
+      {% endif %}
+    </td>
+  </tr>
+  {% empty %}
+  <tr>
+    <td colspan="7" class="text-center">Tidak ada transaksi</td>
+  </tr>
+  {% endfor %}
+</tbody>
+</table>
+{% endblock %}

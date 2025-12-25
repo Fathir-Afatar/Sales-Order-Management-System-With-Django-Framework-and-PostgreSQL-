@@ -1,0 +1,148 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+<h2>🛒 Laporan Pembelian</h2>
+
+<style>
+    .filter-box {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    .filter-box label {
+        font-weight: bold;
+        margin-right: 5px;
+    }
+    .filter-box input[type="date"] {
+        padding: 5px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    .filter-box button {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+    table {
+        margin-top: 15px;
+    }
+    table th {
+        background-color: #007bff;
+        color: white;
+        text-align: center;
+    }
+    table td {
+        text-align: center;
+    }
+</style>
+
+
+<div class="filter-box">
+    <form method="get" style="display:flex; gap:10px;">
+        <label>Start Date:</label>
+        <input type="date" name="start_date" value="{{ start_date }}">
+        <label>End Date:</label>
+        <input type="date" name="end_date" value="{{ end_date }}">
+        <button type="submit" class="btn-primary">Filter</button>
+        <button type="button" class="btn-secondary" onclick="window.location.href='{% url 'laporan_pembelian' %}'">Reset</button>
+    </form>
+</div>
+
+<p>
+    Periode: {{ periode_text }}
+</p>
+
+<h3>📈 Total Pembelian Harian</h3>
+<canvas id="chartHarian" height="120"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labelsHarian = {{ labels_harian|safe }};
+    const dataHarian = {{ values_harian|safe }};
+
+    new Chart(document.getElementById('chartHarian'), {
+        type: 'line',
+        data: {
+            labels: labelsHarian,
+            datasets: [{
+                label: 'Total Pembelian',
+                data: dataHarian,
+                borderColor: 'rgba(75, 192, 192, 1)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                fill: true,
+                tension: 0.3
+            }]
+        }
+    });
+</script>
+
+<canvas id="chartTotal"></canvas>
+<canvas id="chartFrekuensi"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labelsTotal = {{ labels_total|safe }};
+    const dataTotal = {{ values_total|safe }};
+
+    new Chart(document.getElementById('chartTotal'), {
+        type: 'bar',
+        data: {
+            labels: labelsTotal,
+            datasets: [{
+                label: 'Top 10 Supplier (Total)',
+                data: dataTotal,
+                backgroundColor: 'rgba(54, 162, 235, 0.7)'
+            }]
+        }
+    });
+
+    const labelsFrek = {{ labels_frek|safe }};
+    const dataFrek = {{ values_frek|safe }};
+
+    new Chart(document.getElementById('chartFrekuensi'), {
+        type: 'bar',
+        data: {
+            labels: labelsFrek,
+            datasets: [{
+                label: 'Top 10 Supplier (Frekuensi)',
+                data: dataFrek,
+                backgroundColor: 'rgba(255, 99, 132, 0.7)'
+            }]
+        }
+    });
+</script>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Supplier</th>
+            <th>Frekuensi</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in data %}
+        <tr>
+            <td>{{ s.supplier__nama_supplier }}</td>
+            <td>{{ s.frekuensi }}</td>
+            <td>Rp {{ s.total|floatformat:0|intcomma }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">Tidak ada data untuk periode ini</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

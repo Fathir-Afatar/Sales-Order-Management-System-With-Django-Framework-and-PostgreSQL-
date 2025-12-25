@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Edit Gizi untuk {{ produk.nama_produk }}</h2>
+
+  <form method="post" class="styled-form">
+    {% csrf_token %}
+    <table class="table table-striped table-bordered">
+      <tbody>
+        {% for field in form %}
+        <tr>
+          <th style="width: 200px;">{{ field.label_tag }}</th>
+          <td>{{ field }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="submit" class="btn btn-primary">Simpan</button>
+    <a href="{% url 'gizi' %}" class="btn btn-secondary">Batal</a>
+  </form>
+</div>
+{% endblock %}

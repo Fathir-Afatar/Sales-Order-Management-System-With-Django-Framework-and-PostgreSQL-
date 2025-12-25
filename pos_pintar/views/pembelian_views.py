@@ -11,19 +11,37 @@ def pembelian_form(request):
     if request.method == "POST":
         supplier_id = request.POST.get("supplier_id")
         daftar_barang = []
+        subtotal = 0.0
 
         for kode_produk in request.POST.getlist("kode_produk"):
             qty = int(request.POST.get(f"qty_{kode_produk}", 0))
             harga_beli = float(request.POST.get(f"harga_beli_{kode_produk}", 0))
             if qty > 0 and harga_beli > 0:
+                total_item = qty * harga_beli
+                subtotal += total_item
                 daftar_barang.append({
                     "kode_produk": kode_produk,
                     "qty": qty,
-                    "harga_beli": harga_beli
+                    "harga_beli": harga_beli,
+                    "subtotal": total_item
                 })
+        # Ambil diskon persen dari form
+        diskon_persen = float(request.POST.get("diskon_persen", 0))
+        if diskon_persen < 0:
+            diskon_persen = 0
+        elif diskon_persen > 100:
+            diskon_persen = 100
+        nominal_diskon = subtotal * diskon_persen / 100
+        total_akhir = subtotal - nominal_diskon
 
         try:
-            pembelian_services.tambah_pembelian(supplier_id, daftar_barang)
+            pembelian_services.tambah_pembelian(
+                supplier_id,
+                daftar_barang,
+                subtotal=subtotal,
+                diskon_persen=diskon_persen,
+                nominal_diskon=nominal_diskon,
+                total_akhir=total_akhir)
             messages.success(request, "Pembelian berhasil disimpan.")
             return redirect("pembelian_list")
         except Exception as e:
@@ -136,10 +154,24 @@ def pembelian_koreksi(request, pembelian_id):
 def pembelian_detail(request, pembelian_id):
     pembelian = TransaksiPembelian.objects.select_related("supplier").filter(id_pembelian=pembelian_id).first()
     detail = pembelian_services.get_detail_pembelian(pembelian_id)
-    total_harga = sum(item["qty"] * item["harga_beli"] for item in detail)
+    subtotal = pembelian.subtotal or 0
+    diskon_persen = pembelian.diskon_persen or 0
+    nominal_diskon = pembelian.nominal_diskon or 0
+    total_harga = pembelian.total_harga or subtotal
+    
     return render(request, "pembelian/detail.html", {
         "header": pembelian,
         "detail": detail,
+        "subtotal": subtotal,
+        "diskon_persen": diskon_persen,
+        "nominal_diskon": nominal_diskon,
         "total_harga": total_harga
     })
 
+def pembelian_flat_nota(request, pembelian_id):
+    pembelian = TransaksiPembelian.objects.get(id_pembelian=pembelian_id)
+    rows = pembelian_services.generate_flat_nota_pembelian(pembelian_id)
+    return render(request, "pembelian/flat_nota.html", {
+        "header": pembelian,
+        "rows": rows
+    })

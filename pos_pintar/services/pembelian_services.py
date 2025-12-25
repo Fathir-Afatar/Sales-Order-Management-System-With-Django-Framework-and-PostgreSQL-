@@ -10,18 +10,20 @@ def validasi_keranjang(daftar_barang):
 def hitung_total_keranjang(daftar_barang):
     return sum(item.get("subtotal", item["qty"] * item["harga_beli"]) for item in daftar_barang)
 
-def tambah_pembelian(supplier_id, daftar_barang):
+def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nominal_diskon, total_akhir):
     if not validasi_keranjang(daftar_barang):
         raise ValidationError("Daftar barang tidak valid.")
     try:
         with transaction.atomic():
             supplier = Supplier.objects.get(id_supplier=supplier_id)
-            total_harga = hitung_total_keranjang(daftar_barang)
 
             pembelian = TransaksiPembelian.objects.create(
                 supplier = supplier,
                 tanggal = datetime.today(),
-                total_harga=total_harga
+                subtotal=subtotal,
+                diskon_persen=diskon_persen,
+                nominal_diskon=nominal_diskon,
+                total_harga=total_akhir
             )
             for item in daftar_barang:
                 total_item = item.get("subtotal", item["qty"] * item["harga_beli"])
@@ -114,3 +116,34 @@ def get_pembelian_untuk_koreksi(pembelian_id):
     header = TransaksiPembelian.objects.select_related("supplier").filter(id_pembelian=pembelian_id).first()
     detail = get_detail_pembelian(pembelian_id)
     return {"header": header, "detail": list(detail)}
+
+def generate_flat_nota_pembelian(pembelian_id):
+    pembelian = TransaksiPembelian.objects.get(id_pembelian=pembelian_id)
+    detail_list = DetailPembelian.objects.filter(pembelian=pembelian).select_related()
+
+    rows = []
+    # baris barang: qty + nama digabung di kolom pertama
+    for d in detail_list:
+        subtotal_item = d.qty * d.harga_beli
+        rows.append({
+            "col1": f"{d.qty}{getattr(d, 'nama_produk', d.kode_produk)}", # gabung qty dengan nama barang
+            "col2": "",
+            "col3": "",
+            "col4": subtotal_item
+        })
+    # subtotal semua barang
+    rows.append({
+        "col1": "",
+        "col2": "",
+        "col3": "",
+        "col4": pembelian.subtotal
+    })
+    # diskon bila ada
+    if pembelian.diskon_persen and pembelian.diskon_persen > 0:
+        rows.append({
+            "col1": f"Diskon ({pembelian.diskon_persen}%)",
+            "col2": pembelian.nominal_diskon,
+            "col3": "",
+            "col4": pembelian.nominal_diskon
+        })
+    return rows
