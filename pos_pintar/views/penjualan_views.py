@@ -2,8 +2,8 @@ from django.shortcuts import render, redirect
 from pos_pintar.models import Produk, TransaksiPenjualan, DetailPenjualan, Member
 from pos_pintar.models.pengaturan import FormatNota
 from django.contrib import messages
-from django.utils import timezone
-from datetime import datetime
+from dateutil.relativedelta import relativedelta
+from datetime import datetime, date
 from PIL import Image, ImageDraw, ImageFont
 import os
 from django.conf import settings
@@ -68,7 +68,7 @@ def penjualan_view(request):
         if tanggal_transaksi:
             request.session["tanggal_transaksi"] = tanggal_transaksi
 
-        return redirect("penjualan_view")
+        return redirect("transaksi_penjualan")
     
     print("[DEBUG] POST data:", request.POST)
     print("[DEBUG] Keranjang setelah tambah:", keranjang)
@@ -106,7 +106,7 @@ def tambah_ke_keranjang_view(request):
             request.session["ongkir"] = 0
             request.session.modified = True
             messages.warning(request, "Transaksi telah direset.")
-            return redirect("penjualan_view")
+            return redirect("transaksi_penjualan")
 
         elif action == "tambah":
             produk_id_raw = request.POST.get("produk_id", "")
@@ -131,7 +131,7 @@ def tambah_ke_keranjang_view(request):
                     messages.info(request, f"Ongkir diperbarui: Rp{ongkir}")
                 elif member_nama or tanggal_transaksi:
                     messages.info(request, "Data transaksi diperbarui")
-                return redirect("penjualan_view")
+                return redirect("transaksi_penjualan")
             
             # Ambil produk dari database
             produk_id = produk_id_raw.split(" - ")[0].strip()
@@ -142,7 +142,7 @@ def tambah_ke_keranjang_view(request):
         paket = Paket.objects.filter(id_paket=paket_id).first()
         if not paket:
             messages.error(request, "Paket tidak ditemukan.")
-            return redirect("penjualan_view")
+            return redirect("transaksi_penjualan")
 
         harga_satuan = int(harga_manual) if harga_manual else paket.harga_paket
         subtotal = harga_satuan * jumlah
@@ -159,13 +159,13 @@ def tambah_ke_keranjang_view(request):
         request.session["keranjang"] = keranjang
         request.session.modified = True
         messages.success(request, f"Paket {paket.nama_paket} ditambahkan ke keranjang.")
-        return redirect("penjualan_view")
+        return redirect("transaksi_penjualan")
 
     else:   # produk biasa
         produk = Produk.objects.filter(id_produk=produk_id).first()
         if not produk:
             messages.error(request, "Produk tidak ditemukan.")
-            return redirect("penjualan_view")
+            return redirect("transaksi_penjualan")
 
         harga_satuan = int(harga_manual) if harga_manual else produk.harga_jual
         subtotal = harga_satuan * jumlah
@@ -182,7 +182,7 @@ def tambah_ke_keranjang_view(request):
         request.session["keranjang"] = keranjang
         request.session.modified = True
         messages.success(request, f"{produk.nama_produk} ditambahkan ke keranjang.")
-        return redirect("penjualan_view")
+        return redirect("transaksi_penjualan")
     
 
 def simpan_penjualan_view(request):
@@ -199,7 +199,7 @@ def simpan_penjualan_view(request):
             request.session["member_nama"] = ""
             request.session["tanggal_transaksi"] = None
             messages.warning(request, "Transaksi telah direset.")
-            return redirect("penjualan_view")
+            return redirect("transaksi_penjualan")
 
         # TAMBAH ITEM KE KERANJANG
         elif action == "tambah":
@@ -224,7 +224,7 @@ def simpan_penjualan_view(request):
                     messages.info(request, f"Ongkir diperbarui: Rp{ongkir}")
                 elif member_nama or tanggal_transaksi:
                     messages.info(request, "Data transaksi diperbarui")
-                return redirect("penjualan_view")
+                return redirect("transaksi_penjualan")
 
             # Ambil ID dari input
             produk_id_str = produk_raw.split(" - ")[0].strip()
@@ -233,7 +233,7 @@ def simpan_penjualan_view(request):
                 jumlah = int(jumlah_str)
             except ValueError:
                 messages.error(request, "Jumlah harus berupa angka")
-                return redirect("penjualan_view")
+                return redirect("transaksi_penjualan")
 
             keranjang = request.session.get("keranjang", [])
 
@@ -243,7 +243,7 @@ def simpan_penjualan_view(request):
                 paket = Paket.objects.filter(pk=paket_id).first()
                 if not paket:
                     messages.error(request, "Paket tidak ditemukan.")
-                    return redirect("penjualan_view")
+                    return redirect("transaksi_penjualan")
 
                 harga_satuan = int(harga_manual) if harga_manual else paket.harga_paket
                 subtotal = harga_satuan * jumlah
@@ -260,7 +260,7 @@ def simpan_penjualan_view(request):
                 request.session["keranjang"] = keranjang
                 request.session.modified = True
                 messages.success(request, f"Paket {paket.nama_paket} ditambahkan ke keranjang.")
-                return redirect("penjualan_view")
+                return redirect("transaksi_penjualan")
 
             # --- CEK PRODUK BIASA ---
             elif produk_id_str.isdigit():
@@ -268,7 +268,7 @@ def simpan_penjualan_view(request):
                 produk = Produk.objects.filter(pk=produk_id).first()
                 if not produk:
                     messages.error(request, "Produk tidak ditemukan.")
-                    return redirect("penjualan_view")
+                    return redirect("transaksi_penjualan")
 
                 harga_satuan = int(harga_manual) if harga_manual else produk.harga_jual
                 subtotal = harga_satuan * jumlah
@@ -285,11 +285,11 @@ def simpan_penjualan_view(request):
                 request.session["keranjang"] = keranjang
                 request.session.modified = True
                 messages.success(request, f"{produk.nama_produk} ditambahkan ke keranjang.")
-                return redirect("penjualan_view")
+                return redirect("transaksi_penjualan")
 
             else:
                 messages.error(request, "Produk/Paket ID tidak valid.")
-                return redirect("penjualan_view")
+                return redirect("transaksi_penjualan")
 
         # SIMPAN TRANSAKSI
         elif action == "simpan":
@@ -329,11 +329,11 @@ def simpan_penjualan_view(request):
                 return redirect("preview_nota", transaksi_id=transaksi_id)
             except ValueError as e:
                 messages.error(request, str(e))
-                return redirect("penjualan_view")
+                return redirect("transaksi_penjualan")
 
         else:
             messages.error(request, "Aksi tidak dikenali.")
-            return redirect("penjualan_view")
+            return redirect("transaksi_penjualan")
 
 
 LEBAR_BARIS = 42
@@ -393,10 +393,33 @@ def preview_nota_view(request, transaksi_id):
     })
 
 def riwayat_penjualan_view(request):
-    transaksi_list = TransaksiPenjualan.objects.order_by("-tanggal")
-    return render(request, "penjualan/riwayat_penjualan.html", {
-        "transaksi_list": transaksi_list
-    })
+    bulan_str = request.GET.get("bulan") # format "YYYY-MM"
+    tab = request.GET.get("tab", "transaksi")
+    subtab = request.GET.get("subtab", "")
+    # Default ke bulan berjalan jika tidak ada input
+    if not bulan_str:
+        today = date.today()
+        bulan_str = f"{today.year}-{today.month:02d}"
+
+    year, month = map(int, bulan_str.split("-"))
+    current_date = datetime(year, month, 1)
+
+    # Hitung bulan sebelumnya dan berikutnya
+    prev_date = current_date - relativedelta(months=1)
+    next_date = current_date + relativedelta(months=1)
+
+    # Ambil transaksi dan filter per bulan
+    transaksi_list = TransaksiPenjualan.objects.order_by("-tanggal") \
+        .filter(tanggal__year=year, tanggal__month=month)
+    context = {
+        "transaksi_list": transaksi_list,
+        "bulan": bulan_str, # untuk set value di input type="month"
+        "tab": tab,
+        "subtab": subtab,
+        "prev_bulan": prev_date.strftime("%Y-%m"),
+        "next_bulan": next_date.strftime("%Y-%m")
+    }
+    return render(request, "penjualan/riwayat_penjualan.html", context)
 
 # format nota nanti ambil dari modul Pengaturan, ini sementara
 def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ongkir=0, tanggal=None, pengaturan=None):
@@ -463,7 +486,7 @@ def hapus_produk_view(request):
         request.session["keranjang"] = keranjang
         request.session.modified = True
         messages.success(request, "Produk dihapus dari keranjang.")
-    return redirect("penjualan_view")
+    return redirect("transaksi_penjualan")
 
 def reset_transaksi_view(request):
     request.session["keranjang"] = []
@@ -473,7 +496,7 @@ def reset_transaksi_view(request):
     request.session.pop("ongkir", None)
     request.session.modified = True
     messages.success(request, "Transaksi telah direset.")
-    return redirect("penjualan_view")
+    return redirect("transaksi_penjualan")
 
 def cetak_nota_view(request, transaksi_id):
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
@@ -510,7 +533,21 @@ def cetak_nota_view(request, transaksi_id):
     return redirect("preview_nota", transaksi_id=transaksi_id)
 
 def penjualan_tabs_view(request):
+    tab = request.GET.get("tab", "transaksi") # default ke transaksi
+    bulan_str = request.GET.get("bulan")     # format YYYY-MM
     transaksi_list = TransaksiPenjualan.objects.order_by("-tanggal")
+    
+    if not bulan_str:
+        today = datetime.today()
+        bulan_str = f"{today.year}-{today.month:02d}"
+
+    year, month = map(int, bulan_str.split("-"))
+    current_date = datetime(year, month, 1)
+
+    prev_date = current_date - relativedelta(months=1)
+    next_date = current_date + relativedelta(months=1)
+    transaksi_list = transaksi_list.filter(tanggal__year=year, tanggal__month=month)
+
     daftar_produk = semua_produk()
     daftar_paket = Paket.objects.all()
     daftar_member = get_daftar_member()
@@ -533,6 +570,10 @@ def penjualan_tabs_view(request):
         "ongkir": ongkir,
         "member_nama": member_nama,
         "tanggal_transaksi": tanggal_transaksi,
+        "tab": tab,
+        "bulan": bulan_str,
+        "prev_bulan": prev_date.strftime("%Y-%m"),
+        "next_bulan": next_date.strftime("%Y-%m")
     })
 
 # lanjut ke flat_nota_view

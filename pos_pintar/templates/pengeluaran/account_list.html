@@ -1,6 +1,18 @@
 {% extends 'base.html' %}
-
+{% load humanize %}
 {% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="mb-0">Daftar Akun Pengeluaran</h2>
     <a href="{% url 'add_account' %}" class="btn btn-success">Tambah Akun</a>
@@ -22,7 +34,7 @@
             <td>{{ account.description }}</td>
             <td>
                 {% if account.total_amount %}
-                    {{ account.total_amount|floatformat:0 }}
+                    Rp {{ account.total_amount|floatformat:0|intcomma }}
                 {% else %}
                     0
                 {% endif %}
@@ -30,6 +42,8 @@
             <td>
                 <a href="{% url 'account_detail' account.id %}" class="btn btn-sm btn-primary">Detail</a>
                 <a href="{% url 'add_category' %}?account={{ account.id }}" class="btn btn-sm btn-warning">Tambah Kategori</a>
+                <a href="{% url 'edit_account' account.id %}" class="btn btn-sm btn-info">Edit</a>
+                <a href="{% url 'delete_account' account.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus akun ini?');">Hapus</a>
             </td>
         </tr>
         {% empty %}

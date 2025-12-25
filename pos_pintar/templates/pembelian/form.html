@@ -1,6 +1,20 @@
 {% extends "base.html" %}
 {% load humanize %}
 {% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
+<h2 class="container mt-4">➕ Tambah Pembelian</h2>
+
 <form method="post" id="pembelianForm">
   {% csrf_token %}
 
@@ -54,6 +68,14 @@
     </thead>
     <tbody></tbody>
   </table>
+
+  <!-- Input Diskon -->
+   <div class="row mt-3">
+    <div class="col-4 offset-8">
+      <label for="diskonInput" class="form-label">Diskon (%)</label>
+      <input type="number" id="diskonInput" name="diskon_persen" min="0" max="100" value="0" class="form-control" oninput="updateTotal()">
+    </div>
+   </div>
 
   <!-- Alert untuk validasi -->
   <div id="alertBox" class="alert alert-danger d-none" role="alert">
@@ -127,11 +149,15 @@ function tambahProduk() {
 
 function updateTotal() {
   const subtotals = document.querySelectorAll('#produkTable tbody .subtotal');
-  let total = 0;
+  let subtotal= 0;
   subtotals.forEach(td => {
     const val = td.textContent.replace(/\./g, '').replace(/Rp\s?/g, ''); // ambil angka saja
-    total += parseFloat(val)  ||  0; 
+    subtotal += parseFloat(val)  ||  0; 
   });
+  // ambil diskon persen dari input
+  const diskonPersen = parseFloat(document.getElementById('diskonInput').value) || 0;
+  const nominalDiskon = subtotal * diskonPersen / 100;
+  const totalAkhir = subtotal - nominalDiskon;
 
   // tampilkan di footer tabel
   let tfoot = document.querySelector('#produkTable tfoot');
@@ -141,8 +167,16 @@ function updateTotal() {
   }
   tfoot.innerHTML = `
     <tr>
-      <th colspan="4" class="text-end">Total</th>
-      <th colspan="2">Rp ${total.toLocaleString('id-ID')}</th>
+      <th colspan="4" class="text-end">Subtotal</th>
+      <th colspan="2">Rp ${subtotal.toLocaleString('id-ID')}</th>
+    </tr>
+    <tr>
+      <th colspan="4" class="text-end">Diskon (${diskonPersen}%)</th>
+      <th colspan="2">Rp ${nominalDiskon.toLocaleString('id-ID')}</th>
+    </tr>
+    <tr>
+      <th colspan="4" class="text-end">Total Akhir</th>
+      <th colspan="2">Rp ${totalAkhir.toLocaleString('id-ID')}</th>
     </tr>
   `;
 }

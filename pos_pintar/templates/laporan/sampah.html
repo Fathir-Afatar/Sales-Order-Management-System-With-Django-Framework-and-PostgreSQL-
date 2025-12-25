@@ -1,0 +1,135 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+
+<div class="container mt-4">
+  <h3>🗑️ Laporan Sampah</h3>
+    <form method="get" class="mb-4">
+    <div class="row">
+        <div class="col-md-3">
+        <label for="start_date">Tanggal Mulai</label>
+        <input type="date" id="start_date" name="start_date" value="{{ start_date }}" class="form-control">
+        </div>
+        <div class="col-md-3">
+        <label for="end_date">Tanggal Selesai</label>
+        <input type="date" id="end_date" name="end_date" value="{{ end_date }}" class="form-control">
+        </div>
+        <div class="col-md-2 align-self-end">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        </div>
+    </div>
+    </form>
+
+  <!-- Ringkasan Total per Jenis Sampah -->
+  <h4 class="mt-4">Ringkasan Total Sampah per Jenis</h4>
+  <div class="card mb-4">
+    <div class="card-body">
+      <canvas id="ringkasanJenisChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Top 10 Produk -->
+  <h4 class="mt-4">Top 10 Produk Penyumbang Sampah</h4>
+  <div class="row">
+    {% for p in top_produk %}
+    <div class="col-md-4 mb-4">
+      <div class="card h-100">
+        <div class="card-header bg-danger text-white">
+          {{ p.nama_produk }}
+        </div>
+        <div class="card-body">
+          <p><strong>Jenis Sampah:</strong> {{ p.jenis_sampah }}</p>
+          <p><strong>Volume:</strong> {{ p.volume_sampah|floatformat:0|intcomma }}</p>
+            <canvas id="produkChart{{ forloop.counter }}" style="max-width:250px; max-height:200px;"></canvas>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Top 10 Member -->
+  <h4 class="mt-4">Top 10 Member Penyumbang Sampah</h4>
+  <div class="row">
+    {% for m in top_member %}
+    <div class="col-md-4 mb-4">
+      <div class="card h-100">
+        <div class="card-header bg-warning text-dark">
+          {{ m.nama_member }}
+        </div>
+        <div class="card-body">
+          <p><strong>Total Sampah:</strong> {{ m.total_sampah|floatformat:0|intcomma }}</p>
+          <canvas id="memberChart{{ forloop.counter }}"></canvas>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// Pie chart ringkasan jenis sampah
+new Chart(document.getElementById('ringkasanJenisChart'), {
+  type: 'pie',
+  data: {
+    labels: [{% for jenis, volume in ringkasan_jenis.items %}'{{ jenis|title }}',{% endfor %}],
+    datasets: [{
+      data: [{% for jenis, volume in ringkasan_jenis.items %}{{ volume|default:0 }},{% endfor %}],
+      backgroundColor: [
+        'rgba(255, 99, 132, 0.7)',   // plastik
+        'rgba(54, 162, 235, 0.7)',   // botol
+        'rgba(255, 205, 86, 0.7)',   // kertas
+        'rgba(75, 192, 192, 0.7)',   // organik
+        'rgba(153, 102, 255, 0.7)'   // lainnya
+      ]
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      title: {
+        display: true,
+        text: 'Komposisi Sampah per Jenis',
+        font: { size: 16, weight: 'bold' }
+      },
+      legend: {
+        position: 'bottom'
+      }
+    }
+  }
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+{% for p in top_produk %}
+new Chart(document.getElementById('produkChart{{ forloop.counter }}'), {
+  type: 'bar',
+  data: {
+    labels: ['{{ p.jenis_sampah }}'],
+    datasets: [{
+      label: 'Volume Sampah',
+      data: [{{ p.volume_sampah|default:0 }}],
+      backgroundColor: 'rgba(255, 99, 132, 0.7)'
+    }]
+  }
+});
+{% endfor %}
+
+{% for m in top_member %}
+new Chart(document.getElementById('memberChart{{ forloop.counter }}'), {
+  type: 'bar',
+  data: {
+    labels: ['Sampah'],
+    datasets: [{
+      label: 'Total Sampah',
+      data: [{{ m.total_sampah|default:0 }}],
+      backgroundColor: 'rgba(255, 205, 86, 0.7)'
+    }]
+  }
+});
+{% endfor %}
+</script>
+{% endblock %}

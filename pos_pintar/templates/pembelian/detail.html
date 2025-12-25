@@ -30,11 +30,84 @@
         </tr>
         {% endfor %}
       </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="4" class="text-end">Subtotal</th>
+          <th>Rp {{ subtotal|intcomma }}</th>
+        </tr>
+        <tr>
+          <th colspan="4" class="text-end">Diskon ({{ diskon_persen }}%)</th>
+          <th>Rp {{ nominal_diskon|intcomma }}</th>
+        </tr>
+        <tr>
+          <th colspan="4" class="text-end">Total Akhir</th>
+          <th>Rp {{ total_harga|intcomma }}</th>
+        </tr>
+      </tfoot>
     </table>
+    <button class="btn btn-info mt-3" onclick="copyFlatNota()">Copy Flat Nota</button>
   </div>
 
   <p class="mt-3"><strong>Total Harga:</strong> Rp {{ total_harga|intcomma }}</p>
-
   <a href="{% url 'pembelian_list' %}" class="btn btn-secondary mt-3">← Kembali ke Histori</a>
 </div>
+
+<script>
+function copyFlatNota() {
+  const rows = [];
+  const tbody = document.querySelector("table tbody");
+  const tfoot = document.querySelector("table tfoot");
+
+  // --- baris detail barang ---
+  tbody.querySelectorAll("tr").forEach(tr => {
+    const qty = tr.children[2].innerText.trim();       // kolom Qty
+    const nama = tr.children[1].innerText.trim();      // kolom Nama Produk
+    let subtotal = tr.children[4].innerText
+      .replace(/Rp\s?/,'')
+      .replace(/\s/g,'')
+      .replace(/,/g,'')
+      .trim();
+
+    // hapus akhiran .0 agar jadi integer
+    if (subtotal.endsWith('.0')) {
+      subtotal = subtotal.slice(0, -2);
+    }
+
+    // gabung qty + nama di kolom pertama
+    rows.push(`${qty}${nama}\t\t\t${subtotal}`);
+  });
+
+  // --- subtotal semua barang ---
+  let subtotalFooter = tfoot.querySelector("tr:nth-child(1) th:last-child").innerText
+    .replace(/Rp\s?/,'')
+    .replace(/\s/g,'')
+    .replace(/,/g,'')
+    .trim();
+  if (subtotalFooter.endsWith('.0')) {
+    subtotalFooter = subtotalFooter.slice(0, -2);
+  }
+  rows.push(`\t\t\t${subtotalFooter}`);
+
+  // --- diskon bila ada ---
+  const diskonLabel = tfoot.querySelector("tr:nth-child(2) th:first-child").innerText.trim();
+  let diskonValue = tfoot.querySelector("tr:nth-child(2) th:last-child").innerText
+    .replace(/Rp\s?/,'')
+    .replace(/\s/g,'')
+    .replace(/,/g,'')
+    .trim();
+  if (diskonValue.endsWith('.0')) {
+    diskonValue = diskonValue.slice(0, -2);
+  }
+  rows.push(`${diskonLabel}\t\t${diskonValue}\t\t${diskonValue}`);
+
+  // --- gabungkan semua baris ---
+  const textToCopy = rows.join("\n");
+
+  navigator.clipboard.writeText(textToCopy).then(() => {
+    alert("Flat nota berhasil dicopy ke clipboard! Tinggal paste ke Excel.");
+  }).catch(err => {
+    alert("Gagal copy: " + err);
+  });
+}
+</script>
 {% endblock %}

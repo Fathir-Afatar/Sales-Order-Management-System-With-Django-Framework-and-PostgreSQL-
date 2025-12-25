@@ -1,0 +1,102 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+
+{% if start_date and end_date %}
+  <h2>📊 Ringkasan {{ start_date|date:"d" }} - {{ end_date|date:"d F Y" }}</h2>
+{% else %}
+  <h2>📊 Ringkasan</h2>
+{% endif %}
+
+<!-- Filter Rentang Tanggal -->
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" class="d-flex align-items-center">
+      <label class="mr-2 mb-0">Periode</label>
+      <input type="date" name="start_date" class="form-control mr-2" value="{{ start_date|date:'Y-m-d' }}">
+      <span class="mr-2">s/d</span>
+      <input type="date" name="end_date" class="form-control mr-2" value="{{ end_date|date:'Y-m-d' }}">
+      <button type="submit" class="btn btn-primary mr-2">🔍 Cari</button>
+      <a href="{{ request.path }}" class="btn btn-secondary">🔄 Reset</a>
+    </form>
+  </div>
+</div>
+
+<!-- Chart.js-->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+<div class="row mt-4">
+  <div class="col-md-6 offset-md-3">
+    <div class="card">
+      <div class="card-body">
+        <canvas id="ringkasanChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card" style="background-color:#4CAF50; color:white;">
+      <div class="card-body">
+        Total Penjualan: Rp {{ data.total_penjualan|floatformat:0|intcomma }}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card" style="background-color:#2196F3; color:white;">
+      <div class="card-body">
+        Total Pembelian: Rp {{ data.total_pembelian|floatformat:0|intcomma }}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card" style="background-color:#FF9800; color:white;">
+      <div class="card-body">
+        Total Pengeluaran: Rp {{ data.total_pengeluaran|floatformat:0|intcomma }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ctx = document.getElementById('ringkasanChart').getContext('2d');
+  const ringkasanChart = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: ['Penjualan', 'Pembelian', 'Pengeluaran'],
+      datasets: [{
+        data: [
+          {{ data.total_penjualan|default:0 }},
+          {{ data.total_pembelian|default:0 }},
+          {{ data.total_pengeluaran|default:0 }}
+        ],
+        backgroundColor: ['#4CAF50', '#2196F3', '#FF9800'],
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+        },
+        title: {
+          display: true,
+          text: 'Proporsi Ringkasan'
+        },
+        datalabels: {
+          formatter: (value, ctx) => {
+            let sum = ctx.chart.data.datasets[0].data.reduce((a,b) => a+b, 0);
+            let percentage = (value / sum * 100).toFixed(1) + "%";
+            return percentage;
+          },
+          color: '#fff',
+        }
+      }
+    },
+    plugins: [ChartDataLabels]
+  });
+</script>
+
+{% endblock %}

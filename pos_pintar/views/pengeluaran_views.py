@@ -137,3 +137,27 @@ def add_category(request):
         return redirect("account_detail", pk=account.id)
     accounts = ExpenseAccount.objects.all()
     return render(request, "pengeluaran/add_category.html", {"accounts": accounts})
+
+def edit_account(request, id_account):
+    account = ExpenseAccount.objects.filter(id=id_account).first()
+    if not account:
+        return redirect('account_list')
+
+    if request.method == "POST":
+        name = request.POST.get("name")
+        description = request.POST.get("description")
+
+        account.name = name
+        account.description = description
+        account.save()
+
+        return redirect('account_list')
+
+    # kalau GET, tampilkan halaman edit dengan data lama
+    return render(request, "pengeluaran/edit_account.html", {"account": account})
+
+def hapus_account(request, id_account):
+    account = ExpenseAccount.objects.filter(id=id_account).first()
+    if account:
+        account.delete()
+    return redirect('account_list')

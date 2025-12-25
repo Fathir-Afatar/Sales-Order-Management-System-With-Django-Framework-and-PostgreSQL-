@@ -65,7 +65,7 @@ def proses_penjualan(data):
                         nama_produk = f"Paket: {paket.nama_paket}",
                         jumlah= item["jumlah"],
                         harga_satuan= item["harga_satuan"],
-                        subtotal=item["subtotal"]
+                        subtotal=item["subtotal"],
                     )
                     # expand isi paket
                     for paket_item in paket.items.all():
@@ -185,7 +185,7 @@ def simpan_detail_penjualan(transaksi, item_list):
 
 
 def get_daftar_member():
-    return Member.objects.all().order_by("nama").values("nama")
+    return Member.objects.all().order_by("nama")
 
 def koreksi_stok_berantai(produk, tanggal_mulai):
     logs = LogStok.objects.filter(produk=produk, tanggal__gt=tanggal_mulai).order_by("tanggal")

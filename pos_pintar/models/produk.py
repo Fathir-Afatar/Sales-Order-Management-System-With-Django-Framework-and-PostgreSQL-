@@ -20,6 +20,16 @@ class Produk(models.Model):
     kategori_produk = models.CharField(max_length=100, blank=True, null=True)
     is_aktif = models.BooleanField(default=True)
 
+    # field gizi (per produk, tidak terkait member)
+    karbohidrat = models.FloatField(blank=True, null=True)
+    gula = models.FloatField(blank=True, null=True)
+    lemak = models.FloatField(blank=True, null=True)
+    garam = models.FloatField(blank=True, null=True)
+
+    # field sampah (produk + kontribusi member)
+    jenis_sampah = models.CharField(max_length=50, blank=True, null=True, help_text="Jenis sampah: plastik, botol, kertas, organik")
+    volume_sampah = models.FloatField(blank=True, null=True, help_text="Volume/pcs sampah per unit produk")
+
     class Meta:
         managed = True
         db_table = 'produk'
@@ -35,6 +45,16 @@ class Produk(models.Model):
         if self.harga_jual and self.harga_jual > 0:
             return (self.selisih / self.harga_jual) * 100
         return 0
+    
+    @property
+    def info_gizi(self):
+        """Ringkas info gizi produk"""
+        return f"Karbohidrat: {self.karbohidrat or 0} g, Gula: {self.gula or 0} g, Lemak: {self.lemak or 0} g, Garam: {self.garam or 0} g"
+
+    @property
+    def info_sampah(self):
+        """Ringkas info sampah produk"""
+        return f"{self.jenis_sampah or '-'}: {self.volume_sampah or 0}"
 
 class Paket(models.Model):
     id_paket = models.AutoField(primary_key=True)

@@ -1,7 +1,36 @@
-
+{% extends "penjualan/penjualan_base.html" %}
+{% block content %}
 {% load humanize %}
+
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
+
 <div class="container mt-4">
   <h3>Riwayat Transaksi</h3>
+  <form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="tab" value="rincian">
+    <div class="col-auto">
+      <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-primary">Tampilkan</button>
+    </div>
+    <div class="col-auto">
+      <a href="?tab=rincian&bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
+      <a href="?tab=rincian&bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+    </div>
+  </form>
+
   <table class="table table-bordered">
     <thead>
       <tr>
@@ -19,11 +48,19 @@
         <td>{{ t.id_transaksi }}</td>
         <td>{{ t.tanggal|date:"d-m-Y" }}</td>
         <td>{{ t.nama_member }}</td>
-        <td>Rp{{ t.total_harga|intcomma }}</td>
-        <td>{{ t.status }}</td>
+        <td>Rp{{ t.total_harga|floatformat:0|intcomma }}</td>
+        <td>
+          {% if t.status == "SELESAI" %}
+            <span class="badge bg-success">Selesai</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Draft</span>
+          {% endif %}
+        </td>
+
         <td><a href="{% url 'preview_nota' t.id_transaksi %}" class="btn btn-sm btn-info">Lihat Nota</a></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
+{% endblock %}

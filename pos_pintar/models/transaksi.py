@@ -5,7 +5,11 @@ class TransaksiPembelian(models.Model):
     id_pembelian = models.AutoField(primary_key=True)
     tanggal = models.DateField(blank=True, null=True)
     supplier = models.ForeignKey(Supplier, on_delete=models.SET_NULL, blank=True, null=True)
+    subtotal = models.FloatField(blank=True, null=True)
+    diskon_persen = models.FloatField(blank=True, null=True)
+    nominal_diskon = models.FloatField(blank=True, null=True)
     total_harga = models.FloatField(blank=True, null=True)
+
 
     class Meta:
         managed = True
@@ -14,7 +18,7 @@ class TransaksiPembelian(models.Model):
 
 class TransaksiPenjualan(models.Model):
     id_transaksi = models.AutoField(primary_key=True)
-    tanggal = models.DateTimeField(blank=True, null=False)
+    tanggal = models.DateTimeField(blank=True, null=False) # tanggal transaksi dibuat
     kode_member = models.ForeignKey(Member, on_delete=models.SET_NULL, db_column='kode_member', blank=True, null=True)
     nama_member = models.TextField(blank=True, null=True)
     total_harga = models.FloatField()
@@ -23,6 +27,7 @@ class TransaksiPenjualan(models.Model):
     metode_bayar = models.TextField(blank=True, null=True)
     catatan = models.TextField(blank=True, null=True)
     status = models.TextField(blank=True, null=True)
+    tanggal_aksi = models.DateTimeField(blank=True, null=True) # kapan transaksi selesai (nota kembali)
 
     class Meta:
         managed = True
