@@ -12,6 +12,8 @@ urlpatterns = [
     path("akun/", pengeluaran_views.account_list, name="account_list"),
     path("akun/tambah", pengeluaran_views.add_account, name="add_account"),
     path("akun/<int:pk>", pengeluaran_views.account_detail, name="account_detail"),
+    path('accounts/<int:id_account>/edit/', pengeluaran_views.edit_account, name='edit_account'),
+    path('accounts/<int:id_account>/delete/', pengeluaran_views.hapus_account, name='delete_account'),
 
     # Kategori
     path("kategori/tambah/", pengeluaran_views.add_category, name="add_category"),

@@ -1,4 +1,29 @@
+{% extends "penjualan/penjualan_base.html" %}
 {% load humanize %}
+{% block content %}
+
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
+{% if messages %}
+  <div class="mt-3">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
 
 <div class="container mt-4">
   <h2>Transaksi Penjualan</h2>
@@ -38,7 +63,9 @@
       <input type="text" name="member_nama" id="member_nama" class="form-control" value="{{ member_nama }}" list="member_list">
       <datalist id="member_list">
         {% for member in daftar_member %}
-          <option value="{{ member.nama }}">{{ member.nama }}</option>
+          <option value="{{ member.id }}{{ member.nama }}">
+            {{ member.nama }} (Tipe: {{ member.tipe }})
+          </option>
         {% endfor %}
       </datalist>
     </div>
@@ -106,3 +133,4 @@
     </tfoot>
   </table>
 </div>
+{% endblock %}

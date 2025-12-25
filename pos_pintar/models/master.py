@@ -57,5 +57,5 @@ class ExpenseCategory(models.Model):
 class ExpenseTransaction(models.Model):
     category = models.ForeignKey(ExpenseCategory, on_delete=models.CASCADE, related_name="transactions")
     amount = models.DecimalField(max_digits=12, decimal_places=2)
-    date = models.DateField(auto_now_add=True)
+    date = models.DateField()
     note = models.TextField(blank=True, null=True)

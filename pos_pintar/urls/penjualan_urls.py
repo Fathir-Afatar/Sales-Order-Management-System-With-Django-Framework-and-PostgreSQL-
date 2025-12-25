@@ -2,7 +2,7 @@ from django.urls import path
 from pos_pintar.views import penjualan_views
 
 urlpatterns = [
-    path('', penjualan_views.penjualan_tabs_view, name='penjualan_view'),
+    path('transaksi/', penjualan_views.penjualan_view, name='transaksi_penjualan'),
     path('tambah/', penjualan_views.tambah_ke_keranjang_view, name='tambah_ke_keranjang'),
     path('simpan/', penjualan_views.simpan_penjualan_view, name='simpan_penjualan'),
     path('riwayat/', penjualan_views.riwayat_penjualan_view, name='riwayat_penjualan'),

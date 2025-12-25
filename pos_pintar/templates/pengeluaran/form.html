@@ -8,18 +8,20 @@
         <input type="date" name="tanggal" class="form-control"
                value="{{ pengeluaran.tanggal|date:'Y-m-d' }}">
     </div>
-    <div class="col-md-8">
-        <label class="form-label">Kategori</label>
-        <select name="category_id" class="form-select">
-            <option value="">-- Pilih Kategori --</option>
-            {% for kategori in kategori_list %}
-                <option value="{{ kategori.id }}"
-                    {% if pengeluaran.category_id == kategori.id %}selected{% endif %}>
-                    {{ kategori.account.name }} - {{ kategori.name }}
-                </option>
-            {% endfor %}
-        </select>
-    </div>
+<div class="col-md-8">
+  <label class="form-label">Kategori</label>
+  <select name="category_id" id="categorySelect" class="form-select">
+    <option value="">-- Pilih Kategori --</option>
+    {% for kategori in kategori_list %}
+      <option value="{{ kategori.id }}"
+              data-description="{{ kategori.account.description }}"
+              {% if pengeluaran.category_id == kategori.id %}selected{% endif %}>
+        {{ kategori.account.name }} - {{ kategori.name }}
+      </option>
+    {% endfor %}
+  </select>
+  <small id="categoryDescription" class="form-text text-muted"></small>
+</div>
 
     <div class="col-md-6">
         <label class="form-label">Nominal</label>
@@ -36,4 +38,24 @@
         <a href="{% url 'pengeluaran_list' %}" class="btn btn-secondary">Kembali</a>
     </div>
 </form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const select = document.getElementById("categorySelect");
+  const descBox = document.getElementById("categoryDescription");
+
+  function updateDescription() {
+    const selected = select.options[select.selectedIndex];
+    const desc = selected.getAttribute("data-description");
+    descBox.textContent = desc ? desc : "";
+  }
+
+  // update saat pertama kali load
+  updateDescription();
+
+  // update setiap kali user ganti pilihan
+  select.addEventListener("change", updateDescription);
+});
+</script>
+
 {% endblock %}

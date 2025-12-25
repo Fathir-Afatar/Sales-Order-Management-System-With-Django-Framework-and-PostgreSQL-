@@ -1,0 +1,68 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+
+<div class="container mt-4">
+  <h3>📊 Laporan Gizi Produk</h3>
+
+  <div class="row">
+    {% for p in produk_list %}
+    <div class="col-md-4 mb-4">
+      <div class="card h-100">
+        <div class="card-header bg-info text-white">
+          {{ p.nama_produk }}
+        </div>
+        <div class="card-body">
+          <!-- Ringkasan Nutrisi -->
+          <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item">🍚 Karbohidrat: {{ p.karbohidrat|floatformat:0|intcomma }} g</li>
+            <li class="list-group-item">🍬 Gula: {{ p.gula|floatformat:0|intcomma }} g</li>
+            <li class="list-group-item">🥓 Lemak: {{ p.lemak|floatformat:0|intcomma }} g</li>
+            <li class="list-group-item">🧂 Garam: {{ p.garam|floatformat:0|intcomma }} mg</li>
+          </ul>
+
+          <!-- Chart Visualisasi -->
+          <canvas id="giziChart{{ forloop.counter }}"></canvas>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+{% for p in produk_list %}
+new Chart(document.getElementById('giziChart{{ forloop.counter }}'), {
+  type: 'pie',
+  data: {
+    labels: ['Karbohidrat', 'Gula', 'Lemak', 'Garam'],
+    datasets: [{
+      data: [
+        {{ p.karbohidrat|default:0 }},
+        {{ p.gula|default:0 }},
+        {{ p.lemak|default:0 }},
+        {{ p.garam|default:0 }}
+      ],
+      backgroundColor: [
+        'rgba(255, 205, 86, 0.7)',   // karbohidrat
+        'rgba(255, 99, 132, 0.7)',   // gula
+        'rgba(54, 162, 235, 0.7)',   // lemak
+        'rgba(75, 192, 192, 0.7)'    // garam
+      ]
+    }]
+  },
+  options: {
+    plugins: {
+      title: {
+        display: true,
+        text: 'Komposisi {{ p.nama_produk }}',
+        font: { size: 14, weight: 'bold' }
+      }
+    }
+  }
+});
+{% endfor %}
+</script>
+
+{% endblock %}

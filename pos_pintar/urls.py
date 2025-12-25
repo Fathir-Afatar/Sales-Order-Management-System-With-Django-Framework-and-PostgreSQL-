@@ -7,6 +7,7 @@ from pos_pintar import auth_views
 from pos_pintar.views.ringkasan_views import ringkasan_view
 from pos_pintar.views.form_penjualan import form_penjualan
 
+
 def home_redirect(requests):
     return redirect('/member/')
 # url untuk semua modul, bukan fungsi atau link didalam modul
@@ -28,7 +29,9 @@ urlpatterns = [
     path('logout/', auth_views.logout_view, name='logout'),
     path('guest/', auth_views.guest_home, name='guest_home'),
     path("dashboard/", auth_views.dashboard_view, name="dashboard"),
-    path('ringkasan/', ringkasan_view, name="ringkasan"),
+    path('ringkasan/', include("pos_pintar.urls.ringkasan_urls")),
     path('about/', auth_views.about_view, name='about'),
-    path("form/", form_penjualan, name="form_penjualan"),
+    path("form/", include("pos_pintar.urls.form_urls")),
+    path("gizi/", include("pos_pintar.urls.gizi_urls")),
+    path("sampah/", include("pos_pintar.urls.sampah_urls")),
 ]
