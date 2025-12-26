@@ -52,7 +52,7 @@ def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nomina
         raise ValidationError(f"Gagal menyimpan pembelian: {e}")
     
 def get_histori_pembelian():
-    return TransaksiPembelian.objects.select_related("supplier").order_by("-tanggal")
+    return TransaksiPembelian.objects.select_related("supplier").order_by("-id_pembelian")
 
 def get_detail_pembelian(pembelian_id):
     detail_raw = DetailPembelian.objects.filter(pembelian=pembelian_id)

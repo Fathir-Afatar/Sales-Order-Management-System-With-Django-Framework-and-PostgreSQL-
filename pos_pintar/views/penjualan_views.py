@@ -409,8 +409,7 @@ def riwayat_penjualan_view(request):
     next_date = current_date + relativedelta(months=1)
 
     # Ambil transaksi dan filter per bulan
-    transaksi_list = TransaksiPenjualan.objects.order_by("-tanggal") \
-        .filter(tanggal__year=year, tanggal__month=month)
+    transaksi_list = TransaksiPenjualan.objects.filter(tanggal__year=year, tanggal__month=month).order_by("-id_transaksi")
     context = {
         "transaksi_list": transaksi_list,
         "bulan": bulan_str, # untuk set value di input type="month"
