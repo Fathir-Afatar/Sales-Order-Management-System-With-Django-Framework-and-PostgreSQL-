@@ -45,36 +45,43 @@ def form_penjualan(request):
 
                 elif mode == "excel":
                     produk_rows = []
-                    for d in detail_list:
-                        produk_rows.append({
-                            "tanggal": transaksi.tanggal.strftime("%Y-%m-%d"),
-                            "empty": "",
-                            "no_anggota": member.kode_member if member else None,
-                            "nama": transaksi.nama_member,
-                            "influencer": member.influencer.nama if member and member.influencer else None,
-                            "ranting": getattr(member, "ranting", None),
-                            "alamat": getattr(member, "alamat", None),
-                            "no_hp": getattr(member, "no_hp", None),
-                            "status": getattr(member, "tipe", None),
-                            "kelompok": d.produk.kategori_produk if d.produk else None,
-                            "barang": d.nama_produk,
-                            "hpp": int(d.harga_satuan),
-                            "qty": d.jumlah,
-                            "jumlah": int(d.subtotal),
-                            "laba": int(d.subtotal) - int((d.produk.harga_beli * d.jumlah if d.produk else 0))
-                        })
-                    if transaksi.ongkos_kirim and transaksi.ongkos_kirim > 0:
-                        produk_rows.append({
-                            "tanggal": transaksi.tanggal.strftime("%Y-%m-%d"),
-                            "empty": "",
-                            "no_anggota": member.kode_member if member else None,
-                            "nama": transaksi.nama_member,
-                            "barang": "Ongkir",
-                            "hpp": "",
-                            "qty": 1,
-                            "jumlah": transaksi.ongkos_kirim,
-                            "laba": ""
-                        })
+                    for tid in selected_ids:
+                        transaksi = TransaksiPenjualan.objects.filter(id_transaksi=tid).first()
+                        if not transaksi:
+                            continue
+                        detail_list = DetailPenjualan.objects.filter(transaksi=transaksi)
+                        member = transaksi.kode_member
+
+                        for d in detail_list:
+                            produk_rows.append({
+                                "tanggal": transaksi.tanggal.strftime("%Y-%m-%d"),
+                                "empty": "",
+                                "no_anggota": member.kode_member if member else None,
+                                "nama": transaksi.nama_member,
+                                "influencer": member.influencer.nama if member and member.influencer else None,
+                                "ranting": getattr(member, "ranting", None),
+                                "alamat": getattr(member, "alamat", None),
+                                "no_hp": getattr(member, "no_hp", None),
+                                "status": getattr(member, "tipe", None),
+                                "kelompok": d.produk.kategori_produk if d.produk else None,
+                                "barang": d.nama_produk,
+                                "hpp": int(d.harga_satuan),
+                                "qty": d.jumlah,
+                                "jumlah": int(d.subtotal),
+                                "laba": int(d.subtotal) - int((d.produk.harga_beli * d.jumlah if d.produk else 0))
+                            })
+                        if transaksi.ongkos_kirim and transaksi.ongkos_kirim > 0:
+                            produk_rows.append({
+                                "tanggal": transaksi.tanggal.strftime("%Y-%m-%d"),
+                                "empty": "",
+                                "no_anggota": member.kode_member if member else None,
+                                "nama": transaksi.nama_member,
+                                "barang": "Ongkir",
+                                "hpp": "",
+                                "qty": 1,
+                                "jumlah": transaksi.ongkos_kirim,
+                                "laba": ""
+                            })
                     hpp_rows = []
 
         elif "add" in request.POST:
