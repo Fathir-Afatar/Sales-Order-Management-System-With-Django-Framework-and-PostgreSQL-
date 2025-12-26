@@ -1,6 +1,6 @@
 {% extends "stok/stok_base.html" %}
 {% load humanize %}
-<p>DEBUG: log_harian.html aktif</p>
+{% block content %}
 
 <style>
   .table-sticky thead th {
@@ -25,7 +25,7 @@
   </a>
 </div>
 
-{% block content %}
+
 <h5 class="mt-4 text-center mb-3">
   <i class="bi bi-clipboard-data"></i> Log Stok Produk <span class="text-primary">#{{ produk_id }}</span> – {{ nama_produk }}<br>
   <small class="text-muted">Tanggal {{ tanggal|date:"d F Y" }}</small>

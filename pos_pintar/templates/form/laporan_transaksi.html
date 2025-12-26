@@ -42,7 +42,7 @@
             <tr>
             <th>Status</th>
             <th>Jumlah</th>
-            <th>Total</th>
+            <th>Total (Rp)</th>
             </tr>
         </thead>
         <tbody>
@@ -54,9 +54,17 @@
             </tr>
             {% empty %}
             <tr>
-            <td colspan="3" class="text-center">Tidak ada data</td>
+              <td colspan="3" class="text-center">Tidak ada data</td>
             </tr>
             {% endfor %}
+            
+            {% if rekap %}
+            <tr class="table-secondary fw-bold">
+              <td>Total</td>
+              <td>{{ total_jumlah }}</td>
+              <td>Rp {{total_harga|floatformat:0|intcomma }}</td>
+            </tr>
+            {% endif %}
         </tbody>
         </table>
     </div>
@@ -75,7 +83,7 @@
       labels: {{ chart_labels|safe }},
       datasets: [{
         data: {{ chart_values|safe }},
-        backgroundColor: ['#ffc107', '#198754'], // warna Draft & Selesai
+        backgroundColor: ['#198754','#ffc107'], // warna Draft & Selesai
       }]
     },
     options: {

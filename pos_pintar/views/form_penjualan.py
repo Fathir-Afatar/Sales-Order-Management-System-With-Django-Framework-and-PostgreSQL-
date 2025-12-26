@@ -2,9 +2,11 @@ from django.shortcuts import render, redirect, get_object_or_404
 from pos_pintar.models.transaksi import TransaksiPenjualan, DetailPenjualan
 from .penjualan_views import generate_flat_rows
 from django.utils import timezone
-from django.db.models import Count, Sum
+from django.db.models import Count, Sum, Case, When
 from django.urls import reverse
 from datetime import timedelta
+
+from django.db.models import Case, When
 
 def form_penjualan(request):
     query_id = request.GET.get("id_transaksi")
@@ -18,7 +20,9 @@ def form_penjualan(request):
 
     selected_ids = request.session.get("selected_ids", [])
     selected_ids = [int(x) for x in selected_ids if str(x).isdigit()]
-    final_rows = []
+    produk_rows, hpp_rows = [], []
+
+    mode = None
 
     if request.method == "POST":
         if "reset" in request.POST:
@@ -27,7 +31,6 @@ def form_penjualan(request):
         
         elif "generate" in request.POST:
             mode = request.POST.get("generate")
-            rows = []
             for tid in selected_ids:
                 transaksi = TransaksiPenjualan.objects.filter(id_transaksi=tid).first()
                 if not transaksi:
@@ -37,11 +40,13 @@ def form_penjualan(request):
 
                 if mode == "default":
                     flat_rows = generate_flat_rows(transaksi, detail_list)
-                    rows += flat_rows
+                    produk_rows += flat_rows["produk"]
+                    hpp_rows += flat_rows["hpp"]
 
                 elif mode == "excel":
+                    produk_rows = []
                     for d in detail_list:
-                        rows.append({
+                        produk_rows.append({
                             "tanggal": transaksi.tanggal.strftime("%Y-%m-%d"),
                             "empty": "",
                             "no_anggota": member.kode_member if member else None,
@@ -58,27 +63,46 @@ def form_penjualan(request):
                             "jumlah": int(d.subtotal),
                             "laba": int(d.subtotal) - int((d.produk.harga_beli * d.jumlah if d.produk else 0))
                         })
-            final_rows = rows
+                    if transaksi.ongkos_kirim and transaksi.ongkos_kirim > 0:
+                        produk_rows.append({
+                            "tanggal": transaksi.tanggal.strftime("%Y-%m-%d"),
+                            "empty": "",
+                            "no_anggota": member.kode_member if member else None,
+                            "nama": transaksi.nama_member,
+                            "barang": "Ongkir",
+                            "hpp": "",
+                            "qty": 1,
+                            "jumlah": transaksi.ongkos_kirim,
+                            "laba": ""
+                        })
+                    hpp_rows = []
 
         elif "add" in request.POST:
             new_ids = request.POST.getlist("penjualan_id")
             new_ids = [int(x) for x in new_ids if str(x).isdigit()]
-            selected_ids = list(set(selected_ids + new_ids))
+            for nid in new_ids:
+                if nid not in selected_ids:
+                    selected_ids.append(nid)
+                    
             request.session["selected_ids"] = selected_ids
             return redirect(request.path)
 
-    selected_transaksi = TransaksiPenjualan.objects.filter(id_transaksi__in=selected_ids)
+    # preserve order sesuai selected_ids
+    preserved = Case(*[When(id_transaksi=pk, then=pos) for pos, pk in enumerate(selected_ids)])
+    selected_transaksi = TransaksiPenjualan.objects.filter(id_transaksi__in=selected_ids).order_by(preserved)
+
     jumlah_terpilih = selected_transaksi.count()
 
     return render(request, "form/form_penjualan.html", {
         "penjualan_list": penjualan_list,
-        "final_rows": final_rows,
+        "produk_rows": produk_rows,
+        "hpp_rows": hpp_rows,
         "selected_transaksi": selected_transaksi,
         "jumlah_terpilih": jumlah_terpilih,
         "query_id": query_id,
         "query_nama": query_nama,
+        "mode": mode,
     })
-
 
 def status_transaksi(request):
     tanggal_str = request.GET.get("tanggal")
@@ -165,6 +189,9 @@ def laporan_transaksi(request):
         jumlah=Count("id_transaksi"),
         total=Sum("total_harga")
     )
+    total_jumlah = sum(r["jumlah"] for r in rekap)
+    total_harga = sum(r["total"] for r in rekap)
+
     chart_labels = [r["status"] for r in rekap]
     chart_values = [r["jumlah"] for r in rekap]
 
@@ -176,5 +203,7 @@ def laporan_transaksi(request):
         "tanggal_str": tanggal_str,
         "laporan": laporan,
         "bulan_str": bulan_str,
+        "total_jumlah": total_jumlah,
+        "total_harga": total_harga,
     }
     return render(request, "form/laporan_transaksi.html", context)

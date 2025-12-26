@@ -614,15 +614,29 @@ def generate_flat_rows(transaksi, detail_list):
     if rows:
         rows[-1][3] = transaksi.total_harga
 
-    flat_rows = []
-    for r in rows + hpp_rows:
-        flat_rows.append({
+    produk_rows = []
+    for r in rows:
+        produk_rows.append({
             "text": r[0],
             "empty": r[1],
             "subtotal": int(r[2]) if r[2] else "",
             "total": int(r[3]) if r[3] else ""
         })
-    return flat_rows
+    
+    hpp_only_rows = []
+    for r in hpp_rows:
+        hpp_only_rows.append({
+            "text": r[0],
+            "empty": r[1],
+            "subtotal": int(r[2]) if r[2] else "",
+            "total": int(r[3]) if r[3] else ""
+        })
+
+    return {
+        "produk": produk_rows,
+        "hpp": hpp_only_rows
+    }
+
 
 def download_nota_as_image(request, transaksi_id):
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
