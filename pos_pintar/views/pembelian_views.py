@@ -19,8 +19,10 @@ def pembelian_form(request):
             if qty > 0 and harga_beli > 0:
                 total_item = qty * harga_beli
                 subtotal += total_item
+                produk = Produk.objects.filter(kode_produk=kode_produk).first()
                 daftar_barang.append({
                     "kode_produk": kode_produk,
+                    "nama_produk": produk.nama_produk if produk else "-",
                     "qty": qty,
                     "harga_beli": harga_beli,
                     "subtotal": total_item

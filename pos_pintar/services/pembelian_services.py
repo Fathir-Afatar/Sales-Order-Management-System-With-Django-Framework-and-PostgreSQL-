@@ -30,6 +30,7 @@ def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nomina
                 DetailPembelian.objects.create(
                     pembelian=pembelian,
                     kode_produk=item["kode_produk"],
+                    nama_produk=item["nama_produk"],
                     qty=item["qty"],
                     harga_beli=item["harga_beli"],
                     total=total_item
@@ -59,10 +60,9 @@ def get_detail_pembelian(pembelian_id):
     detail = []
     for d in detail_raw:
         print("Kode dari detail:", repr(d.kode_produk))
-        nama = get_produk_nama(d.kode_produk)
         detail.append({
             "kode_produk": d.kode_produk,
-            "nama_produk": nama,
+            "nama_produk": d.nama_produk,
             "qty": d.qty,
             "harga_beli": d.harga_beli
         })
