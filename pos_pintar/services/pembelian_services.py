@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import datetime, date
+from dateutil.relativedelta import relativedelta
 from django.db import transaction
 from django.core.exceptions import ValidationError
 from pos_pintar.models import TransaksiPembelian, DetailPembelian, Produk, Supplier
@@ -52,8 +53,16 @@ def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nomina
     except Exception as e:
         raise ValidationError(f"Gagal menyimpan pembelian: {e}")
     
-def get_histori_pembelian():
-    return TransaksiPembelian.objects.select_related("supplier").order_by("-id_pembelian")
+def get_histori_pembelian(bulan_str=None):
+    qs = TransaksiPembelian.objects.select_related("supplier").order_by("-id_pembelian")
+
+    if bulan_str:
+        try:
+            year, month = map(int, bulan_str.split("-"))
+            qs = qs.filter(tanggal__year=year, tanggal__month=month)
+        except ValueError:
+            pass
+    return qs
 
 def get_detail_pembelian(pembelian_id):
     detail_raw = DetailPembelian.objects.filter(pembelian=pembelian_id)
