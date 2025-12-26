@@ -37,6 +37,7 @@ class DetailPembelian(models.Model):
     id_detail = models.AutoField(primary_key=True)
     pembelian = models.ForeignKey('TransaksiPembelian', models.DO_NOTHING, blank=True, null=True)
     kode_produk = models.TextField(blank=True, null=True)
+    nama_produk = models.CharField(max_length=200, blank=True, null=True)
     qty = models.IntegerField(blank=True, null=True)
     harga_beli = models.FloatField(blank=True, null=True)
     total = models.FloatField(blank=True, null=True)
