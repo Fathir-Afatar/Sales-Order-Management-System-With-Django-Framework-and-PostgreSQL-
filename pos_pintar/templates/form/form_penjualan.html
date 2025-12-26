@@ -57,7 +57,7 @@
   </table>
   <button type="submit" name="add" value="1" class="btn btn-primary">Tambah ke Pilihan</button>
   <button type="submit" name="reset" value="1" class="btn btn-danger">Reset Pilihan</button>
-  <button type="submit" name="generate" value="default" class="btn btn-primary">Generate Flat Nota (HPP)</button>
+  <button type="submit" name="generate" value="default" class="btn btn-primary">Generate Flat Nota Gabungan(HPP)</button>
   <button type="submit" name="generate" value="excel" class="btn btn-success">Generate Flat Nota (Excel)</button>
 </form>
 
@@ -86,13 +86,13 @@
 </table>
 {% endif %}
 
-{% if final_rows %}
+{% if mode == "default" and produk_rows %}
 <hr>
-<h4>Flat Nota Gabungan</h4>
-<table class="table table-bordered table-sm" id="flatNotaText">
+<h4>Flat Nota Produk</h4>
+<table class="table table-bordered table-sm" id="flatNotaProduk">
   <tbody>
-    {% for row in final_rows %}
-    <tr {% if "hpp" in row.text %} style="color:red;" {% endif %}>
+    {% for row in produk_rows %}
+    <tr>
       <td>{{ row.text }}</td>
       <td>{{ row.empty }}</td>
       <td>{{ row.subtotal }}</td>
@@ -100,23 +100,31 @@
       <td>{{ row.total }}</td>
     </tr>
     {% endfor %}
-    {% if final_rows and final_rows.0.transaksi.ongkos_kirim > 0 %}
-    <tr>
-      <td>Ongkir</td>
-      <td></td>
-      <td>{{ final_rows.0.transaksi.ongkos_kirim }}</td>
-      <td></td>
-      <td></td>
-    </tr>
-    {% endif %}
   </tbody>
-  
 </table>
-
-<button class="btn btn-secondary" onclick="copyFlatNota()">📋 Copy Flat Nota</button>
 {% endif %}
 
-{% if final_rows and final_rows.0.tanggal %}
+{% if hpp_rows %}
+<hr>
+<h4>Flat Nota HPP</h4>
+<table class="table table-bordered table-sm" id="flatNotaHpp">
+  <tbody>
+    {% for row in hpp_rows %}
+    <tr style="color:red;">
+      <td>{{ row.text }}</td>
+      <td>{{ row.empty }}</td>
+      <td>{{ row.subtotal }}</td>
+      <td></td>
+      <td>{{ row.total }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<button class="btn btn-secondary" onclick="copyFlatNota()">📋 Copy Flat Nota</button>
+
+{% if mode == "excel" and produk_rows.0.tanggal %}
 <hr>
 <h4>Flat Nota Format Excel</h4>
 <table class="table table-bordered table-sm" id="flatNotaExcel">
@@ -140,7 +148,7 @@
     </tr>
   </thead>
   <tbody>
-    {% for row in final_rows %}
+    {% for row in produk_rows %}
     <tr>
       <td>{{ row.tanggal }}</td>
       <td>{{ row.empty }}</td>
@@ -165,34 +173,51 @@
 <button class="btn btn-secondary" onclick="copyFlatNotaExcel()">📋 Copy Flat Nota Excel</button>
 {% endif %}
 
-
 <script>
 function copyFlatNota() {
   console.log("Fungsi copyFlatNota dipanggil!");
-  const table = document.getElementById("flatNotaText");
-  if (!table) {
+
+  // Ambil dua tabel: produk & hpp
+  const produkTable = document.getElementById("flatNotaProduk");
+  const hppTable = document.getElementById("flatNotaHpp");
+
+  if (!produkTable && !hppTable) {
     alert("Tabel flat nota tidak ditemukan.");
     return;
   }
 
   let text = "";
-  for (let row of table.rows) {
-    let cells = [];
-    for (let cell of row.cells) {
-      cells.push(cell.innerText.trim());
+
+  // Gabungkan isi tabel produk
+  if (produkTable) {
+    for (let row of produkTable.rows) {
+      let cells = [];
+      for (let cell of row.cells) {
+        cells.push(cell.innerText.trim());
+      }
+      text += cells.join("\t") + "\n";
     }
-    text += cells.join("\t") + "\n";
   }
 
+  // Tambahkan isi tabel HPP
+  if (hppTable) {
+    for (let row of hppTable.rows) {
+      let cells = [];
+      for (let cell of row.cells) {
+        cells.push(cell.innerText.trim());
+      }
+      text += cells.join("\t") + "\n";
+    }
+  }
+
+  // Copy ke clipboard
   if (navigator.clipboard && window.isSecureContext) {
-    // cara modern (HTTPS/localhost)
     navigator.clipboard.writeText(text).then(() => {
       alert("✅ Flat nota berhasil disalin ke clipboard!");
     }).catch(err => {
       alert("❌ Gagal menyalin: " + err);
     });
   } else {
-    // fallback untuk http / browser lama
     const textarea = document.createElement("textarea");
     textarea.value = text;
     document.body.appendChild(textarea);
