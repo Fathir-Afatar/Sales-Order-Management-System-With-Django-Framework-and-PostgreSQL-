@@ -123,7 +123,7 @@ def status_transaksi(request):
     else:
         tanggal = timezone.now().date()
 
-    qs = TransaksiPenjualan.objects.filter(tanggal__date=tanggal)
+    qs = TransaksiPenjualan.objects.filter(tanggal__date=tanggal).order_by("-id_transaksi")
 
     if status_filter:
         qs = qs.filter(status=status_filter)
@@ -158,7 +158,7 @@ def laporan_transaksi(request):
     tanggal_str = request.GET.get("tanggal")
     bulan_str = request.GET.get("bulan")
 
-    qs = TransaksiPenjualan.objects.all()
+    qs = TransaksiPenjualan.objects.all().order_by("-id_transaksi")
 
     if tanggal_str:
         try:
@@ -192,9 +192,12 @@ def laporan_transaksi(request):
             "selisih_hari": selisih_hari
         })
 
-    rekap = qs.values("status").annotate(
-        jumlah=Count("id_transaksi"),
-        total=Sum("total_harga")
+    rekap = (qs.order_by()
+             .values("status")
+             .annotate(
+                 jumlah=Count("id_transaksi"),
+                 total=Sum("total_harga")
+             )
     )
     total_jumlah = sum(r["jumlah"] for r in rekap)
     total_harga = sum(r["total"] for r in rekap)
