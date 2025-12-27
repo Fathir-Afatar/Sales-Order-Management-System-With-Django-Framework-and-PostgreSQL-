@@ -325,7 +325,7 @@ def simpan_penjualan_view(request):
                 request.session["ongkir"] = 0
                 request.session["member_nama"] = ""
                 request.session["tanggal_transaksi"] = None
-                messages.success(request, f"Transaksi #{transaksi_id} berhasil disimpan.")
+                messages.success(request, f"Transaksi #{transaksi_id} berhasil disimpan.", extra_tags="penjualan")
                 return redirect("preview_nota", transaksi_id=transaksi_id)
             except ValueError as e:
                 messages.error(request, str(e))

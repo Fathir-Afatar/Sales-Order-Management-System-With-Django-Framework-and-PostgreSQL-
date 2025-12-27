@@ -11,15 +11,21 @@ def validasi_keranjang(daftar_barang):
 def hitung_total_keranjang(daftar_barang):
     return sum(item.get("subtotal", item["qty"] * item["harga_beli"]) for item in daftar_barang)
 
-def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nominal_diskon, total_akhir):
+def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nominal_diskon, total_akhir, nama_supplier=None):
     if not validasi_keranjang(daftar_barang):
         raise ValidationError("Daftar barang tidak valid.")
     try:
         with transaction.atomic():
             supplier = Supplier.objects.get(id_supplier=supplier_id)
 
+            nama_supplier_final = (nama_supplier
+                                   or getattr(supplier, "nama_supplier", None)
+                                   or getattr(supplier, "nama", None)
+                                   or "-")
+
             pembelian = TransaksiPembelian.objects.create(
                 supplier = supplier,
+                nama_supplier=nama_supplier_final,
                 tanggal = datetime.today(),
                 subtotal=subtotal,
                 diskon_persen=diskon_persen,

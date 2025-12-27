@@ -32,28 +32,63 @@
     Hari Berikutnya <i class="bi bi-arrow-right"></i>
   </a>
 </div>
+<div class="container mt-4">
+  <div class="row">
+    <!-- Card Pembeli -->
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          Pembeli ({{ jumlah_pembeli }})
+        </div>
+        <div class="card-body">
+          <ul class="list-group list-group-flush">
+            {% for p in pembeli %}
+              <li class="list-group-item">
+                {{ p.nama }} <br>
+                <small class="text-muted">Tipe: {{ p.tipe }}, Ranting: {{ p.ranting }}</small>
+              </li>
+            {% empty %}
+              <li class="list-group-item">Tidak ada transaksi di tanggal ini</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
 
-<h3>Pembeli</h3>
-<ul>
-  {% for p in pembeli %}
-    <li>{{ p }}</li>
-  {% empty %}
-    <li>Tidak ada transaksi di tanggal ini</li>
-  {% endfor %}
-</ul>
+    <!-- Card Barang -->
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          Barang ({{ jumlah_barang }})
+        </div>
+        <div class="card-body">
+          <ul class="list-group list-group-flush">
+            {% for b in barang %}
+              <li class="list-group-item">
+                {{ b.nama_produk }} <br>
+                <small class="text-muted">
+                  Jumlah: {{ b.total_qty }},
+                  Total: {{ b.total_nominal|floatformat:0|intcomma }}
+                </small>
+              </li>
+            {% empty %}
+              <li class="list-group-item">Tidak ada transaksi di tanggal ini</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<h3>Barang</h3>
-<ul>
-  {% for b in barang %}
-    <li>{{ b.nama_produk }}, ( Jumlah: {{ b.total_qty }}, Total: {{ b.total_nominal|floatformat:0|intcomma }})</li>
-  {% empty %}
-    <li>Tidak ada transaksi di tanggal ini</li>
-  {% endfor %}
-</ul>
-
-<h3>Total</h3>
-<p>
-  Total transaksi tanggal {{ tanggal|date:"d M Y" }}:
-  <strong>Rp {{ total_harian|floatformat:0|intcomma }}</strong>
-</p>
+  <!-- Total Harian -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body text-center">
+          <h4>Total Harian: {{ total_harian|floatformat:0|intcomma }}</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
