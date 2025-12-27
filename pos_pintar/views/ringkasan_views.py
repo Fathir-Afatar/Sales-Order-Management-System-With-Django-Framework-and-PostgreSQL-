@@ -20,22 +20,35 @@ def ringkasan_view(request):
     pembeli_list = []
     for trx in transaksi:
         if trx.kode_member:
-            nama_pembeli = trx.kode_member.nama
+            pembeli_list.append({
+                "nama": trx.kode_member.nama,
+                "tipe": trx.kode_member.tipe,
+                "ranting": trx.kode_member.ranting
+                })
         elif trx.nama_member:
-            nama_pembeli = trx.nama_member
+            pembeli_list.append({
+                "nama": trx.nama_member,
+                "tipe": "-",
+                "ranting": "-"
+            })
         else:
-            nama_pembeli = "Umum"
-        pembeli_list.append(nama_pembeli)
+            pembeli_list.append({
+                "nama": "Umum",
+                "tipe": "-",
+                "ranting": "-"
+            })
 
-    pembeli_unik = list(set(pembeli_list))
+    pembeli_unik = {p["nama"]:p for p in pembeli_list}.values()
+    jumlah_pembeli = len(pembeli_unik)
 
     barang_ringkasan = (
         DetailPenjualan.objects.filter(transaksi__tanggal__date=tanggal)
         .values("nama_produk")
         .annotate(total_qty=Sum("jumlah"),
-                  total_nominal=Sum(ExpressionWrapper(F("jumlah") * F("subtotal"), output_field=DecimalField())))
+                  total_nominal=Sum(ExpressionWrapper(F("jumlah") * F("harga_satuan"), output_field=DecimalField())))
         .order_by("nama_produk")
     )
+    jumlah_barang = barang_ringkasan.count()
 
     # total nominal penjualan dalam hari yang dipilih
 
@@ -48,6 +61,8 @@ def ringkasan_view(request):
         "tanggal": tanggal,
         "pembeli": pembeli_unik,
         "barang": barang_ringkasan,
+        "jumlah_pembeli": jumlah_pembeli,
+        "jumlah_barang": jumlah_barang,
         "prev_date": prev_date,
         "next_date": next_date,
         "total_harian": total_harian,

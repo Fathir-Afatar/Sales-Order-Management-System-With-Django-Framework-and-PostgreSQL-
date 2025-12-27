@@ -38,6 +38,13 @@ def pembelian_form(request):
         nominal_diskon = subtotal * diskon_persen / 100
         total_akhir = subtotal - nominal_diskon
 
+        supplier = Supplier.objects.filter(id_supplier=supplier_id).first()
+        nama_supplier = (
+            getattr(supplier, "nama_supplier", None)
+            or getattr(supplier, "nama", None)
+            or "-"
+        )
+
         try:
             pembelian_services.tambah_pembelian(
                 supplier_id,
@@ -45,7 +52,8 @@ def pembelian_form(request):
                 subtotal=subtotal,
                 diskon_persen=diskon_persen,
                 nominal_diskon=nominal_diskon,
-                total_akhir=total_akhir)
+                total_akhir=total_akhir,
+                nama_supplier=nama_supplier)
             messages.success(request, "Pembelian berhasil disimpan.")
             return redirect("pembelian_list")
         except Exception as e:
@@ -99,9 +107,21 @@ def pembelian_simpan(request):
                     "harga_beli": harga_beli
                 })
 
+        supplier = Supplier.objects.filter(id_supplier=supplier_id).first()
+        nama_supplier = supplier.nama if supplier else "-"
+
         try:
-            pembelian_services.tambah_pembelian(supplier_id, produk_terpilih)
+            pembelian_services.tambah_pembelian(
+                supplier_id,
+                produk_terpilih,
+                subtotal=sum(p["qty"] * p["harga_beli"] for p in produk_terpilih),
+                diskon_persen=0,
+                nominal_diskon=0,
+                total_akhir=sum(p["qty"] * p["harga_beli"] for p in produk_terpilih),
+                nama_supplier=nama_supplier   # <-- kirim ke service
+            )
             messages.success(request, "Pembelian berhasil disimpan.")
+
         except Exception as e:
             messages.error(request, f"Gagal menyimpan pembelian: {e}")
         return redirect("pembelian_list")
