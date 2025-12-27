@@ -5,6 +5,7 @@ class TransaksiPembelian(models.Model):
     id_pembelian = models.AutoField(primary_key=True)
     tanggal = models.DateField(blank=True, null=True)
     supplier = models.ForeignKey(Supplier, on_delete=models.SET_NULL, blank=True, null=True)
+    nama_supplier = models.CharField(max_length=200, blank=True, null=True)
     subtotal = models.FloatField(blank=True, null=True)
     diskon_persen = models.FloatField(blank=True, null=True)
     nominal_diskon = models.FloatField(blank=True, null=True)
