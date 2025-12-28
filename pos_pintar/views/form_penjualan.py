@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from pos_pintar.models.transaksi import TransaksiPenjualan, DetailPenjualan
+from pos_pintar.models.master import Member
 from .penjualan_views import generate_flat_rows
 from django.utils import timezone
 from django.db.models import Count, Sum, Case, When
@@ -127,7 +128,7 @@ def status_transaksi(request):
 
     if status_filter:
         qs = qs.filter(status=status_filter)
-
+    
     prev_date = tanggal - timedelta(days=1)
     next_date = tanggal + timedelta(days=1)
 

@@ -307,7 +307,15 @@ def get_top10_produk_sampah(start_date=None, end_date=None):
         nama = d.produk.nama_produk or "(Tanpa Nama)"
         data[nama] = data.get(nama, 0) + d.jumlah * (d.produk.volume_sampah or 0)
 
-    hasil = [{"nama_produk": k, "volume_sampah": v} for k, v in data.items()]
+    hasil = [
+        {
+            "nama_produk": d.produk.nama_produk or "(Tanpa Nama)",
+            "jenis_sampah": d.produk.jenis_sampah or "lainnya",
+            "volume_sampah": d.jumlah * (d.produk.volume_sampah or 0)
+        }
+        for d in qs if d.produk
+    ]
+
     hasil = sorted(hasil, key=lambda x: x["volume_sampah"], reverse=True)
     return hasil[:10]
 

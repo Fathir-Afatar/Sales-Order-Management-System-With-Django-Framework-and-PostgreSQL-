@@ -54,6 +54,7 @@
     <tr>
       <th>ID</th>
       <th>Pembeli</th>
+      <th>Tipe</th>
       <th>Total</th>
       <th>Status</th>
       <th>Aksi</th>
@@ -64,6 +65,7 @@
     <tr>
       <td>{{ trx.id_transaksi }}</td>
       <td>{{ trx.nama_member|default:"Umum" }}</td>
+      <td>{{ trx.kode_member.tipe|default:"-" }}</td>
       <td>Rp {{ trx.total_harga|floatformat:0|intcomma }}</td>
       <td>
         {% if trx.status == "SELESAI" %}

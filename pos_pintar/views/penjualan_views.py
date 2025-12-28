@@ -41,15 +41,28 @@ def penjualan_view(request):
             paket = Paket.objects.filter(id_paket=paket_id).first()
             if paket: 
                 harga = int(harga_manual) if harga_manual else paket.harga_paket
+                isi_list = []
+                for item in paket.items.all():
+                    isi_list.append({
+                        "produk_id": item.produk.id_produk,
+                        "nama_produk": item.produk.nama_produk,
+                        "jumlah": item.qty * jumlah,
+                        "harga_satuan": item.produk_harga_jual,
+                        "subtotal": item.qty * jumlah * item.produk.harga_jual
+                    })
                 keranjang.append({
                     "produk_id": paket.id_paket,
                     "nama_produk": f"Paket: {paket.nama_paket}",
                     "jumlah": jumlah,
                     "harga_satuan": harga,
                     "subtotal": harga * jumlah,
-                    "is_paket": True
+                    "is_paket": True,
+                    "isi_paket": isi_list   # <-- tambahkan ini
                 })
+                print(f"[DEBUG] isi_list len: {len(isi_list)} {isi_list}")
+                print(f"[DEBUG] paket items count: {paket.items.count()}")
                 request.session["keranjang"] = keranjang
+
         else: # produk biasa
             produk = next((p for p in daftar_produk if str(p.id_produk) == produk_id), None)
             if produk:
@@ -147,6 +160,8 @@ def tambah_ke_keranjang_view(request):
         harga_satuan = int(harga_manual) if harga_manual else paket.harga_paket
         subtotal = harga_satuan * jumlah
 
+        # baris paket
+
         item = {
             "produk_id": paket.id_paket,
             "nama_produk": f"Paket: {paket.nama_paket}",
@@ -156,6 +171,19 @@ def tambah_ke_keranjang_view(request):
             "is_paket": True
         }
         keranjang.append(item)
+
+        # expand isi paket (transparansi)
+        for isi in paket.items.all():
+            keranjang.append({
+                "produk_id": isi.produk.id_produk,
+                "nama_produk": f"- {isi.produk.nama_produk} (isi paket)",
+                "jumlah": isi.qty * jumlah, # qty paket x qty item
+                "harga_satuan": isi.produk.harga_jual,
+                "subtotal": isi.qty * jumlah * isi.produk.harga_jual,
+                "is_paket_item": True,
+                "paket_id": paket.id_paket
+            })
+
         request.session["keranjang"] = keranjang
         request.session.modified = True
         messages.success(request, f"Paket {paket.nama_paket} ditambahkan ke keranjang.")
@@ -344,6 +372,10 @@ def preview_nota_view(request, transaksi_id):
     pengaturan = FormatNota.objects.first()
     items = []
     for d in detail:
+        # skip baris isi paket agar tidak duplikat
+        if "(isi paket)" in d.nama_produk.lower():
+            continue
+        
         data = {
             "nama_produk": d.nama_produk,
             "jumlah": d.jumlah,

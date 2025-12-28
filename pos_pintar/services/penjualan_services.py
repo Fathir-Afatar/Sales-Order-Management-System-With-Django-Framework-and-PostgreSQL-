@@ -53,6 +53,7 @@ def proses_penjualan(data):
                 catatan=catatan,
                 status=status
             )
+            items_for_nota = []
             print("DATA member_id:", data.get("member_id"))
             # lopp daftar barang
             for item in daftar_barang:
@@ -67,6 +68,8 @@ def proses_penjualan(data):
                         harga_satuan= item["harga_satuan"],
                         subtotal=item["subtotal"],
                     )
+                    isi_list = []
+
                     # expand isi paket
                     for paket_item in paket.items.all():
                         produk = paket_item.produk
@@ -78,6 +81,17 @@ def proses_penjualan(data):
                         produk.stok -= qty
                         produk.save()
                         stok_akhir = stok_awal - qty
+                        # baris detail untuk isi paket (transparansi di nota)
+                        DetailPenjualan.objects.create(
+                            transaksi=transaksi,
+                            produk=produk,
+                            paket=None,  # isi paket dicatat sebagai produk biasa
+                            nama_produk=f"{produk.nama_produk} (isi paket)",
+                            jumlah=qty,
+                            harga_satuan=produk.harga_jual,
+                            subtotal=qty * produk.harga_jual
+                        )
+
                         LogStok.objects.create(
                             produk=produk,
                             tanggal=tanggal,
@@ -86,7 +100,19 @@ def proses_penjualan(data):
                             jenis_perubahan="KELUAR"
                         )
                         koreksi_stok_berantai(produk, tanggal)
-                
+                        # tambahkan ke isi_list untuk nota
+                        
+                        isi_list.append({"nama_produk": produk.nama_produk, "jumlah": qty})
+                    # simpan baris paket + isi paket untuk nota
+                    items_for_nota.append({
+                        "is_paket": True,
+                        "nama_produk": f"Paket: {paket.nama_paket}",
+                        "jumlah": item["jumlah"],
+                        "harga_satuan": item["harga_satuan"],
+                        "subtotal": item["subtotal"],
+                        "isi_paket": isi_list
+                    })
+
                 else: # produk biasa
                     produk = Produk.objects.get(pk=item["produk_id"])
                     if produk.stok < item["jumlah"]:

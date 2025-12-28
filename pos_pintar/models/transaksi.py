@@ -52,6 +52,7 @@ class DetailPenjualan(models.Model):
     id_detail = models.AutoField(primary_key=True)
     transaksi = models.ForeignKey('TransaksiPenjualan', models.DO_NOTHING)
     produk = models.ForeignKey('Produk', on_delete=models.SET_NULL, null=True, blank=True)
+    paket = models.ForeignKey('Paket', on_delete=models.SET_NULL, null=True, blank=True)
     nama_produk = models.TextField()
     jumlah = models.IntegerField()
     harga_satuan = models.FloatField() 
