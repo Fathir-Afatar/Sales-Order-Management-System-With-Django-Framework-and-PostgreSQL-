@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Form Paket{% endblock %}
 {% block content %}
+{% load humanize %}
 
 <h2 class="mb-4">{% if paket.id_paket %}Edit Paket{% else %}Tambah Paket{% endif %}</h2>
 
@@ -54,8 +55,8 @@
                 <tr>
                     <td><input type="checkbox" name="produk_id" value="{{ p.id_produk }}"></td>
                     <td>{{ p.nama_produk }}</td>
-                    <td>Rp {{ p.harga_beli }}</td>
-                    <td>Rp {{ p.harga_jual }}</td>
+                    <td>Rp {{ p.harga_beli|floatformat:0|intcomma }}</td>
+                    <td>Rp {{ p.harga_jual|floatformat:0|intcomma }}</td>
                     <td><input type="number" name="qty" class="form-control form-control-sm"></td>
                 </tr>
                 {% endfor %}

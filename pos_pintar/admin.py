@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import Produk, Kategori, TransaksiPenjualan, TransaksiPembelian, DetailPenjualan, DetailPembelian, Member, Supplier, Pengeluaran, LogStok, LogHargaBeliHargaJual, User
+from .models.produk import Paket, PaketItem
 # Register your models here.
 
 @admin.register(Produk)
@@ -74,3 +75,19 @@ class UserAdmin(admin.ModelAdmin):
     list_display = ('username', 'role', 'nama')
     search_fields = ('username', 'nama')
     list_filter = ('role',)
+
+# Inline untuk menambahkan produk ke dalam paket
+class PaketItemInline(admin.TabularInline):
+    model = PaketItem
+    extra = 1   # jumlah baris kosong default untuk input baru
+
+@admin.register(Paket)
+class PaketAdmin(admin.ModelAdmin):
+    list_display = ("nama_paket", "kode_paket", "mode_harga", "harga_manual")
+    inlines = [PaketItemInline]
+
+# Produk tetap ada di admin, biar bisa diatur sendiri
+@admin.register(Produk)
+class ProdukAdmin(admin.ModelAdmin):
+    list_display = ("nama_produk", "kode_produk", "harga_jual", "harga_beli", "stok")
+
