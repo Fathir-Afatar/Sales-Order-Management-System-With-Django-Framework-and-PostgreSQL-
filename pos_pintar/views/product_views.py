@@ -182,6 +182,7 @@ def paket_form(request, id_paket=None):
                     produk_id=pid,
                     qty=int(q)
                 )
+
         messages.success(request, "Paket berhasil disimpan.")
         return redirect("paket_list")
     produk_list = Produk.objects.all()
