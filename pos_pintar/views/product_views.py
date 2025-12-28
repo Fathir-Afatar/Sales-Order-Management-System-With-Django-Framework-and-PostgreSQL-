@@ -170,10 +170,17 @@ def paket_form(request, id_paket=None):
         # ambil produk dari form (misalnya multiple select)
         produk_ids = request.POST.getlist("produk_id")
         qtys = request.POST.getlist("qty")
-        for pid, q in zip(produk_ids, qtys):
-            if pid and q:
+
+        print("produk_ids:", produk_ids)
+        print("qtys:", qtys)
+
+        for i, pid in enumerate(produk_ids):
+            q = qtys[i] if i < len(qtys) else None
+            if pid and q and q.strip():
                 PaketItem.objects.create(
-                    paket=paket, produk_id=pid, qty=int(q)
+                    paket=paket,
+                    produk_id=pid,
+                    qty=int(q)
                 )
         messages.success(request, "Paket berhasil disimpan.")
         return redirect("paket_list")
