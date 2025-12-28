@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Daftar Paket{% endblock %}
 {% block content %}
+{% load humanize %}
 <div class="d-flex justify-content-between mb-3">
   <!-- Tombol Back -->
   <a href="javascript:history.back()" class="btn btn-secondary">
@@ -39,10 +40,10 @@
                 {% elif p.mode_harga == "beli" %}Hitung dari Harga Beli + Markup
                 {% endif %}
             </td>
-            <td>Rp {{ p.harga_paket|floatformat:0 }}</td>
-            <td>Rp {{ p.total_harga_beli|floatformat:0 }}</td>
-            <td>Rp {{ p.margin_paket|floatformat:0 }}</td>
-            <td>{{ p.margin_persen|floatformat:0 }}</td>
+            <td>Rp {{ p.harga_paket|floatformat:0|intcomma }}</td>
+            <td>Rp {{ p.total_harga_beli|floatformat:0|intcomma }}</td>
+            <td>Rp {{ p.margin_paket|floatformat:0|intcomma }}</td>
+            <td>{{ p.margin_persen|floatformat:0|intcomma }}</td>
             <td>
                 <ul class="mb-0">
                     {% for item in p.items.all %}

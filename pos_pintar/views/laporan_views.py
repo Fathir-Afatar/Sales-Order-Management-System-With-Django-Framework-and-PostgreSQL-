@@ -3,7 +3,7 @@ from django.shortcuts import render
 from django.db.models import Sum, F, Case, When, IntegerField
 from django.utils import timezone
 from pos_pintar.services import laporan_services
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, LogStok, Produk
 import json
 from django.http import JsonResponse
@@ -18,17 +18,26 @@ def laporan_base_view(request):
 # -------------------------------
 # Ringkasan
 # -------------------------------
-
 def laporan_ringkasan_view(request):
     start_date_str = request.GET.get("start_date")
     end_date_str = request.GET.get("end_date")
 
-    start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date() if start_date_str else None
-    end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date() if end_date_str else None
+    today = timezone.now().date()
 
-    data = {}
-    if start_date and end_date:
-        data = laporan_services.get_ringkasan(start_date, end_date)
+    if start_date_str and end_date_str:
+        try:
+            start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
+            end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
+        except ValueError:
+            # fallback kalau parsing gagal
+            start_date = today.replace(day=1)
+            end_date = today
+    else:
+        # default: awal bulan sampai hari ini
+        start_date = today.replace(day=1)
+        end_date = today
+
+    data = laporan_services.get_ringkasan(start_date, end_date)
 
     context = {
         "data": data,
@@ -45,8 +54,20 @@ def laporan_penjualan_view(request):
     start_date_str = request.GET.get("start_date")
     end_date_str = request.GET.get("end_date")
 
-    start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date() if start_date_str else None
-    end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date() if end_date_str else None
+    today = timezone.now().date()
+
+    if start_date_str and end_date_str:
+        try:
+            start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
+            end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
+        except ValueError:
+            # fallback kalau parsing gagal
+            start_date = today.replace(day=1)
+            end_date = today
+    else:
+        # default: awal bulan sampai hari ini
+        start_date = today.replace(day=1)
+        end_date = today
 
     ringkasan = []
     produk = []
@@ -65,6 +86,12 @@ def laporan_penjualan_view(request):
     chart_produk_laba = []
     chart_produk_unit_labels =[]
     chart_produk_unit = []
+
+    qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
+
+    ringkasan = laporan_services.get_penjualan_ringkasan_range(start_date, end_date)
+    produk = laporan_services.get_penjualan_produk_range(start_date, end_date)
+    member = laporan_services.get_penjualan_member_range(start_date, end_date)
 
     if start_date and end_date:
         qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
@@ -317,8 +344,23 @@ def laporan_gizi_view(request):
 # Sampah
 # -------------------------------
 def laporan_sampah_view(request):
-    start_date = request.GET.get("start_date")
-    end_date = request.GET.get("end_date")
+    start_date_str = request.GET.get("start_date")
+    end_date_str = request.GET.get("end_date")
+
+    today = timezone.now().date()
+
+    if start_date_str and end_date_str:
+        try:
+            start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
+            end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
+        except ValueError:
+            # fallback kalau parsing gagal
+            start_date = today.replace(day=1)
+            end_date = today
+    else:
+        # default: awal bulan sampai hari ini
+        start_date = today.replace(day=1)
+        end_date = today
 
     ringkasan_jenis = laporan_services.get_ringkasan_sampah_per_jenis(start_date, end_date)
     top_produk = laporan_services.get_top10_produk_sampah(start_date, end_date)
@@ -330,7 +372,6 @@ def laporan_sampah_view(request):
         "start_date": start_date,
         "end_date": end_date,
     })
-
 
 # Export ke excel untuk laporan member
 def export_transaksi_excel(request, start_date, end_date):
