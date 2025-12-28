@@ -85,9 +85,3 @@ class PaketItemInline(admin.TabularInline):
 class PaketAdmin(admin.ModelAdmin):
     list_display = ("nama_paket", "kode_paket", "mode_harga", "harga_manual")
     inlines = [PaketItemInline]
-
-# Produk tetap ada di admin, biar bisa diatur sendiri
-@admin.register(Produk)
-class ProdukAdmin(admin.ModelAdmin):
-    list_display = ("nama_produk", "kode_produk", "harga_jual", "harga_beli", "stok")
-
