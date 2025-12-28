@@ -24,7 +24,11 @@
   <h4 class="mt-4">Ringkasan Total Sampah per Jenis</h4>
   <div class="card mb-4">
     <div class="card-body">
-      <canvas id="ringkasanJenisChart"></canvas>
+      {% if ringkasan_jenis %}
+        <canvas id="ringkasanJenisChart"></canvas>
+      {% else %}
+        <p class="text-muted">Belum ada data ringkasan sampah.</p>
+      {% endif %}
     </div>
   </div>
 
@@ -44,6 +48,8 @@
         </div>
       </div>
     </div>
+    {% empty %}
+      <p class="text-muted">Belum ada data produk sampah di periode ini.</p>
     {% endfor %}
   </div>
 
@@ -62,6 +68,8 @@
         </div>
       </div>
     </div>
+    {% empty %}
+      <p class="text-muted">Belum ada data produk sampah di periode ini.</p>
     {% endfor %}
   </div>
 </div>
@@ -130,6 +138,7 @@ new Chart(document.getElementById('memberChart{{ forloop.counter }}'), {
     }]
   }
 });
+
 {% endfor %}
 </script>
 {% endblock %}
