@@ -155,6 +155,7 @@ def paket_form(request, id_paket=None):
         paket = get_object_or_404(Paket, pk=id_paket)
     else:
         paket = Paket()
+
     if request.method == "POST":
         paket.nama_paket = request.POST.get("nama_paket")
         paket.kode_paket = request.POST.get("kode_paket")
@@ -164,29 +165,24 @@ def paket_form(request, id_paket=None):
         paket.save()
 
         # hapus item lama kalau edit
-
         PaketItem.objects.filter(paket=paket).delete()
 
-        # ambil produk dari form (misalnya multiple select)
+        # ambil produk dari form
         produk_ids = request.POST.getlist("produk_id")
-        qtys = request.POST.getlist("qty")
-
-        print("produk_ids:", produk_ids)
-        print("qtys:", qtys)
-
-        for i, pid in enumerate(produk_ids):
-            q = qtys[i] if i < len(qtys) else None
-            if pid and q and q.strip():
+        for pid in produk_ids:
+            qty = request.POST.get(f"qty_{pid}")
+            if pid and qty and qty.strip():
                 PaketItem.objects.create(
                     paket=paket,
                     produk_id=pid,
-                    qty=int(q)
+                    qty=int(qty)
                 )
 
         messages.success(request, "Paket berhasil disimpan.")
         return redirect("paket_list")
+
     produk_list = Produk.objects.all()
-    return render(request, "produk/paket_form.html", {"paket": paket, "produk_list": produk_list,})
+    return render(request, "produk/paket_form.html", {"paket": paket, "produk_list": produk_list})
 
 def paket_list(request):
     paket_list = Paket.objects.all()

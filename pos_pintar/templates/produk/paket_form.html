@@ -29,7 +29,7 @@
         </div>
         <div class="col-md-4">
             <label class="form-label">Harga Manual</label>
-            <input type="number" name="harga_manual" class="form-control" value="{{ paket.harga_manual }}">
+            <input type="number" name="harga_manual" class="form-control" value="{{ paket.harga_manual|default_if_none:'' }}">
         </div>
         <div class="col-md-4">
             <label class="form-label">Markup %</label>
@@ -53,11 +53,16 @@
             <tbody>
                 {% for p in produk_list %}
                 <tr>
-                    <td><input type="checkbox" name="produk_id" value="{{ p.id_produk }}"></td>
+                    <td>
+                        <input type="checkbox" name="produk_id" value="{{ p.id_produk }}">
+                    </td>
                     <td>{{ p.nama_produk }}</td>
                     <td>Rp {{ p.harga_beli|floatformat:0|intcomma }}</td>
                     <td>Rp {{ p.harga_jual|floatformat:0|intcomma }}</td>
-                    <td><input type="number" name="qty" class="form-control form-control-sm"></td>
+                    <td>
+                        <!-- qty terhubung dengan id produk -->
+                        <input type="number" name="qty_{{ p.id_produk }}" class="form-control form-control-sm">
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
