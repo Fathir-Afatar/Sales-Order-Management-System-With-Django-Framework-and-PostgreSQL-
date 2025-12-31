@@ -22,7 +22,7 @@ def nota_json(request, transaksi_id):
         if d.nama_produk.startswith("Paket:"):
             item["is_paket"] = True
             try:
-                paket = Paket.objects.get(nama=d.nama_produk.replace("Paket: ", ""))
+                paket = Paket.objects.get(nama_paket=d.nama_produk.replace("Paket: ", ""))
                 item["isi_paket"] = [
                     {"nama_produk": p.nama_produk, "jumlah": p.jumlah}
                     for p in paket.items.all()
