@@ -1,6 +1,7 @@
 from django.http import JsonResponse
 from django.utils import timezone
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan
+from pos_pintar.models.produk import Paket
 from pos_pintar.models.pengaturan import FormatNota
 
 def nota_json(request, transaksi_id):
@@ -21,7 +22,6 @@ def nota_json(request, transaksi_id):
         if d.nama_produk.startswith("Paket:"):
             item["is_paket"] = True
             try:
-                from pos_pintar.models import Paket
                 paket = Paket.objects.get(nama=d.nama_produk.replace("Paket: ", ""))
                 item["isi_paket"] = [
                     {"nama_produk": p.nama_produk, "jumlah": p.jumlah}
