@@ -23,296 +23,166 @@
     </form>
   </div>
 </div>
-
 <!-- Ringkasan -->
 <div class="row mb-4">
-  <div class="col-md-3"><div class="card"><div class="card-body">Hari Transaksi: {{ ringkasan.jumlah_hari }}</div></div></div>
-  <div class="col-md-3"><div class="card"><div class="card-body">Jumlah Transaksi: {{ ringkasan.jumlah_transaksi }}</div></div></div>
-  <div class="col-md-3"><div class="card"><div class="card-body">Total Penjualan: Rp {{ ringkasan.total_penjualan|floatformat:0|intcomma }}</div></div></div>
-  <div class="col-md-3"><div class="card"><div class="card-body">Total Laba: Rp {{ ringkasan.total_laba|floatformat:0|intcomma }}</div></div></div>
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Hari Transaksi</h6>
+        <p class="card-text h5">{{ ringkasan.jumlah_hari }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Jumlah Transaksi</h6>
+        <p class="card-text h5">{{ ringkasan.jumlah_transaksi }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Total Penjualan</h6>
+        <p class="card-text h5 text-success">Rp {{ ringkasan.total_penjualan|floatformat:0|intcomma }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Total Laba</h6>
+        <p class="card-text h5 text-danger">Rp {{ ringkasan.total_laba|floatformat:0|intcomma }}</p>
+      </div>
+    </div>
+  </div>
 </div>
 
-<!-- Grafik Tren Harian -->
-<div class="card mb-4">
-  <div class="card-body">
-    <canvas id="penjualanChart"></canvas>
+<!-- Grafik -->
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light">
+        <strong>Grafik Tren Harian</strong>
+      </div>
+      <div class="card-body">
+        <canvas id="penjualanChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light">
+        <strong>Jumlah Transaksi Harian</strong>
+      </div>
+      <div class="card-body">
+        <canvas id="jumlahTransaksiChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light">
+        <strong>Transaksi Berdasarkan Tipe Member</strong>
+      </div>
+      <div class="card-body">
+        <canvas id="tipeMemberChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light">
+        <strong>Transaksi Berdasarkan Ranting Member</strong>
+      </div>
+      <div class="card-body">
+        <canvas id="rantingMemberChart"></canvas>
+      </div>
+    </div>
   </div>
 </div>
 
 {{ chart_labels|json_script:"labels-data" }}
-{{ chart_data|json_script:"penjualan-data" }}
+
+{{ chart_penjualan|json_script:"penjualan-data" }}
 {{ chart_laba|json_script:"laba-data" }}
 
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+{{ chart_jumlah|json_script:"jumlah-data" }}
+{{ chart_tipe_labels|json_script:"tipe-labels" }}
+{{ chart_tipe_data|json_script:"tipe-data" }}
+{{ chart_ranting_labels|json_script:"ranting-labels" }}
+{{ chart_ranting_data|json_script:"ranting-data" }}
 
-<!-- Grafik Top 10 Produk Pendapatan + Laba -->
-<div class="card mb-4">
-  <div class="card-body">
-    <canvas id="produkPendapatanLabaChart"></canvas>
-  </div>
-</div>
-
-{{ chart_produk_labels|json_script:"produk-labels" }}
-{{ chart_produk_pendapatan|json_script:"produk-pendapatan" }}
-{{ chart_produk_laba|json_script:"produk-laba" }}
-
-<!-- Grafik Top 10 Produk Berdasarkan Unit -->
-<div class="card mb-4">
-  <div class="card-body">
-    <canvas id="produkUnitChart"></canvas>
-  </div>
-</div>
-
-{{ chart_produk_unit_labels|json_script:"produk-unit-labels" }}
-{{ chart_produk_unit|json_script:"produk-unit" }}
-
-<!-- Dropdown Search Produk -->
-<div class="card mb-4">
-  <div class="card-body">
-    <label for="produkSelect">Cari Produk:</label>
-    <select id="produkSelect" class="form-control">
-      <option value="">-- Pilih Produk --</option>
-      {% for p in produk %}
-        <option value="{{ p.produk__nama_produk }}">{{ p.produk__nama_produk }}</option>
-      {% endfor %}
-    </select>
-  </div>
-</div>
-
-<!-- Grafik Detail Produk -->
-<div class="card mb-4">
-  <div class="card-body">
-    <canvas id="produkDetailChart"></canvas>
-  </div>
-</div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+
+<canvas id="penjualanChart"></canvas>
+
 <script>
-  // Grafik Tren Harian
-  const ctx = document.getElementById('penjualanChart').getContext('2d');
-  new Chart(ctx, {
+  new Chart(document.getElementById('penjualanChart'), {
     type: 'line',
     data: {
-      labels: {{ chart_labels|safe }},
       datasets: [
-        { label: 'Total Penjualan', data: {{ chart_data|safe }}, borderColor: 'rgba(75,192,192,1)', backgroundColor: 'rgba(75,192,192,0.2)', fill: true, tension: 0.3 },
-        { label: 'Total Laba', data: {{ chart_laba|safe }}, borderColor: 'rgba(255,99,132,1)', backgroundColor: 'rgba(255,99,132,0.2)', fill: true, tension: 0.3 }
-      ]
-    },
-    options: {
-      plugins: {
-        title: {
-          display: true,
-          text: 'Grafik Tren Harian',
-          font: {
-            size: 18,
-            weight: 'bold'
-          }
-        }
-      }
-    }
-  });
-
-  // Grafik Top 10 Produk Pendapatan + Laba
-  new Chart(document.getElementById('produkPendapatanLabaChart'), {
-    type: 'bar',
-    data: {
-      labels: {{ chart_produk_labels|safe }}, 
-      datasets: [
-        { label: 'Pendapatan', data: {{ chart_produk_pendapatan|safe }}, backgroundColor: 'rgba(75,192,192,0.6)' },
-        { label: 'Laba', data: {{ chart_produk_laba|safe }}, backgroundColor: 'rgba(255,99,132,0.6)' }
-      ]
-    },
-    options: {
-      plugins: {
-        title: {
-          display: true,
-          text: 'Top 10 Produk Pendapatan + Laba',
-          font: {
-            size: 18,
-            weight: 'bold'
-          }
-        }
-      }
-    }
-  });
-
-  // Grafik Top 10 Produk Unit
-  new Chart(document.getElementById('produkUnitChart'), {
-    type: 'bar',
-    data: {
-      labels: {{ chart_produk_unit_labels|safe }},
-      datasets: [
-        { label: 'Jumlah Unit', data: {{ chart_produk_unit|safe }}, backgroundColor: 'rgba(54,162,235,0.6)' },
-        
-      ]
-    },
-    options: {
-      plugins: {
-        title: {
-          display: true,
-          text: 'Top 10 Produk Berdasarkan Unit',
-          font: {
-            size: 18,
-            weight: 'bold'
-          }
-        }
-      }
-    }
-  });
-
-  // Grafik Detail Produk via Dropdown
-  const ctxDetail = document.getElementById('produkDetailChart').getContext('2d');
-  let produkDetailChart = new Chart(ctxDetail, {
-    type: 'bar',
-    data: {
-      labels: ['Pendapatan', 'Laba', 'Unit'],
-      datasets: [{ label: 'Detail Produk', data: [0,0,0], backgroundColor: ['rgba(75,192,192,0.6)','rgba(255,99,132,0.6)','rgba(54,162,235,0.6)'] }]
-    }
-  });
-
-  document.getElementById('produkSelect').addEventListener('change', function() {
-    const produk = this.value;
-    if (!produk) return;
-    fetch(`/laporan/produk-detail/?produk=${produk}&start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}`)
-      .then(response => response.json())
-      .then(data => {
-        produkDetailChart.data.datasets[0].data = [data.pendapatan, data.laba, data.unit];
-        produkDetailChart.data.datasets[0].label = "Detail " + data.produk;
-        produkDetailChart.update();
-      });
-  });
-</script>
-
-<!-- Produk Terjual -->
-<h4>Produk Terjual</h4>
-<table class="table table-striped">
-  <thead><tr><th>Produk</th><th>Jumlah</th><th>Pendapatan</th><th>Laba</th></tr></thead>
-  <tbody>
-    {% for p in produk %}
-    <tr>
-      <td>{{ p.produk__nama_produk }}</td>
-      <td>{{ p.jumlah }}</td>
-      <td>Rp {{ p.pendapatan|floatformat:0|intcomma }}</td>
-      <td>Rp {{ p.laba|floatformat:0|intcomma }}</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-
-<!-- Grafik Top 10 Member -->
-<div class="card mb-4">
-  <div class="card-body">
-    <canvas id="memberChart"></canvas>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
-
-<script>
-  const ctxMember = document.getElementById('memberChart').getContext('2d');
-  new Chart(ctxMember, {
-    type: 'bar',
-    data: {
-      labels: {{ chart_member_labels|safe }},
-      datasets: [
-        { label: 'Total Belanja', data: {{ chart_member_belanja|safe }}, backgroundColor: 'rgba(75,192,192,0.6)' }
-      ]
-    },
-    options: {
-      plugins: {
-        datalabels: {
-          anchor: 'end',
-          align: 'top',
-          formatter: v => v.toLocaleString()
+        {
+          label: 'Total Penjualan',
+          data: JSON.parse(document.getElementById('penjualan-data').textContent),
+          borderColor: 'rgba(75,192,192,1)',
+          fill: false,
+          tension: 0.3
         },
-        title: {
-          display: true,
-          text: 'Top 10 Member Berdasarkan Total Belanja',
-          font: {
-            size: 18,
-            weight: 'bold'
-          }
+        {
+          label: 'Total Laba',
+          data: JSON.parse(document.getElementById('laba-data').textContent),
+          borderColor: 'rgba(255,99,132,1)',
+          fill: false,
+          tension: 0.3
         }
-      }
-    },
-    plugins: [ChartDataLabels]
-  });
-</script>
-
-<!-- Grafik Top 10 Member Frekuensi -->
-<div class="card mb-4">
-  <div class="card-body">
-    <canvas id="memberFrekuensiChart"></canvas>
-  </div>
-</div>
-
-<!-- Grafik Top 10 Member Kontribusi -->
-<div class="card mb-4">
-  <div class="card-body">
-    <canvas id="memberKontribusiChart"></canvas>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
-
-<script>
-  // Grafik Top 10 Member Frekuensi
-  const ctxMemberFreq = document.getElementById('memberFrekuensiChart').getContext('2d');
-  new Chart(ctxMemberFreq, {
-    type: 'bar',
-    data: {
-      labels: {{ chart_member_labels_frekuensi|safe }},
-      datasets: [
-        { label: 'Frekuensi Transaksi', data: {{ chart_member_frekuensi|safe }}, backgroundColor: 'rgba(54,162,235,0.6)' }
       ]
     },
     options: {
-      plugins: {
-        datalabels: { anchor: 'end', align: 'top', formatter: v => v.toLocaleString() },
-        title: { display: true, text: 'Top 10 Member Berdasarkan Frekuensi Transaksi', font: {size: 18, weight: 'bold'} }
+      scales: {
+        x: {
+          type: 'time',
+          time: { unit: 'day' }
+        },
+        y: { beginAtZero: true }
       }
-    },
-    plugins: [ChartDataLabels]
+    }
   });
 
-  // Grafik Top 10 Member Kontribusi (Laba)
-  const ctxMemberKontribusi = document.getElementById('memberKontribusiChart').getContext('2d');
-  new Chart(ctxMemberKontribusi, {
+
+  // Grafik Jumlah Transaksi Harian
+  new Chart(document.getElementById('jumlahTransaksiChart'), {
     type: 'bar',
     data: {
-      labels: {{ chart_member_labels_kontribusi|safe }},
-      datasets: [
-        { label: 'Kontribusi Laba', data: {{ chart_member_kontribusi|safe }}, backgroundColor: 'rgba(255,99,132,0.6)' }
-      ]
+      labels: JSON.parse(document.getElementById('labels-data').textContent),
+      datasets: [{ label: 'Jumlah Transaksi', data: JSON.parse(document.getElementById('jumlah-data').textContent), backgroundColor: 'rgba(153,102,255,0.6)' }]
     },
-    options: {
-      plugins: {
-        datalabels: { anchor: 'end', align: 'top', formatter: v => v.toLocaleString() },
-        title: { display: true, text: 'Top 10 Member Berdasarkan Kontribusi (Laba)', font: {size: 18, weight: 'bold'} }
-      }
+    options: { plugins: { title: { display: true, text: 'Jumlah Transaksi Harian' } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  // Grafik Tipe Member
+  new Chart(document.getElementById('tipeMemberChart'), {
+    type: 'pie',
+    data: {
+      labels: JSON.parse(document.getElementById('tipe-labels').textContent),
+      datasets: [{ data: JSON.parse(document.getElementById('tipe-data').textContent), backgroundColor: ['rgba(75,192,192,0.6)','rgba(255,99,132,0.6)','rgba(54,162,235,0.6)','rgba(255,206,86,0.6)'] }]
     },
-    plugins: [ChartDataLabels]
+    options: { plugins: { title: { display: true, text: 'Transaksi Berdasarkan Tipe Member' } } }
+  });
+
+  // Grafik Ranting Member
+  new Chart(document.getElementById('rantingMemberChart'), {
+    type: 'bar',
+    data: {
+      labels: JSON.parse(document.getElementById('ranting-labels').textContent),
+      datasets: [{ label: 'Jumlah Transaksi', data: JSON.parse(document.getElementById('ranting-data').textContent), backgroundColor: 'rgba(255,159,64,0.6)' }]
+    },
+    options: { plugins: { title: { display: true, text: 'Transaksi Berdasarkan Ranting Member' } }, scales: { y: { beginAtZero: true } } }
   });
 </script>
-
-
-<!-- Member -->
- <h4>Member Belanja</h4>
-<table class="table table-striped">
-  <thead><tr><th>Kode</th><th>Nama</th><th>Total Belanja</th><th>Kontribusi</th><th>Frekuensi</th></tr></thead>
-  <tbody>
-    {% for m in member %}
-    <tr>
-      <td>{{ m.member__kode }}</td>
-      <td>{{ m.member__nama }}</td>
-      <td>Rp {{ m.total_belanja|floatformat:0|intcomma }}</td>
-      <td>Rp {{ m.kontribusi|floatformat:0|intcomma }}</td>
-      <td>{{ m.frekuensi }}</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-
 {% endblock %}

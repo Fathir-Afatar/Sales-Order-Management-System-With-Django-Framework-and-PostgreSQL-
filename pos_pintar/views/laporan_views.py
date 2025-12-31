@@ -1,6 +1,7 @@
 # laporan_views.py
 from django.shortcuts import render
-from django.db.models import Sum, F, Case, When, IntegerField
+from django.db.models import Sum, F, Case, When, IntegerField, Count
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from pos_pintar.services import laporan_services
 from datetime import datetime, date, timedelta
@@ -61,117 +62,72 @@ def laporan_penjualan_view(request):
             start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
             end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
         except ValueError:
-            # fallback kalau parsing gagal
             start_date = today.replace(day=1)
             end_date = today
     else:
-        # default: awal bulan sampai hari ini
         start_date = today.replace(day=1)
         end_date = today
 
-    ringkasan = []
-    produk = []
-    member = []
-    chart_member_labels = []
-    chart_member_belanja = []
-    chart_member_labels_frekuensi = []
-    chart_member_frekuensi = []
-    chart_member_labels_kontribusi = []
-    chart_member_kontribusi = []
-    chart_labels = []
-    chart_penjualan = []
-    chart_laba = []
-    chart_produk_labels = []
-    chart_produk_pendapatan = []
-    chart_produk_laba = []
-    chart_produk_unit_labels =[]
-    chart_produk_unit = []
-
     qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
 
+    # Ringkasan
     ringkasan = laporan_services.get_penjualan_ringkasan_range(start_date, end_date)
-    produk = laporan_services.get_penjualan_produk_range(start_date, end_date)
-    member = laporan_services.get_penjualan_member_range(start_date, end_date)
 
-    if start_date and end_date:
-        qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
+    # Penjualan harian
+    daily_sales = qs.annotate(
+        hari=TruncDate("tanggal")
+    ).values("hari").annotate(
+        total=Sum("total_harga"),
+        jumlah=Count("id_transaksi")
+    ).order_by("hari")
 
-        ringkasan = laporan_services.get_penjualan_ringkasan_range(start_date, end_date)
-        produk = laporan_services.get_penjualan_produk_range(start_date, end_date)
-        member = laporan_services.get_penjualan_member_range(start_date, end_date)
+    details = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date))
+    laba_per_hari = {}
+    for d in details:
+        hari = d.transaksi.tanggal.date()
+        laba = (d.harga_satuan - (d.produk.harga_beli if d.produk else 0)) * d.jumlah
+        laba_per_hari[hari] = laba_per_hari.get(hari, 0) + laba
+    for d in details[:5]:
+        print(d.transaksi.id_transaksi, d.produk.nama_produk, d.harga_satuan, d.produk.harga_beli, d.jumlah)
 
-        # ambil top 10 berdasarkan total_belanja untuk member
-        top_member = sorted(member, key=lambda m: m["total_belanja"], reverse=True)[:10]
-        chart_member_labels = [m["member__nama"] for m in top_member]
-        chart_member_belanja = [m["total_belanja"] for m in top_member]        
+    chart_laba = [
+        {"x": d["hari"].strftime("%Y-%m-%d"), "y": laba_per_hari.get(d["hari"], 0)}
+        for d in daily_sales
+    ]
 
-        # Top 10 berdasarkan frekuensi
-        top_member_frekuensi = sorted(member, key=lambda m: m["frekuensi"], reverse=True)[:10]
-        chart_member_labels_frekuensi = [m["member__nama"] for m in top_member_frekuensi]
-        chart_member_frekuensi = [m["frekuensi"] for m in top_member_frekuensi]
+    chart_labels = [d["hari"].strftime("%Y-%m-%d") for d in daily_sales]
 
-        # Top 10 berdasarkan kontribusi (laba)
-        top_member_kontribusi = sorted(member, key=lambda m: m["kontribusi"], reverse=True)[:10]
-        chart_member_labels_kontribusi = [m["member__nama"] for m in top_member_kontribusi]
-        chart_member_kontribusi = [m["kontribusi"] for m in top_member_kontribusi]
+    chart_penjualan = [
+        {"x": d["hari"].strftime("%Y-%m-%d"), "y": d["total"]}
+        for d in daily_sales
+    ]
 
-        # Penjualan harian
-        daily_sales = qs.values("tanggal").annotate(total=Sum("total_harga")).order_by("tanggal")
-        
-        # Laba harian (ambil dari DetailPenjualan)
-        details = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date))
-        laba_per_hari = {}
-        for d in details:
-            laba = (d.harga_satuan - (d.produk.harga_beli if d.produk else 0)) * d.jumlah
-            tgl = d.transaksi.tanggal.strftime("%d-%m")
-            laba_per_hari[tgl] = laba_per_hari.get(tgl, 0) + laba
+    chart_jumlah = [d["jumlah"] for d in daily_sales]  # transaksi umum
 
-        chart_labels = [d["tanggal"].strftime("%d-%m") for d in daily_sales]
-        chart_penjualan = [d["total"] for d in daily_sales]
-        chart_laba = [laba_per_hari.get(label, 0) for label in chart_labels]
+    # Transaksi berdasarkan tipe member
+    tipe_qs = qs.values("kode_member__tipe").annotate(jumlah=Count("id_transaksi"))
+    chart_tipe_labels = [t["kode_member__tipe"] or "Non-Member" for t in tipe_qs]
+    chart_tipe_data = [t["jumlah"] for t in tipe_qs]
 
-        # Top 10 produk pendapatan + laba
-        produk_qs = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date)) \
-            .values("produk__nama_produk") \
-            .annotate(
-                pendapatan=Sum("subtotal"),
-                laba=Sum((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"))
-            ).order_by("-pendapatan")[:10]
+    # Transaksi berdasarkan ranting member
+    ranting_qs = qs.values("kode_member__ranting").annotate(jumlah=Count("id_transaksi"))
+    chart_ranting_labels = [r["kode_member__ranting"] or "Tidak Ada" for r in ranting_qs]
+    chart_ranting_data = [r["jumlah"] for r in ranting_qs]
 
-        chart_produk_labels = [p["produk__nama_produk"] for p in produk_qs]
-        chart_produk_pendapatan = [p["pendapatan"] for p in produk_qs]
-        chart_produk_laba = [p["laba"] for p in produk_qs]
-
-        # Top 10 produk berdasarkan unit
-        produk_unit_qs = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date)) \
-            .values("produk__nama_produk") \
-            .annotate(total_unit=Sum("jumlah")) \
-            .order_by("-total_unit")[:10]
-
-        chart_produk_unit_labels = [p["produk__nama_produk"] for p in produk_unit_qs]
-        chart_produk_unit = [p["total_unit"] for p in produk_unit_qs]
 
     context = {
         "ringkasan": ringkasan,
-        "produk": produk,
-        "member": member,
-        "chart_member_labels": json.dumps(chart_member_labels),
-        "chart_member_belanja": json.dumps(chart_member_belanja),
-        "chart_member_labels_frekuensi": json.dumps(chart_member_labels_frekuensi),
-        "chart_member_frekuensi": json.dumps(chart_member_frekuensi),
-        "chart_member_labels_kontribusi": json.dumps(chart_member_labels_kontribusi),
-        "chart_member_kontribusi": json.dumps(chart_member_kontribusi),
         "bulan": bulan,
         "start_date": start_date,
         "end_date": end_date,
         "chart_labels": json.dumps(chart_labels),
-        "chart_data": json.dumps(chart_penjualan),
+        "chart_penjualan": json.dumps(chart_penjualan),
         "chart_laba": json.dumps(chart_laba),
-        "chart_produk_labels": json.dumps(chart_produk_labels),
-        "chart_produk_pendapatan": json.dumps(chart_produk_pendapatan),
-        "chart_produk_laba": json.dumps(chart_produk_laba),
-        "chart_produk_unit_labels": json.dumps(chart_produk_unit_labels),
-        "chart_produk_unit": json.dumps(chart_produk_unit),
+        "chart_jumlah": json.dumps(chart_jumlah),
+        "chart_tipe_labels": json.dumps(chart_tipe_labels),
+        "chart_tipe_data": json.dumps(chart_tipe_data),
+        "chart_ranting_labels": json.dumps(chart_ranting_labels),
+        "chart_ranting_data": json.dumps(chart_ranting_data),
     }
     return render(request, "laporan/penjualan.html", context)
 
