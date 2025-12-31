@@ -7,17 +7,32 @@ def nota_json(request, transaksi_id):
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
     items = []
     for d in DetailPenjualan.objects.filter(transaksi=transaksi):
-        items.append({
+        item = {
             "nama_produk": d.nama_produk,
             "jumlah": d.jumlah,
             "harga_satuan": d.harga_satuan,
             "subtotal": d.subtotal,
             "diskon": d.diskon,
             "catatan": d.catatan,
-        })
-    pengaturan = FormatNota.objects.first()
-    print("DEBUG pengaturan:", pengaturan)
+            "is_paket": False,
+        }
 
+        # kalau produk adalah paket
+        if d.nama_produk.startswith("Paket:"):
+            item["is_paket"] = True
+            try:
+                from pos_pintar.models import Paket
+                paket = Paket.objects.get(nama=d.nama_produk.replace("Paket: ", ""))
+                item["isi_paket"] = [
+                    {"nama_produk": p.nama_produk, "jumlah": p.jumlah}
+                    for p in paket.items.all()
+                ]
+            except Paket.DoesNotExist:
+                item["isi_paket"] = []
+
+        items.append(item)
+
+    pengaturan = FormatNota.objects.first()
     data = {
         "transaksi_id": transaksi.id_transaksi,
         "tanggal": timezone.localtime(transaksi.tanggal).strftime("%d %B %Y %H:%M"),
