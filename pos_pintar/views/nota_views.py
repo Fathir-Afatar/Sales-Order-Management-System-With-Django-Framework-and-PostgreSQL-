@@ -24,7 +24,7 @@ def nota_json(request, transaksi_id):
             try:
                 paket = Paket.objects.get(nama_paket=d.nama_produk.replace("Paket: ", ""))
                 item["isi_paket"] = [
-                    {"nama_produk": p.nama_produk, "jumlah": p.jumlah}
+                    {"nama_produk": p.produk.nama_produk, "jumlah": p.qty}
                     for p in paket.items.all()
                 ]
             except Paket.DoesNotExist:
