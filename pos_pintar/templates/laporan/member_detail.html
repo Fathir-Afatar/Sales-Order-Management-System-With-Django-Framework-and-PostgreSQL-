@@ -1,0 +1,100 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+
+<style>
+.filter-box {
+  border: 1px solid #ddd;
+  padding: 15px;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  margin-bottom: 20px;
+}
+.filter-box form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+</style>
+
+<h4>Kartu Laporan Member</h4>
+<div class="card mb-3">
+  <div class="card-body">
+    <p><strong>Kode Member:</strong> {{ member.kode_member }}</p>
+    <p><strong>Nama:</strong> {{ member.nama }}</p>
+    <p><strong>Alamat:</strong> {{ member.alamat }}</p>
+    <p><strong>Tipe:</strong> {{ member.tipe }}</p>
+    <p><strong>Ranting:</strong> {{ member.ranting }}</p>
+    <p><strong>Influencer:</strong> {{ member.influencer.nama }}</p>
+  </div>
+</div>
+
+<h5>Transaksi</h5>
+<p>
+  Jumlah Transaksi: {{ jumlah_transaksi }} <br>
+  Total Transaksi: Rp {{ total_transaksi|floatformat:0|intcomma }}
+</p>
+
+<div class="filter-box">
+  <form method="get">
+    <label for="bulan">Pilih Bulan:</label>
+    <input type="month" id="bulan" name="bulan" value="{{ bulan_filter }}">
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary btn-sm">Sebelumnya</a>
+    <a href="?bulan={{ next_bulan }}" class="btn btn-secondary btn-sm">Sesudahnya</a>
+  </form>
+</div>
+
+<h5>Grafik Jumlah Transaksi per Hari</h5>
+<div>
+  {{ grafik_html|safe }}
+</div>
+
+<h5>Kalender Transaksi</h5>
+<table class="table table-bordered text-center">
+  <thead>
+    <tr>
+      <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for week in cal %}
+    <tr>
+      {% for day in week %}
+        {% if day == 0 %}
+          <td></td>
+        {% else %}
+          {% if day in tanggal_dict %}
+            <td style="background-color:#28a745; color:white;">{{ day }}</td>
+          {% else %}
+            <td>{{ day }}</td>
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<table class="table table-sm table-bordered">
+  <thead>
+    <tr>
+      <th>Tanggal</th>
+      <th>Barang</th>
+      <th>Qty</th>
+      <th>Subtotal</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in transaksi_list %}
+    <tr>
+      <td>{{ t.transaksi__tanggal|date:"d M Y" }}</td>
+      <td>{{ t.produk__nama_produk }}</td>
+      <td>{{ t.jumlah }}</td>
+      <td>Rp {{ t.subtotal|floatformat:0|intcomma }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

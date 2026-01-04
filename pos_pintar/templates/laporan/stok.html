@@ -3,30 +3,68 @@
 
 <h2>📦 Laporan Stok</h2>
 
+<style>
+    .filter-box {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    .filter-box label {
+        font-weight: bold;
+        margin-right: 5px;
+    }
+    .filter-box input[type="date"] {
+        padding: 5px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    .filter-box button {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+    table {
+        margin-top: 15px;
+    }
+    table th {
+        background-color: #007bff;
+        color: white;
+        text-align: center;
+    }
+    table td {
+        text-align: center;
+    }
+</style>
+
 <!-- Grafik Top 10 Barang -->
-<h3>📊 Top 10 Barang dengan Pergerakan Tertinggi</h3>
-<canvas id="chartTop10"></canvas>
+<div class="filter-box">
+  <form method="get" style="display:flex; gap:10px;">
+    <label>Start Date:</label>
+    <input type="date" name="start_date" value="{{ start_date }}">
+    <label>End Date:</label>
+    <input type="date" name="end_date" value="{{ end_date }}">
+    <button type="submit" class="btn-primary">Filter</button>
+    <button type="button" class="btn-secondary" onclick="window.location.href='{% url 'laporan_stok' %}'">Reset</button>
+  </form>
+</div>
 
-{{ labels_top10|json_script:"labels-top10" }}
-{{ data_masuk|json_script:"data-masuk-top10" }}
-{{ data_keluar|json_script:"data-keluar-top10" }}
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    const labelsTop10 = JSON.parse(document.getElementById('labels-top10').textContent);
-    const dataMasukTop10 = JSON.parse(document.getElementById('data-masuk-top10').textContent);
-    const dataKeluarTop10 = JSON.parse(document.getElementById('data-keluar-top10').textContent);
-
-    new Chart(document.getElementById('chartTop10'), {
-        type: 'bar',
-        data: {
-            labels: labelsTop10,
-            datasets: [
-                { label: 'Masuk', data: dataMasukTop10, backgroundColor: 'rgba(100, 149, 237, 0.6)' },
-                { label: 'Keluar', data: dataKeluarTop10, backgroundColor: 'rgba(255, 99, 132, 0.6)' }
-            ]
-        }
-    });
-</script>
+<div class="row">
+  <div class="col-12 mb-4">
+    {{ grafik_top10|safe }}
+  </div>
+</div>
 
 {% endblock %}

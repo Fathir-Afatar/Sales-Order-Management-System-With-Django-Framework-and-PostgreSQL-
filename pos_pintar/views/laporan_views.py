@@ -1,15 +1,25 @@
 # laporan_views.py
 from django.shortcuts import render
 from django.db.models import Sum, F, Case, When, IntegerField, Count
-from django.db.models.functions import TruncDate
+from django.db.models.functions import TruncDate, TruncDay
 from django.utils import timezone
+from django.utils.safestring import mark_safe
 from pos_pintar.services import laporan_services
 from datetime import datetime, date, timedelta
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, LogStok, Produk
 import json
+import calendar
 from django.http import JsonResponse
 import openpyxl # type: ignore
-from django.http import HttpResponse
+from openpyxl.styles import Font, Alignment # type: ignore
+from django.http import HttpResponse, HttpResponseBadRequest
+import plotly.graph_objects as go
+import plotly.express as px
+from plotly.offline import plot
+from plotly.subplots import make_subplots
+import plotly.express as px
+import pandas as pd
+
 
 def laporan_base_view(request):
     # bisa langsung render laporan_base.html kosong,
@@ -67,6 +77,8 @@ def laporan_penjualan_view(request):
     else:
         start_date = today.replace(day=1)
         end_date = today
+    periode_text = f"Periode {start_date.strftime('%d %b %Y')} - {end_date.strftime('%d %b %Y')}"
+
 
     qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
 
@@ -81,53 +93,134 @@ def laporan_penjualan_view(request):
         jumlah=Count("id_transaksi")
     ).order_by("hari")
 
-    details = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date))
-    laba_per_hari = {}
-    for d in details:
-        hari = d.transaksi.tanggal.date()
-        laba = (d.harga_satuan - (d.produk.harga_beli if d.produk else 0)) * d.jumlah
-        laba_per_hari[hari] = laba_per_hari.get(hari, 0) + laba
-    for d in details[:5]:
-        print(d.transaksi.id_transaksi, d.produk.nama_produk, d.harga_satuan, d.produk.harga_beli, d.jumlah)
-
-    chart_laba = [
-        {"x": d["hari"].strftime("%Y-%m-%d"), "y": laba_per_hari.get(d["hari"], 0)}
-        for d in daily_sales
-    ]
+    # Config umum untuk semua grafik
+    plotly_config = {
+        "displaylogo": False,  # hilangkan logo Plotly
+        "modeBarButtonsToRemove": [
+            "select2d", "lasso2d", "hoverCompareCartesian", "hoverClosestCartesian",
+            "toggleSpikelines", "autoScale2d", "resetScale2d"
+        ],
+        "toImageButtonOptions": {
+            "format": "png",       # format export
+            "filename": "grafik_laporan",  # nama file default
+            "height": 600,
+            "width": 1000,
+            "scale": 2             # resolusi lebih tajam
+        }
+    }
 
     chart_labels = [d["hari"].strftime("%Y-%m-%d") for d in daily_sales]
+    chart_penjualan = [d["total"] for d in daily_sales]
+    chart_jumlah = [d["jumlah"] for d in daily_sales]
 
-    chart_penjualan = [
-        {"x": d["hari"].strftime("%Y-%m-%d"), "y": d["total"]}
-        for d in daily_sales
-    ]
+    # Grafik 1: Trend Transaksi Harian
+    fig_trend = go.Figure()
+    fig_trend.add_trace(go.Scatter(
+        x=chart_labels, y=chart_penjualan,
+        mode="lines+markers", name="Total Penjualan",
+    line=dict(shape="spline", smoothing=1.3, color="royalblue", width=2),
+    marker=dict(color="darkblue")
+    ))
+    fig_trend.update_layout(
+        yaxis=dict(tickformat=","),
+        title=None,
+        annotations=[
+            dict(
+                text="<b>Trend Transaksi Harian</b>",
+                x=0.5, y=1.15, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=18, color="black")
+            ),
+            dict(
+                text=periode_text,
+                x=0.5, y=1.08, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=14, color="gray")
+            )
+        ],
+        autosize=True,
+        margin=dict(l=40, r=40, t=100, b=40), # tambah margin atas biar tidak mepet grid
+        height=400,
+        xaxis_title="Tanggal",
+        yaxis_title="Total Penjualan (Rp)"
+    )
+    grafik_trend = plot(fig_trend, output_type="div", include_plotlyjs="cdn", config=plotly_config)
 
-    chart_jumlah = [d["jumlah"] for d in daily_sales]  # transaksi umum
-
-    # Transaksi berdasarkan tipe member
+    # Grafik 2: Jumlah Transaksi Harian
+    fig_jumlah = go.Figure()
+    fig_jumlah.add_trace(go.Scatter(
+        x=chart_labels, y=chart_jumlah,
+        mode="lines+markers", name="Jumlah Transaksi",
+        line=dict(shape="spline", smoothing=1.3, color="seagreen", width=2),
+        marker=dict(color="darkgreen")
+    ))
+    fig_jumlah.update_layout(
+        yaxis=dict(tickformat=","),
+        title=None,
+        annotations=[
+            dict(
+                text="<b>Jumlah Transaksi Harian</b>",
+                x=0.5, y=1.15, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=18, color="black")
+            ),
+            dict(
+                text=periode_text,
+                x=0.5, y=1.08, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=14, color="gray")
+            )
+        ],
+        autosize=True,
+        margin=dict(l=40, r=40, t=100, b=40),
+        height=400,
+        xaxis_title="Tanggal",
+        yaxis_title="Jumlah Transaksi"
+    )
+    grafik_jumlah = plot(fig_jumlah, output_type="div", include_plotlyjs=False, config=plotly_config)
+    # Tipe dan ranting transaksi
     tipe_qs = qs.values("kode_member__tipe").annotate(jumlah=Count("id_transaksi"))
     chart_tipe_labels = [t["kode_member__tipe"] or "Non-Member" for t in tipe_qs]
     chart_tipe_data = [t["jumlah"] for t in tipe_qs]
 
-    # Transaksi berdasarkan ranting member
     ranting_qs = qs.values("kode_member__ranting").annotate(jumlah=Count("id_transaksi"))
     chart_ranting_labels = [r["kode_member__ranting"] or "Tidak Ada" for r in ranting_qs]
     chart_ranting_data = [r["jumlah"] for r in ranting_qs]
 
+    # buat pie chart
+    fig_pie_duo = make_subplots(
+        rows=1, cols=2,
+        specs=[[{'type':'domain'}, {'type':'domain'}]],
+        subplot_titles=("Tipe Member", "Ranting Member")
+    )
 
+    fig_pie_duo.add_trace(go.Pie(labels=chart_tipe_labels, values=chart_tipe_data, name="Tipe Member", textinfo="label+percent+value"), 1, 1)
+    fig_pie_duo.add_trace(go.Pie(labels=chart_ranting_labels, values=chart_ranting_data, name="Ranting Member", textinfo="label+percent+value"), 1, 2)
+
+    fig_pie_duo.update_layout(
+        title=None,
+        annotations=[
+            dict(
+                text="<b>Transaksi Berdasarkan Tipe & Ranting Member</b>",
+                x=0.5, y=1.18, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=18, color="black")
+            ),
+            dict(
+                text=periode_text,
+                x=0.5, y=1.10, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=14, color="gray")
+            )
+        ],
+        autosize=True,
+        margin=dict(l=40, r=40, t=120, b=40),
+        height=400
+    )
+
+    grafik_pie_duo = plot(fig_pie_duo, output_type="div", include_plotlyjs=False, config=plotly_config)
     context = {
         "ringkasan": ringkasan,
         "bulan": bulan,
         "start_date": start_date,
         "end_date": end_date,
-        "chart_labels": json.dumps(chart_labels),
-        "chart_penjualan": json.dumps(chart_penjualan),
-        "chart_laba": json.dumps(chart_laba),
-        "chart_jumlah": json.dumps(chart_jumlah),
-        "chart_tipe_labels": json.dumps(chart_tipe_labels),
-        "chart_tipe_data": json.dumps(chart_tipe_data),
-        "chart_ranting_labels": json.dumps(chart_ranting_labels),
-        "chart_ranting_data": json.dumps(chart_ranting_data),
+        "grafik_trend": grafik_trend,
+        "grafik_jumlah": grafik_jumlah,
+        "grafik_pie_duo": grafik_pie_duo,
     }
     return render(request, "laporan/penjualan.html", context)
 
@@ -195,20 +288,82 @@ def laporan_pembelian_view(request):
         end_date = today.strftime("%Y-%m-%d")
 
     data = laporan_services.get_pembelian_ringkasan(start_date, end_date)
-    top_total = laporan_services.get_top_supplier_total(start_date, end_date)
-    top_frekuensi = laporan_services.get_top_suplier_frekuensi(start_date, end_date)
     harian = laporan_services.get_pembelian_harian(start_date, end_date)
+    mingguan = laporan_services.get_pembelian_mingguan(start_date, end_date)
 
     periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
 
-    # ubah list disini, di view
-    labels_total = [d["supplier__nama_supplier"] for d in top_total]
-    values_total = [d["total"] for d in top_total]
-    labels_frek = [d["supplier__nama_supplier"] for d in top_frekuensi]
-    values_frek = [d["frekuensi"] for d in top_frekuensi]
-
+    # Data harian
     labels_harian = [d["tanggal"].strftime("%d/%m") for d in harian]
     values_harian = [d["total"] for d in harian]
+
+    # Data mingguan
+    labels_mingguan = [f"Minggu {d['minggu']}" for d in mingguan]
+    values_mingguan = [d["total"] for d in mingguan]
+
+    # Config toolbar seragam
+    plotly_config = {
+        "displaylogo": False,
+        "modeBarButtonsToRemove": [
+            "select2d", "lasso2d", "hoverCompareCartesian", "hoverClosestCartesian",
+            "toggleSpikelines", "autoScale2d", "resetScale2d"
+        ],
+        "toImageButtonOptions": {
+            "format": "png",
+            "filename": "grafik_pembelian",
+            "height": 600,
+            "width": 1000,
+            "scale": 2
+        }
+    }
+
+    # Grafik Total Pembelian Harian
+    fig_harian = go.Figure()
+    fig_harian.add_trace(go.Scatter(
+        x=labels_harian, y=values_harian,
+        mode="lines+markers", name="Total Pembelian",
+        line=dict(shape="spline", smoothing=1.3, color="firebrick", width=2),
+        marker=dict(color="darkred")
+    ))
+    fig_harian.update_layout(
+        yaxis=dict(tickformat=","),
+        title=None,
+        annotations=[
+            dict(text="<b>Total Pembelian Harian</b>", x=0.5, y=1.15, xref="paper", yref="paper",
+                 showarrow=False, font=dict(size=18, color="black")),
+            dict(text=periode_text, x=0.5, y=1.08, xref="paper", yref="paper",
+                 showarrow=False, font=dict(size=14, color="gray"))
+        ],
+        margin=dict(l=40, r=40, t=100, b=40),
+        height=400,
+        xaxis_title="Tanggal",
+        yaxis_title="Total Pembelian (Rp)"
+    )
+    grafik_harian = plot(fig_harian, output_type="div", include_plotlyjs="cdn", config=plotly_config)
+
+    # Grafik Tren Mingguan
+    fig_tren = go.Figure()
+    fig_tren.add_trace(go.Scatter(
+        x=labels_mingguan, y=values_mingguan,
+        mode="lines+markers", name="Total Pembelian Mingguan",
+        line=dict(shape="spline", smoothing=1.3, color="royalblue", width=2),
+        marker=dict(color="darkblue")
+    ))
+    fig_tren.update_layout(
+        yaxis=dict(tickformat=","),
+        title=None,
+        annotations=[
+            dict(text="<b>Tren Pembelian Mingguan</b>", x=0.5, y=1.15, xref="paper", yref="paper",
+                 showarrow=False, font=dict(size=18, color="black")),
+            dict(text=periode_text, x=0.5, y=1.08, xref="paper", yref="paper",
+                 showarrow=False, font=dict(size=14, color="gray"))
+        ],
+        margin=dict(l=40, r=40, t=100, b=40),
+        height=400,
+        xaxis_title="Periode",
+        yaxis_title="Total Pembelian (Rp)"
+    )
+    grafik_tren = plot(fig_tren, output_type="div", include_plotlyjs=False, config=plotly_config)
 
     return render(
         request,
@@ -218,12 +373,8 @@ def laporan_pembelian_view(request):
             "start_date": start_date,
             "end_date": end_date,
             "periode_text": periode_text,
-            "labels_harian": labels_harian,
-            "values_harian": values_harian,
-            "labels_total": labels_total,
-            "values_total": values_total,
-            "labels_frek": labels_frek,
-            "values_frek": values_frek,
+            "grafik_harian": grafik_harian,
+            "grafik_tren": grafik_tren,
         }
     )
 
@@ -237,37 +388,177 @@ def laporan_pengeluaran_view(request):
     data = laporan_services.get_pengeluaran_ringkasan(start_date, end_date)
     harian, start_date_obj, end_date_obj = laporan_services.get_pengeluaran_harian(start_date, end_date)
     periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
+    per_akun = laporan_services.get_pengeluaran_per_akun(start_date, end_date)
+    per_akun_harian, _, _ = laporan_services.get_pengeluaran_harian_per_akun(start_date, end_date)
+
+    for akun in per_akun:
+        labels = [k["nama_kategori"] for k in akun["kategori"]]
+        values = [k["total"] for k in akun["kategori"]]
+        fig = go.Figure(data=[go.Pie(
+            labels=labels,
+            values=values,
+            textinfo="label+percent",
+            hoverinfo="label+value+percent",
+            marker=dict(line=dict(color="#fff", width=2))
+        )])
+        fig.update_layout(
+            title=dict(text="Komposisi Kategori", x=0.5),
+            margin=dict(t=40, b=20)
+        )
+        akun["grafik"] = plot(fig, output_type="div", include_plotlyjs=False)
 
     # total per hari
     labels_harian = [d["date"].strftime("%d/%m") for d in harian]
     values_harian = [d["total"] for d in harian]
+
+    # Config toolbar seragam
+    plotly_config = {
+        "displaylogo": False,
+        "modeBarButtonsToRemove": [
+            "select2d","lasso2d","hoverCompareCartesian","hoverClosestCartesian",
+            "toggleSpikelines","autoScale2d","resetScale2d"
+        ],
+        "toImageButtonOptions": {
+            "format":"png","filename":"grafik_pengeluaran","height":600,"width":1000,"scale":2
+        }
+    }
+
+    # Grafik line pengeluaran harian
+    fig_pengeluaran = go.Figure()
+    fig_pengeluaran.add_trace(go.Scatter(
+        x=labels_harian, y=values_harian,
+        mode="lines+markers",
+        name="Per Hari",
+        line=dict(color="blue", width=2, shape="spline", smoothing=1.3),
+        marker=dict(color="darkblue"),
+        text=values_harian,
+        textposition="top center"
+    ))
+    fig_pengeluaran.update_layout(
+        title=None,
+        annotations=[
+            dict(text="<b>Total Pengeluaran Harian</b>", x=0.5, y=1.15, xref="paper", yref="paper",
+                 showarrow=False, font=dict(size=18, color="black")),
+            dict(text=periode_text, x=0.5, y=1.07, xref="paper", yref="paper",
+                 showarrow=False, font=dict(size=14, color="gray"))
+        ],
+        margin=dict(l=40, r=40, t=100, b=40),
+        height=400,
+        xaxis_title="Tanggal",
+        yaxis_title="Total Pengeluaran (Rp)",
+        yaxis=dict(tickformat=",")
+    )
+    grafik_pengeluaran = plot(fig_pengeluaran, output_type="div", include_plotlyjs="cdn", config=plotly_config)
+
+    # Grafik per akun
+    fig_per_akun = go.Figure()
+    akun_map = {}
+    for row in per_akun_harian:
+        akun = row["category__account__name"]
+        tanggal = row["tanggal"].strftime("%d/%m")
+        total = row["total"]
+        akun_map.setdefault(akun, {"x": [], "y": []})
+        akun_map[akun]["x"].append(tanggal)
+        akun_map[akun]["y"].append(total)
+
+    for akun, series in akun_map.items():
+        fig_per_akun.add_trace(go.Scatter(
+            x=series["x"], y=series["y"], mode="lines+markers", name=akun
+        ))
+
+    fig_per_akun.update_layout(
+        title=dict(text=f"📈 Total Pengeluaran Per Akun<br><span style='font-size:14px; color:gray'>{periode_text}</span>", x=0.5),
+        xaxis_title="Tanggal",
+        yaxis_title="Total Pengeluaran (Rp)",
+        yaxis=dict(tickformat=","),
+        height=400
+    )
+    grafik_per_akun = plot(fig_per_akun, output_type="div", include_plotlyjs=False)
 
     return render(
         request,
         "laporan/pengeluaran.html",
         {
             "data": data,
+            "per_akun": per_akun,
+            "grafik_per_akun": grafik_per_akun,
             "start_date": start_date_obj.strftime("%Y-%m-%d"),
             "end_date": end_date_obj.strftime("%Y-%m-%d"),
             "periode_text": periode_text,
-            "labels_harian": labels_harian,
-            "values_harian": values_harian,
+            "grafik_pengeluaran": grafik_pengeluaran,
         }
     )
+
+def laporan_pengeluaran_export(request):
+    start_date = request.GET.get("start_date")
+    end_date = request.GET.get("end_date")
+
+    data = laporan_services.get_pengeluaran_ringkasan(start_date, end_date)
+    harian, start_date_obj, end_date_obj = laporan_services.get_pengeluaran_harian(start_date, end_date)
+
+    # Judul periode
+    judul = f"📈 Total Pengeluaran Periode {start_date_obj.strftime('%d %B %Y')} - {end_date_obj.strftime('%d %B %Y')}"
+
+    # Buat workbook
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Pengeluaran"
+
+    # Tulis judul
+    ws.merge_cells("A1:D1")
+    cell = ws["A1"]
+    cell.value = judul
+    cell.font = Font(size=14, bold=True)
+    cell.alignment = Alignment(horizontal="center")
+
+    # Header tabel
+    headers = ["Akun", "Deskripsi", "Kategori", "Catatan", "Total"]
+    ws.append(headers)
+
+    # Data
+    for p in data:
+        ws.append([
+            p["category__account__name"],
+            p["category__account__description"],
+            p["category__name"],
+            p.get("note", ""),
+            p["total"]
+        ])
+
+    # Response
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    filename = f"pengeluaran_{start_date_obj.strftime('%Y%m%d')}_{end_date_obj.strftime('%Y%m%d')}.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response
+
+
 # -------------------------------
 # Stok
 # -------------------------------
 def laporan_stok_view(request):
-    start_date = request.GET.get("start_date")
-    end_date = request.GET.get("end_date")
-    produk_id = request.GET.get("produk_id")
+    # Ambil parameter tanggal
+    start_date_str = request.GET.get("start_date")
+    end_date_str = request.GET.get("end_date")
 
-    # konversi tanggal jika ada
-    start_date_obj = None
-    end_date_obj = None
-    if start_date and end_date:
-        start_date_obj = datetime.strptime(start_date, "%Y-%m-%d").date()
-        end_date_obj = datetime.strptime(end_date, "%Y-%m-%d").date()
+    # Default: bulan ini
+    today = date.today()
+    default_start = today.replace(day=1)
+    default_end = today
+
+    def parse_date(s, default):
+        try:
+            return datetime.strptime(s, "%Y-%m-%d").date() if s else default
+        except ValueError:
+            return default
+
+    start_date_obj = parse_date(start_date_str, default_start)
+    end_date_obj = parse_date(end_date_str, default_end)
+
+    start_date = start_date_obj.strftime("%Y-%m-%d")
+    end_date = end_date_obj.strftime("%Y-%m-%d")
 
     # --- Top 10 Barang ---
     top10 = laporan_services.get_top10_barang(start_date_obj, end_date_obj)
@@ -275,15 +566,68 @@ def laporan_stok_view(request):
     data_masuk = [d["total_masuk"] for d in top10]
     data_keluar = [d["total_keluar"] for d in top10]
 
+    periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
+
+    plotly_config = {
+        "displaylogo": False,
+        "modeBarButtonsToRemove": [
+            "select2d","lasso2d","hoverCompareCartesian","hoverClosestCartesian",
+            "toggleSpikelines","autoScale2d","resetScale2d"
+        ],
+        "toImageButtonOptions": {
+            "format":"png","filename":"grafik_stok","height":600,"width":1000,"scale":2
+        }
+    }
+
+    # Grafik Top 10 Barang (grouped bar)
+    fig_top10 = go.Figure()
+    # Bar Masuk
+    fig_top10.add_trace(go.Bar(
+        x=labels_top10, y=data_masuk,
+        name="Masuk",
+        marker=dict(color="cornflowerblue"),
+        text=data_masuk,                # tampilkan nilai
+        textposition="outside"          # posisi angka di luar batang
+    ))
+
+    # Bar Keluar
+    fig_top10.add_trace(go.Bar(
+        x=labels_top10, y=data_keluar,
+        name="Keluar",
+        marker=dict(color="crimson"),
+        text=data_keluar,
+        textposition="outside"
+    ))
+
+    fig_top10.update_layout(
+        barmode="group",  # grouped bar
+        title=None,
+        annotations=[
+            dict(text="<b>Top 10 Barang dengan Pergerakan Tertinggi</b>",
+                x=0.5, y=1.15, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=18, color="black")),
+            dict(text=periode_text,
+                x=0.5, y=1.08, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=14, color="gray"))
+        ],
+        margin=dict(l=40, r=40, t=100, b=40),
+        height=500,
+        xaxis_title="Produk",
+        yaxis_title="Jumlah",
+        yaxis=dict(tickformat=",")  # angka dengan pemisah ribuan
+    )
+
+    grafik_top10 = plot(fig_top10, output_type="div", include_plotlyjs="cdn", config=plotly_config)
 
     return render(
         request,
         "laporan/stok.html",
         {
-            "labels_top10": labels_top10,
-            "data_masuk": data_masuk,
-            "data_keluar": data_keluar,
-            }
+            "grafik_top10": grafik_top10,
+            "start_date": start_date,
+            "end_date": end_date,
+            "periode_text": periode_text,
+        }
     )
 
 # -------------------------------
@@ -303,28 +647,95 @@ def laporan_sampah_view(request):
     start_date_str = request.GET.get("start_date")
     end_date_str = request.GET.get("end_date")
 
-    today = timezone.now().date()
+    today = timezone.now()
 
     if start_date_str and end_date_str:
         try:
-            start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
-            end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
+            start_date = timezone.make_aware(datetime.strptime(start_date_str, "%Y-%m-%d"))
+            end_date = timezone.make_aware(datetime.strptime(end_date_str, "%Y-%m-%d"))
         except ValueError:
-            # fallback kalau parsing gagal
             start_date = today.replace(day=1)
             end_date = today
     else:
-        # default: awal bulan sampai hari ini
         start_date = today.replace(day=1)
         end_date = today
 
     ringkasan_jenis = laporan_services.get_ringkasan_sampah_per_jenis(start_date, end_date)
     top_produk = laporan_services.get_top10_produk_sampah(start_date, end_date)
     top_member = laporan_services.get_top10_member_sampah(start_date, end_date)
+
+    # Pie chart ringkasan jenis
+    if ringkasan_jenis:
+        labels_jenis = [jenis.title() for jenis, _ in ringkasan_jenis.items()]
+        values_jenis = [volume for _, volume in ringkasan_jenis.items()]
+        fig_ringkasan = go.Figure(data=[go.Pie(
+            labels=labels_jenis,
+            values=values_jenis,
+            textinfo="label+percent+value",
+            hoverinfo="label+value+percent",
+            marker=dict(colors=[
+                'rgba(255, 99, 132, 0.7)',
+                'rgba(54, 162, 235, 0.7)',
+                'rgba(255, 205, 86, 0.7)',
+                'rgba(75, 192, 192, 0.7)',
+                'rgba(153, 102, 255, 0.7)'
+            ])
+        )])
+        fig_ringkasan.update_layout(
+            title=dict(text="Komposisi Sampah per Jenis", x=0.5, font=dict(size=16, color="black")),
+            legend=dict(orientation="h", y=-0.2),
+            margin=dict(t=60, b=40)
+        )
+        grafik_ringkasan = plot(fig_ringkasan, output_type="div", include_plotlyjs="cdn")
+    else:
+        grafik_ringkasan = None
+
+    # Bar chart produk
+    fig_produk = go.Figure()
+    for p in top_produk:
+        fig_produk.add_trace(go.Bar(
+            x=[p["nama_produk"]],
+            y=[p["volume_sampah"]],
+            name=p["jenis_sampah"],
+            text=[p["volume_sampah"]],
+            textposition="outside",
+            marker=dict(color="crimson")
+        ))
+    fig_produk.update_layout(
+        title=dict(text="Top 10 Produk Penyumbang Sampah", x=0.5, font=dict(size=16)),
+        xaxis_title="Produk",
+        yaxis_title="Volume Sampah",
+        yaxis=dict(tickformat=","),
+        margin=dict(t=60, b=40),
+        height=500
+    )
+    grafik_produk = plot(fig_produk, output_type="div", include_plotlyjs=False)
+
+    # Bar chart member
+    fig_member = go.Figure()
+    for m in top_member:
+        fig_member.add_trace(go.Bar(
+            x=[m["nama_member"]],
+            y=[m["total_sampah"]],
+            name="Sampah",
+            text=[m["total_sampah"]],
+            textposition="outside",
+            marker=dict(color="gold")
+        ))
+    fig_member.update_layout(
+        title=dict(text="Top 10 Member Penyumbang Sampah", x=0.5, font=dict(size=16)),
+        xaxis_title="Member",
+        yaxis_title="Total Sampah",
+        yaxis=dict(tickformat=","),
+        margin=dict(t=60, b=40),
+        height=500
+    )
+    grafik_member = plot(fig_member, output_type="div", include_plotlyjs=False)
+
     return render(request, "laporan/sampah.html", {
-        "ringkasan_jenis": ringkasan_jenis,
-        "top_produk": top_produk, 
-        "top_member": top_member,
+        "grafik_ringkasan": grafik_ringkasan,
+        "grafik_produk": grafik_produk,
+        "grafik_member": grafik_member,
         "start_date": start_date,
         "end_date": end_date,
     })
@@ -364,3 +775,351 @@ def export_transaksi_excel(request, start_date, end_date):
     wb.save(response)
     return response
 
+# Member
+def laporan_member_view(request):
+    bulan_str = request.GET.get("bulan")
+    if bulan_str and "-" in bulan_str:
+        tahun, bulan = map(int, bulan_str.split("-"))
+    else:
+        today = date.today()
+        tahun, bulan = today.year, today.month
+
+    # Hitung awal & akhir bulan
+    start_date = date(tahun, bulan, 1)
+    last_day = calendar.monthrange(tahun, bulan)[1]
+    end_date = date(tahun, bulan, last_day)
+
+    # Navigasi bulan sebelumnya & berikutnya
+    prev_month = (start_date.replace(day=1) - timedelta(days=1)).replace(day=1)
+    next_month = (end_date + timedelta(days=1)).replace(day=1)
+    prev_bulan = prev_month.strftime("%Y-%m")
+    next_bulan = next_month.strftime("%Y-%m")
+
+
+    # Ringkasan bulanan
+    ringkasan = laporan_services.get_ringkasan_member(start_date, end_date)
+
+    # Data line chart harian
+    data_tipe = laporan_services.get_linechart_tipe(start_date, end_date)
+    data_ranting = laporan_services.get_linechart_ranting(start_date, end_date)
+    periode_label = f"{start_date.strftime('%B %Y')}"
+
+    # --- Line Chart per Tipe ---
+    fig_tipe = go.Figure()
+    tipe_list = set(d["kode_member__tipe"] for d in data_tipe)
+    for tipe in tipe_list:
+        data = [d for d in data_tipe if d["kode_member__tipe"] == tipe]
+        fig_tipe.add_trace(go.Scatter(
+            x=[d["tgl"].strftime("%Y-%m-%d") for d in data],  # ✅ konversi ke string tanggal
+            y=[d["jumlah_transaksi"] for d in data],
+            mode="lines+markers",
+            line_shape="spline",
+            name=f"Tipe {tipe}"
+        ))
+
+    fig_tipe.update_layout(
+        title=dict(
+            text=f"📈 Jumlah Transaksi per Tipe Member ({periode_label})",  # ✅ f-string
+            x=0.5  # ✅ center judul
+        ),
+        xaxis_title="Tanggal",
+        yaxis_title="Jumlah Transaksi (Rp)"
+    )
+
+    grafik_tipe = plot(fig_tipe, output_type="div", include_plotlyjs=False)
+
+    # --- Line Chart per Ranting ---
+    fig_ranting = go.Figure()
+    ranting_list = set(d["kode_member__ranting"] for d in data_ranting)
+    for ranting in ranting_list:
+        data = [d for d in data_ranting if d["kode_member__ranting"] == ranting]
+        fig_ranting.add_trace(go.Scatter(
+            x=[d["tgl"].strftime("%Y-%m-%d") for d in data],  # ✅ konversi ke string tanggal
+            y=[d["jumlah_transaksi"] for d in data],
+            mode="lines+markers",
+            line_shape="spline",
+            name=f"Ranting {ranting}"
+        ))
+    fig_ranting.update_layout(
+        title=dict(
+            text=f"📊 Jumlah Transaksi per Ranting Member ({periode_label})",
+            x=0.5  # center judul
+        ),
+        xaxis_title="Tanggal",
+        yaxis_title="Jumlah Transaksi (Rp)"
+    )
+    grafik_ranting = plot(fig_ranting, output_type="div", include_plotlyjs=False)
+
+    return render(request, "laporan/member.html", {
+        "ringkasan": ringkasan,
+        "grafik_tipe": grafik_tipe,
+        "grafik_ranting": grafik_ranting,
+        "bulan": f"{tahun}-{bulan:02d}",
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+    })
+
+def laporan_member_table(request):
+    bulan_str = request.GET.get("bulan")
+    tahun_str = request.GET.get("tahun")
+    export = request.GET.get("export")
+
+    if bulan_str and "-" in bulan_str:
+        # --- Mode Bulanan ---
+        tahun, bulan = map(int, bulan_str.split("-"))
+        start_date = date(tahun, bulan, 1)
+        last_day = calendar.monthrange(tahun, bulan)[1]
+        end_date = date(tahun, bulan, last_day)
+        data = laporan_services.get_detail_member(start_date, end_date)
+
+    elif tahun_str:
+        # --- Mode Tahunan ---
+        tahun = int(tahun_str)
+        start_date = date(tahun, 1, 1)
+        end_date = date(tahun, 12, 31)
+        data = laporan_services.get_detail_member_tahunan(tahun)
+
+    else:
+        # --- Default: bulan berjalan ---
+        today = date.today()
+        tahun, bulan = today.year, today.month
+        start_date = date(tahun, bulan, 1)
+        last_day = calendar.monthrange(tahun, bulan)[1]
+        end_date = date(tahun, bulan, last_day)
+        data = laporan_services.get_detail_member(start_date, end_date)
+
+    # Ambil data detail member
+    data = laporan_services.get_detail_member(start_date, end_date)
+    ringkasan_tipe = laporan_services.get_ringkasan_member_tipe(start_date, end_date)
+    ringkasan_ranting = laporan_services.get_ringkasan_member_ranting(start_date, end_date)
+    print("Ringkasan ranting:", ringkasan_ranting)
+    total_tipe_belanja = sum(r["total_belanja"] or 0 for r in ringkasan_tipe)
+    total_tipe_kontribusi = sum(r["kontribusi"] or 0 for r in ringkasan_tipe)
+
+    total_ranting_belanja = sum(r["total_belanja"] or 0 for r in ringkasan_ranting)
+    total_ranting_kontribusi = sum(r["kontribusi"] or 0 for r in ringkasan_ranting)
+
+    # Export ke Excel
+    if export == "excel":
+        df = pd.DataFrame(data)
+        response = HttpResponse(content_type="application/vnd.ms-excel")
+        filename = f"laporan_member_{start_date}_{end_date}.xlsx"
+        response["Content-Disposition"] = f"attachment; filename={filename}"
+        df.to_excel(response, index=False)
+        return response
+
+    return render(request, "laporan/member_table.html", {
+        "data": data,
+        "bulan": bulan_str,
+        "ringkasan_tipe": ringkasan_tipe,
+        "ringkasan_ranting": ringkasan_ranting,
+        "tahun": tahun_str,
+        "total_tipe_belanja": total_tipe_belanja,
+        "total_tipe_kontribusi": total_tipe_kontribusi,
+        "total_ranting_belanja": total_ranting_belanja,
+        "total_ranting_kontribusi": total_ranting_kontribusi,
+    })
+
+def export_member_excel_view(request):
+    raw_bulan = request.GET.get("bulan")  # bisa "2025-12" atau "12"
+    raw_tahun = request.GET.get("tahun")  # bisa "2025" atau "None" atau None
+
+    if not raw_bulan:
+        return HttpResponseBadRequest("Parameter 'bulan' wajib diisi.")
+
+    # Parse bulan/tahun
+    tahun = None
+    bulan = None
+
+    # Format "YYYY-MM"
+    if "-" in raw_bulan:
+        try:
+            tahun_str, bulan_str = raw_bulan.split("-", 1)
+            tahun = int(tahun_str)
+            bulan = int(bulan_str)
+        except ValueError:
+            return HttpResponseBadRequest("Format 'bulan' harus 'YYYY-MM' atau 'MM'.")
+    else:
+        # Format "MM" + optional tahun
+        try:
+            bulan = int(raw_bulan)
+        except ValueError:
+            return HttpResponseBadRequest("Parameter 'bulan' harus angka atau 'YYYY-MM'.")
+
+        # Parse tahun jika ada dan valid
+        if raw_tahun and raw_tahun.lower() != "none":
+            try:
+                tahun = int(raw_tahun)
+            except ValueError:
+                return HttpResponseBadRequest("Parameter 'tahun' harus angka.")
+
+    # Fallback ke sekarang kalau tahun masih None
+    if tahun is None:
+        today = date.today()
+        tahun = today.year
+
+    # Validasi rentang
+    if not (1 <= bulan <= 12):
+        return HttpResponseBadRequest("Parameter 'bulan' harus antara 1–12.")
+
+    # Hitung periode
+    start_date = date(tahun, bulan, 1)
+    if bulan == 12:
+        end_date = date(tahun, 12, 31)
+    else:
+        end_date = date(tahun, bulan + 1, 1) - timedelta(days=1)
+
+    # Label judul
+    bulan_str = start_date.strftime("%B")
+    tahun_str = str(tahun)
+
+    # Ambil data table inti (fungsi kamu yang sudah ada)
+    data = laporan_services.get_detail_member(start_date, end_date)
+
+    # Generate excel (helper kamu)
+    return export_member_excel(data, bulan_str, tahun_str, start_date, end_date)
+
+def export_member_excel(data, bulan_str, tahun_str, start_date, end_date):
+    df = pd.DataFrame(data)
+
+    response = HttpResponse(content_type="application/vnd.ms-excel")
+    filename = f"laporan_member_{start_date}_{end_date}.xlsx"
+    response["Content-Disposition"] = f"attachment; filename={filename}"
+
+    # Gunakan ExcelWriter agar bisa menambahkan judul
+    with pd.ExcelWriter(response, engine="openpyxl") as writer:
+        # DataFrame ditulis mulai baris ke-3 (row=2 → header di row 3)
+        df.to_excel(writer, sheet_name="Laporan", index=False, startrow=2)
+
+        ws = writer.sheets["Laporan"]
+
+        # Tambahkan judul di baris pertama
+        judul = f"Laporan Penjualan Member {bulan_str} {tahun_str}"
+        ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(df.columns))
+        cell = ws.cell(row=1, column=1)
+        cell.value = judul
+        cell.font = cell.font.copy(bold=True, size=14)
+        cell.alignment = cell.alignment.copy(horizontal="center")
+
+    return response
+
+def laporan_member_detail(request, id_member):
+    member = Member.objects.get(pk=id_member)
+
+    # Ambil filter bulan (format YYYY-MM)
+    bulan_filter = request.GET.get("bulan")
+    qs_transaksi = TransaksiPenjualan.objects.filter(kode_member=member)
+    if bulan_filter:
+        tahun_str, bulan_str = bulan_filter.split("-")
+        tahun, bulan = int(tahun_str), int(bulan_str)
+        qs_transaksi = qs_transaksi.filter(tanggal__year=tahun, tanggal__month=bulan)
+
+        # Hitung bulan sebelumnya & sesudahnya
+        if bulan == 1:
+            prev_bulan = f"{tahun-1}-12"
+        else:
+            prev_bulan = f"{tahun}-{bulan-1:02d}"
+
+        if bulan == 12:
+            next_bulan = f"{tahun+1}-01"
+        else:
+            next_bulan = f"{tahun}-{bulan+1:02d}"
+    else:
+        # default ke bulan sekarang
+        today = date.today()
+        tahun, bulan = today.year, today.month
+        bulan_filter = f"{tahun}-{bulan:02d}"
+        prev_bulan = f"{tahun}-{bulan-1:02d}" if bulan > 1 else f"{tahun-1}-12"
+        next_bulan = f"{tahun}-{bulan+1:02d}" if bulan < 12 else f"{tahun+1}-01"
+
+
+    # Ambil detail transaksi
+    transaksi_list = (DetailPenjualan.objects
+        .filter(transaksi__in=qs_transaksi)
+        .values(
+            "transaksi__tanggal",
+            "produk__nama_produk",
+            "jumlah",
+            "harga_satuan"
+        )
+        .annotate(
+            subtotal=F("harga_satuan") * F("jumlah")
+        )
+        .order_by("transaksi__tanggal"))
+
+    # Hitung jumlah transaksi & total belanja
+    jumlah_transaksi = qs_transaksi.count()
+    total_transaksi = transaksi_list.aggregate(total=Sum("subtotal"))["total"] or 0
+
+    transaksi_per_hari = (
+        qs_transaksi
+        .annotate(hari=TruncDay("tanggal"))
+        .values("hari")
+        .annotate(total=Sum("total_harga"))
+        .order_by("hari")
+    )
+
+    # Line chart transaksi
+
+    # Ambil range tanggal bulan aktif
+    start_date = date(tahun, bulan, 1)
+    if bulan == 12:
+        end_date = date(tahun+1, 1, 1) - timedelta(days=1)
+    else:
+        end_date = date(tahun, bulan+1, 1) - timedelta(days=1)
+
+    all_days = pd.date_range(start=start_date, end=end_date, freq="D")
+    df_all = pd.DataFrame({"hari": all_days})
+
+    # Gabungkan dengan hasil query
+    df_chart = pd.DataFrame(list(transaksi_per_hari))
+    df_chart["hari"] = pd.to_datetime(df_chart["hari"]).dt.tz_localize(None)
+
+    df_all = pd.DataFrame({"hari": all_days, "jumlah": 0})
+
+    df_chart = pd.concat([df_all, df_chart]).groupby("hari", as_index=False).sum()
+
+    if not df_chart.empty:
+        fig = px.line(
+            df_chart,
+            x="hari",
+            y="total",
+            markers=True,
+            title="Jumlah Transaksi per Hari",
+            line_shape="spline"   # ✅ bikin garis melengkung halus
+        )
+        grafik_html = mark_safe(fig.to_html(full_html=False))
+    else:
+        grafik_html = "<p>Tidak ada transaksi di bulan ini.</p>"
+
+
+    # --- Heatmap kalender ---
+    # Ambil semua tanggal transaksi (DateTimeField → ambil .date())
+    tanggal_transaksi = [t.date() for t in qs_transaksi.values_list("tanggal", flat=True)]
+    # Simpan sebagai string YYYY-MM-DD
+    tanggal_set = {t.strftime("%Y-%m-%d") for t in tanggal_transaksi}
+
+    # Struktur kalender bulan
+    cal = calendar.monthcalendar(tahun, bulan)
+
+    # Buat dict untuk cek cepat
+    tanggal_dict = {}
+    for t in tanggal_transaksi:
+        tanggal_dict[t.day] = True
+
+    context = {
+        "member": member,
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+        "grafik_html": grafik_html,
+        "tanggal_set": tanggal_set,
+        "cal": cal,
+        "tanggal_dict": tanggal_dict,
+        "tahun": tahun,
+        "bulan": bulan,
+        "transaksi_list": transaksi_list,
+        "jumlah_transaksi": jumlah_transaksi,
+        "total_transaksi": total_transaksi,
+        "bulan_filter": bulan_filter,
+    }
+    return render(request, "laporan/member_detail.html", context)

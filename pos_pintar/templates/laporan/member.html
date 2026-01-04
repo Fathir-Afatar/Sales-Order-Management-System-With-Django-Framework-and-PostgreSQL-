@@ -1,0 +1,106 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+
+<style>
+  /* --- Filter box --- */
+  .filter-box {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .filter-box label {
+    font-weight: bold;
+    margin-right: 0.5rem;
+  }
+  .filter-box select, .filter-box button {
+    padding: 0.4rem 0.6rem;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+  }
+  .filter-box button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    cursor: pointer;
+  }
+  .filter-box button:hover {
+    background-color: #0056b3;
+  }
+
+  /* --- Card styling --- */
+  .card-header {
+    font-weight: bold;
+    font-size: 1rem;
+  }
+  .card-body p {
+    margin: 0.3rem 0;
+    font-size: 0.95rem;
+  }
+
+  /* --- Section titles --- */
+  h3 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    font-weight: bold;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 0.5rem;
+  }
+</style>
+
+<h3>Filter Periode</h3>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">Tampilkan</button>
+  </div>
+  <div class="col-auto">
+    <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
+    <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+    <a href="{% url 'laporan_member_table' %}?bulan={{ bulan }}" class="btn btn-info">📑 Lihat Table Inti Member</a>
+  </div>
+</form>
+
+<h3>Ringkasan Member ({{ ringkasan.periode }})</h3>
+<div class="row">
+  {% for s in ringkasan.status %}
+  <div class="col-md-3 mb-3">
+    <div class="card h-100">
+      <div class="card-header text-center bg-primary text-white">
+        Tipe: {{ s.kode_member__tipe }}
+      </div>
+      <div class="card-body text-center">
+        <p>Jumlah Transaksi: Rp {{ s.jumlah_transaksi|floatformat:0|intcomma }}</p>
+        <p>Frekuensi: {{ s.frekuensi }}</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row mt-4">
+  {% for r in ringkasan.ranting %}
+  <div class="col-md-3 mb-3">
+    <div class="card h-100">
+      <div class="card-header text-center bg-success text-white">
+        Ranting: {{ r.kode_member__ranting }}
+      </div>
+      <div class="card-body text-center">
+        <p>Jumlah Transaksi: Rp {{ r.jumlah_transaksi|floatformat:0|intcomma }}</p>
+        <p>Frekuensi: {{ r.frekuensi }}</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{{ grafik_tipe|safe }}
+
+
+{{ grafik_ranting|safe }}
+
+{% endblock %}
