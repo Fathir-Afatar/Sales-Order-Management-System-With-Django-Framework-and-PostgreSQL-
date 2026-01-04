@@ -1069,8 +1069,8 @@ def laporan_member_detail(request, id_member):
     else:
         end_date = timezone.make_aware(datetime(tahun, bulan+1, 1) - timedelta(days=1))
 
-    all_days = pd.date_range(start=start_date, end=end_date, freq="D")
-    df_all = pd.DataFrame({"hari": all_days})
+    all_days = pd.date_range(start=start_date, end=end_date, freq="D").tz_localize(None)
+    df_all = pd.DataFrame({"hari": all_days, "total": 0})
 
     # Gabungkan dengan hasil query
     df_chart = pd.DataFrame(list(transaksi_per_hari))
