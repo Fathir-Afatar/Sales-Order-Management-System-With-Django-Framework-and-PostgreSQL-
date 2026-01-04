@@ -1073,9 +1073,11 @@ def laporan_member_detail(request, id_member):
 
     # Gabungkan dengan hasil query
     df_chart = pd.DataFrame(list(transaksi_per_hari))
-    df_chart["hari"] = pd.to_datetime(df_chart["hari"]).dt.tz_localize(None)
-
-    df_all = pd.DataFrame({"hari": all_days, "jumlah": 0})
+    if not df_chart.empty and "hari" in df_chart.columns:
+        df_chart["hari"] = pd.to_datetime(df_chart["hari"]).dt.tz_localize(None)
+    else:
+        df_chart = pd.DataFrame(columns=["hari", "total"])
+    df_all = pd.DataFrame({"hari": all_days, "total": 0})
 
     df_chart = pd.concat([df_all, df_chart]).groupby("hari", as_index=False).sum()
 
