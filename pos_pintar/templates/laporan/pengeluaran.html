@@ -57,59 +57,83 @@
     <input type="date" name="end_date" value="{{ end_date }}">
     <button type="submit" class="btn-primary">Filter</button>
     <button type="button" class="btn-secondary" onclick="window.location.href='{% url 'laporan_pengeluaran' %}'">Reset</button>
+    <button type="submit" formaction="{% url 'laporan_pengeluaran_export' %}" class="btn-success">Export Excel</button>
 </form>
 
 <p>Periode: {{ periode_text }}</p>
 
 <h3>📈 Total Pengeluaran Harian</h3>
-<canvas id="chartPengeluaran" height="120"></canvas>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-{{ labels_harian|json_script:"labels-data" }}
-{{ values_harian|json_script:"values-perhari" }}
+<div class="row">
+  <div class="col-12 mb-4">
+    {{ grafik_pengeluaran|safe }}
+  </div>
+</div>
 
-<script>
-    const labelsHarian = JSON.parse(document.getElementById('labels-data').textContent);
-    const dataPerhari = JSON.parse(document.getElementById('values-perhari').textContent);
+<h3>📊 Total Pengeluaran Per Akun</h3>
+<div class="row">
+  <div class="col-12 mb-4">
+    {{ grafik_per_akun|safe }}
+  </div>
+</div>
 
-    new Chart(document.getElementById('chartPengeluaran'), {
-        type: 'line',
-        data: {
-            labels: labelsHarian,
-            datasets: [
-                {
-                    label: 'Per Hari',
-                    data: dataPerhari,
-                    borderColor: 'blue',
-                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                    fill: false,
-                    tension: 0.3
-                }
-            ]
-        }
-    });
-</script>
+
+<h4>Rincian Pengeluaran Per Akun</h4>
+<div class="row">
+  {% for akun in per_akun %}
+  <div class="col-12 col-md-6 mb-4">
+    <div class="card h-100">
+      <div class="card-header bg-primary text-white text-center">
+        {{ akun.nama_akun }}
+      </div>
+      <div class="card-body text-center">
+        <p class="text-muted">{{ akun.deskripsi }}</p>
+        {{ akun.grafik|safe }}
+        <div class="row fw-bold">
+          <div class="col-6">Kategori</div>
+          <div class="col-6 text-end">Total</div>
+        </div>
+        {% for k in akun.kategori %}
+        <div class="row">
+          <div class="col-6">{{ k.nama_kategori }}</div>
+          <div class="col-6 text-end">Rp {{ k.total|floatformat:0|intcomma }}</div>
+        </div>
+        {% endfor %}
+        <hr>
+        <div class="row">
+          <div class="col-6"><strong>Total Pengeluaran</strong></div>
+          <div class="col-6 text-end"><strong>Rp {{ akun.total_akun|floatformat:0|intcomma }}</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-muted">Tidak ada data pengeluaran per akun.</p>
+  {% endfor %}
+</div>
 
 <table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Akun</th>
-            <th>Kategori</th>
-            <th>Total</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for p in data %}
-        <tr>
-            <td>{{ p.category__account__name }}</td>
-            <td>{{ p.category__name }}</td>
-            <td>Rp {{ p.total|floatformat:0|intcomma }}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="3">Tidak ada data pengeluaran</td></tr>
-        {% endfor %}
-    </tbody>
+  <thead>
+    <tr>
+      <th>Akun</th>
+      <th>Deskripsi</th>
+      <th>Kategori</th>
+      <th>Catatan</th>
+      <th>Total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in data %}
+    <tr>
+      <td>{{ p.category__account__name }}</td>
+      <td>{{ p.category__account__description }}</td>
+      <td>{{ p.category__name }}</td>
+      <td>{{ p.note }}</td>
+      <td>Rp {{ p.total|floatformat:0|intcomma }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">Tidak ada data pengeluaran</td></tr>
+    {% endfor %}
+  </tbody>
 </table>
-
-
 
 {% endblock %}
