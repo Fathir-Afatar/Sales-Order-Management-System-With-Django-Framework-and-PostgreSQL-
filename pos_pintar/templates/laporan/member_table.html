@@ -1,0 +1,132 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+
+<h3>Table Inti Member</h3>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+  </div>
+  <div class="col-auto">
+    <input type="number" name="tahun" class="form-control" placeholder="Tahun" value="{{ tahun }}">
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">Tampilkan</button>
+    <button type="submit" name="export" value="excel" class="btn btn-success">Export Excel</button>
+    <a href="{% url 'export_member_excel' %}?bulan={{ bulan }}&tahun={{ tahun }}" class="btn btn-success">Export Excel 2</a>
+  </div>
+</form>
+
+
+<h4>📊 Ringkasan Grand Total</h4>
+<div class="row">
+  <!-- Ringkasan Per Tipe -->
+  <div class="col-md-6">
+    <h5>Per Tipe</h5>
+    <table class="table table-sm table-bordered">
+      <thead>
+        <tr>
+          <th>Tipe</th>
+          <th>Total Belanja</th>
+          <th>Kontribusi (Laba)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in ringkasan_tipe %}
+        <tr>
+          <td>{{ r.transaksi__kode_member__tipe }}</td>
+          <td>Rp {{ r.total_belanja|floatformat:0|intcomma }}</td>
+          <td>Rp {{ r.kontribusi|floatformat:0|intcomma }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th>Total</th>
+          <th>Rp {{ total_tipe_belanja|floatformat:0|intcomma }}</th>
+          <th>Rp {{ total_tipe_kontribusi|floatformat:0|intcomma }}</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Ringkasan Per Ranting -->
+  <div class="col-md-6">
+    <h5>Per Ranting</h5>
+    <table class="table table-sm table-bordered">
+      <thead>
+        <tr>
+          <th>Ranting</th>
+          <th>Total Belanja</th>
+          <th>Kontribusi (Laba)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in ringkasan_ranting %}
+        <tr>
+          <td>{{ r.ranting }}</td> <!-- ✅ gunakan key 'ranting' -->
+          <td>Rp {{ r.total_belanja|floatformat:0|intcomma }}</td>
+          <td>Rp {{ r.kontribusi|floatformat:0|intcomma }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th>Total</th>
+          <th>Rp {{ total_ranting_belanja|floatformat:0|intcomma }}</th>
+          <th>Rp {{ total_ranting_kontribusi|floatformat:0|intcomma }}</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<hr>
+
+<table id="memberTable" class="table table-striped table-bordered">
+  <thead>
+    <tr>
+      <th>Kode Member</th>
+      <th>Nama</th>
+      <th>Influencer</th>
+      <th>Tipe</th>
+      <th>Ranting</th>
+      <th>Total Belanja</th>
+      <th>Kontribusi (Laba)</th>
+      <th>Detail</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in data %}
+    <tr>
+      <td>{{ m.kode_member }}</td>
+      <td>{{ m.nama }}</td>
+      <td>{{ m.influencer }}</td>
+      <td>{{ m.tipe }}</td>
+      <td>{{ m.ranting }}</td>
+      <td>Rp {{ m.total_belanja|floatformat:0|intcomma }}</td>
+      <td>Rp {{ m.kontribusi|floatformat:0|intcomma }}</td>
+      <td>
+        <a href="{% url 'laporan_member_detail' m.id_member %}" class="btn btn-info btn-sm">Detail</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- DataTables JS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script>
+  $(document).ready(function() {
+    $('#memberTable').DataTable({
+      paging: true,
+      searching: true,
+      ordering: true,
+      order: [[3, 'asc']], // default sort by Tipe
+    });
+  });
+</script>
+
+{% endblock %}

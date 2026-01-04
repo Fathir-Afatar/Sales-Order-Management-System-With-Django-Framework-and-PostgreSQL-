@@ -3,7 +3,8 @@ from pos_pintar.models.master import Pengeluaran, Supplier, Member, ExpenseAccou
 from pos_pintar.models.forms import ProdukGiziForm, ProdukSampahForm
 from pos_pintar.models.log import LogStok
 from pos_pintar.models.produk import Produk
-from django.db.models import Sum, Count, F, Case, When, IntegerField
+from django.db.models import Sum, Count, F, Case, When, IntegerField, ExpressionWrapper, FloatField
+from django.db.models.functions import TruncWeek, TruncMonth, TruncDate
 from datetime import datetime, date, timedelta
 from django.utils.timezone import make_aware
 
@@ -27,19 +28,31 @@ def get_ringkasan(start_date=None, end_date=None):
 
 def get_penjualan_ringkasan_range(start_date, end_date):
     qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
-    total_penjualan = qs.aggregate(Sum("total_harga"))["total_harga__sum"] or 0
 
+    # Total Penjualan dari detail
     details = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date))
-    total_laba = sum([
-        (d.harga_satuan - (d.produk.harga_beli if d.produk else 0)) * d.jumlah
-        for d in details
-    ])
+    total_penjualan = details.aggregate(
+        total=Sum(F("harga_satuan") * F("jumlah"))
+    )["total"] or 0
+
+    # Total Laba: margin per produk + ongkos kirim
+    total_laba_margin = details.aggregate(
+        total=Sum((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"))
+    )["total"] or 0
+
+    total_ongkos = qs.aggregate(
+        total=Sum("ongkos_kirim")
+    )["total"] or 0
+
+    total_laba = total_laba_margin + total_ongkos
+
     return {
         "jumlah_hari": qs.values("tanggal").distinct().count(),
         "jumlah_transaksi": qs.count(),
         "total_penjualan": total_penjualan,
         "total_laba": total_laba,
     }
+
 
 def get_penjualan_produk_range(start_date, end_date):
     qs = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date))
@@ -132,6 +145,31 @@ def get_top_suplier_frekuensi(start_date=None, end_date=None):
     ).order_by("-frekuensi")[:10]
     return list(qs)
 
+def get_pembelian_mingguan(start_date, end_date):
+    qs = TransaksiPembelian.objects.filter(
+        tanggal__range=[start_date, end_date]
+    ).annotate(
+        minggu=TruncWeek("tanggal")
+    ).values("minggu").annotate(
+        total=Sum("total_harga")
+    ).order_by("minggu")
+
+    # hasil: [{'minggu': datetime(...), 'total': ...}, ...]
+    return qs
+
+def get_pembelian_bulanan(start_date, end_date):
+    qs = TransaksiPembelian.objects.filter(
+        tanggal__range=[start_date, end_date]
+    ).annotate(
+        bulan=TruncMonth("tanggal")
+    ).values("bulan").annotate(
+        total=Sum("total")
+    ).order_by("bulan")
+
+    # hasil: [{'bulan': datetime(...), 'total': ...}, ...]
+    return qs
+
+
 # ----- Pengeluaran
 
 def get_pengeluaran_ringkasan(start_date=None, end_date=None):
@@ -147,7 +185,9 @@ def get_pengeluaran_ringkasan(start_date=None, end_date=None):
 
     qs = qs.values(
         "category__account__name",
-        "category__name"
+        "category__account__description",
+        "category__name",
+        "note"
     ).annotate(total=Sum("amount"))
 
     return list(qs)
@@ -179,6 +219,59 @@ def get_pengeluaran_harian(start_date=None, end_date=None):
         current += timedelta(days=1)
 
     return harian, start_date, end_date
+
+def get_pengeluaran_per_akun(start_date=None, end_date=None):
+    if start_date and end_date:
+        start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
+        end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
+    else:
+        today = date.today()
+        start_date = today.replace(day=1)
+        end_date = today
+
+    qs = ExpenseTransaction.objects.filter(date__range=(start_date, end_date)) \
+        .values(
+            "category__account__id",
+            "category__account__name",
+            "category__account__description",   # ✅ deskripsi akun
+            "category__name"
+        ).annotate(total=Sum("amount")) \
+        .order_by("category__account__name", "category__name")
+
+    akun_dict = {}
+    for row in qs:
+        akun_id = row["category__account__id"]
+        if akun_id not in akun_dict:
+            akun_dict[akun_id] = {
+                "nama_akun": row["category__account__name"],
+                "deskripsi": row["category__account__description"],
+                "kategori": [],
+                "total_akun": 0
+            }
+        akun_dict[akun_id]["kategori"].append({
+            "nama_kategori": row["category__name"],
+            "total": row["total"]
+        })
+        akun_dict[akun_id]["total_akun"] += row["total"]
+
+    return list(akun_dict.values())
+
+def get_pengeluaran_harian_per_akun(start_date=None, end_date=None):
+    if start_date and end_date:
+        start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
+        end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
+    else:
+        today = date.today()
+        start_date = today.replace(day=1)
+        end_date = today
+
+    qs = ExpenseTransaction.objects.filter(date__range=(start_date, end_date)) \
+        .annotate(tanggal=TruncDate("date")) \
+        .values("tanggal", "category__account__name") \
+        .annotate(total=Sum("amount")) \
+        .order_by("tanggal", "category__account__name")
+
+    return list(qs), start_date, end_date
 
 # Stok
 def get_stok_pergerakan(start_date=None, end_date=None):
@@ -336,3 +429,165 @@ def get_top10_member_sampah(start_date=None, end_date=None):
     hasil = [{"nama_member": k, "total_sampah": v} for k, v in data.items()]
     hasil = sorted(hasil, key=lambda x: x["total_sampah"], reverse=True)
     return hasil[:10]
+
+# Member
+def get_ringkasan_member(start_date=None, end_date=None):
+
+    qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
+
+    # Ringkasan per Status
+    status_summary = qs.values("kode_member__tipe") \
+        .annotate(jumlah_transaksi=Sum("total_harga"), frekuensi=Count("id_transaksi"))
+
+    ranting_summary = qs.values("kode_member__ranting") \
+        .annotate(jumlah_transaksi=Sum("total_harga"), frekuensi=Count("id_transaksi"))
+
+    return {
+        "status": list(status_summary),
+        "ranting": list(ranting_summary),
+        "periode": f"{start_date.strftime('%B %Y')}"
+    }
+
+def get_linechart_tipe(start_date, end_date):
+    qs = (TransaksiPenjualan.objects
+          .filter(tanggal__range=(start_date, end_date))
+          .annotate(tgl=TruncDate("tanggal"))
+          .values("tgl", "kode_member__tipe")
+          .annotate(jumlah_transaksi=Sum("total_harga"))
+          .order_by("tgl"))
+    return list(qs)
+
+def get_linechart_ranting(start_date, end_date):
+    qs = (TransaksiPenjualan.objects
+          .filter(tanggal__range=(start_date, end_date))
+          .annotate(tgl=TruncDate("tanggal"))
+          .values("tgl", "kode_member__ranting")
+          .annotate(jumlah_transaksi=Sum("total_harga"))
+          .order_by("tgl"))
+    return list(qs)
+
+def get_detail_member(start_date, end_date):
+    qs = (DetailPenjualan.objects
+          .filter(transaksi__tanggal__range=(start_date, end_date))
+          .annotate(
+              laba=ExpressionWrapper(
+                  (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
+                  output_field=FloatField()
+              )
+          )
+          .values(
+              "transaksi__kode_member__id_member",
+              "transaksi__kode_member__kode_member",
+              "transaksi__kode_member__nama",
+              "transaksi__kode_member__influencer__nama",
+              "transaksi__kode_member__tipe",
+              "transaksi__kode_member__ranting",
+          )
+          .annotate(
+              total_belanja=Sum(F("harga_satuan") * F("jumlah")),
+              kontribusi=Sum("laba") + Sum("transaksi__ongkos_kirim")
+          )
+          .order_by("transaksi__kode_member__tipe", "transaksi__kode_member__nama"))
+
+    data = []
+    for d in qs:
+        data.append({
+            "id_member": d["transaksi__kode_member__id_member"],
+            "kode_member": d["transaksi__kode_member__kode_member"],
+            "nama": d["transaksi__kode_member__nama"],
+            "influencer": d["transaksi__kode_member__influencer__nama"],
+            "tipe": d["transaksi__kode_member__tipe"],
+            "ranting": d["transaksi__kode_member__ranting"],
+            "total_belanja": d["total_belanja"] or 0,
+            "kontribusi": d["kontribusi"] or 0,
+        })
+    return data
+
+def get_detail_member_tahunan(tahun):
+    start_date = date(tahun, 1, 1)
+    end_date = date(tahun, 12, 31)
+
+    qs = (DetailPenjualan.objects
+          .filter(transaksi__tanggal__range=(start_date, end_date))
+          .annotate(
+              bln=TruncMonth("transaksi__tanggal"),
+              laba=ExpressionWrapper(
+                  (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
+                  output_field=FloatField()
+              )
+          )
+          .values(
+              "bln",
+              "transaksi__kode_member__id_member",
+              "transaksi__kode_member__kode_member",
+              "transaksi__kode_member__nama",
+              "transaksi__kode_member__influencer__nama",
+              "transaksi__kode_member__tipe",
+              "transaksi__kode_member__ranting",
+          )
+          .annotate(
+              total_belanja=Sum(F("harga_satuan") * F("jumlah")),
+              kontribusi=Sum("laba") + Sum("transaksi__ongkos_kirim")
+          )
+          .order_by("bln", "transaksi__kode_member__tipe", "transaksi__kode_member__nama"))
+
+    data = []
+    for d in qs:
+        data.append({
+            "bulan": d["bln"].strftime("%B %Y"),
+            "id_member": d["transaksi__kode_member__id_member"],
+            "kode_member": d["transaksi__kode_member__kode_member"],
+            "nama": d["transaksi__kode_member__nama"],
+            "influencer": d["transaksi__kode_member__influencer__nama"],
+            "tipe": d["transaksi__kode_member__tipe"],
+            "ranting": d["transaksi__kode_member__ranting"],
+            "total_belanja": d["total_belanja"] or 0,
+            "kontribusi": d["kontribusi"] or 0,
+        })
+    return data
+
+def get_ringkasan_member_tipe(start_date, end_date):
+    qs = (DetailPenjualan.objects
+          .filter(transaksi__tanggal__range=(start_date, end_date))
+          .annotate(
+              laba=ExpressionWrapper(
+                  (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
+                  output_field=FloatField()
+              )
+          )
+          .values("transaksi__kode_member__tipe")
+          .annotate(
+              total_belanja=Sum(F("harga_satuan") * F("jumlah")),
+              kontribusi=Sum("laba") + Sum("transaksi__ongkos_kirim")
+          )
+          .order_by("transaksi__kode_member__tipe"))
+    return list(qs)
+
+def get_ringkasan_member_ranting(start_date, end_date):
+    qs = (DetailPenjualan.objects
+          .filter(transaksi__tanggal__range=(start_date, end_date))
+          .annotate(
+              laba=ExpressionWrapper(
+                  (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
+                  output_field=FloatField()
+              )
+          )
+          .values("transaksi__kode_member__ranting")
+          .annotate(
+              total_belanja=Sum(F("harga_satuan") * F("jumlah")),
+              kontribusi=Sum("laba") + Sum("transaksi__ongkos_kirim")
+          )
+          .order_by("transaksi__kode_member__ranting"))
+
+    data = []
+    for d in qs:
+        ranting_val = d["transaksi__kode_member__ranting"]
+        ranting = ranting_val if ranting_val not in [None, ""] else "Tanpa Ranting"
+        data.append({
+            "ranting": ranting,
+            "total_belanja": d["total_belanja"] or 0,
+            "kontribusi": d["kontribusi"] or 0,
+        })
+    return data
+
+
