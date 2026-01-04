@@ -1005,6 +1005,7 @@ def export_member_excel(data, bulan_str, tahun_str, start_date, end_date):
 
 def laporan_member_detail(request, id_member):
     member = Member.objects.get(pk=id_member)
+    print(type(member), member.id_member)
 
     # Ambil filter bulan (format YYYY-MM)
     bulan_filter = request.GET.get("bulan")
@@ -1062,11 +1063,11 @@ def laporan_member_detail(request, id_member):
     # Line chart transaksi
 
     # Ambil range tanggal bulan aktif
-    start_date = date(tahun, bulan, 1)
+    start_date = timezone.make_aware(datetime(tahun, bulan, 1))
     if bulan == 12:
-        end_date = date(tahun+1, 1, 1) - timedelta(days=1)
+        end_date = timezone.make_aware(datetime(tahun+1, 1, 1) - timedelta(days=1))
     else:
-        end_date = date(tahun, bulan+1, 1) - timedelta(days=1)
+        end_date = timezone.make_aware(datetime(tahun, bulan+1, 1) - timedelta(days=1))
 
     all_days = pd.date_range(start=start_date, end=end_date, freq="D")
     df_all = pd.DataFrame({"hari": all_days})
