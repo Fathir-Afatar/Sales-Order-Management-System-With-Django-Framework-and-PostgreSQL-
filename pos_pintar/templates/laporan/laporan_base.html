@@ -41,6 +41,10 @@
                   class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'laporan_member' %}active{% endif %}">
                     👥 Member
                 </a>
+                <a href="{% url 'laporan_produk' %}" 
+                  class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'laporan_produk' %}active{% endif %}">
+                    🎁 Produk
+                </a>
                 <a href="{% url 'laporan_stok' %}" 
                   class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'laporan_stok' %}active{% endif %}">
                    📦 Stok

@@ -590,4 +590,112 @@ def get_ringkasan_member_ranting(start_date, end_date):
         })
     return data
 
+def get_ringkasan_produk(start_date, end_date):
+    qs = DetailPenjualan.objects.filter(
+        transaksi__tanggal__date__gte=start_date,
+        transaksi__tanggal__date__lte=end_date
+    )
+    return {
+        "total_qty": qs.aggregate(qty=Sum("jumlah"))["qty"] or 0,
+        "total_beli": qs.aggregate(beli=Sum(F("jumlah") * F("produk__harga_beli")))["beli"] or 0,
+        "total_jual": qs.aggregate(jual=Sum(F("jumlah") * F("harga_satuan")))["jual"] or 0,
+        "total_laba": qs.aggregate(
+            laba=Sum(F("jumlah") * (F("harga_satuan") - F("produk__harga_beli")))
+        )["laba"] or 0,
+    }
 
+def get_linechart_jual(start_date, end_date):
+    qs = (DetailPenjualan.objects
+          .filter(transaksi__tanggal__date__gte=start_date,
+                  transaksi__tanggal__date__lte=end_date)
+          .values("transaksi__tanggal__date")
+          .annotate(total=Sum(F("jumlah") * F("harga_satuan")))
+          .order_by("transaksi__tanggal__date"))
+    return qs
+
+def get_linechart_qty(start_date, end_date):
+    qs = (DetailPenjualan.objects
+          .filter(transaksi__tanggal__date__gte=start_date,
+                  transaksi__tanggal__date__lte=end_date)
+          .values("transaksi__tanggal__date")
+          .annotate(total=Sum("jumlah"))
+          .order_by("transaksi__tanggal__date"))
+    return qs
+
+def get_detail_produk(start_date, end_date):
+    qs = (Produk.objects
+        .filter(detailpenjualan__transaksi__tanggal__date__gte=start_date,
+                detailpenjualan__transaksi__tanggal__date__lte=end_date)
+        .annotate(
+            qty=Sum("detailpenjualan__jumlah"),
+            total_beli=Sum(F("detailpenjualan__jumlah") * F("harga_beli")),
+            total_jual=Sum(F("detailpenjualan__jumlah") * F("detailpenjualan__harga_satuan")),
+            total_laba=Sum(
+                F("detailpenjualan__jumlah") *
+                (F("detailpenjualan__harga_satuan") - F("harga_beli"))
+            )
+        )
+        .order_by("-qty"))
+    
+    # return list of dict biar gampang dipakai di export
+    return [
+        {
+            "id_produk": p.id_produk,
+            "nama_produk": p.nama_produk,
+            "qty": p.qty or 0,
+            "total_beli": p.total_beli or 0,
+            "total_jual": p.total_jual or 0,
+            "total_laba": p.total_laba or 0,
+        }
+        for p in qs
+    ]
+
+def get_detail_produk_tahunan(tahun):
+    qs = (Produk.objects
+        .filter(detailpenjualan__transaksi__tanggal__year=tahun)
+        .annotate(
+            qty=Sum("detailpenjualan__jumlah"),
+            total_beli=Sum(F("detailpenjualan__jumlah") * F("harga_beli")),
+            total_jual=Sum(F("detailpenjualan__jumlah") * F("detailpenjualan__harga_satuan")),
+            total_laba=Sum(
+                F("detailpenjualan__jumlah") *
+                (F("detailpenjualan__harga_satuan") - F("harga_beli"))
+            )
+        )
+        .order_by("-qty"))
+    
+    return [
+        {
+            "id_produk": p.id_produk,
+            "nama_produk": p.nama_produk,
+            "qty": p.qty or 0,
+            "total_beli": p.total_beli or 0,
+            "total_jual": p.total_jual or 0,
+            "total_laba": p.total_laba or 0,
+        }
+        for p in qs
+    ]
+
+def get_ringkasan_produk_kategori(start_date, end_date):
+    qs = (DetailPenjualan.objects
+        .filter(transaksi__tanggal__date__gte=start_date,
+                transaksi__tanggal__date__lte=end_date)
+        .values("produk__merk")  # grouping by merk (kategori)
+        .annotate(
+            total_qty=Sum("jumlah"),
+            total_beli=Sum(F("jumlah") * F("produk__harga_beli")),
+            total_jual=Sum(F("jumlah") * F("harga_satuan")),
+            total_laba=Sum(F("jumlah") * (F("harga_satuan") - F("produk__harga_beli")))
+        )
+        .order_by("-total_qty"))
+    
+    return [
+        {
+            "kategori": r["produk__merk"] or "Tanpa Merk",
+            "total_qty": r["total_qty"] or 0,
+            "total_beli": r["total_beli"] or 0,
+            "total_jual": r["total_jual"] or 0,
+            "total_laba": r["total_laba"] or 0,
+        }
+        for r in qs
+    ]
