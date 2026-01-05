@@ -680,7 +680,7 @@ def get_ringkasan_produk_kategori(start_date, end_date):
     qs = (DetailPenjualan.objects
         .filter(transaksi__tanggal__date__gte=start_date,
                 transaksi__tanggal__date__lte=end_date)
-        .values("produk__merk")  # grouping by merk (kategori)
+        .values("produk__kategori_produk")  # grouping by merk (kategori)
         .annotate(
             total_qty=Sum("jumlah"),
             total_beli=Sum(F("jumlah") * F("produk__harga_beli")),
@@ -691,7 +691,7 @@ def get_ringkasan_produk_kategori(start_date, end_date):
     
     return [
         {
-            "kategori": r["produk__merk"] or "Tanpa Merk",
+            "kategori": r["produk__kategori_produk"] or "Tanpa Merk",
             "total_qty": r["total_qty"] or 0,
             "total_beli": r["total_beli"] or 0,
             "total_jual": r["total_jual"] or 0,
