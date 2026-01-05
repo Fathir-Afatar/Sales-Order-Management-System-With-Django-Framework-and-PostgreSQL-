@@ -1,0 +1,63 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+
+<div class="container mt-4">
+  <h2>📦 Detail Laporan Produk: {{ produk.nama_produk }}</h2>
+  <p>Harga Beli: Rp {{ produk.harga_beli|floatformat:0|intcomma }}</p>
+  <p>Harga Jual: Rp {{ produk.harga_jual|floatformat:0|intcomma }}</p>
+
+  <h4>📈 Grafik Transaksi</h4>
+  {{ grafik_html|safe }}
+
+  <h4>📅 Kalender Transaksi</h4>
+  <table class="table table-bordered text-center">
+    <thead>
+      <tr>
+        <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for week in cal %}
+      <tr>
+        {% for day in week %}
+          {% if day == 0 %}
+            <td></td>
+          {% else %}
+            {% if day in tanggal_dict %}
+              <td class="bg-success text-white">{{ day }}</td>
+            {% else %}
+              <td>{{ day }}</td>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h4>📑 Riwayat Transaksi</h4>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Tanggal</th>
+        <th>Jumlah</th>
+        <th>Harga Satuan</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in transaksi_list %}
+      <tr>
+        <td>{{ d.transaksi__tanggal|date:"Y-m-d" }}</td>
+        <td>{{ d.jumlah }}</td>
+        <td>Rp {{ d.harga_satuan|floatformat:0|intcomma }}</td>
+        <td>Rp {{ d.subtotal|floatformat:0|intcomma }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+
+{% endblock %}

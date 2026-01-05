@@ -1,5 +1,5 @@
 # laporan_views.py
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.db.models import Sum, F, Case, When, IntegerField, Count
 from django.db.models.functions import TruncDate, TruncDay
 from django.utils import timezone
@@ -1126,3 +1126,254 @@ def laporan_member_detail(request, id_member):
         "bulan_filter": bulan_filter,
     }
     return render(request, "laporan/member_detail.html", context)
+
+def laporan_produk_view(request):
+    bulan_str = request.GET.get("bulan")
+    if bulan_str and "-" in bulan_str:
+        tahun, bulan = map(int, bulan_str.split("-"))
+    else:
+        today = date.today()
+        tahun, bulan = today.year, today.month
+
+    # Hitung awal & akhir bulan
+    start_date = date(tahun, bulan, 1)
+    last_day = calendar.monthrange(tahun, bulan)[1]
+    end_date = date(tahun, bulan, last_day)
+
+    # Navigasi bulan sebelumnya & berikutnya
+    prev_month = (start_date.replace(day=1) - timedelta(days=1)).replace(day=1)
+    next_month = (end_date + timedelta(days=1)).replace(day=1)
+    prev_bulan = prev_month.strftime("%Y-%m")
+    next_bulan = next_month.strftime("%Y-%m")
+
+    # --- Ringkasan bulanan ---
+    qs = DetailPenjualan.objects.filter(
+        transaksi__tanggal__date__gte=start_date,
+        transaksi__tanggal__date__lte=end_date
+    )
+
+    ringkasan = laporan_services.get_ringkasan_produk(start_date, end_date)
+    data_jual = laporan_services.get_linechart_jual(start_date, end_date)
+    data_qty = laporan_services.get_linechart_qty(start_date, end_date)
+
+
+    # --- Line Chart: Total Penjualan (Harga Jual) per Hari ---
+
+    fig_jual = go.Figure()
+    fig_jual.add_trace(go.Scatter(
+        x=[d["transaksi__tanggal__date"].strftime("%Y-%m-%d") for d in data_jual],
+        y=[d["total"] for d in data_jual],
+        mode="lines+markers",
+        line_shape="spline",
+        name="Total Penjualan (Harga Jual)"
+    ))
+    fig_jual.update_layout(
+        title=dict(text=f"📈 Total Penjualan Produk ({start_date.strftime('%B %Y')})", x=0.5),
+        xaxis_title="Tanggal",
+        yaxis_title="Total Penjualan (Rp)"
+    )
+    grafik_jual = plot(fig_jual, output_type="div", include_plotlyjs=False)
+
+    # --- Line Chart: Qty Produk Terjual per Hari ---
+    data_qty = (qs.values("transaksi__tanggal__date")
+                  .annotate(total=Sum("jumlah"))
+                  .order_by("transaksi__tanggal__date"))
+
+    fig_qty = go.Figure()
+    fig_qty.add_trace(go.Scatter(
+        x=[d["transaksi__tanggal__date"].strftime("%Y-%m-%d") for d in data_qty],
+        y=[d["total"] for d in data_qty],
+        mode="lines+markers",
+        line_shape="spline",
+        name="Qty Produk Terjual"
+    ))
+    fig_qty.update_layout(
+        title=dict(text=f"📊 Qty Produk Terjual ({start_date.strftime('%B %Y')})", x=0.5),
+        xaxis_title="Tanggal",
+        yaxis_title="Jumlah Produk"
+    )
+    grafik_qty = plot(fig_qty, output_type="div", include_plotlyjs=False)
+
+    return render(request, "laporan/produk.html", {
+        "ringkasan": ringkasan,
+        "grafik_jual": grafik_jual,
+        "grafik_qty": grafik_qty,
+        "bulan": f"{tahun}-{bulan:02d}",
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+    })
+
+def laporan_produk_table(request):
+    bulan_str = request.GET.get("bulan")
+    tahun_str = request.GET.get("tahun")
+    export = request.GET.get("export")
+
+    # --- Mode Bulanan ---
+    if bulan_str and "-" in bulan_str:
+        tahun, bulan = map(int, bulan_str.split("-"))
+        start_date = date(tahun, bulan, 1)
+        last_day = calendar.monthrange(tahun, bulan)[1]
+        end_date = date(tahun, bulan, last_day)
+        # Navigasi bulan sebelumnya & berikutnya
+        prev_month = (start_date.replace(day=1) - timedelta(days=1)).replace(day=1)
+        next_month = (end_date + timedelta(days=1)).replace(day=1)
+        prev_bulan = prev_month.strftime("%Y-%m")
+        next_bulan = next_month.strftime("%Y-%m")
+
+        data = laporan_services.get_detail_produk(start_date, end_date)
+
+    # --- Mode Tahunan ---
+    elif tahun_str:
+        tahun = int(tahun_str)
+        start_date = date(tahun, 1, 1)
+        end_date = date(tahun, 12, 31)
+        # Navigasi bulan sebelumnya & berikutnya
+        prev_month = (start_date.replace(day=1) - timedelta(days=1)).replace(day=1)
+        next_month = (end_date + timedelta(days=1)).replace(day=1)
+        prev_bulan = prev_month.strftime("%Y-%m")
+        next_bulan = next_month.strftime("%Y-%m")
+
+        data = laporan_services.get_detail_produk_tahunan(tahun)
+
+    # --- Default: bulan berjalan ---
+    else:
+        today = date.today()
+        tahun, bulan = today.year, today.month
+        start_date = date(tahun, bulan, 1)
+        last_day = calendar.monthrange(tahun, bulan)[1]
+        end_date = date(tahun, bulan, last_day)
+
+        # Navigasi bulan sebelumnya & berikutnya
+        prev_month = (start_date.replace(day=1) - timedelta(days=1)).replace(day=1)
+        next_month = (end_date + timedelta(days=1)).replace(day=1)
+        prev_bulan = prev_month.strftime("%Y-%m")
+        next_bulan = next_month.strftime("%Y-%m")
+
+        data = laporan_services.get_detail_produk(start_date, end_date)
+
+    # --- Ringkasan per Kategori Produk ---
+    ringkasan_kategori = laporan_services.get_ringkasan_produk_kategori(start_date, end_date)
+
+    total_qty = sum(r["total_qty"] or 0 for r in ringkasan_kategori)
+    total_beli = sum(r["total_beli"] or 0 for r in ringkasan_kategori)
+    total_jual = sum(r["total_jual"] or 0 for r in ringkasan_kategori)
+    total_laba = sum(r["total_laba"] or 0 for r in ringkasan_kategori)
+
+    # --- Export ke Excel ---
+    if export == "excel":
+        df = pd.DataFrame(data)
+        response = HttpResponse(content_type="application/vnd.ms-excel")
+        filename = f"laporan_produk_{start_date}_{end_date}.xlsx"
+        response["Content-Disposition"] = f"attachment; filename={filename}"
+        df.to_excel(response, index=False)
+        return response
+
+    return render(request, "laporan/produk_table.html", {
+        "data": data,
+        "bulan": bulan_str,
+        "tahun": tahun_str,
+        "ringkasan_kategori": ringkasan_kategori,
+        "total_qty": total_qty,
+        "total_beli": total_beli,
+        "total_jual": total_jual,
+        "total_laba": total_laba,
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+    })
+
+def laporan_produk_detail(request, id_produk):
+    produk = get_object_or_404(Produk, pk=id_produk)
+
+    # Ambil filter bulan (format YYYY-MM)
+    bulan_filter = request.GET.get("bulan")
+    qs_transaksi = DetailPenjualan.objects.filter(produk=produk)
+
+    if bulan_filter:
+        tahun_str, bulan_str = bulan_filter.split("-")
+        tahun, bulan = int(tahun_str), int(bulan_str)
+        qs_transaksi = qs_transaksi.filter(
+            transaksi__tanggal__year=tahun,
+            transaksi__tanggal__month=bulan
+        )
+
+        # Hitung bulan sebelumnya & sesudahnya
+        prev_bulan = f"{tahun-1}-12" if bulan == 1 else f"{tahun}-{bulan-1:02d}"
+        next_bulan = f"{tahun+1}-01" if bulan == 12 else f"{tahun}-{bulan+1:02d}"
+    else:
+        # default ke bulan sekarang
+        today = date.today()
+        tahun, bulan = today.year, today.month
+        bulan_filter = f"{tahun}-{bulan:02d}"
+        prev_bulan = f"{tahun}-{bulan-1:02d}" if bulan > 1 else f"{tahun-1}-12"
+        next_bulan = f"{tahun}-{bulan+1:02d}" if bulan < 12 else f"{tahun+1}-01"
+
+    # Ambil detail transaksi produk
+    transaksi_list = (qs_transaksi
+        .values("transaksi__tanggal", "jumlah", "harga_satuan")
+        .annotate(subtotal=F("harga_satuan") * F("jumlah"))
+        .order_by("transaksi__tanggal"))
+
+    # Hitung jumlah transaksi & total penjualan produk
+    jumlah_transaksi = qs_transaksi.count()
+    total_transaksi = transaksi_list.aggregate(total=Sum("subtotal"))["total"] or 0
+
+    # --- Line chart jumlah transaksi per hari ---
+    transaksi_per_hari = (qs_transaksi
+        .annotate(hari=TruncDay("transaksi__tanggal"))
+        .values("hari")
+        .annotate(total=Sum("subtotal"))
+        .order_by("hari"))
+
+    # Range tanggal bulan aktif
+    start_date = timezone.make_aware(datetime(tahun, bulan, 1))
+    if bulan == 12:
+        end_date = timezone.make_aware(datetime(tahun+1, 1, 1) - timedelta(days=1))
+    else:
+        end_date = timezone.make_aware(datetime(tahun, bulan+1, 1) - timedelta(days=1))
+
+    all_days = pd.date_range(start=start_date, end=end_date, freq="D").tz_localize(None)
+    df_all = pd.DataFrame({"hari": all_days, "total": 0})
+
+    df_chart = pd.DataFrame(list(transaksi_per_hari))
+    if not df_chart.empty and "hari" in df_chart.columns:
+        df_chart["hari"] = pd.to_datetime(df_chart["hari"]).dt.tz_localize(None)
+    else:
+        df_chart = pd.DataFrame(columns=["hari", "total"])
+
+    df_chart = pd.concat([df_all, df_chart]).groupby("hari", as_index=False).sum()
+
+    if not df_chart.empty:
+        fig = px.line(
+            df_chart,
+            x="hari",
+            y="total",
+            markers=True,
+            title=f"Jumlah Transaksi Produk per Hari ({bulan_filter})",
+            line_shape="spline"
+        )
+        grafik_html = mark_safe(fig.to_html(full_html=False))
+    else:
+        grafik_html = "<p>Tidak ada transaksi di bulan ini.</p>"
+
+    # --- Heatmap kalender ---
+    tanggal_transaksi = [t.date() for t in qs_transaksi.values_list("transaksi__tanggal", flat=True)]
+    tanggal_set = {t.strftime("%Y-%m-%d") for t in tanggal_transaksi}
+    cal = calendar.monthcalendar(tahun, bulan)
+    tanggal_dict = {t.day: True for t in tanggal_transaksi}
+
+    context = {
+        "produk": produk,
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+        "grafik_html": grafik_html,
+        "tanggal_set": tanggal_set,
+        "cal": cal,
+        "tanggal_dict": tanggal_dict,
+        "tahun": tahun,
+        "bulan": bulan,
+        "transaksi_list": transaksi_list,
+        "jumlah_transaksi": jumlah_transaksi,
+        "total_transaksi": total_transaksi,
+        "bulan_filter": bulan_filter,
+    }
+    return render(request, "laporan/produk_detail.html", context)

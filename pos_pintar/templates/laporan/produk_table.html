@@ -1,0 +1,86 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+<div class="container mt-4">
+
+  <h2>📦 Tabel Inti Produk</h2>
+
+  <!-- Filter Periode -->
+    <form method="get" class="row g-1 mb-3 align-items-center">
+      <div class="col-auto">
+        <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+      </div>
+      <div class="col-auto">
+        <input type="number" name="tahun" class="form-control" value="{{ tahun }}" min="2000" max="2100">
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Tampilkan</button>
+      </div>
+      <div class="col-auto">
+        <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
+        <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+      </div>
+      <div class="col-auto">
+        <a href="?export=excel&bulan={{ bulan }}" class="btn btn-success">⬇️ Export Excel</a>
+      </div>
+    </form>
+
+  <!-- Ringkasan per Kategori -->
+  <h4>📊 Ringkasan per Kategori Produk</h4>
+  <div class="row mb-4">
+    {% for r in ringkasan_kategori %}
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title">{{ r.kategori }}</h5>
+          <p class="card-text">Qty: {{ r.total_qty }}</p>
+          <p class="card-text">Beli: Rp {{ r.total_beli|floatformat:0|intcomma }}</p>
+          <p class="card-text">Jual: Rp {{ r.total_jual|floatformat:0|intcomma }}</p>
+          <p class="card-text">Laba: Rp {{ r.total_laba|floatformat:0|intcomma }}</p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Tabel Inti Produk -->
+  <h4>📑 Detail Produk</h4>
+  <table class="table table-striped table-bordered">
+    <thead class="table-dark">
+      <tr>
+        <th>Nama Produk</th>
+        <th>Qty Terjual</th>
+        <th>Total Harga Beli</th>
+        <th>Total Harga Jual</th>
+        <th>Total Laba</th>
+        <th>Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in data %}
+      <tr>
+        <td>{{ p.nama_produk }}</td>
+        <td>{{ p.qty }}</td>
+        <td>Rp {{ p.total_beli|floatformat:0|intcomma }}</td>
+        <td>Rp {{ p.total_jual|floatformat:0|intcomma }}</td>
+        <td>Rp {{ p.total_laba|floatformat:0|intcomma }}</td>
+        <td>
+          <a href="{% url 'laporan_produk_detail' p.id_produk %}" class="btn btn-info btn-sm">Detail</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Total Ringkasan -->
+  <div class="alert alert-primary mt-3">
+    <strong>Total Qty:</strong> {{ total_qty }} |
+    <strong>Total Beli:</strong> Rp {{ total_beli|floatformat:0|intcomma }} |
+    <strong>Total Jual:</strong> Rp {{ total_jual|floatformat:0|intcomma }} |
+    <strong>Total Laba:</strong> Rp {{ total_laba|floatformat:0|intcomma }}
+  </div>
+
+</div>
+
+
+{% endblock %}
