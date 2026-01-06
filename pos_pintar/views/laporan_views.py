@@ -1377,7 +1377,7 @@ def laporan_supplier_view(request):
         name="Total Pembelian"
     ))
     fig_total.update_layout(
-        title=dict(text=f"📈 Pembelian Berdasarkan Jumlah ({start_date.strftime('%B %Y')})", x=0.5),
+        title=dict(text=f"📈 Pembelian Berdasarkan Total Transaksi ({start_date.strftime('%B %Y')})", x=0.5),
         xaxis_title="Tanggal",
         yaxis_title="Total Pembelian (Rp)"
     )
@@ -1394,7 +1394,7 @@ def laporan_supplier_view(request):
         name="Qty Terbeli"
     ))
     fig_qty.update_layout(
-        title=dict(text=f"📊 Pembelian Berdasarkan Jumlah ({start_date.strftime('%B %Y')})", x=0.5),
+        title=dict(text=f"📊 Pembelian Berdasarkan Qty ({start_date.strftime('%B %Y')})", x=0.5),
         xaxis_title="Tanggal",
         yaxis_title="Qty"
     )
