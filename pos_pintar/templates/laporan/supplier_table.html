@@ -24,7 +24,7 @@
 
   <!-- Ringkasan Total -->
   <div class="alert alert-info">
-    <strong>Total Qty:</strong> {{ total_qty }} |
+    <strong>Total Qty:</strong> {{ total_qty|intcomma }} |
     <strong>Total Pembelian:</strong> Rp {{ total_pembelian|floatformat:0|intcomma }} |
     <strong>Total Transaksi:</strong> {{ total_transaksi }}
   </div>

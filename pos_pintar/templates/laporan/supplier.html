@@ -48,7 +48,7 @@
       <div class="card text-center">
         <div class="card-body">
           <h5 class="card-title">Jumlah Transaksi</h5>
-          <p class="card-text">{{ ringkasan.jumlah_transaksi }}</p>
+          <p class="card-text">{{ ringkasan.jumlah_transaksi|intcomma }}</p>
         </div>
       </div>
     </div>
@@ -56,7 +56,7 @@
       <div class="card text-center">
         <div class="card-body">
           <h5 class="card-title">Qty Terbeli</h5>
-          <p class="card-text">{{ ringkasan.qty_terbeli }}</p>
+          <p class="card-text">{{ ringkasan.qty_terbeli|intcomma }}</p>
         </div>
       </div>
     </div>
