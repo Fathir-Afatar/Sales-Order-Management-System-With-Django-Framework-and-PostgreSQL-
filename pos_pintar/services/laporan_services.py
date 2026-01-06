@@ -4,7 +4,7 @@ from pos_pintar.models.forms import ProdukGiziForm, ProdukSampahForm
 from pos_pintar.models.log import LogStok
 from pos_pintar.models.produk import Produk
 from django.db.models import Sum, Count, F, Case, When, IntegerField, ExpressionWrapper, FloatField
-from django.db.models.functions import TruncWeek, TruncMonth, TruncDate
+from django.db.models.functions import TruncWeek, TruncMonth, TruncDate, TruncDay
 from datetime import datetime, date, timedelta
 from django.utils.timezone import make_aware
 
@@ -698,4 +698,67 @@ def get_ringkasan_produk_kategori(start_date, end_date):
             "total_laba": r["total_laba"] or 0,
         }
         for r in qs
+    ]
+
+def get_ringkasan_supplier(start_date, end_date):
+    qs_transaksi = TransaksiPembelian.objects.filter(
+        tanggal__gte=start_date,
+        tanggal__lte=end_date
+    )
+
+    jumlah_supplier = qs_transaksi.values("supplier").distinct().count()
+    jumlah_transaksi = qs_transaksi.count()
+    total_harga = qs_transaksi.aggregate(total=Sum("total_harga"))["total"] or 0
+
+    qty_terbeli = (DetailPembelian.objects
+        .filter(pembelian__tanggal__gte=start_date,
+                pembelian__tanggal__lte=end_date)
+        .aggregate(total=Sum("qty"))["total"] or 0)
+
+    return {
+        "jumlah_supplier": jumlah_supplier,
+        "jumlah_transaksi": jumlah_transaksi,
+        "total_harga": total_harga,
+        "qty_terbeli": qty_terbeli,
+    }
+
+def get_linechart_supplier_total(start_date, end_date):
+    qs = (TransaksiPembelian.objects
+        .filter(tanggal__gte=start_date, tanggal__lte=end_date)
+        .annotate(hari=TruncDay("tanggal"))
+        .values("hari")
+        .annotate(total=Sum("total_harga"))
+        .order_by("hari"))
+    return list(qs)
+
+def get_linechart_supplier_qty(start_date, end_date):
+    qs = (DetailPembelian.objects
+        .filter(pembelian__tanggal__gte=start_date,
+                pembelian__tanggal__lte=end_date)
+        .annotate(hari=TruncDay("pembelian__tanggal"))
+        .values("hari")
+        .annotate(qty=Sum("qty"))
+        .order_by("hari"))
+    return list(qs)
+
+def get_detail_supplier(start_date, end_date):
+    qs = (Supplier.objects
+        .filter(transaksipembelian__tanggal__gte=start_date,
+                transaksipembelian__tanggal__lte=end_date)
+        .annotate(
+            qty_terbeli=Sum("transaksipembelian__detailpembelian__qty"),
+            total_pembelian=Sum("transaksipembelian__detailpembelian__total"),
+            total_transaksi=Count("transaksipembelian__id_pembelian"),
+        )
+        .order_by("nama_supplier"))
+
+    return [
+        {
+            "id_supplier": s.id_supplier,
+            "nama_supplier": s.nama_supplier,
+            "qty_terbeli": s.qty_terbeli or 0,
+            "total_pembelian": s.total_pembelian or 0,
+            "total_transaksi": s.total_transaksi or 0,
+        }
+        for s in qs
     ]
