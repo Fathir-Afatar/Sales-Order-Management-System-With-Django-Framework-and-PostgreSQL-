@@ -1,0 +1,58 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+
+<div class="container mt-4">
+  <h2>📑 Tabel Inti Supplier</h2>
+
+  <!-- Navigasi Bulan -->
+  <form method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-auto">
+      <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-primary">Tampilkan</button>
+    </div>
+    <div class="col-auto">
+      <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
+      <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+    </div>
+    <div class="col-auto">
+      <a href="?export=excel&bulan={{ bulan }}" class="btn btn-success">⬇️ Export Excel</a>
+    </div>
+  </form>
+
+  <!-- Ringkasan Total -->
+  <div class="alert alert-info">
+    <strong>Total Qty:</strong> {{ total_qty }} |
+    <strong>Total Pembelian:</strong> Rp {{ total_pembelian|floatformat:0|intcomma }} |
+    <strong>Total Transaksi:</strong> {{ total_transaksi }}
+  </div>
+
+  <!-- Tabel Supplier -->
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Nama Supplier</th>
+        <th>Jumlah</th>
+        <th>Total Pembelian</th>
+        <th>Total Transaksi</th>
+        <th>Detail</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in data %}
+      <tr>
+        <td>{{ s.nama_supplier }}</td>
+        <td>{{ s.qty_terbeli }}</td>
+        <td>Rp {{ s.total_pembelian|floatformat:0|intcomma }}</td>
+        <td> {{ s.total_transaksi }}</td>
+        <td>
+          <a href="{% url 'laporan_supplier_detail' s.id_supplier %}?bulan={{ bulan }}" class="btn btn-info btn-sm">Detail</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

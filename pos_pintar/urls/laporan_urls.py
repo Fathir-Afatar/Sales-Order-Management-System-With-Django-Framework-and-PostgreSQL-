@@ -17,7 +17,9 @@ urlpatterns = [
     path("laporan/produk/", laporan_views.laporan_produk_view, name="laporan_produk"),
     path("laporan/produk/table", laporan_views.laporan_produk_table, name="laporan_produk_table"),
     path("laporan/produk/detail/<int:id_produk>/", laporan_views.laporan_produk_detail, name="laporan_produk_detail"),
-    #path("laporan/supplier/", laporan_views.laporan_supplier, name="laporan_supplier"),
+    path("laporan/supplier/", laporan_views.laporan_supplier_view, name="laporan_supplier"),
+    path("laporan/supplier/table",laporan_views.laporan_supplier_table, name="laporan_supplier_table"),
+    path("laporan/supplier/detail/<int:id_supplier>/", laporan_views.laporan_supplier_detail, name="laporan_supplier_detail"),
 
     path("laporan/stok/", laporan_views.laporan_stok_view, name="laporan_stok"),
     path("laporan/gizi/", laporan_views.laporan_gizi_view, name="laporan_gizi"),
