@@ -1,0 +1,78 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+
+<div class="container mt-4">
+
+  <h2>🏭 Laporan Supplier</h2>
+
+  <!-- Filter Bulan -->
+  <form method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-auto">
+      <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-primary">Tampilkan</button>
+    </div>
+    <div class="col-auto">
+      <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
+      <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+    </div>
+    <div class="col-auto">
+      <a href="{% url 'laporan_supplier_table' %}?bulan={{ bulan }}" class="btn btn-info">
+        📑 Lihat Tabel Inti Supplier
+      </a>
+    </div>
+  </form>
+
+  <!-- Ringkasan -->
+  <h4>📊 Ringkasan Supplier</h4>
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title">Jumlah Supplier</h5>
+          <p class="card-text">{{ ringkasan.jumlah_supplier }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title">Total Harga Beli</h5>
+          <p class="card-text">Rp {{ ringkasan.total_harga|floatformat:0|intcomma }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title">Jumlah Transaksi</h5>
+          <p class="card-text">{{ ringkasan.jumlah_transaksi }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title">Qty Terbeli</h5>
+          <p class="card-text">{{ ringkasan.qty_terbeli }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grafik Total Pembelian -->
+  <div class="mb-4">
+    {{ grafik_total_html|safe }}
+  </div>
+
+  <!-- Grafik Qty Terbeli -->
+  <div class="mb-4">
+    {{ grafik_qty_html|safe }}
+  </div>
+
+</div>
+
+
+{% endblock %}

@@ -2,10 +2,33 @@
 {% block laporan_content %}
 {% load humanize %}
 
+<style>
+.filter-box {
+  border: 1px solid #ddd;
+  padding: 15px;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  margin-bottom: 20px;
+}
+.filter-box form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+</style>
+
 <div class="container mt-4">
   <h2>📦 Detail Laporan Produk: {{ produk.nama_produk }}</h2>
   <p>Harga Beli: Rp {{ produk.harga_beli|floatformat:0|intcomma }}</p>
   <p>Harga Jual: Rp {{ produk.harga_jual|floatformat:0|intcomma }}</p>
+
+  <form method="get">
+    <label for="bulan">Pilih Bulan:</label>
+    <input type="month" id="bulan" name="bulan" value="{{ bulan_filter }}">
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary btn-sm">← Bulan Sebelumnya</a>
+    <a href="?bulan={{ next_bulan }}" class="btn btn-secondary btn-sm">Bulan Sesudahnya →</a>
+  </form>
 
   <h4>📈 Grafik Transaksi</h4>
   {{ grafik_html|safe }}

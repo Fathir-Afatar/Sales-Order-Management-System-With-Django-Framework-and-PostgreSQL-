@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.utils.safestring import mark_safe
 from pos_pintar.services import laporan_services
 from datetime import datetime, date, timedelta
-from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, LogStok, Produk
+from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, LogStok, Produk, DetailPembelian, Supplier
 import json
 import calendar
 from django.http import JsonResponse
@@ -1002,83 +1002,62 @@ def export_member_excel(data, bulan_str, tahun_str, start_date, end_date):
         cell.alignment = cell.alignment.copy(horizontal="center")
 
     return response
-
 def laporan_member_detail(request, id_member):
     member = Member.objects.get(pk=id_member)
-    print(type(member), member.id_member)
 
     # Ambil filter bulan (format YYYY-MM)
     bulan_filter = request.GET.get("bulan")
-    qs_transaksi = TransaksiPenjualan.objects.filter(kode_member=member)
-    if bulan_filter:
-        tahun_str, bulan_str = bulan_filter.split("-")
-        tahun, bulan = int(tahun_str), int(bulan_str)
-        qs_transaksi = qs_transaksi.filter(tanggal__year=tahun, tanggal__month=bulan)
-
-        # Hitung bulan sebelumnya & sesudahnya
-        if bulan == 1:
-            prev_bulan = f"{tahun-1}-12"
-        else:
-            prev_bulan = f"{tahun}-{bulan-1:02d}"
-
-        if bulan == 12:
-            next_bulan = f"{tahun+1}-01"
-        else:
-            next_bulan = f"{tahun}-{bulan+1:02d}"
+    if bulan_filter and "-" in bulan_filter:
+        tahun, bulan = map(int, bulan_filter.split("-"))
     else:
-        # default ke bulan sekarang
         today = date.today()
         tahun, bulan = today.year, today.month
         bulan_filter = f"{tahun}-{bulan:02d}"
-        prev_bulan = f"{tahun}-{bulan-1:02d}" if bulan > 1 else f"{tahun-1}-12"
-        next_bulan = f"{tahun}-{bulan+1:02d}" if bulan < 12 else f"{tahun+1}-01"
 
+    # Range bulan aktif
+    start_date = date(tahun, bulan, 1)
+    last_day = calendar.monthrange(tahun, bulan)[1]
+    end_date = date(tahun, bulan, last_day)
+
+    # Navigasi bulan sebelumnya & berikutnya
+    prev_month = (start_date - timedelta(days=1)).replace(day=1)
+    next_month = (end_date + timedelta(days=1)).replace(day=1)
+    prev_bulan = prev_month.strftime("%Y-%m")
+    next_bulan = next_month.strftime("%Y-%m")
+
+    # Filter transaksi hanya bulan aktif
+    qs_transaksi = TransaksiPenjualan.objects.filter(
+        kode_member=member,
+        tanggal__date__gte=start_date,
+        tanggal__date__lte=end_date
+    )
 
     # Ambil detail transaksi
     transaksi_list = (DetailPenjualan.objects
         .filter(transaksi__in=qs_transaksi)
-        .values(
-            "transaksi__tanggal",
-            "produk__nama_produk",
-            "jumlah",
-            "harga_satuan"
-        )
-        .annotate(
-            subtotal=F("harga_satuan") * F("jumlah")
-        )
+        .values("transaksi__tanggal", "produk__nama_produk", "jumlah", "harga_satuan")
+        .annotate(subtotal=F("harga_satuan") * F("jumlah"))
         .order_by("transaksi__tanggal"))
 
     # Hitung jumlah transaksi & total belanja
     jumlah_transaksi = qs_transaksi.count()
     total_transaksi = transaksi_list.aggregate(total=Sum("subtotal"))["total"] or 0
 
-    transaksi_per_hari = (
-        qs_transaksi
+    # --- Line chart transaksi per hari ---
+    transaksi_per_hari = (qs_transaksi
         .annotate(hari=TruncDay("tanggal"))
         .values("hari")
         .annotate(total=Sum("total_harga"))
-        .order_by("hari")
-    )
+        .order_by("hari"))
 
-    # Line chart transaksi
-
-    # Ambil range tanggal bulan aktif
-    start_date = timezone.make_aware(datetime(tahun, bulan, 1))
-    if bulan == 12:
-        end_date = timezone.make_aware(datetime(tahun+1, 1, 1) - timedelta(days=1))
-    else:
-        end_date = timezone.make_aware(datetime(tahun, bulan+1, 1) - timedelta(days=1))
-
-    all_days = pd.date_range(start=start_date, end=end_date, freq="D").tz_localize(None)
+    all_days = pd.date_range(start=start_date, end=end_date, freq="D")
     df_all = pd.DataFrame({"hari": all_days, "total": 0})
 
-    # Gabungkan dengan hasil query
     df_chart = pd.DataFrame(list(transaksi_per_hari))
     if not df_chart.empty and "hari" in df_chart.columns:
         df_chart["hari"] = pd.to_datetime(df_chart["hari"]).dt.tz_localize(None)
     else:
         df_chart = pd.DataFrame(columns=["hari", "total"])
-    df_all = pd.DataFrame({"hari": all_days, "total": 0})
 
     df_chart = pd.concat([df_all, df_chart]).groupby("hari", as_index=False).sum()
 
@@ -1088,27 +1067,18 @@ def laporan_member_detail(request, id_member):
             x="hari",
             y="total",
             markers=True,
-            title="Jumlah Transaksi per Hari",
-            line_shape="spline"   # ✅ bikin garis melengkung halus
+            title=f"Jumlah Transaksi per Hari ({bulan_filter})",
+            line_shape="spline"
         )
         grafik_html = mark_safe(fig.to_html(full_html=False))
     else:
         grafik_html = "<p>Tidak ada transaksi di bulan ini.</p>"
 
-
     # --- Heatmap kalender ---
-    # Ambil semua tanggal transaksi (DateTimeField → ambil .date())
     tanggal_transaksi = [t.date() for t in qs_transaksi.values_list("tanggal", flat=True)]
-    # Simpan sebagai string YYYY-MM-DD
     tanggal_set = {t.strftime("%Y-%m-%d") for t in tanggal_transaksi}
-
-    # Struktur kalender bulan
     cal = calendar.monthcalendar(tahun, bulan)
-
-    # Buat dict untuk cek cepat
-    tanggal_dict = {}
-    for t in tanggal_transaksi:
-        tanggal_dict[t.day] = True
+    tanggal_dict = {t.day: True for t in tanggal_transaksi}
 
     context = {
         "member": member,
@@ -1286,26 +1256,30 @@ def laporan_produk_detail(request, id_produk):
 
     # Ambil filter bulan (format YYYY-MM)
     bulan_filter = request.GET.get("bulan")
-    qs_transaksi = DetailPenjualan.objects.filter(produk=produk)
-
-    if bulan_filter:
-        tahun_str, bulan_str = bulan_filter.split("-")
-        tahun, bulan = int(tahun_str), int(bulan_str)
-        qs_transaksi = qs_transaksi.filter(
-            transaksi__tanggal__year=tahun,
-            transaksi__tanggal__month=bulan
-        )
-
-        # Hitung bulan sebelumnya & sesudahnya
-        prev_bulan = f"{tahun-1}-12" if bulan == 1 else f"{tahun}-{bulan-1:02d}"
-        next_bulan = f"{tahun+1}-01" if bulan == 12 else f"{tahun}-{bulan+1:02d}"
+    if bulan_filter and "-" in bulan_filter:
+        tahun, bulan = map(int, bulan_filter.split("-"))
     else:
-        # default ke bulan sekarang
         today = date.today()
         tahun, bulan = today.year, today.month
         bulan_filter = f"{tahun}-{bulan:02d}"
-        prev_bulan = f"{tahun}-{bulan-1:02d}" if bulan > 1 else f"{tahun-1}-12"
-        next_bulan = f"{tahun}-{bulan+1:02d}" if bulan < 12 else f"{tahun+1}-01"
+
+    # Range bulan aktif
+    start_date = date(tahun, bulan, 1)
+    last_day = calendar.monthrange(tahun, bulan)[1]
+    end_date = date(tahun, bulan, last_day)
+
+    # Navigasi bulan sebelumnya & berikutnya
+    prev_month = (start_date - timedelta(days=1)).replace(day=1)
+    next_month = (end_date + timedelta(days=1)).replace(day=1)
+    prev_bulan = prev_month.strftime("%Y-%m")
+    next_bulan = next_month.strftime("%Y-%m")
+
+    # Filter transaksi hanya bulan aktif
+    qs_transaksi = DetailPenjualan.objects.filter(
+        produk=produk,
+        transaksi__tanggal__date__gte=start_date,
+        transaksi__tanggal__date__lte=end_date
+    )
 
     # Ambil detail transaksi produk
     transaksi_list = (qs_transaksi
@@ -1324,14 +1298,7 @@ def laporan_produk_detail(request, id_produk):
         .annotate(total=Sum("subtotal"))
         .order_by("hari"))
 
-    # Range tanggal bulan aktif
-    start_date = timezone.make_aware(datetime(tahun, bulan, 1))
-    if bulan == 12:
-        end_date = timezone.make_aware(datetime(tahun+1, 1, 1) - timedelta(days=1))
-    else:
-        end_date = timezone.make_aware(datetime(tahun, bulan+1, 1) - timedelta(days=1))
-
-    all_days = pd.date_range(start=start_date, end=end_date, freq="D").tz_localize(None)
+    all_days = pd.date_range(start=start_date, end=end_date, freq="D")
     df_all = pd.DataFrame({"hari": all_days, "total": 0})
 
     df_chart = pd.DataFrame(list(transaksi_per_hari))
@@ -1377,3 +1344,235 @@ def laporan_produk_detail(request, id_produk):
         "bulan_filter": bulan_filter,
     }
     return render(request, "laporan/produk_detail.html", context)
+
+def laporan_supplier_view(request):
+    bulan_str = request.GET.get("bulan")
+    if bulan_str and "-" in bulan_str:
+        tahun, bulan = map(int, bulan_str.split("-"))
+    else:
+        today = date.today()
+        tahun, bulan = today.year, today.month
+
+    start_date = date(tahun, bulan, 1)
+    last_day = calendar.monthrange(tahun, bulan)[1]
+    end_date = date(tahun, bulan, last_day)
+
+    prev_month = (start_date - timedelta(days=1)).replace(day=1)
+    next_month = (end_date + timedelta(days=1)).replace(day=1)
+    prev_bulan = prev_month.strftime("%Y-%m")
+    next_bulan = next_month.strftime("%Y-%m")
+
+    # Ringkasan supplier
+    ringkasan = laporan_services.get_ringkasan_supplier(start_date, end_date)
+
+    # Grafik total pembelian
+    df_total = laporan_services.get_linechart_supplier_total(start_date, end_date)
+
+    fig_total = go.Figure()
+    fig_total.add_trace(go.Scatter(
+        x=[d["hari"].strftime("%Y-%m-%d") for d in df_total if d["hari"]],
+        y=[d["total"] for d in df_total],
+        mode="lines+markers",
+        line_shape="spline",
+        name="Total Pembelian"
+    ))
+    fig_total.update_layout(
+        title=dict(text=f"📈 Pembelian Berdasarkan Jumlah ({start_date.strftime('%B %Y')})", x=0.5),
+        xaxis_title="Tanggal",
+        yaxis_title="Total Pembelian (Rp)"
+    )
+    grafik_total_html = plot(fig_total, output_type="div", include_plotlyjs=False)
+
+    # Grafik qty terbeli
+    data_qty = laporan_services.get_linechart_supplier_qty(start_date, end_date)  # list of dict
+    fig_qty = go.Figure()
+    fig_qty.add_trace(go.Scatter(
+        x=[d["hari"].strftime("%Y-%m-%d") for d in data_qty if d.get("hari")],
+        y=[d["qty"] or 0 for d in data_qty],
+        mode="lines+markers",
+        line_shape="spline",
+        name="Qty Terbeli"
+    ))
+    fig_qty.update_layout(
+        title=dict(text=f"📊 Pembelian Berdasarkan Jumlah ({start_date.strftime('%B %Y')})", x=0.5),
+        xaxis_title="Tanggal",
+        yaxis_title="Qty"
+    )
+    grafik_qty_html = plot(fig_qty, output_type="div", include_plotlyjs=False)
+
+    return render(request, "laporan/supplier.html", {
+        "ringkasan": ringkasan,
+        "grafik_total_html": grafik_total_html,
+        "grafik_qty_html": grafik_qty_html,
+        "bulan": f"{tahun}-{bulan:02d}",
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+    })
+
+def laporan_supplier_table(request):
+    bulan_str = request.GET.get("bulan")
+    tahun_str = request.GET.get("tahun")
+    export = request.GET.get("export")
+
+    # --- Mode Bulanan ---
+    if bulan_str and "-" in bulan_str:
+        tahun, bulan = map(int, bulan_str.split("-"))
+        start_date = date(tahun, bulan, 1)
+        last_day = calendar.monthrange(tahun, bulan)[1]
+        end_date = date(tahun, bulan, last_day)
+
+        # Navigasi bulan sebelumnya & berikutnya
+        prev_month = (start_date.replace(day=1) - timedelta(days=1)).replace(day=1)
+        next_month = (end_date + timedelta(days=1)).replace(day=1)
+        prev_bulan = prev_month.strftime("%Y-%m")
+        next_bulan = next_month.strftime("%Y-%m")
+
+        data = laporan_services.get_detail_supplier(start_date, end_date)
+
+    # --- Mode Tahunan ---
+    elif tahun_str:
+        tahun = int(tahun_str)
+        start_date = date(tahun, 1, 1)
+        end_date = date(tahun, 12, 31)
+
+        prev_month = (start_date.replace(day=1) - timedelta(days=1)).replace(day=1)
+        next_month = (end_date + timedelta(days=1)).replace(day=1)
+        prev_bulan = prev_month.strftime("%Y-%m")
+        next_bulan = next_month.strftime("%Y-%m")
+
+        # kalau mau ada versi tahunan, bisa bikin service khusus
+        data = laporan_services.get_detail_supplier(start_date, end_date)
+
+    # --- Default: bulan berjalan ---
+    else:
+        today = date.today()
+        tahun, bulan = today.year, today.month
+        start_date = date(tahun, bulan, 1)
+        last_day = calendar.monthrange(tahun, bulan)[1]
+        end_date = date(tahun, bulan, last_day)
+
+        prev_month = (start_date.replace(day=1) - timedelta(days=1)).replace(day=1)
+        next_month = (end_date + timedelta(days=1)).replace(day=1)
+        prev_bulan = prev_month.strftime("%Y-%m")
+        next_bulan = next_month.strftime("%Y-%m")
+
+        data = laporan_services.get_detail_supplier(start_date, end_date)
+
+    # --- Hitung ringkasan total ---
+    total_qty = sum(d["qty_terbeli"] or 0 for d in data)
+    total_pembelian = sum(d["total_pembelian"] or 0 for d in data)
+    total_transaksi = sum(d["total_transaksi"] or 0 for d in data)
+
+    # --- Export ke Excel ---
+    if export == "excel":
+        df = pd.DataFrame(data)
+        response = HttpResponse(content_type="application/vnd.ms-excel")
+        filename = f"laporan_supplier_{start_date}_{end_date}.xlsx"
+        response["Content-Disposition"] = f"attachment; filename={filename}"
+        df.to_excel(response, index=False)
+        return response
+
+    return render(request, "laporan/supplier_table.html", {
+        "data": data,
+        "bulan": bulan_str,
+        "tahun": tahun_str,
+        "total_qty": total_qty,
+        "total_pembelian": total_pembelian,
+        "total_transaksi": total_transaksi,
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+    })
+
+def laporan_supplier_detail(request, id_supplier):
+    supplier = get_object_or_404(Supplier, pk=id_supplier)
+
+    # Ambil filter bulan (format YYYY-MM)
+    bulan_filter = request.GET.get("bulan")
+    if bulan_filter and "-" in bulan_filter:
+        tahun, bulan = map(int, bulan_filter.split("-"))
+    else:
+        today = date.today()
+        tahun, bulan = today.year, today.month
+        bulan_filter = f"{tahun}-{bulan:02d}"
+
+    # Range bulan aktif
+    start_date = date(tahun, bulan, 1)
+    last_day = calendar.monthrange(tahun, bulan)[1]
+    end_date = date(tahun, bulan, last_day)
+
+    # Navigasi bulan sebelumnya & berikutnya
+    prev_month = (start_date - timedelta(days=1)).replace(day=1)
+    next_month = (end_date + timedelta(days=1)).replace(day=1)
+    prev_bulan = prev_month.strftime("%Y-%m")
+    next_bulan = next_month.strftime("%Y-%m")
+
+    # Filter transaksi hanya bulan aktif
+    qs_transaksi = DetailPembelian.objects.filter(
+        pembelian__supplier=supplier,
+        pembelian__tanggal__gte=start_date,
+        pembelian__tanggal__lte=end_date
+    )
+
+    # Ambil detail transaksi supplier
+    transaksi_list = (qs_transaksi
+        .values("pembelian__tanggal", "nama_produk", "qty", "harga_beli")
+        .annotate(subtotal=F("harga_beli") * F("qty"))
+        .order_by("pembelian__tanggal"))
+
+    # Hitung jumlah transaksi & total pembelian supplier
+    jumlah_transaksi = qs_transaksi.count()
+    total_transaksi = transaksi_list.aggregate(total=Sum("total"))["total"] or 0
+
+    # --- Line chart total pembelian per hari ---
+    transaksi_per_hari = (qs_transaksi
+        .annotate(hari=TruncDay("pembelian__tanggal"))
+        .values("hari")
+        .annotate(total=Sum("total"))
+        .order_by("hari"))
+
+    all_days = pd.date_range(start=start_date, end=end_date, freq="D")
+    df_all = pd.DataFrame({"hari": all_days, "total": 0})
+
+    df_chart = pd.DataFrame(list(transaksi_per_hari))
+    if not df_chart.empty and "hari" in df_chart.columns:
+        df_chart["hari"] = pd.to_datetime(df_chart["hari"]).dt.tz_localize(None)
+    else:
+        df_chart = pd.DataFrame(columns=["hari", "total"])
+
+    df_chart = pd.concat([df_all, df_chart]).groupby("hari", as_index=False).sum()
+
+    if not df_chart.empty:
+        fig = px.line(
+            df_chart,
+            x="hari",
+            y="total",
+            markers=True,
+            title=f"Total Pembelian Supplier per Hari ({bulan_filter})",
+            line_shape="spline"
+        )
+        grafik_html = mark_safe(fig.to_html(full_html=False))
+    else:
+        grafik_html = "<p>Tidak ada transaksi di bulan ini.</p>"
+
+    # --- Heatmap kalender ---
+    tanggal_transaksi = list(qs_transaksi.values_list("pembelian__tanggal", flat=True))
+    tanggal_set = {t.strftime("%Y-%m-%d") for t in tanggal_transaksi}
+    cal = calendar.monthcalendar(tahun, bulan)
+    tanggal_dict = {t.day: True for t in tanggal_transaksi}
+
+    context = {
+        "supplier": supplier,
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+        "grafik_html": grafik_html,
+        "tanggal_set": tanggal_set,
+        "cal": cal,
+        "tanggal_dict": tanggal_dict,
+        "tahun": tahun,
+        "bulan": bulan,
+        "transaksi_list": transaksi_list,
+        "jumlah_transaksi": jumlah_transaksi,
+        "total_transaksi": total_transaksi,
+        "bulan_filter": bulan_filter,
+    }
+    return render(request, "laporan/supplier_detail.html", context)

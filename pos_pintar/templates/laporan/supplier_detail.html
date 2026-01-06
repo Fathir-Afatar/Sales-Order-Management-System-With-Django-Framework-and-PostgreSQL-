@@ -1,0 +1,81 @@
+{% extends "laporan/laporan_base.html" %}
+{% block laporan_content %}
+{% load humanize %}
+
+<div class="container mt-4">
+  <h2>📦 Detail Supplier: {{ supplier.nama_supplier }}</h2>
+  <p>Kode: {{ supplier.kode_supplier }}</p>
+  <p>Alamat: {{ supplier.alamat }}</p>
+  <p>No HP: {{ supplier.no_hp }}</p>
+
+  <!-- Navigasi Bulan -->
+  <form method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-auto">
+      <input type="month" name="bulan" class="form-control" value="{{ bulan_filter }}">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-primary">Tampilkan</button>
+    </div>
+    <div class="col-auto">
+      <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
+      <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+    </div>
+  </form>
+
+  <!-- Grafik -->
+  <h4>📈 Grafik Total Pembelian</h4>
+  {{ grafik_html|safe }}
+
+  <!-- Kalender -->
+  <h4>📅 Kalender Transaksi</h4>
+  <table class="table table-bordered text-center">
+    <thead>
+      <tr>
+        <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for week in cal %}
+      <tr>
+        {% for day in week %}
+          {% if day == 0 %}
+            <td></td>
+          {% else %}
+            {% if day in tanggal_dict %}
+              <td class="bg-success text-white">{{ day }}</td>
+            {% else %}
+              <td>{{ day }}</td>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Riwayat Transaksi -->
+  <h4>📑 Riwayat Transaksi</h4>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Tanggal</th>
+        <th>Nama Barang</th>
+        <th>Qty</th>
+        <th>Harga Beli</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in transaksi_list %}
+      <tr>
+        <td>{{ d.pembelian__tanggal|date:"Y-m-d" }}</td>
+        <td>{{ d.nama_produk }}</td>
+        <td>{{ d.qty }}</td>
+        <td>Rp {{ d.harga_beli|floatformat:0|intcomma }}</td>
+        <td>Rp {{ d.subtotal|floatformat:0|intcomma }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
