@@ -67,13 +67,13 @@
     <!-- Sidebar Navigasi -->
     <div class="col-md-3 col-lg-2">
       <div class="list-group">
-        <a href="{% url 'form_penjualan' %}"
-           class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'form_penjualan' %}active{% endif %}">
-          📝 Form penjualan
-        </a>
         <a href="{% url 'status_transaksi' %}"
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'status_transaksi' %}active{% endif %}">
           ✅ Status transaksi
+        </a>
+        <a href="{% url 'form_penjualan' %}"
+           class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'form_penjualan' %}active{% endif %}">
+          📝 Form penjualan
         </a>
         <a href="{% url 'laporan_transaksi' %}"
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'laporan_transaksi' %}active{% endif %}">

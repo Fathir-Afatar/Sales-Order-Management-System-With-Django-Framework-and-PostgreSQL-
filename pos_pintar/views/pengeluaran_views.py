@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from datetime import datetime
+from datetime import datetime, date, timedelta
+import calendar
 from django.db.models import Sum
 from pos_pintar.services.pengeluaran_services import tambah_pengeluaran, semua_pengeluaran, pengeluaran_per_bulan, pengeluaran_bulan_kategori, hapus_pengeluaran, edit_pengeluaran
 from pos_pintar.models.master import ExpenseTransaction, ExpenseCategory, ExpenseAccount
@@ -12,7 +13,7 @@ def pengeluaran_form(request, pk=None):
         pengeluaran = ExpenseTransaction()
     if request.method == "POST":
         data = {
-            "tanggal": request.POST.get("tanggal"),
+            "date": request.POST.get("date"),
             "category_id": request.POST.get("category_id"),
 
             "nominal": request.POST.get("nominal"),
@@ -34,8 +35,8 @@ def pengeluaran_form(request, pk=None):
     return render(request, "pengeluaran/form.html", {"pengeluaran": pengeluaran, "kategori_list": kategori_list})
 
 def pengeluaran_list(request):
-    bulan =request.GET.get("bulan")
-    tahun = request.GET.get("tahun")
+    bulan_str = request.GET.get("bulan")   # format YYYY-MM
+    tahun_str = request.GET.get("tahun")
     category_id = request.GET.get("category_id")
 
     try:
@@ -43,34 +44,42 @@ def pengeluaran_list(request):
     except (TypeError, ValueError):
         selected_category_id = None
 
-    bulan_list = [
-        "01 - Januari", "02 - Februari", "03 - Maret", "04 - April",
-        "05 - Mei", "06 - Juni", "07 - Juli", "08 - Agustus",
-        "09 - September", "10 - Oktober", "11 - November", "12 - Desember"
-    ]
-    tahun_list = [str(datetime.now().year - i) for i in range(2)]
-    
-    kategori_list = ExpenseCategory.objects.select_related("account").all()
-
-    if bulan and selected_category_id:
-        data = pengeluaran_bulan_kategori(bulan, int(tahun), selected_category_id)
-    elif bulan and not selected_category_id:
-        data = pengeluaran_per_bulan(bulan, int(tahun))
-    elif not bulan and selected_category_id:
-        data = pengeluaran_bulan_kategori(selected_category_id)
+    # --- Hitung range bulan aktif ---
+    if bulan_str and "-" in bulan_str:
+        tahun, bulan = map(int, bulan_str.split("-"))
     else:
-        data = semua_pengeluaran()
+        today = date.today()
+        tahun, bulan = today.year, today.month
+        bulan_str = f"{tahun}-{bulan:02d}"
+
+    start_date = date(tahun, bulan, 1)
+    last_day = calendar.monthrange(tahun, bulan)[1]
+    end_date = date(tahun, bulan, last_day)
+
+    # Navigasi bulan sebelumnya & berikutnya
+    prev_month = (start_date - timedelta(days=1)).replace(day=1)
+    next_month = (end_date + timedelta(days=1)).replace(day=1)
+    prev_bulan = prev_month.strftime("%Y-%m")
+    next_bulan = next_month.strftime("%Y-%m")
+
+    # --- Ambil data pengeluaran sesuai filter ---
+    if selected_category_id:
+        data = pengeluaran_bulan_kategori(start_date, end_date, selected_category_id)
+    else:
+        data = pengeluaran_per_bulan(start_date, end_date)
+
+    kategori_list = ExpenseCategory.objects.select_related("account").all()
 
     print("Jumlah pengeluaran:", len(data))
     return render(request, "pengeluaran/list.html", {
         "pengeluaran": data,
-        "bulan": bulan,
-        "tahun": tahun,
+        "bulan": bulan_str,
+        "tahun": tahun_str,
         "category_id": category_id,
         "selected_category_id": selected_category_id,
-        "bulan_list": bulan_list,
-        "tahun_list": tahun_list,
         "kategori_list": kategori_list,
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
     })
 
 def pengeluaran_delete(request, pk):
