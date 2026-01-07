@@ -5,8 +5,8 @@
     {% csrf_token %}
     <div class="col-md-4">
         <label class="form-label">Tanggal</label>
-        <input type="date" name="tanggal" class="form-control"
-               value="{{ pengeluaran.tanggal|date:'Y-m-d' }}">
+        <input type="date" name="date" class="form-control"
+               value="{{ pengeluaran.date|date:'Y-m-d' }}">
     </div>
 <div class="col-md-8">
   <label class="form-label">Kategori</label>
