@@ -57,6 +57,8 @@
       <th>Tipe</th>
       <th>Total</th>
       <th>Status</th>
+      <th>Metode Bayar</th>
+      <th>Voucher</th>
       <th>Aksi</th>
     </tr>
   </thead>
@@ -75,14 +77,39 @@
         {% endif %}
       </td>
       <td>
+        {% if trx.metode_bayar == "CASH" %}
+          <span class="badge bg-light text-success border border-success">Cash</span>
+        {% elif trx.metode_bayar == "TRANSFER" %}
+          <span class="badge bg-info text-dark">Transfer</span>
+        {% else %}
+          <span class="badge bg-secondary">-</span>
+        {% endif %}
+      </td>
+      <td>{{ trx.voucher|default_if_none:"0"|floatformat:0|intcomma }}</td>
+      <td>
         {% if trx.status == "DRAFT" %}
-          <a href="{% url 'tandai_selesai' trx.pk %}?tanggal={{ tanggal|date:'Y-m-d' }}" class="btn btn-sm btn-success" onclick="return confirm('Yakin tandai transaksi ini selesai?')">Tandai Selesai</a>
+          <!-- Form update metode bayar & voucher -->
+          <form method="post" action="{% url 'update_transaksi' trx.pk %}?tanggal={{ tanggal|date:'Y-m-d' }}">
+            {% csrf_token %}
+            <select name="metode_bayar" class="form-select form-select-sm mb-1">
+              <option value="">--Pilih--</option>
+              <option value="CASH" {% if trx.metode_bayar == "CASH" %}selected{% endif %}>Cash</option>
+              <option value="TRANSFER" {% if trx.metode_bayar == "TRANSFER" %}selected{% endif %}>Transfer</option>
+            </select>
+            <input type="number" name="voucher" class="form-control form-control-sm mb-1"
+                  value="{{ trx.voucher|default_if_none:"" }}" placeholder="Voucher">
+            <button type="submit" class="btn btn-sm btn-primary">💾 Simpan</button>
+          </form>
+
+          <a href="{% url 'tandai_selesai' trx.pk %}?tanggal={{ tanggal|date:'Y-m-d' }}"
+            class="btn btn-sm btn-success"
+            onclick="return confirm('Yakin tandai transaksi ini selesai?')">Tandai Selesai</a>
         {% endif %}
       </td>
     </tr>
     {% empty %}
     <tr>
-      <td colspan="5" class="text-center">Tidak ada transaksi</td>
+      <td colspan="8" class="text-center">Tidak ada transaksi</td>
     </tr>
     {% endfor %}
   </tbody>

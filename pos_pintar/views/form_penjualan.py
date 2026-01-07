@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.db.models import Count, Sum, Case, When
 from django.urls import reverse
 from datetime import timedelta
+import json
 
 from django.db.models import Case, When
 
@@ -141,7 +142,26 @@ def status_transaksi(request):
     }
     return render(request, "form/status_transaksi.html", context)
 
+def update_transaksi(request, pk):
+    trx = get_object_or_404(TransaksiPenjualan, pk=pk)
 
+    # Jika sudah selesai, langsung tolak update
+    if trx.status == "SELESAI":
+        # Bisa redirect dengan pesan atau abaikan update
+        tanggal = request.GET.get("tanggal")
+        return redirect(f"{reverse('status_transaksi')}?tanggal={tanggal}")
+
+    if request.method == "POST":
+        metode_bayar = request.POST.get("metode_bayar")
+        voucher = request.POST.get("voucher")
+
+        trx.metode_bayar = metode_bayar
+        trx.voucher = float(voucher) if voucher else None
+        trx.save()
+
+        tanggal = request.GET.get("tanggal")
+        return redirect(f"{reverse('status_transaksi')}?tanggal={tanggal}")
+    
 def tandai_selesai(request, pk):
     trx = get_object_or_404(TransaksiPenjualan, pk=pk)
     trx.status = "SELESAI"
@@ -206,15 +226,39 @@ def laporan_transaksi(request):
     chart_labels = [r["status"] for r in rekap]
     chart_values = [r["jumlah"] for r in rekap]
 
+    rekap_bayar = (
+        qs.order_by()
+        .values("metode_bayar")
+        .annotate(
+            jumlah=Count("id_transaksi"),
+            total=Sum("total_harga"),
+            total_voucher=Sum("voucher")
+        )
+    )
+
+    chart_bayar_labels = [r["metode_bayar"] or "-" for r in rekap_bayar]
+    chart_bayar_values = [r["jumlah"] for r in rekap_bayar]
+
+
+    total_bayar_jumlah = sum(r["jumlah"] for r in rekap_bayar)
+    total_bayar_total = sum(r["total"] for r in rekap_bayar)
+    total_bayar_voucher = sum(r["total_voucher"] or 0 for r in rekap_bayar)
+
     context = {
         "transaksi": qs,
         "rekap": rekap,
-        "chart_labels": chart_labels,
-        "chart_values": chart_values,
+        "rekap_bayar": rekap_bayar,
+        "chart_labels_json": json.dumps(chart_labels),
+        "chart_values_json": json.dumps(chart_values),
+        "chart_bayar_labels_json": json.dumps(chart_bayar_labels),
+        "chart_bayar_values_json": json.dumps(chart_bayar_values),
         "tanggal_str": tanggal_str,
         "laporan": laporan,
         "bulan_str": bulan_str,
         "total_jumlah": total_jumlah,
         "total_harga": total_harga,
+        "total_bayar_jumlah": total_bayar_jumlah,
+        "total_bayar_total": total_bayar_total,
+        "total_bayar_voucher": total_bayar_voucher,
     }
     return render(request, "form/laporan_transaksi.html", context)
