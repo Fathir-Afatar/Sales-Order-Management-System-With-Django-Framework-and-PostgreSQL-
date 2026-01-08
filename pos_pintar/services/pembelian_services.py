@@ -138,21 +138,24 @@ def generate_flat_nota_pembelian(pembelian_id):
 
     rows = []
     # baris barang: qty + nama digabung di kolom pertama
-    for d in detail_list:
+    for idx, d in enumerate(detail_list):
         subtotal_item = d.qty * d.harga_beli
-        rows.append({
-            "col1": f"{d.qty}{getattr(d, 'nama_produk', d.kode_produk)}", # gabung qty dengan nama barang
-            "col2": "",
-            "col3": "",
-            "col4": subtotal_item
-        })
-    # subtotal semua barang
-    rows.append({
-        "col1": "",
-        "col2": "",
-        "col3": "",
-        "col4": pembelian.subtotal
-    })
+        # baris terakhir item → tambahkan total di col4
+        if idx == len(detail_list) - 1:
+            rows.append({
+                "col1": f"{d.qty}{getattr(d, 'nama_produk', d.kode_produk)}",
+                "col2": "",
+                "col3": "",
+                "col4": pembelian.subtotal  # total semua barang
+            })
+        else:
+            rows.append({
+                "col1": f"{d.qty}{getattr(d, 'nama_produk', d.kode_produk)}",
+                "col2": "",
+                "col3": "",
+                "col4": subtotal_item
+            })
+
     # diskon bila ada
     if pembelian.diskon_persen and pembelian.diskon_persen > 0:
         rows.append({
@@ -161,4 +164,5 @@ def generate_flat_nota_pembelian(pembelian_id):
             "col3": "",
             "col4": pembelian.nominal_diskon
         })
+
     return rows
