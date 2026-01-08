@@ -3,7 +3,7 @@ from pos_pintar.models.transaksi import TransaksiPenjualan, DetailPenjualan
 from pos_pintar.models.master import Member
 from .penjualan_views import generate_flat_rows
 from django.utils import timezone
-from django.db.models import Count, Sum, Case, When
+from django.db.models import Count, Sum, Case, When, F, ExpressionWrapper, DecimalField
 from django.urls import reverse
 from datetime import timedelta
 import json
@@ -81,7 +81,19 @@ def form_penjualan(request):
                                 "barang": "Ongkir",
                                 "hpp": "",
                                 "qty": 1,
-                                "jumlah": transaksi.ongkos_kirim,
+                                "jumlah": int(transaksi.ongkos_kirim),
+                                "laba": ""
+                            })
+                        if transaksi.voucher and transaksi.voucher > 0:
+                            produk_rows.append({
+                                "tanggal": transaksi.tanggal.strftime("%Y-%m-%d"),
+                                "empty": "",
+                                "no_anggota": member.kode_member if member else None,
+                                "nama": transaksi.nama_member,
+                                "barang": "Voucher",
+                                "hpp": "",
+                                "qty": 1,
+                                "jumlah": int(-transaksi.voucher),
                                 "laba": ""
                             })
                     hpp_rows = []
@@ -98,7 +110,7 @@ def form_penjualan(request):
 
     # preserve order sesuai selected_ids
     preserved = Case(*[When(id_transaksi=pk, then=pos) for pos, pk in enumerate(selected_ids)])
-    selected_transaksi = TransaksiPenjualan.objects.filter(id_transaksi__in=selected_ids).order_by(preserved)
+    selected_transaksi = (TransaksiPenjualan.objects.filter(id_transaksi__in=selected_ids).order_by(preserved))
 
     jumlah_terpilih = selected_transaksi.count()
 
@@ -129,6 +141,11 @@ def status_transaksi(request):
 
     if status_filter:
         qs = qs.filter(status=status_filter)
+
+    qs = qs.annotate(
+        total_asli=F("total_harga"),
+        total_final=ExpressionWrapper(F("total_harga") - F("voucher"), output_field=DecimalField())
+    )
     
     prev_date = tanggal - timedelta(days=1)
     next_date = tanggal + timedelta(days=1)
@@ -197,6 +214,10 @@ def laporan_transaksi(request):
 
     # Rekap per status
 
+    qs = qs.annotate(
+        total_asli=F("total_harga"),
+        total_final=ExpressionWrapper(F("total_harga") - F("voucher"), output_field=DecimalField()))
+
     laporan = []
     for trx in qs:
         print(trx.id_transaksi, trx.tanggal, trx.tanggal_aksi)
@@ -210,14 +231,15 @@ def laporan_transaksi(request):
 
         laporan.append({
             "obj": trx,
-            "selisih_hari": selisih_hari
+            "selisih_hari": selisih_hari,
+            "total_final": trx.total_final
         })
 
     rekap = (qs.order_by()
              .values("status")
              .annotate(
                  jumlah=Count("id_transaksi"),
-                 total=Sum("total_harga")
+                 total=Sum("total_final")
              )
     )
     total_jumlah = sum(r["jumlah"] for r in rekap)
@@ -231,7 +253,7 @@ def laporan_transaksi(request):
         .values("metode_bayar")
         .annotate(
             jumlah=Count("id_transaksi"),
-            total=Sum("total_harga"),
+            total=Sum("total_final"),
             total_voucher=Sum("voucher")
         )
     )

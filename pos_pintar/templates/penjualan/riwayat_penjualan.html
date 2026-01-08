@@ -37,7 +37,9 @@
         <th>ID</th>
         <th>Tanggal</th>
         <th>Nama</th>
-        <th>Total</th>
+        <th>Subtotal</th>
+        <th>Voucher</th>
+        <th>Total Akhir</th>
         <th>Status</th>
         <th>Aksi</th>
       </tr>
@@ -48,7 +50,9 @@
         <td>{{ t.id_transaksi }}</td>
         <td>{{ t.tanggal|date:"d-m-Y" }}</td>
         <td>{{ t.nama_member }}</td>
-        <td>Rp{{ t.total_harga|floatformat:0|intcomma }}</td>
+        <td>Rp {{ t.total_asli|floatformat:0|intcomma }}</td>
+        <td>Rp {{ t.voucher|default:0|floatformat:0|intcomma }}</td>
+        <td>Rp {{ t.total_final|floatformat:0|intcomma }}</td>
         <td>
           {% if t.status == "SELESAI" %}
             <span class="badge bg-success">Selesai</span>
