@@ -33,14 +33,22 @@ def nota_json(request, transaksi_id):
         items.append(item)
 
     pengaturan = FormatNota.objects.first()
+
+    subtotal = transaksi.total_harga
+    ongkir = transaksi.ongkos_kirim or 0
+    voucher = transaksi.voucher or 0
+
+    # hitung total akhir
+    total = subtotal + ongkir
+    if voucher > 0:
+        total -= voucher
+
     data = {
         "transaksi_id": transaksi.id_transaksi,
         "tanggal": timezone.localtime(transaksi.tanggal).strftime("%d %B %Y %H:%M"),
         "pembeli": transaksi.nama_member,
         "items": items,
-        "subtotal": transaksi.total_harga,
-        "ongkir": transaksi.ongkos_kirim or 0,
-        "total": transaksi.total_harga + (transaksi.ongkos_kirim or 0),
+        "subtotal": subtotal,
         "status": transaksi.status or "DRAFT",
         "pengaturan": {
             "header": pengaturan.header if pengaturan else "POS Pintar",
@@ -48,4 +56,15 @@ def nota_json(request, transaksi_id):
             "lebar_kertas": pengaturan.lebar_kertas if pengaturan else "80mm"
         }
     }
+
+    # hanya tambahkan ongkir kalau ada
+    if ongkir > 0:
+        data["ongkir"] = ongkir
+
+    # hanya tambahkan voucher kalau ada
+    if voucher > 0:
+        data["voucher"] = voucher
+
+    data["total"] = total
+
     return JsonResponse(data)

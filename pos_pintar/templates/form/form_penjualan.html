@@ -79,7 +79,9 @@
       <td>{{ t.id_transaksi }}</td>
       <td>{{ t.nama_member }}</td>
       <td>{{ t.tanggal|date:"j F Y" }}</td>
-      <td>{{ t.total_harga|floatformat:0|intcomma }}</td>
+      <td>
+        {{ t.total_harga|floatformat:0|intcomma }}
+      </td>
     </tr>
     {% endfor %}
   </tbody>
@@ -98,6 +100,9 @@
       <td>{{ row.subtotal }}</td>
       <td></td>
       <td>{{ row.total }}</td>
+      <td></td>
+      <td></td>
+      <td>{{ row.metode }}</td>
     </tr>
     {% endfor %}
   </tbody>
@@ -116,6 +121,9 @@
       <td>{{ row.subtotal }}</td>
       <td></td>
       <td>{{ row.total }}</td>
+      <td></td>
+      <td></td>
+      <td>{{ row.metode }}</td>
     </tr>
     {% endfor %}
   </tbody>

@@ -11,6 +11,7 @@ from django.http import HttpResponse
 import io
 from local_escpos.printer import Usb
 import usb.backend.libusb1
+from django.db.models import F, ExpressionWrapper, DecimalField
 from django.shortcuts import get_object_or_404
 from pos_pintar.services.penjualan_services import proses_penjualan, get_nama_pembeli, get_daftar_member
 from pos_pintar.services.product_services import semua_produk
@@ -412,6 +413,7 @@ def preview_nota_view(request, transaksi_id):
         ongkir=transaksi.ongkos_kirim,
         tanggal=transaksi.tanggal,
         pengaturan=pengaturan,
+        voucher=transaksi.voucher
     )
     print("DEBUG transaksi.nama_member:", transaksi.nama_member)
     print("DEBUG transaksi.ongkos_kirim:", transaksi.ongkos_kirim)
@@ -441,7 +443,18 @@ def riwayat_penjualan_view(request):
     next_date = current_date + relativedelta(months=1)
 
     # Ambil transaksi dan filter per bulan
-    transaksi_list = TransaksiPenjualan.objects.filter(tanggal__year=year, tanggal__month=month).order_by("-id_transaksi")
+    transaksi_list = (
+        TransaksiPenjualan.objects
+        .filter(tanggal__year=year, tanggal__month=month)
+        .annotate(
+            total_final=ExpressionWrapper(
+                F("total_harga") - F("voucher"),
+                output_field=DecimalField()
+            ),
+            total_asli=F("total_harga")
+        )
+        .order_by("-id_transaksi"))
+
     context = {
         "transaksi_list": transaksi_list,
         "bulan": bulan_str, # untuk set value di input type="month"
@@ -453,7 +466,7 @@ def riwayat_penjualan_view(request):
     return render(request, "penjualan/riwayat_penjualan.html", context)
 
 # format nota nanti ambil dari modul Pengaturan, ini sementara
-def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ongkir=0, tanggal=None, pengaturan=None):
+def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ongkir=0, tanggal=None, pengaturan=None, voucher=0):
     tanggal_str = (tanggal or datetime.now()).strftime("%d %B %Y")
     lines = []
     header_lines = [line.strip() for line in pengaturan.header.splitlines() if line.strip()] 
@@ -499,10 +512,15 @@ def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ong
     lines.append("-" * LEBAR_BARIS)
     lines.append(f"{'Subtotal':<24}{f'Rp {subtotal:,.0f}':>18}")
     if ongkir: # hanya tampilkan kalau ongkir>0
-        
         lines.append(f"{'Ongkir':<24}{f'Rp {ongkir:,.0f}':>18}")
+
+    if voucher and voucher > 0:
+        lines.append(f"{'Voucher':<24}{f'-Rp {voucher:,.0f}':>18}")
+        grand_total -= voucher
+
     lines.append(f"{'Total':<24}{f'Rp {grand_total:,.0f}':>18}")
     lines.append("=" * LEBAR_BARIS)
+
     #Footer
     for line in footer_lines:
         lines.append(line.center(LEBAR_BARIS))
@@ -547,7 +565,8 @@ def cetak_nota_view(request, transaksi_id):
         transaksi.total_harga,
         ongkir=transaksi.ongkos_kirim,
         tanggal=transaksi.tanggal,
-        pengaturan=pengaturan
+        pengaturan=pengaturan,
+        voucher=transaksi.voucher
     )
 
     # Simpan ke file sementara
@@ -609,7 +628,9 @@ def penjualan_tabs_view(request):
 
 # lanjut ke flat_nota_view
 def generate_flat_rows(transaksi, detail_list):
-    rows, hpp_rows = [], []
+    rows = []
+    hpp_rows = []
+    metode_bayar = transaksi.metode_bayar if transaksi.metode_bayar else ""
 
     for item in detail_list:
         # fallback nama_member
@@ -623,35 +644,46 @@ def generate_flat_rows(transaksi, detail_list):
             harga_beli = item.harga_satuan
 
         gabungan = f"{nama_member} {item.jumlah} {nama_produk}"
-        subtotal = item.subtotal
-        rows.append([gabungan, "", subtotal, ""])
+        subtotal = int(item.subtotal)
+        rows.append([gabungan, "", subtotal, "", metode_bayar])
 
         # Mirror HPP
-
         hpp_gabungan = f"{nama_member} {item.jumlah} {nama_produk} hpp"
-        hpp_subtotal = harga_beli * item.jumlah
-        hpp_rows.append([hpp_gabungan, "", hpp_subtotal, ""])
+        hpp_subtotal = int(harga_beli * item.jumlah)
+        hpp_rows.append([hpp_gabungan, "", hpp_subtotal, "", metode_bayar])
     
+    # Ongkir (produk ada angka, HPP kosong). Tambahkan hanya jika ada.
     if transaksi.ongkos_kirim and transaksi.ongkos_kirim > 0:
         ongkir_text = f"{transaksi.nama_member} 1 Ongkir"
-        rows.append([ongkir_text, "", transaksi.ongkos_kirim, ""])
+        rows.append([ongkir_text, "", int(transaksi.ongkos_kirim), "", metode_bayar])
 
-        # Mirror hpp untuk ongkir (tanpa angka)
         ongkir_hpp_text = f"{transaksi.nama_member} 1 Ongkir hpp"
-        hpp_rows.append([ongkir_hpp_text, "", "", ""])
+        hpp_rows.append([ongkir_hpp_text, "", "", "", metode_bayar])
 
-    # Tambahkan total transaksi di baris terakhir (hanya untuk rows)
-
+    # SET TOTAL HARGA pada baris terakhir PRODUK/ONGKIR (sebelum voucher)
     if rows:
-        rows[-1][3] = transaksi.total_harga
+        rows[-1][3] = int(transaksi.total_harga)
 
+    # Voucher: produk isi dua kolom kanan (subtotal & total), HPP full kosong
+    if transaksi.voucher and transaksi.voucher > 0:
+        nilai_voucher = int(transaksi.voucher)
+        voucher_text = f"{transaksi.nama_member} Voucher"
+
+        # Produk: dua kolom kanan terisi nilai voucher
+        rows.append([voucher_text, "", nilai_voucher, nilai_voucher, metode_bayar])
+
+        # HPP: baris voucher kosong
+        hpp_rows.append([f"{voucher_text} hpp", "", "", "", metode_bayar])
+
+    # Konversi ke dict untuk template
     produk_rows = []
     for r in rows:
         produk_rows.append({
             "text": r[0],
             "empty": r[1],
-            "subtotal": int(r[2]) if r[2] else "",
-            "total": int(r[3]) if r[3] else ""
+            "subtotal": r[2] if r[2] != "" and r[2] is not None else "",
+            "total": r[3] if r[3] != "" and r[3] is not None else "",
+            "metode": r[4]
         })
     
     hpp_only_rows = []
@@ -659,8 +691,9 @@ def generate_flat_rows(transaksi, detail_list):
         hpp_only_rows.append({
             "text": r[0],
             "empty": r[1],
-            "subtotal": int(r[2]) if r[2] else "",
-            "total": int(r[3]) if r[3] else ""
+            "subtotal": r[2] if r[2] != "" and r[2] is not None else "",
+            "total": r[3] if r[3] != "" and r[3] is not None else "",
+            "metode": r[4]
         })
 
     return {
@@ -690,7 +723,8 @@ def download_nota_as_image(request, transaksi_id):
         status=transaksi.status,
         ongkir=transaksi.ongkos_kirim,
         tanggal=transaksi.tanggal,
-        pengaturan=pengaturan
+        pengaturan=pengaturan,
+        voucher=transaksi.voucher
     )
 
     # Generate Picture from text
