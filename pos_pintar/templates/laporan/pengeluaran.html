@@ -55,9 +55,9 @@
     <input type="date" name="start_date" value="{{ start_date }}">
     <label>End Date:</label>
     <input type="date" name="end_date" value="{{ end_date }}">
-    <button type="submit" class="btn-primary">Filter</button>
-    <button type="button" class="btn-secondary" onclick="window.location.href='{% url 'laporan_pengeluaran' %}'">Reset</button>
-    <button type="submit" formaction="{% url 'laporan_pengeluaran_export' %}" class="btn-success">Export Excel</button>
+    <button type="submit" class="btn-primary">🔍 Filter</button>
+    <button type="button" class="btn-secondary" onclick="window.location.href='{% url 'laporan_pengeluaran' %}'">🔄 Reset</button>
+    <button type="submit" formaction="{% url 'laporan_pengeluaran_export' %}" class="btn-success">📤 Export Excel</button>
 </form>
 
 <p>Periode: {{ periode_text }}</p>

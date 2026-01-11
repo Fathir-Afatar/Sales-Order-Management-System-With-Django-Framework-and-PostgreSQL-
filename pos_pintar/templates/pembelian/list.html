@@ -24,7 +24,7 @@
         <a href="?bulan={{ prev_bulan }}" class="btn btn-outline-secondary me-2">← {{ prev_label }}</a>
         <input type="month" name="bulan" value="{{ bulan }}" class="form-control me-2" style="max-width: 180px;">
         <a href="?bulan={{ next_bulan }}" class="btn btn-outline-secondary me-2">{{ next_label }} →</a>
-        <button type="submit" class="btn btn-secondary">Filter</button>
+        <button type="submit" class="btn btn-secondary">🔽 Filter</button>
       </form>
     </div>
     <table class="table table-bordered table-striped table-hover">
@@ -45,8 +45,8 @@
           <td>{{ p.nama_supplier }}</td>
           <td>Rp {{ p.total_harga|intcomma }}</td>
           <td>
-            <a href="{% url 'pembelian_detail' p.id_pembelian %}" class="btn btn-info">Detail</a>
-            <a href="{% url 'pembelian_koreksi' p.id_pembelian %}" class="btn btn-danger">Koreksi</a>
+            <a href="{% url 'pembelian_detail' p.id_pembelian %}" class="btn btn-info">📋 Detail</a>
+            <a href="{% url 'pembelian_koreksi' p.id_pembelian %}" class="btn btn-danger">✏️ Koreksi</a>
           </td>
         </tr>
         {% empty %}

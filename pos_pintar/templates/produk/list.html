@@ -66,7 +66,7 @@
                     <div class="card text-center shadow-sm">
                     <div class="card-body bg-light">
                         <h6 class="card-title">💰Nilai Beli (Rp)</h6>
-                        <p class="card-text">{{ total_nilai_beli|intcomma }}</p>
+                        <p class="card-text">{{ total_nilai_beli|floatformat:0|intcomma }}</p>
                     </div>
                     </div>
                 </div>
@@ -76,7 +76,7 @@
                     <div class="card text-center shadow-sm">
                     <div class="card-body bg-success text-white">
                         <h6 class="card-title">💰Nilai Jual (Rp)</h6>
-                        <p class="card-text">{{ total_nilai_jual|intcomma }}</p>
+                        <p class="card-text">{{ total_nilai_jual|floatformat:0|intcomma }}</p>
                     </div>
                     </div>
                 </div>
@@ -86,7 +86,7 @@
                     <div class="card text-center shadow-sm">
                     <div class="card-body bg-warning">
                         <h6 class="card-title">⚖️Total Selisih (Laba)</h6>
-                        <p class="card-text">Rp {{ total_selisih|intcomma }}</p>
+                        <p class="card-text">Rp {{ total_selisih|floatformat:0|intcomma }}</p>
                     </div>
                     </div>
                 </div>
@@ -96,9 +96,9 @@
                     <div class="card text-center shadow-sm">
                     <div class="card-body">
                         <h6 class="card-title">
-                            <i class="bi bi-backpack"></i>Total Berat
+                            <i class="bi bi-backpack"></i>Total Berat (g)
                         </h6>
-                        <p class="card-text">{{ total_berat }}</p>
+                        <p class="card-text">{{ total_berat|floatformat:0|intcomma }}</p>
                     </div>
                     </div>
                 </div>
@@ -137,10 +137,10 @@
                         <td>Rp {{ p.selisih|format_rupiah }} </td>
                         <td>{{ p.margin|floatformat:2 }}%</td>
                         <td>{{ p.stok }}</td>
-                        <td>{{ p.berat }}</td>
+                        <td>{{ p.berat|floatformat:0|intcomma }}</td>
                         <td>
-                            <a href="{% url 'produk_edit' p.id_produk %}" class="btn btn-sm btn-warning">Edit</a>
-                            <a href="{% url 'produk_delete' p.id_produk %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">Hapus</a>
+                            <a href="{% url 'produk_edit' p.id_produk %}" class="btn btn-sm btn-warning">✏️ Edit</a>
+                            <a href="{% url 'produk_delete' p.id_produk %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">🗑️ Hapus</a>
                         </td>
                     </tr>
                     {% empty %}
