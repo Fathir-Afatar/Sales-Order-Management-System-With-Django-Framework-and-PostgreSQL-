@@ -174,7 +174,9 @@ def laporan_penjualan_view(request):
         yaxis_title="Jumlah Transaksi"
     )
     grafik_jumlah = plot(fig_jumlah, output_type="div", include_plotlyjs=False, config=plotly_config)
-    # Tipe dan ranting transaksi
+    
+    # Grafik 3, Jumlah Transaksi berdasarkan Tipe dan Ranting
+
     tipe_qs = qs.values("kode_member__tipe").annotate(jumlah=Count("id_transaksi"))
     chart_tipe_labels = [t["kode_member__tipe"] or "Non-Member" for t in tipe_qs]
     chart_tipe_data = [t["jumlah"] for t in tipe_qs]
@@ -197,7 +199,7 @@ def laporan_penjualan_view(request):
         title=None,
         annotations=[
             dict(
-                text="<b>Transaksi Berdasarkan Tipe & Ranting Member</b>",
+                text="<b>Jumlah Transaksi Berdasarkan Tipe & Ranting Member</b>",
                 x=0.5, y=1.18, xref="paper", yref="paper",
                 showarrow=False, font=dict(size=18, color="black")
             ),
@@ -213,6 +215,97 @@ def laporan_penjualan_view(request):
     )
 
     grafik_pie_duo = plot(fig_pie_duo, output_type="div", include_plotlyjs=False, config=plotly_config)
+
+    # Grafik 4 Jumlah transaksi berdasarkan Tipe dan Ranting
+
+    tipe_qs_total = qs.values("kode_member__tipe").annotate(total=Sum("total_harga"))
+    chart_tipe_labels_total = [t["kode_member__tipe"] or "Non-Member" for t in tipe_qs_total]
+    chart_tipe_data_total = [t["total"] for t in tipe_qs_total]
+
+    ranting_qs_total = qs.values("kode_member__ranting").annotate(total=Sum("total_harga"))
+    chart_ranting_labels_total = [r["kode_member__ranting"] or "Tidak Ada" for r in ranting_qs_total]
+    chart_ranting_data_total = [r["total"] for r in ranting_qs_total]
+
+    fig_pie_duo_total = make_subplots(
+        rows=1, cols=2,
+        specs=[[{'type':'domain'}, {'type':'domain'}]],
+        subplot_titles=("Tipe Member (Total Nilai)", "Ranting Member (Total Nilai)")
+    )
+
+    fig_pie_duo_total.add_trace(go.Pie(
+        labels=chart_tipe_labels_total,
+        values=chart_tipe_data_total,
+        name="Tipe Member",
+        textinfo="label+percent+value"
+    ), 1, 1)
+
+    fig_pie_duo_total.add_trace(go.Pie(
+        labels=chart_ranting_labels_total,
+        values=chart_ranting_data_total,
+        name="Ranting Member",
+        textinfo="label+percent+value"
+    ), 1, 2)
+
+    fig_pie_duo_total.update_layout(
+        title=None,
+        annotations=[
+            dict(
+                text="<b>Total Nilai Transaksi Berdasarkan Tipe & Ranting Member</b>",
+                x=0.5, y=1.18, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=18, color="black")
+            ),
+            dict(
+                text=periode_text,
+                x=0.5, y=1.10, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=14, color="gray")
+            )
+        ],
+        autosize=True,
+        margin=dict(l=40, r=40, t=120, b=40),
+        height=400
+    )
+
+    grafik_pie_duo_total = plot(fig_pie_duo_total, output_type="div", include_plotlyjs=False, config=plotly_config)
+
+    # Grafik 5 Metode pembayaran
+    metode_qs = qs.values("metode_bayar").annotate(total=Sum("total_harga"))
+    chart_metode_labels = [m["metode_bayar"] or "Tidak Ada" for m in metode_qs]
+    chart_metode_data = [m["total"] for m in metode_qs]
+
+    fig_metode = go.Figure(data=[go.Pie(
+        labels=chart_metode_labels,
+        values=chart_metode_data,
+        textinfo="label+percent+value",
+        hole=0.3
+    )])
+
+    # Dorong chart ke bawah
+    fig_metode.update_traces(
+        textinfo="label+percent+value",
+        rotation=90,
+        domain=dict(y=[0,0.8])
+    )
+
+    fig_metode.update_layout(
+        annotations=[
+            dict(
+                text="<b>Total Transaksi Berdasarkan Metode Pembayaran</b>",
+                x=0.5, y=1.15, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=18, color="black")
+            ),
+            dict(
+                text=periode_text,
+                x=0.5, y=1.08, xref="paper", yref="paper",
+                showarrow=False, font=dict(size=14, color="gray")
+            )
+        ],
+        margin=dict(l=40, r=40, t=100, b=40),
+        height=420
+    )
+
+    
+    grafik_metode = plot(fig_metode, output_type="div", include_plotlyjs=False, config=plotly_config)
+
     context = {
         "ringkasan": ringkasan,
         "bulan": bulan,
@@ -221,6 +314,8 @@ def laporan_penjualan_view(request):
         "grafik_trend": grafik_trend,
         "grafik_jumlah": grafik_jumlah,
         "grafik_pie_duo": grafik_pie_duo,
+        "grafik_pie_duo_total": grafik_pie_duo_total,
+        "grafik_metode": grafik_metode,
     }
     return render(request, "laporan/penjualan.html", context)
 
@@ -986,22 +1081,21 @@ def export_member_excel(data, bulan_str, tahun_str, start_date, end_date):
     filename = f"laporan_member_{start_date}_{end_date}.xlsx"
     response["Content-Disposition"] = f"attachment; filename={filename}"
 
-    # Gunakan ExcelWriter agar bisa menambahkan judul
     with pd.ExcelWriter(response, engine="openpyxl") as writer:
-        # DataFrame ditulis mulai baris ke-3 (row=2 → header di row 3)
         df.to_excel(writer, sheet_name="Laporan", index=False, startrow=2)
-
         ws = writer.sheets["Laporan"]
 
-        # Tambahkan judul di baris pertama
         judul = f"Laporan Penjualan Member {bulan_str} {tahun_str}"
-        ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(df.columns))
+        end_col = max(1, len(df.columns))  # aman meski df kosong
+        ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=end_col)
+
         cell = ws.cell(row=1, column=1)
         cell.value = judul
         cell.font = cell.font.copy(bold=True, size=14)
         cell.alignment = cell.alignment.copy(horizontal="center")
 
     return response
+
 def laporan_member_detail(request, id_member):
     member = Member.objects.get(pk=id_member)
 

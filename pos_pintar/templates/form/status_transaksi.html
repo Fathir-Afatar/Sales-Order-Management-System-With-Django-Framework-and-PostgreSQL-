@@ -39,14 +39,14 @@
 
   <!-- Tombol Hari Ini -->
   <a href="{% url 'status_transaksi' %}?tanggal={{ today|date:'Y-m-d' }}" 
-     class="btn btn-outline-info me-2">Hari Ini</a>
+     class="btn btn-outline-info me-2">📅 Hari Ini</a>
 
   <!-- Input tanggal -->
   <input type="date" name="tanggal" value="{{ tanggal|date:'Y-m-d' }}" 
          class="form-control me-2" style="max-width:180px;">
 
   <!-- Tombol Filter -->
-  <button type="submit" class="btn btn-outline-primary">Filter</button>
+  <button type="submit" class="btn btn-outline-primary">🔽 Filter</button>
 </form>
 
 <table class="table table-bordered table-sticky">

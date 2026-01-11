@@ -196,7 +196,7 @@ def hapus_member(request, id_member):
         messages.error(request, f"Gagal hapus: {e}")
     return redirect('member_list')
 
-def export_member_excel(request):
+def export_member_excel_modul_member(request):
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Member"

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Daftar Member{% endblock %}
+{% load custom_tags %}
 {% block content %}
 <div class="d-flex justify-content-between mb-3">
   <!-- Tombol Back -->
@@ -19,7 +20,7 @@
 <div class="d-flex gap-2 mb-3">
     <a href="{% url 'member_form' %}" class="btn btn-success">➕ Tambah Member</a>
     <a href="{% url 'import_member' %}" class="btn btn-secondary">📥 Import dari Excel</a>
-    <a href="{% url 'export_member_excel' %}" class="btn btn-success">📥 Export ke Excel</a>
+    <a href="{% url 'export_member_excel_modul_member' %}" class="btn btn-success">📤 Export ke Excel</a>
 </div>
 <form method="get" class="row g-2 mb-4 align-items-end">
     <!-- Cari nama / no HP -->
@@ -103,8 +104,8 @@
             <td>{{ m.ranting }}</td>
             <td>{{ m.influencer.nama|default:"-" }}</td>
             <td>
-                <a href="{% url 'member_edit' m.id_member %}" class="btn btn-sm btn-warning">Edit</a> |
-                <a href="{% url 'hapus_member' m.id_member %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">Hapus</a>
+                <a href="{% url 'member_edit' m.id_member %}" class="btn btn-sm btn-warning">✏️ Edit</a> |
+                <a href="{% url 'hapus_member' m.id_member %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">🗑️ Hapus</a>
             </td>
         </tr>
         {% endfor %}
