@@ -47,8 +47,8 @@
             <td>{{ s.alamat }}</td>
             <td>{{ s.no_hp }}</td>
             <td>
-                <a href="{% url 'supplier_edit' s.id_supplier %}" class="btn btn-sm btn-warning">Edit</a>
-                <a href="{% url 'supplier_delete' s.id_supplier %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">Hapus</a>
+                <a href="{% url 'supplier_edit' s.id_supplier %}" class="btn btn-sm btn-warning">✏️ Edit</a>
+                <a href="{% url 'supplier_delete' s.id_supplier %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">🗑️ Hapus</a>
             </td>
         </tr>
         {% endfor %}

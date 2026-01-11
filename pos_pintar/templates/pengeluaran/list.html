@@ -30,7 +30,7 @@
     <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
   </div>
   <div class="col-auto">
-    <button type="submit" class="btn btn-primary">Tampilkan</button>
+    <button type="submit" class="btn btn-primary">☰ Tampilkan</button>
   </div>
   <div class="col-auto">
     <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
@@ -63,8 +63,8 @@
             <td>Rp {{ p.amount|intcomma }}</td>
             <td>{{ p.note }}</td>
             <td>
-                <a href="{% url 'pengeluaran_edit' p.id %}" class="btn btn-sm btn-warning">Edit</a>
-                <a href="{% url 'pengeluaran_delete' p.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">Hapus</a>
+                <a href="{% url 'pengeluaran_edit' p.id %}" class="btn btn-sm btn-warning">✏️ Edit</a>
+                <a href="{% url 'pengeluaran_delete' p.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">🗑️ Hapus</a>
             </td>
         </tr>
         {% empty %}
