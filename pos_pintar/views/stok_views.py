@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.contrib import messages
 from datetime import datetime
-from pos_pintar.services.stok_services import generate_kartu_stok, get_daftar_nama_barang, get_produk_id_by_nama, get_stok_akhir_semua_produk, cek_log_harian
+from pos_pintar.services.stok_services import generate_kartu_stok, get_daftar_nama_barang, get_produk_id_by_nama, get_stok_akhir_semua_produk, cek_log_harian, export_kartu_stok_excel
 from pos_pintar.models.produk import Produk
 from django.db.models import Sum, Min, Max, F
 from pos_pintar.models.log import LogStok
@@ -18,23 +18,45 @@ def kartu_stok_view(request):
         9: "September", 10: "Oktober", 11: "November", 12: "Desember"
     }
     daftar_bulan = [(i, nama_bulan_map[i]) for i in range(1, 13)]
-    print("[DEBUG] daftar_bulan:", daftar_bulan)
+
     kartu = []
     nama_barang = ""
-    bulan = ""
-    tahun = ""
+    bulan = None
+    tahun = None
     bulan_nama = ""
 
     if request.method == "POST":
-        nama_barang = request.POST.get("nama_barang")
-        bulan = int(request.POST.get("bulan"))
-        tahun = int(request.POST.get("tahun"))
-        produk_id = get_produk_id_by_nama(nama_barang)
-        bulan_nama = nama_bulan_map.get(bulan, str(bulan))
-        if produk_id:
-            kartu = generate_kartu_stok(produk_id, bulan, tahun)
+        # tombol mana?
+        is_export = "export_excel" in request.POST
+        is_tampilkan = "tampilkan" in request.POST
+
+        # ambil bulan/tahun dengan aman
+        bulan_str = request.POST.get("bulan")
+        tahun_str = request.POST.get("tahun")
+
+        if not bulan_str or not tahun_str:
+            messages.warning(request, "Bulan dan tahun wajib diisi.")
         else:
-            messages.warning(request, "Produk tidak ditemukan.")
+            try:
+                bulan = int(bulan_str)
+                tahun = int(tahun_str)
+                bulan_nama = nama_bulan_map.get(bulan, str(bulan))
+            except ValueError:
+                messages.warning(request, "Format bulan/tahun tidak valid.")
+
+            if is_export and bulan and tahun:
+                return export_kartu_stok_excel(bulan, tahun)
+
+            if is_tampilkan and bulan and tahun:
+                nama_barang = request.POST.get("nama_barang")
+                if not nama_barang:
+                    messages.warning(request, "Barang harus dipilih untuk menampilkan kartu stok.")
+                else:
+                    produk_id = get_produk_id_by_nama(nama_barang)
+                    if produk_id:
+                        kartu = generate_kartu_stok(produk_id, bulan, tahun)
+                    else:
+                        messages.warning(request, "Produk tidak ditemukan.")
 
     return render(request, "stok/kartu_stok.html", {
         "daftar_nama_barang": daftar_nama_barang,

@@ -26,12 +26,13 @@
   </a>
 </div>
 
-<form method="post" class="mb-4">
+<!-- Form tampilkan satu produk -->
+<form method="post" class="mb-3">
   {% csrf_token %}
   <div class="row g-2 align-items-end">
     <div class="col-md-4">
-      <label for="nama_barang" class="form-label">Barang</label>
-      <select name="nama_barang" id="nama_barang" class="form-select" required>
+      <label class="form-label">Barang</label>
+      <select name="nama_barang" class="form-select" required>
         <option value="">-- Pilih Barang --</option>
         {% for nama in daftar_nama_barang %}
           <option value="{{ nama }}">{{ nama }}</option>
@@ -39,24 +40,49 @@
       </select>
     </div>
     <div class="col-md-2">
-      <label for="bulan" class="form-label">Bulan</label>
-      <select name="bulan" id="bulan" class="form-select" required>
+      <label class="form-label">Bulan</label>
+      <select name="bulan" class="form-select" required>
         {% for b, nama in daftar_bulan %}
           <option value="{{ b }}" {% if b == bulan %}selected{% endif %}>{{ b }} - {{ nama }}</option>
         {% endfor %}
       </select>
     </div>
     <div class="col-md-2">
-      <label for="tahun" class="form-label">Tahun</label>
-      <select name="tahun" id="tahun" class="form-select" required>
+      <label class="form-label">Tahun</label>
+      <select name="tahun" class="form-select" required>
         {% for t in daftar_tahun %}
           <option value="{{ t }}" {% if t == tahun %}selected{% endif %}>{{ t }}</option>
         {% endfor %}
       </select>
     </div>
     <div class="col-md-2">
-      <input type="hidden" name="tab" value="kartu">
-      <button type="submit" class="btn btn-primary w-100">☰ Tampilkan</button>
+      <button type="submit" class="btn btn-primary w-100" name="tampilkan">☰ Tampilkan</button>
+    </div>
+  </div>
+</form>
+
+<!-- Form export semua produk (tanpa barang) -->
+<form method="post" class="mb-3">
+  {% csrf_token %}
+  <div class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label class="form-label">Bulan</label>
+      <select name="bulan" class="form-select" required>
+        {% for b, nama in daftar_bulan %}
+          <option value="{{ b }}" {% if b == bulan %}selected{% endif %}>{{ b }} - {{ nama }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Tahun</label>
+      <select name="tahun" class="form-select" required>
+        {% for t in daftar_tahun %}
+          <option value="{{ t }}" {% if t == tahun %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-success w-100" name="export_excel">⬇ Export Excel</button>
     </div>
   </div>
 </form>

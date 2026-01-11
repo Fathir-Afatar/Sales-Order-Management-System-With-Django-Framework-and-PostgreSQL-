@@ -6,6 +6,11 @@ from calendar import monthrange
 from datetime import datetime, date
 from pos_pintar.models.log import LogStok
 from pos_pintar.models.produk import Produk
+import pandas as pd
+from django.http import HttpResponse
+from openpyxl.styles import Font, Alignment # type:ignore
+from openpyxl.styles.borders import Border, Side # type: ignore
+from openpyxl.utils import get_column_letter # type: ignore
 
 # Note Stock Changes
 
@@ -154,3 +159,68 @@ def cek_log_harian(produk_id, tanggal):
         produk_id=produk_id,
         tanggal=tanggal
     ).values("tanggal", "stok_awal", "stok_akhir", "jenis_perubahan")
+
+def export_kartu_stok_excel(bulan, tahun):
+    nama_bulan_map = {
+        1: "Januari", 2: "Februari", 3: "Maret", 4: "April",
+        5: "Mei", 6: "Juni", 7: "Juli", 8: "Agustus",
+        9: "September", 10: "Oktober", 11: "November", 12: "Desember"
+    }
+    bulan_nama = nama_bulan_map.get(bulan, str(bulan))
+
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response["Content-Disposition"] = f'attachment; filename="kartu_stok_{bulan_nama}_{tahun}.xlsx"'
+
+    with pd.ExcelWriter(response, engine="openpyxl") as writer:
+        for produk in Produk.objects.order_by("nama_produk"):
+            kartu = generate_kartu_stok(produk.id_produk, bulan, tahun)
+
+            # DataFrame sesuai key dict
+            df = pd.DataFrame(kartu)[["tanggal", "awal", "masuk", "keluar", "akhir"]]
+            df = df.rename(columns={
+                "tanggal": "Tanggal",
+                "awal": "Stok Awal",
+                "masuk": "Masuk",
+                "keluar": "Keluar",
+                "akhir": "Stok Akhir"
+            })
+
+            sheet_name = (produk.nama_produk or "Produk")[:31]
+            # tulis data mulai baris ke-5 (header otomatis di baris 4)
+            df.to_excel(writer, sheet_name=sheet_name, index=False, startrow=4)
+
+            ws = writer.sheets[sheet_name]
+
+            # Baris 1: Judul
+            ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=5)
+            cell1 = ws.cell(row=1, column=1)
+            cell1.value = f"Kartu Stok {produk.nama_produk}"
+            cell1.font = Font(bold=True, size=14)
+            cell1.alignment = Alignment(horizontal="center")
+
+            # Baris 2: Bulan & Tahun
+            ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=5)
+            cell2 = ws.cell(row=2, column=1)
+            cell2.value = f"Bulan: {bulan_nama}, Tahun: {tahun}"
+            cell2.font = Font(bold=False, size=12)
+            cell2.alignment = Alignment(horizontal="center")
+
+            # Baris 3: Kosong (biarkan kosong)
+
+            # Auto-fit kolom (skip baris judul & periode)
+            for i, col in enumerate(ws.columns, 1):
+                max_length = 0
+                col_letter = get_column_letter(i)
+                for cell in col[3:]:  # mulai dari baris 4 (header + data)
+                    if cell.value:
+                        max_length = max(max_length, len(str(cell.value)))
+                ws.column_dimensions[col_letter].width = max_length + 2
+
+            # khusus kolom tanggal, pakai lebar tetap
+            ws.column_dimensions["A"].width = 10
+
+    return response
+
+
