@@ -5,9 +5,11 @@ from django.db.models.functions import TruncDate, TruncDay
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from pos_pintar.services import laporan_services
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, time
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, LogStok, Produk, DetailPembelian, Supplier
+from pos_pintar.models.transaksi import TransaksiLuarPenjualan
 import json
+from decimal import Decimal
 import calendar
 from django.http import JsonResponse
 import openpyxl # type: ignore
@@ -987,7 +989,44 @@ def laporan_member_table(request):
     data = laporan_services.get_detail_member(start_date, end_date)
     ringkasan_tipe = laporan_services.get_ringkasan_member_tipe(start_date, end_date)
     ringkasan_ranting = laporan_services.get_ringkasan_member_ranting(start_date, end_date)
-    print("Ringkasan ranting:", ringkasan_ranting)
+    
+    # pivot otomatis transaksi luar per tipe
+    tipe_choices = dict(TransaksiLuarPenjualan.TIPE_CHOICES) # dict {"serviceac": "Service AC"} dll
+
+    # Buat dictionary per member_id
+
+    start_dt = datetime.combine(start_date, time.min)
+    
+    end_dt = datetime.combine(end_date, time.max)
+
+    qs = (TransaksiLuarPenjualan.objects
+          .filter(tanggal__gte=start_dt, tanggal__lte=end_dt)
+          .values("member__id_member", "tipe_transaksi")
+          .annotate(total_nominal=Sum("nominal")))
+    
+    transaksi_luar_member = {}
+    
+    for row in qs:
+        member_id = row["member__id_member"]
+        tipe = row["tipe_transaksi"]
+        total = row["total_nominal"] or 0
+        if member_id not in transaksi_luar_member:
+            transaksi_luar_member[member_id] = {}
+        transaksi_luar_member[member_id][tipe] = total
+    
+    # gabungkan ke data member
+    print("DEBUG qs:", list(qs))
+
+    for m in data:
+        m_id = m.get("id_member")
+        print("DEBUG data keys:", m.keys())
+        print("DEBUG id_member:", m_id)
+        print("DEBUG transaksi luar:", transaksi_luar_member.get(m_id))
+
+        for tipe_key, tipe_label in tipe_choices.items():
+            m[f"total_{tipe_key}"] = transaksi_luar_member.get(m_id, {}).get(tipe_key, 0)
+    # Hitung total ringkasan
+
     total_tipe_belanja = sum(r["total_belanja"] or 0 for r in ringkasan_tipe)
     total_tipe_kontribusi = sum(r["kontribusi"] or 0 for r in ringkasan_tipe)
 
@@ -1013,6 +1052,7 @@ def laporan_member_table(request):
         "total_tipe_kontribusi": total_tipe_kontribusi,
         "total_ranting_belanja": total_ranting_belanja,
         "total_ranting_kontribusi": total_ranting_kontribusi,
+        "tipe_choices": tipe_choices,
     })
 
 def export_member_excel_view(request):
@@ -1132,10 +1172,33 @@ def laporan_member_detail(request, id_member):
         .values("transaksi__tanggal", "produk__nama_produk", "jumlah", "harga_satuan")
         .annotate(subtotal=F("harga_satuan") * F("jumlah"))
         .order_by("transaksi__tanggal"))
+    
+    # query untuk transaksi luar penjualan
+    qs_transaksi_luar = (TransaksiLuarPenjualan.objects
+        .filter(member=member, tanggal__gte=start_date, tanggal__lte=end_date)
+        .values("tanggal", "tipe_transaksi", "nominal")
+        .order_by("tanggal"))
+    
+    # ambil detail transaksi luar list
+    tipe_choices = dict(TransaksiLuarPenjualan.TIPE_CHOICES)
+    transaksi_luar_list = [
+        {
+            "transaksi__tanggal": row["tanggal"],
+            "produk__nama_produk": f"Transaksi Luar = {tipe_choices.get(row['tipe_transaksi'], row['tipe_transaksi'])}",
+            "jumlah": 1,
+            "harga_satuan": Decimal(row["nominal"] or 0),
+            "subtotal": Decimal(row["nominal"] or 0),
+        }
+        for row in qs_transaksi_luar
+    ]
+    transaksi_list = list(transaksi_list) + transaksi_luar_list
 
     # Hitung jumlah transaksi & total belanja
-    jumlah_transaksi = qs_transaksi.count()
-    total_transaksi = transaksi_list.aggregate(total=Sum("subtotal"))["total"] or 0
+    jumlah_transaksi = qs_transaksi.count() + qs_transaksi_luar.count()
+    total_transaksi = sum(
+        (Decimal(t["subtotal"]) if t["subtotal"] is not None else Decimal('0'))
+        for t in transaksi_list
+    )
 
     # --- Line chart transaksi per hari ---
     transaksi_per_hari = (qs_transaksi

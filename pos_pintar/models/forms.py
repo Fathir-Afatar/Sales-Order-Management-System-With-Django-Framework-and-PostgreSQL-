@@ -1,5 +1,6 @@
 from django import forms
 from pos_pintar.models import Produk
+from pos_pintar.models.transaksi import TransaksiLuarPenjualan
 
 class ProdukGiziForm(forms.ModelForm):
     class Meta:
@@ -28,3 +29,14 @@ class ProdukSampahForm(forms.ModelForm):
     class Meta:
         model = Produk
         fields = ["jenis_sampah", "volume_sampah"]
+
+class TransaksiLuarPenjualanForm(forms.ModelForm):
+    tanggal = forms.DateField(
+        widget=forms.DateInput(attrs={"type": "date"}),
+        required=True,
+        label="Tanggal Transaksi"
+    )
+
+    class Meta:
+        model = TransaksiLuarPenjualan
+        fields = ["member", "tipe_transaksi", "nominal", "tanggal", "metode_bayar", "catatan", "laba"]

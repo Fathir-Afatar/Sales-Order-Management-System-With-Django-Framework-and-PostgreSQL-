@@ -1,9 +1,12 @@
 from django.shortcuts import render, redirect
 from pos_pintar.models import Produk, TransaksiPenjualan, DetailPenjualan, Member
+from pos_pintar.models.transaksi import TransaksiLuarPenjualan
+from pos_pintar.models.forms import TransaksiLuarPenjualanForm
 from pos_pintar.models.pengaturan import FormatNota
 from django.contrib import messages
 from dateutil.relativedelta import relativedelta
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
+from django.utils import timezone
 from PIL import Image, ImageDraw, ImageFont
 import os
 from django.conf import settings
@@ -11,12 +14,14 @@ from django.http import HttpResponse
 import io
 from local_escpos.printer import Usb
 import usb.backend.libusb1
-from django.db.models import F, ExpressionWrapper, DecimalField
+from django.db.models import F, ExpressionWrapper, DecimalField, Sum
 from django.shortcuts import get_object_or_404
 from pos_pintar.services.penjualan_services import proses_penjualan, get_nama_pembeli, get_daftar_member
 from pos_pintar.services.product_services import semua_produk
 from pos_pintar.services.pengaturan_services import ambil_printer_default
 from pos_pintar.models.produk import Paket
+from openpyxl import Workbook # type: ignore
+
 
 def penjualan_view(request):
     daftar_produk = semua_produk()
@@ -506,17 +511,24 @@ def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ong
         if item.get("catatan"):
             lines.append(f"Catatan: {item['catatan'][:LEBAR_BARIS-9]}")
     # Ringkasan
-    subtotal = sum(item["subtotal"] for item in items) # hitung ulang dari items
-    grand_total = subtotal + ongkir
+    subtotal = sum(item["subtotal"] for item in items)  # hitung ulang dari items
 
     lines.append("-" * LEBAR_BARIS)
     lines.append(f"{'Subtotal':<24}{f'Rp {subtotal:,.0f}':>18}")
-    if ongkir: # hanya tampilkan kalau ongkir>0
-        lines.append(f"{'Ongkir':<24}{f'Rp {ongkir:,.0f}':>18}")
 
-    if voucher and voucher > 0:
+    # Kondisi gabungan
+    if ongkir and voucher:
+        lines.append(f"{'Ongkir':<24}{f'Rp {ongkir:,.0f}':>18}")
         lines.append(f"{'Voucher':<24}{f'-Rp {voucher:,.0f}':>18}")
-        grand_total -= voucher
+        grand_total = (subtotal + ongkir) - voucher
+    elif ongkir:
+        lines.append(f"{'Ongkir':<24}{f'Rp {ongkir:,.0f}':>18}")
+        grand_total = subtotal + ongkir
+    elif voucher:
+        lines.append(f"{'Voucher':<24}{f'-Rp {voucher:,.0f}':>18}")
+        grand_total = subtotal - voucher
+    else:
+        grand_total = subtotal
 
     lines.append(f"{'Total':<24}{f'Rp {grand_total:,.0f}':>18}")
     lines.append("=" * LEBAR_BARIS)
@@ -706,14 +718,37 @@ def download_nota_as_image(request, transaksi_id):
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
     detail = DetailPenjualan.objects.filter(transaksi=transaksi)
     pengaturan = FormatNota.objects.first()
-    items = [{
-        "produk_nama": d.nama_produk,
-        "jumlah": d.jumlah,
-        "harga_satuan": d.harga_satuan,
-        "subtotal": d.subtotal,
-        "diskon": getattr(d, "diskon", 0),
-        "catatan": getattr(d, "catatan", "")
-    } for d in detail]
+    items = []
+    for d in detail:
+        # skip baris isi paket agar tidak duplikat
+
+        if "(isi paket)" in d.nama_produk.lower():
+            continue
+        data = {
+            "nama_produk": d.nama_produk,
+            "jumlah": d.jumlah,
+            "harga_satuan": d.harga_satuan,
+            "subtotal": d.subtotal,
+            "diskon": getattr(d, "diskon", 0),
+            "catatan": getattr(d, "catatan", "")
+        }
+
+        # deteksi paket
+
+        if d.nama_produk.startswith("Paket:"):
+            paket_nama = d.nama_produk.replace("Paket:", "").strip()
+            paket = Paket.objects.filter(nama_paket=paket_nama).first()
+            if paket:
+                data["is_paket"] = True
+                data["isi_paket"] = [
+                    {"nama_produk": pi.produk.nama_produk, "jumlah": pi.qty * d.jumlah}
+                    for pi in paket.items.all()
+                ]
+            else:
+                data["is_paket"] = False
+        else:
+            data["is_paket"] = False
+        items.append(data)
 
     nota_text = format_nota_thermal(
         transaksi_id=transaksi.id_transaksi,
@@ -760,4 +795,151 @@ def download_nota_as_image(request, transaksi_id):
     
     response = HttpResponse(buffer.getvalue(), content_type="image/png")
     response['Content-Disposition'] = f'attachment; filename="nota_{transaksi.id_transaksi}.png"'
+    return response
+
+def transaksi_luar_list_view(request):
+        # Ambil parameter bulan dari query string (?bulan=YYYY-MM)
+    bulan = request.GET.get("bulan")
+    today = timezone.now().date()
+
+    if bulan:
+        # parsing bulan jadi date
+        year, month = map(int, bulan.split("-"))
+        start_date = date(year, month, 1)
+        # akhir bulan = awal bulan berikutnya - 1 hari
+        if month == 12:
+            end_date = date(year + 1, 1, 1) - timedelta(days=1)
+        else:
+            end_date = date(year, month + 1, 1) - timedelta(days=1)
+    else:
+        # default bulan ini
+        start_date = today.replace(day=1)
+        if start_date.month == 12:
+            end_date = date(start_date.year + 1, 1, 1) - timedelta(days=1)
+        else:
+            end_date = date(start_date.year, start_date.month + 1, 1) - timedelta(days=1)
+        bulan = start_date.strftime("%Y-%m")
+
+    # prev & next bulan untuk navigasi
+    prev_month = (start_date - timedelta(days=1)).strftime("%Y-%m")
+    next_month = (end_date + timedelta(days=1)).strftime("%Y-%m")
+
+    # filter transaksi luar sesuai bulan
+    transaksi_luar = (
+        TransaksiLuarPenjualan.objects
+        .select_related("member")
+        .filter(tanggal__gte=start_date, tanggal__lte=end_date)
+        .order_by("-tanggal")
+    )
+    # Agregasi total per tipe transaksi
+    tipe_map = dict(TransaksiLuarPenjualan.TIPE_CHOICES)
+    summary = (
+        transaksi_luar.values("tipe_transaksi")
+        .annotate(total_nominal=Sum("nominal"))
+        .order_by("tipe_transaksi")
+    )
+    for s in summary:
+        s["tipe_label"] = tipe_map.get(s["tipe_transaksi"], s["tipe_transaksi"])
+
+    context = {
+        "transaksi_luar": transaksi_luar,
+        "summary": summary,
+        "bulan": bulan,
+        "prev_bulan": prev_month,
+        "next_bulan": next_month,
+    }
+    return render(request, "penjualan/transaksi_luar_list.html", context)
+
+def transaksi_luar_create_view(request):
+    if request.method == "POST":
+        member_nama = (request.POST.get("member_nama") or "").strip()
+        member = Member.objects.filter(nama__iexact=member_nama).first()
+
+        form = TransaksiLuarPenjualanForm(request.POST)
+        if form.is_valid():
+            transaksi = form.save(commit=False)
+            transaksi.member = member  # pastikan relasi terisi
+            transaksi.status = "SELESAI"
+            transaksi.save()
+            return redirect("transaksi_luar_penjualan")
+    else:
+        form = TransaksiLuarPenjualanForm()
+
+    members = Member.objects.all()
+    return render(request, "penjualan/transaksi_luar_form.html", {"form": form, "members": members})
+
+def transaksi_luar_export_excel(request):
+    bulan = request.GET.get("bulan")
+    today = timezone.now().date()
+
+    if bulan:
+        year, month = map(int, bulan.split("-"))
+        start_date = datetime.date(year, month, 1)
+        if month == 12:
+            end_date = datetime.date(year + 1, 1, 1) - datetime.timedelta(days=1)
+        else:
+            end_date = datetime.date(year, month + 1, 1) - datetime.timedelta(days=1)
+    else:
+        start_date = today.replace(day=1)
+        if start_date.month == 12:
+            end_date = datetime.date(start_date.year + 1, 1, 1) - datetime.timedelta(days=1)
+        else:
+            end_date = datetime.date(start_date.year, start_date.month + 1, 1) - datetime.timedelta(days=1)
+
+    bulan_display = start_date.strftime("%B %Y")
+    # filter transaksi bulan ini
+    transaksi_luar = (
+        TransaksiLuarPenjualan.objects
+        .select_related("member")
+        .filter(tanggal__date__gte=start_date, tanggal__date__lte=end_date)
+        .order_by("tanggal")
+    )
+
+    summary = (
+        transaksi_luar.values("tipe_transaksi")
+        .annotate(total_nominal=Sum("nominal"))
+        .order_by("tipe_transaksi")
+    )
+
+    # buat workbook
+    wb = Workbook()
+
+    # --- Sheet 1: Transaksi Luar Penjualan ---
+    ws1 = wb.active
+    ws1.title = "Transaksi Luar Penjualan"
+    ws1.append([f"Transaksi Luar Penjualan Bulan {bulan_display}"])
+    ws1.append([])
+    ws1.append(["Tanggal", "Member", "Tipe", "Nominal", "Metode Bayar", "Laba", "Catatan"])
+
+    for t in transaksi_luar:
+        ws1.append([
+            t.tanggal.strftime("%d-%m-%Y"),
+            t.member.nama if t.member else "-",
+            t.get_tipe_transaksi_display(),
+            t.nominal,
+            t.get_metode_bayar_display(),
+            t.laba if t.laba else "",
+            t.catatan or ""
+        ])
+
+    # --- Sheet 2: Ringkasan per Tipe ---
+    ws2 = wb.create_sheet(title="Ringkasan per Tipe")
+    ws2.append([f"Ringkasan per Tipe Bulan {bulan_display}"])
+    ws2.append([])
+    ws2.append(["Tipe Transaksi", "Total Nominal"])
+
+    choices = dict(TransaksiLuarPenjualan._meta.get_field("tipe_transaksi").choices)
+
+    for s in summary:
+        ws2.append([
+            choices.get(s["tipe_transaksi"], s["tipe_transaksi"]), s["total_nominal"]
+        ])
+
+    # response HTTP untuk download
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    filename = f"transaksi_luar_{start_date.strftime('%Y_%m')}.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
     return response

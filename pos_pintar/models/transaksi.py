@@ -1,5 +1,7 @@
 from django.db import models
 from pos_pintar.models.master import Supplier, Member
+from django.utils import timezone
+from django import forms
 
 class TransaksiPembelian(models.Model):
     id_pembelian = models.AutoField(primary_key=True)
@@ -64,3 +66,26 @@ class DetailPenjualan(models.Model):
     class Meta:
         managed = True
         db_table = 'detail_penjualan'
+
+class TransaksiLuarPenjualan(models.Model):
+    TIPE_CHOICES = [
+        ("serviceac", "Service AC"),
+        ("angsuran", "Angsuran"),
+    ]
+    METODE_CHOICES = [
+        ("cash", "CASH"),
+        ("transfer", "TRANSFER"),
+    ]
+
+    id_transaksi = models.AutoField(primary_key=True)
+    member = models.ForeignKey(Member, on_delete=models.SET_NULL, null=True, blank=True)
+    tanggal = models.DateField()
+    tipe_transaksi = models.CharField(max_length=20, choices=TIPE_CHOICES, default="lainnya")
+    nominal = models.DecimalField(max_digits=12, decimal_places=2)
+    catatan = models.TextField(blank=True, null=True)
+    status = models.CharField(max_length=20, default="DRAFT")
+    metode_bayar = models.CharField(max_length=20, choices=METODE_CHOICES, default="cash")
+    laba = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+
+    def __str__(self):
+        return f"TransaksiLuarPenjualan #{self.id_transaksi} - {self.member} - {self.nominal}"
