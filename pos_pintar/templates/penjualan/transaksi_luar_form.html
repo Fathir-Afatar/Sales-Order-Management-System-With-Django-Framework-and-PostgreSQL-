@@ -1,0 +1,74 @@
+{% extends "penjualan/penjualan_base.html" %}
+{% block content %}
+{% load humanize %}
+<div class="container mt-4">
+  <h4>Tambah Transaksi Luar Penjualan</h4>
+  <form method="post">
+    {% csrf_token %}
+    
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label for="member_id" class="form-label">Nama Member</label>
+        <input type="text" name="member_nama" id="member_nama" class="form-control" list="member_list" required>
+        <datalist id="member_list">
+          {% for member in members %}
+          <option value="{{ member.nama }}">
+            {{ member.nama }} (Tipe: {{ member.tipe }}, Ranting: {{ member.ranting }})
+          </option>
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div class="col-md-6">
+        <label for="tanggal" class="form-label">Tanggal Transaksi</label>
+        <input type="date" name="tanggal" id="tanggal" class="form-control" required>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label for="tipe" class="form-label">Tipe Transaksi</label>
+        <select name="tipe_transaksi" id="tipe" class="form-select">
+          <option value="serviceac">Service AC</option>
+          <option value="angsuran">Angsuran</option>
+          <option value="iuran">Iuran</option>
+          <option value="investasi">Investasi</option>
+          <option value="lainnya">Lainnya</option>
+        </select>
+      </div>
+
+    <div class="col-md-6">
+      <label for="nominal" class="form-label">Nominal</label>
+      <input type="number" name="nominal" id="nominal" class="form-control" placeholder="Masukkan nominal (Rp)" required>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label for="metode_bayar" class="form-label">Metode Bayar</label>
+        <select name="metode_bayar" id="metode_bayar" class="form-select">
+          <option value="cash">Cash</option>
+          <option value="transfer">Transfer Bank</option>
+        </select>
+      </div>
+
+    <div class="col-md-6">
+      <label for="laba" class="form-label">Laba (opsional)</label>
+      <input type="number" name="laba" id="laba" class="form-control" placeholder="Opsional, isi jika ada">
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <label for="catatan" class="form-label">Catatan</label>
+        <textarea name="catatan" id="catatan" class="form-control" rows="2" placeholder="Tambahkan catatan jika perlu"></textarea>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <button type="submit" class="btn btn-primary">💾 Simpan</button>
+      <a href="{% url 'transaksi_luar_penjualan' %}" class="btn btn-secondary">🔙 Kembali</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
