@@ -82,6 +82,10 @@
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'riwayat_penjualan' %}active{% endif %}">
           📋 Rincian
         </a>
+        <a href="{% url 'transaksi_luar_penjualan' %}"
+           class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'transaksi_luar_penjualan' %}active{% endif %}">
+          💸 Lainnya
+        </a>
       </div>
     </div>
 

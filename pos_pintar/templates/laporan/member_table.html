@@ -1,6 +1,7 @@
 {% extends 'laporan/laporan_base.html' %}
 {% block laporan_content %}
 {% load humanize %}
+{% load custom_filters %}
 
 <h3>Table Inti Member</h3>
 <form method="get" class="row g-2 mb-3">
@@ -92,6 +93,9 @@
       <th>Ranting</th>
       <th>Total Belanja</th>
       <th>Kontribusi (Laba)</th>
+      {% for key, label in tipe_choices.items %}
+        <th>{{ label }}</th>
+      {% endfor %}
       <th>Detail</th>
     </tr>
   </thead>
@@ -105,6 +109,11 @@
       <td>{{ m.ranting }}</td>
       <td>Rp {{ m.total_belanja|floatformat:0|intcomma }}</td>
       <td>Rp {{ m.kontribusi|floatformat:0|intcomma }}</td>
+      {% for key, label in tipe_choices.items %}
+        {% with field_name="total_"|concat:key %}
+          <td>Rp {{ m|get_item:field_name|default:0|floatformat:0|intcomma }}</td>
+        {% endwith %}
+      {% endfor %}
       <td>
         {% if m.id_member %}
           <a href="{% url 'laporan_member_detail' m.id_member %}" class="btn btn-info btn-sm">📋 Detail</a>

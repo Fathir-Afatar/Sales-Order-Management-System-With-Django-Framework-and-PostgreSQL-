@@ -1,4 +1,4 @@
-from pos_pintar.models.transaksi import DetailPenjualan, TransaksiPembelian, TransaksiPenjualan, DetailPembelian
+from pos_pintar.models.transaksi import DetailPenjualan, TransaksiPembelian, TransaksiPenjualan, DetailPembelian, TransaksiLuarPenjualan
 from pos_pintar.models.master import Pengeluaran, Supplier, Member, ExpenseAccount, ExpenseCategory, ExpenseTransaction
 from pos_pintar.models.forms import ProdukGiziForm, ProdukSampahForm
 from pos_pintar.models.log import LogStok
@@ -501,6 +501,31 @@ def get_detail_member(start_date, end_date):
             "total_belanja": d["total_belanja"] or 0,
             "kontribusi": d["kontribusi"] or 0,
         })
+    # Tambahkan member yang hanya punya transaksi luar
+    qs_luar = (TransaksiLuarPenjualan.objects
+               .filter(tanggal__gte=start_date, tanggal__lte=end_date)
+               .values("member__id_member",
+                       "member__kode_member",
+                       "member__nama",
+                       "member__influencer__nama",
+                       "member__tipe",
+                       "member__ranting")
+                .annotate(total_belanja=Sum("nominal"),
+                          kontribusi=Sum("laba"))
+                .order_by("member__tipe", "member__nama"))
+    for d in qs_luar:
+        # cek apakah sudah ada di data
+        if not any(m["id_member"] == d["member__id_member"] for m in data):
+            data.append({
+                "id_member": d["member__id_member"],
+                "kode_member": d["member__kode_member"],
+                "nama": d["member__nama"],
+                "influencer": d["member__influencer__nama"],
+                "tipe": d["member__tipe"],
+                "ranting": d["member__ranting"],
+                "total_belanja": d["total_belanja"] or 0,
+                "kontribusi": d["kontribusi"] or 0,
+            })
     return data
 
 def get_detail_member_tahunan(tahun):
