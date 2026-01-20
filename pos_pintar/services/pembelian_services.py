@@ -1,5 +1,4 @@
-from datetime import datetime, date
-from dateutil.relativedelta import relativedelta
+from datetime import datetime
 from django.db import transaction
 from django.core.exceptions import ValidationError
 from pos_pintar.models import TransaksiPembelian, DetailPembelian, Produk, Supplier
@@ -82,21 +81,6 @@ def get_detail_pembelian(pembelian_id):
             "harga_beli": d.harga_beli
         })
     return detail
-
-def hapus_pembelian(pembelian_id):
-    try:
-        with transaction.atomic():
-            detail = DetailPembelian.objects.filter(pembelian_id=pembelian_id)
-            for item in detail:
-                produk = Produk.objects.filter(kode_produk=item.kode_produk).first()
-                if produk:
-                    produk.stok = (produk.stok or 0) - item.qty
-                    produk.save()
-                detail.delete()
-                TransaksiPembelian.objects.filter(id_pembelian=pembelian_id).delete()
-                return True
-    except Exception as e:
-        raise ValidationError(f"Gagal menghapus pembelian: {e}")
     
 def update_pembelian(pembelian_id, hasil_koreksi):
     try:
@@ -114,18 +98,6 @@ def update_pembelian(pembelian_id, hasil_koreksi):
             TransaksiPembelian.objects.filter(id_pembelian=pembelian_id).update(total_harga=total_baru)
     except Exception as e:
         raise ValidationError(f"Gagal update pembelian: {e}")
-
-def ambil_supplier_nama(supplier_id):
-    supplier = Supplier.objects.filter(id_supplier=supplier_id).first()
-    return supplier.nama_supplier if supplier else "-"
-
-def get_produk_nama(kode_produk):
-    print("CARI:", kode_produk)
-    if not kode_produk:
-        return "-"
-    produk = Produk.objects.filter(kode_produk__iexact=kode_produk.strip()).first()
-    print("HASIL:", produk)
-    return produk.nama_produk if produk else "-"
 
 def get_pembelian_untuk_koreksi(pembelian_id):
     header = TransaksiPembelian.objects.select_related("supplier").filter(id_pembelian=pembelian_id).first()

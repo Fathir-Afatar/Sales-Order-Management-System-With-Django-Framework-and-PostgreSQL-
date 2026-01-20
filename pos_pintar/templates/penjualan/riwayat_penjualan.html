@@ -48,7 +48,7 @@
       {% for t in transaksi_list %}
       <tr>
         <td>{{ t.id_transaksi }}</td>
-        <td>{{ t.tanggal|date:"d-m-Y" }}</td>
+        <td>{{ t.tanggal|date:"d M Y" }}</td>
         <td>{{ t.nama_member }}</td>
         <td>Rp {{ t.total_asli|floatformat:0|intcomma }}</td>
         <td>Rp {{ t.voucher|default:0|floatformat:0|intcomma }}</td>

@@ -1,6 +1,5 @@
-from pos_pintar.models.master import ExpenseAccount, ExpenseCategory, ExpenseTransaction
-from datetime import datetime, date
-from django.db.models import Sum
+from pos_pintar.models.master import ExpenseCategory, ExpenseTransaction
+from datetime import datetime
 
 def tambah_pengeluaran(data):
     try:
@@ -20,12 +19,6 @@ def tambah_pengeluaran(data):
     )
     return True
 
-def semua_pengeluaran(limit = None):
-    qs = ExpenseTransaction.objects.all().order_by("category__account")
-    if limit:
-        qs = qs[:limit]
-    return list(qs)
-
 def pengeluaran_per_bulan(start_date, end_date):
     return (ExpenseTransaction.objects
         .filter(date__gte=start_date, date__lte=end_date)
@@ -38,11 +31,7 @@ def pengeluaran_bulan_kategori(start_date, end_date, category_id):
         .select_related("category__account")
         .order_by("-date"))
 
-def total_pengeluaran_kategori(category_id: str):
-    total = ExpenseTransaction.objects.filter(category_id=category_id).aggregate(Sum("amount"))["amount__sum"]
-    return total or 0
-
-def get_pengeluaran_by_id(transaction_id: int):
+def get_pengeluaran_by_id(transaction_id: int): #
     try:
         return ExpenseTransaction.objects.get(id=transaction_id)
     except ExpenseTransaction.DoesNotExist:

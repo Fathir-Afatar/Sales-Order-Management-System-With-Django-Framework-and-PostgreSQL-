@@ -2,6 +2,7 @@ import pandas as pd
 from pos_pintar.models.master import Member
 from django.db import models
 from django.shortcuts import render, get_object_or_404, redirect
+from pos_pintar.services.member_services import member_filter
 from django.db.models import Q
 from django.contrib import messages
 import openpyxl # type: ignore
@@ -37,53 +38,6 @@ def tambah_member(request):
         messages.success(request, "Member berhasil ditambahkan")
         return redirect("member_list")
 
-def update_member(id_member, nama, no_hp, alamat, tipe, ranting, kode_member, influencer_id=None):
-    if not id_member or not nama or not kode_member:
-        raise ValueError("ID, Nama, dan Kode Member wajib diisi")
-    member = Member.objects.get(pk=id_member)
-    member.nama = nama
-    member.no_hp = no_hp
-    member.alamat = alamat
-    member.tipe = tipe
-    member.ranting = ranting
-    member.kode_member = kode_member
-    if influencer_id:
-        member.influencer = Member.objects.filter(pk=influencer_id).first()
-    else:
-        member.influencer = None
-    member.save()
-
-def hapus_member(id_member):
-    Member.objects.get(pk=id_member).delete()
-
-def semua_member():
-    return list(Member.objects.values(
-        'id_member', 'nama', 'no_hp', 'alamat', 'tipe', 'ranting', 'kode_member', 'influencer_id'
-    ))
-
-def ambil_by_kode_member(kode_member):
-    try:
-        member = Member.objects.get(kode_member=kode_member)
-        return {
-            'id_member': member.id_member,
-            'nama': member.nama,
-            'no_hp': member.no_hp,
-            'tipe': member.tipe,
-            'ranting': member.ranting,
-            'kode_member': member.kode_member
-        }
-    except Member.DoesNotExist:
-        return None
-    
-def cari_member(keyword):
-    hasil = Member.objects.filter(
-        models.Q(nama__icontains=keyword) | models.Q(no_hp__icontains=keyword)
-    ).values('id_member', 'nama', 'no_hp', 'alamat', 'tipe', 'ranting', 'kode_member', 'influencer_id')
-    return list(hasil)
-
-def semua_member_dropdown():
-    return [f"{m.id_member} - {m.nama}" for m in Member.objects.all()]
-
 def member_list(request):
     tipe = request.GET.get('tipe')
     ranting = request.GET.get('ranting')
@@ -117,12 +71,6 @@ def member_list(request):
     }
 
     return render(request, 'member/list.html', context)
-
-def member_filter():
-    all_member = Member.objects.all()
-    tipe_values = sorted(set(m.tipe for m in all_member if m.tipe))
-    ranting_values = sorted(set(m.ranting for m in all_member if m.ranting))
-    return tipe_values, ranting_values
 
 def member_form(request, id_member=None):
     tipe_values, ranting_values = member_filter()
