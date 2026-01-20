@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
+{% load static %}
+
 <h2 class="mb-4">{% if pengeluaran.id %}Edit Pengeluaran{% else %}Tambah Pengeluaran{% endif %}</h2> 
 <form method="post" class="row g-3">
     {% csrf_token %}
@@ -39,23 +41,6 @@
     </div>
 </form>
 
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-  const select = document.getElementById("categorySelect");
-  const descBox = document.getElementById("categoryDescription");
-
-  function updateDescription() {
-    const selected = select.options[select.selectedIndex];
-    const desc = selected.getAttribute("data-description");
-    descBox.textContent = desc ? desc : "";
-  }
-
-  // update saat pertama kali load
-  updateDescription();
-
-  // update setiap kali user ganti pilihan
-  select.addEventListener("change", updateDescription);
-});
-</script>
+<script src="{% static 'js/pengeluaran_form.js' %}"></script>
 
 {% endblock %}
