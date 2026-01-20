@@ -27,12 +27,3 @@ def edit_supplier(id_supplier, data):
     
     supplier.save()
     return True
-
-def hapus_supplier(id_supplier):
-    Supplier.objects.filter(id_supplier=id_supplier).delete()
-
-def semua_supplier():
-    return list(Supplier.objects.all().values())
-
-def ambil_supplier():
-    return list(Supplier.objects.all().values("id", "nama"))

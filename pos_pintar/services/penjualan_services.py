@@ -1,12 +1,9 @@
 import csv
 from django.utils import timezone
 from django.db import transaction
-from django.shortcuts import redirect
 from pos_pintar.models import Produk, Member, TransaksiPenjualan, DetailPenjualan, LogStok
-# produk
-from pos_pintar.services.product_services import get_field_by_kode, ubah_stok_dan_catat_log
-from pos_pintar.services.stok_services import catat_log_stok, get_stok_terakhir
 from pos_pintar.models.produk import Paket
+from pos_pintar.services.stok_services import koreksi_stok_berantai
 
 # ── Hitung Total Penjualan ──
 def hitung_total_penjualan(daftar_barang):
@@ -146,87 +143,5 @@ def proses_penjualan(data):
         print ("[ERROR] proses_penjualan", e)
         raise e
 
-def get_nama_pembeli(member_id):
-    if not member_id:
-        return "Tanpa Member"
-    member = Member.objects.filter(pk=member_id).first()
-    return member.nama if member else "Tanpa Member"
-
-# ── Cek Produk Stok Rendah ──
-def cek_stok_minimum(threshold):
-    return Produk.objects.filter(stok__lte=threshold).values("id", "nama_produk", "stok")
-
-# ── Simpan Nota Penjualan ke CSV ──
-def simpan_nota_penjualan_csv(transaksi_id, daftar_barang, total, path="nota.csv"):
-    try:
-        with open(path, 'w', newline='', encoding='utf-8') as file:
-            writer = csv.writer(file)
-            writer.writerow(["Produk", "Jumlah", "Harga Satuan", "Subtotal"])
-            for item in daftar_barang:
-                subtotal = item["jumlah"] * item["harga_satuan"]
-                writer.writerow([item["nama_produk"], item["jumlah"], item["harga_satuan"], subtotal])
-            writer.writerow(["", "", "Total", total])
-        print(f"[INFO] Nota transaksi {transaksi_id} berhasil disimpan ke {path}")
-    except Exception as e:
-        print(f"[ERROR] simpan_nota_penjualan_csv {e}")
-        raise e
-
-def simpan_detail_penjualan(transaksi, item_list):
-    try:
-        with transaction.atomic():
-            for item in item_list:
-                produk_id = item["produk_id"]
-                jumlah = item["jumlah"]
-                # ambil data produk
-                produk = Produk.objects.select_for_update().get(pk=produk_id)
-                if produk.stok < jumlah:
-                    raise ValueError(f"Stok Produk ID {produk_id} tidak cukup.")
-                subtotal = produk.harga_jual * jumlah
-                # Simpan detail penjualan
-                DetailPenjualan.objects.create(
-                    transaksi=transaksi,
-                    produk=produk,
-                    nama_produk=produk.nama_produk,
-                    jumlah=jumlah,
-                    harga_satuan=produk.harga_jual,
-                    subtotal=subtotal
-                )
-                # Update stok dan log
-                stok_awal = produk.stok
-                produk.stok -= jumlah
-                produk.save()
-
-                LogStok.objects.create(
-                    produk=produk,
-                    tanggal = transaksi.tanggal,
-                    stok_awal = stok_awal,
-                    stok_akhir=produk.stok,
-                    jenis_perubahan="KELUAR"
-                )
-                print(f"[INFO] Produk {produk.nama_produk} ({produk_id}) dikurangi {jumlah}. Stok: {stok_awal} -> {produk.stok}")
-            print(f"[INFO] Detail Penjualan untuk transaksi {transaksi.id} berhasil disimpan.")
-    except Exception as e:
-        print(f"[ERROR] simpan_detail_penjualan {e}")
-        raise e
-
-
 def get_daftar_member():
     return Member.objects.all().order_by("nama")
-
-def koreksi_stok_berantai(produk, tanggal_mulai):
-    logs = LogStok.objects.filter(produk=produk, tanggal__gt=tanggal_mulai).order_by("tanggal")
-    stok_sebelumnya = LogStok.objects.filter(produk=produk, tanggal__lte=tanggal_mulai).order_by("-tanggal").first()
-    stok_awal = stok_sebelumnya.stok_akhir if stok_sebelumnya else produk.stok
-
-    for log in logs:
-        log.stok_awal = stok_awal
-        if log.jenis_perubahan == "MASUK":
-            jumlah_masuk = log.stok_akhir - log.stok_awal
-            log.stok_akhir = stok_awal + jumlah_masuk
-        elif log.jenis_perubahan == "KELUAR":
-            jumlah_keluar = log.stok_awal - log.stok_akhir
-            log.stok_akhir = stok_awal - jumlah_keluar
-        if log.stok_awal < 0 or log.stok_akhir < 0:
-            print(f"[WARNING] Koreksi stok negatif untuk {produk.nama_produk} tanggal {log.tanggal}")
-        log.save()
-        stok_awal = log.stok_akhir

@@ -9,7 +9,6 @@ urlpatterns = [
     path('hapus/', penjualan_views.hapus_produk_view, name='hapus_produk'),
     path('reset/', penjualan_views.reset_transaksi_view, name='reset_transaksi_view'),
     path('penjualan/preview/<int:transaksi_id>/', penjualan_views.preview_nota_view, name='preview_nota'),
-    path('penjualan/cetak/<int:transaksi_id>/', penjualan_views.cetak_nota_view, name='cetak_nota'),
     path('nota/<int:transaksi_id>/download-image/', penjualan_views.download_nota_as_image, name='download_nota_image'),
     path('penjualan/transaksi-luar', penjualan_views.transaksi_luar_list_view, name='transaksi_luar_penjualan'),
     path('penjualan/transaksi-luar/riwayat/', penjualan_views.transaksi_luar_list_view, name='riwayat_transaksi_luar'),

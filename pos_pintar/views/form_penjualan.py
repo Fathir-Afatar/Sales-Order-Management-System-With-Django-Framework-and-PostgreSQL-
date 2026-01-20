@@ -67,7 +67,7 @@ def form_penjualan(request):
                                 "status": getattr(member, "tipe", None),
                                 "kelompok": d.produk.kategori_produk if d.produk else None,
                                 "barang": d.nama_produk,
-                                "hpp": int(d.harga_satuan),
+                                "hpp": int(d.jumlah * d.produk.harga_beli),
                                 "qty": d.jumlah,
                                 "jumlah": int(d.subtotal),
                                 "laba": int(d.subtotal) - int((d.produk.harga_beli * d.jumlah if d.produk else 0))

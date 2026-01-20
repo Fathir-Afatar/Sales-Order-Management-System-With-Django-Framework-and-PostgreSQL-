@@ -4,7 +4,6 @@ import usb
 import usb.backend.libusb1
 from pos_pintar.models.transaksi import TransaksiPenjualan
 from local_escpos.printer import Usb
-from django.utils import timezone
 from pos_pintar.services.debug_services import log_cetak_berhasil, log_cetak_gagal, log_info
 
 def simpan_format_nota(data):
@@ -46,7 +45,6 @@ def test_cetak_usb(vendor_id, product_id, text="Tes cetak berhasil."):
         return False
     
 LEBAR_BARIS = 42
-
 
 def format_item_thermal(nama, harga, qty, subtotal, max_width=LEBAR_BARIS):
     lines = []

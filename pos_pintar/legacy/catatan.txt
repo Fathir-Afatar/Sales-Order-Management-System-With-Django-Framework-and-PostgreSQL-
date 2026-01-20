@@ -1,0 +1,4 @@
+Semua fungsi disini adalah fungsi yang sebelumnya berada pada versi 1 dan 2.
+Fungsi yang digunakan untuk proses Pyinstaller.
+Tidak dihilangkan, tetapi di simpan sebagai bukti perjalanan.
+Karena tanpa versi 1 dan 2 (Pyinstaller) maka versi 3-6 Django tidak pernah ada.

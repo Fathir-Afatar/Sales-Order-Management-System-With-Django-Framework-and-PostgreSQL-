@@ -1,12 +1,12 @@
 # laporan_views.py
 from django.shortcuts import render, get_object_or_404
-from django.db.models import Sum, F, Case, When, IntegerField, Count
+from django.db.models import Sum, F, Count
 from django.db.models.functions import TruncDate, TruncDay
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from pos_pintar.services import laporan_services
 from datetime import datetime, date, timedelta, time
-from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, LogStok, Produk, DetailPembelian, Supplier
+from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, Produk, DetailPembelian, Supplier
 from pos_pintar.models.transaksi import TransaksiLuarPenjualan
 import json
 from decimal import Decimal
