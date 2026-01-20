@@ -12,13 +12,10 @@ import os
 from django.conf import settings
 from django.http import HttpResponse
 import io
-from local_escpos.printer import Usb
-import usb.backend.libusb1
 from django.db.models import F, ExpressionWrapper, DecimalField, Sum
-from django.shortcuts import get_object_or_404
-from pos_pintar.services.penjualan_services import proses_penjualan, get_nama_pembeli, get_daftar_member
+from pos_pintar.services.penjualan_services import proses_penjualan, get_daftar_member
 from pos_pintar.services.product_services import semua_produk
-from pos_pintar.services.pengaturan_services import ambil_printer_default
+from pos_pintar.views.nota_views import format_nota_thermal
 from pos_pintar.models.produk import Paket
 from openpyxl import Workbook # type: ignore
 
@@ -218,7 +215,6 @@ def tambah_ke_keranjang_view(request):
         messages.success(request, f"{produk.nama_produk} ditambahkan ke keranjang.")
         return redirect("transaksi_penjualan")
     
-
 def simpan_penjualan_view(request):
     if request.method == "POST":
         action = request.POST.get("action")
@@ -369,9 +365,6 @@ def simpan_penjualan_view(request):
             messages.error(request, "Aksi tidak dikenali.")
             return redirect("transaksi_penjualan")
 
-
-LEBAR_BARIS = 42
-
 def preview_nota_view(request, transaksi_id):
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
     detail = DetailPenjualan.objects.filter(transaksi=transaksi)
@@ -470,75 +463,6 @@ def riwayat_penjualan_view(request):
     }
     return render(request, "penjualan/riwayat_penjualan.html", context)
 
-# format nota nanti ambil dari modul Pengaturan, ini sementara
-def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ongkir=0, tanggal=None, pengaturan=None, voucher=0):
-    tanggal_str = (tanggal or datetime.now()).strftime("%d %B %Y")
-    lines = []
-    header_lines = [line.strip() for line in pengaturan.header.splitlines() if line.strip()] 
-    footer_lines = [line.strip() for line in pengaturan.footer.splitlines() if line.strip()]
-    # Header
-    lines.append("=" * LEBAR_BARIS)
-    for line in header_lines:
-        lines.append(line.center(LEBAR_BARIS))
-    lines.append("="* LEBAR_BARIS)
-    print("DEBUG header raw:", repr(pengaturan.header))
-    # Info Transaksi
-    lines.append(f"Transaksi : #{transaksi_id}")
-    lines.append(f"Tanggal   : {tanggal_str}")
-    lines.append(f"Pembeli   : {pembeli}")
-    lines.append("-" * LEBAR_BARIS)
-    lines.append(f"{'Produk':<30} {'Subtotal':>12}")
-    lines.append("-"* LEBAR_BARIS)
-    # Detail Item
-    for item in items:
-        nama = item.get("nama_produk") or item.get("produk_nama") or "Produk"
-        jumlah = item["jumlah"]
-        harga = item["harga_satuan"]
-        subtotal = item["subtotal"]
-        # tampilkan paket
-        if item.get("is_paket"):
-            lines.append(f"{nama[:30]:<30} Rp{subtotal:>10,.0f}")
-            lines.append(f"{jumlah} x Rp{harga:,.0f}")
-            lines.append(" Isi Paket:")
-            for isi in item.get("isi_paket", []):
-                lines.append(f"   - {isi['nama_produk']} x{isi['jumlah']}")
-        else:
-            lines.append(f"{nama[:30]:<30} Rp{subtotal:>10,.0f}")
-            lines.append(f"{jumlah} x Rp{harga:,.0f}")
-
-        if item.get("diskon"):
-            lines.append(f"{'Diskon':30} Rp{item['diskon']:>10,.0f}")
-        if item.get("catatan"):
-            lines.append(f"Catatan: {item['catatan'][:LEBAR_BARIS-9]}")
-    # Ringkasan
-    subtotal = sum(item["subtotal"] for item in items)  # hitung ulang dari items
-
-    lines.append("-" * LEBAR_BARIS)
-    lines.append(f"{'Subtotal':<24}{f'Rp {subtotal:,.0f}':>18}")
-
-    # Kondisi gabungan
-    if ongkir and voucher:
-        lines.append(f"{'Ongkir':<24}{f'Rp {ongkir:,.0f}':>18}")
-        lines.append(f"{'Voucher':<24}{f'-Rp {voucher:,.0f}':>18}")
-        grand_total = (subtotal + ongkir) - voucher
-    elif ongkir:
-        lines.append(f"{'Ongkir':<24}{f'Rp {ongkir:,.0f}':>18}")
-        grand_total = subtotal + ongkir
-    elif voucher:
-        lines.append(f"{'Voucher':<24}{f'-Rp {voucher:,.0f}':>18}")
-        grand_total = subtotal - voucher
-    else:
-        grand_total = subtotal
-
-    lines.append(f"{'Total':<24}{f'Rp {grand_total:,.0f}':>18}")
-    lines.append("=" * LEBAR_BARIS)
-
-    #Footer
-    for line in footer_lines:
-        lines.append(line.center(LEBAR_BARIS))
-    lines.append("=" * LEBAR_BARIS)
-    return "\n".join(lines)
-
 def hapus_produk_view(request):
     if request.method == "POST":
         produk_id = request.POST.get("produk_id")
@@ -558,85 +482,6 @@ def reset_transaksi_view(request):
     request.session.modified = True
     messages.success(request, "Transaksi telah direset.")
     return redirect("transaksi_penjualan")
-
-def cetak_nota_view(request, transaksi_id):
-    transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
-    detail = DetailPenjualan.objects.filter(transaksi=transaksi)
-    pengaturan = FormatNota.objects.first()
-    keranjang = [{
-        "nama_produk": d.nama_produk,
-        "jumlah": d.jumlah,
-        "harga_satuan": d.harga_satuan,
-        "subtotal": d.subtotal
-    } for d in detail]
-
-    nota_text = format_nota_thermal(
-        transaksi.id_transaksi,
-        transaksi.nama_member,
-        keranjang,
-        transaksi.total_harga,
-        ongkir=transaksi.ongkos_kirim,
-        tanggal=transaksi.tanggal,
-        pengaturan=pengaturan,
-        voucher=transaksi.voucher
-    )
-
-    # Simpan ke file sementara
-    try:
-        printer = ambil_printer_default()
-        p = Usb(int(printer.vendor_id, 16), int(printer.product_id, 16), backend=usb.backend.libusb1.get_backend(), close_port_after_job=True)
-        p.open()
-        p.text(nota_text + "\n")
-        p.cut()
-        p.close()
-    except Exception as e:
-        print("[ERROR] Gagal cetak:", e)
-
-    return redirect("preview_nota", transaksi_id=transaksi_id)
-
-def penjualan_tabs_view(request):
-    tab = request.GET.get("tab", "transaksi") # default ke transaksi
-    bulan_str = request.GET.get("bulan")     # format YYYY-MM
-    transaksi_list = TransaksiPenjualan.objects.order_by("-tanggal")
-    
-    if not bulan_str:
-        today = datetime.today()
-        bulan_str = f"{today.year}-{today.month:02d}"
-
-    year, month = map(int, bulan_str.split("-"))
-    current_date = datetime(year, month, 1)
-
-    prev_date = current_date - relativedelta(months=1)
-    next_date = current_date + relativedelta(months=1)
-    transaksi_list = transaksi_list.filter(tanggal__year=year, tanggal__month=month)
-
-    daftar_produk = semua_produk()
-    daftar_paket = Paket.objects.all()
-    daftar_member = get_daftar_member()
-    member_nama = request.session.get("member_nama", "")
-    tanggal_transaksi = request.session.get("tanggal_transaksi", "")
-    keranjang = request.session.get("keranjang", [])
-    total = sum(item["subtotal"] for item in keranjang)
-    ongkir = request.session.get("ongkir", 0)
-    print("[DEBUG] session member:", request.session.get("member_nama"))
-    print("[DEBUG] session tanggal:", request.session.get("tanggal_transaksi"))
-
-
-    return render(request, "penjualan/penjualan_tabs.html", {
-        "transaksi_list": transaksi_list,
-        "daftar_produk": daftar_produk,
-        "daftar_paket": daftar_paket,
-        "daftar_member": daftar_member,
-        "keranjang": keranjang,
-        "total": total,
-        "ongkir": ongkir,
-        "member_nama": member_nama,
-        "tanggal_transaksi": tanggal_transaksi,
-        "tab": tab,
-        "bulan": bulan_str,
-        "prev_bulan": prev_date.strftime("%Y-%m"),
-        "next_bulan": next_date.strftime("%Y-%m")
-    })
 
 # lanjut ke flat_nota_view
 def generate_flat_rows(transaksi, detail_list):

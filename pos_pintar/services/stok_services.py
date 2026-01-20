@@ -1,7 +1,3 @@
-# Untuk Audit perubahan stok (manual atau otomatis)
-# Riwayat histori persediaan barang
-# Integrasi nanti ke laporan mingguan/bulanan
-from django.db.models import Sum, F
 from calendar import monthrange
 from datetime import datetime, date
 from pos_pintar.models.log import LogStok
@@ -9,12 +5,9 @@ from pos_pintar.models.produk import Produk
 import pandas as pd
 from django.http import HttpResponse
 from openpyxl.styles import Font, Alignment # type:ignore
-from openpyxl.styles.borders import Border, Side # type: ignore
 from openpyxl.utils import get_column_letter # type: ignore
 
-# Note Stock Changes
-
-def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan):
+def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan): #
     if stok_awal is None: stok_awal = 0
     if stok_akhir is None: stok_akhir = 0
     print(f"[LOG] {jenis_perubahan} | {produk_id} | {stok_awal} -> {stok_akhir}")
@@ -26,16 +19,8 @@ def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan):
         jenis_perubahan=jenis_perubahan.strip().upper()
     )
 
-def histori_stok(produk_id):
-    return LogStok.objects.filter(produk_id=produk_id).order_by("-tanggal")
-
-def ambil_log_stok_bulanan(produk_id, bulan, tahun): #Ambil log stok per bulan
-    tanggal_awal = f"{tahun}-{bulan:02d}-01"
-    tanggal_akhir = f"{tahun}-{bulan:02d}-{monthrange(tahun, bulan)[1]}"
-    return LogStok.objects.filter(
-        produk_id=produk_id,
-        tanggal__range=(tanggal_awal, tanggal_akhir)
-    ).order_by("tanggal").values("tanggal", "stok_awal", "stok_akhir", "jenis_perubahan")
+def get_daftar_nama_barang(): #
+    return list(Produk.objects.order_by("nama_produk").values_list("nama_produk", flat=True))
 
 def proses_stok_harian(logs, bulan, tahun): #Proses log menjadi stok harian
 
@@ -106,29 +91,9 @@ def generate_kartu_stok(produk_id, bulan, tahun): # FUngsi utama pemanggil semua
     stok_harian = proses_stok_harian(logs, bulan, tahun)
     return bentuk_kartu_stok(stok_harian, bulan, tahun)
 
-def get_stok_terakhir(produk_id):
-    # Ambil stok terakhir dari log, berguna saat validasi penjualan atau pembelian
-    log = LogStok.objects.filter(produk_id=produk_id).order_by("-tanggal").first()
-    return log.stok_akhir if log else 0
-
-def rekalkulasi_stok(produk_id): 
-    # untuk audit ulang stok berdasarkan log, bisa hitung ulang dari stok awal dan semua perubahan.
-    log = LogStok.objects.filter(produk_id=produk_id).order_by("tanggal").last()
-    return log.stok_akhir if log else 0
-
-def hapus_log_stok(produk_id, tanggal = None):
-    # untuk debugging atau rollback manual
-    if tanggal:
-        return LogStok.objects.filter(produk_id=produk_id, tanggal=tanggal).delete()
-    return LogStok.objects.filter(produk_id=produk_id).delete()
-
-
 def get_produk_id_by_nama(nama_produk):
     produk = Produk.objects.filter(nama_produk=nama_produk).first()
     return produk.id_produk if produk else None
-
-def get_daftar_nama_barang():
-    return list(Produk.objects.order_by("nama_produk").values_list("nama_produk", flat=True))
 
 def get_stok_akhir_semua_produk(tanggal):
     try:
@@ -152,6 +117,24 @@ def get_stok_akhir_semua_produk(tanggal):
             "stok": stok_akhir
         })
     return hasil
+
+def koreksi_stok_berantai(produk, tanggal_mulai):
+    logs = LogStok.objects.filter(produk=produk, tanggal__gt=tanggal_mulai).order_by("tanggal")
+    stok_sebelumnya = LogStok.objects.filter(produk=produk, tanggal__lte=tanggal_mulai).order_by("-tanggal").first()
+    stok_awal = stok_sebelumnya.stok_akhir if stok_sebelumnya else produk.stok
+
+    for log in logs:
+        log.stok_awal = stok_awal
+        if log.jenis_perubahan == "MASUK":
+            jumlah_masuk = log.stok_akhir - log.stok_awal
+            log.stok_akhir = stok_awal + jumlah_masuk
+        elif log.jenis_perubahan == "KELUAR":
+            jumlah_keluar = log.stok_awal - log.stok_akhir
+            log.stok_akhir = stok_awal - jumlah_keluar
+        if log.stok_awal < 0 or log.stok_akhir < 0:
+            print(f"[WARNING] Koreksi stok negatif untuk {produk.nama_produk} tanggal {log.tanggal}")
+        log.save()
+        stok_awal = log.stok_akhir
 
 def cek_log_harian(produk_id, tanggal):
     tanggal = datetime.strptime(tanggal.strip(), "%Y-%m-%d").date()

@@ -1,12 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from pos_pintar.models.master import Supplier
-from pos_pintar.services.supplier_services import tambah_supplier, edit_supplier, hapus_supplier, semua_supplier
+from pos_pintar.services.supplier_services import tambah_supplier, edit_supplier
 import pandas as pd
 from django.db.models import ProtectedError
 import openpyxl # type: ignore
 from django.http import HttpResponse
-from pos_pintar.models.produk import Produk
 
 def supplier_list(request):
     keyword = request.GET.get("q", "")

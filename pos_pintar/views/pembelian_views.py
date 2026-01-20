@@ -4,7 +4,7 @@ from datetime import date, datetime
 from dateutil.relativedelta import relativedelta
 from pos_pintar.services import pembelian_services
 from pos_pintar.models import Produk, Supplier
-from pos_pintar.models import TransaksiPembelian, DetailPembelian, Produk, Supplier
+from pos_pintar.models import TransaksiPembelian, Produk, Supplier
 
 def pembelian_form(request):
     produk_list = Produk.objects.all()
