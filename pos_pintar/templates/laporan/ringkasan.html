@@ -1,6 +1,7 @@
 {% extends 'laporan/laporan_base.html' %}
 {% block laporan_content %}
 {% load humanize %}
+{% load static %}
 
 {% if start_date and end_date %}
   <h2>📊 Ringkasan {{ start_date|date:"d" }} - {{ end_date|date:"d F Y" }}</h2>
@@ -30,7 +31,10 @@
   <div class="col-md-6 offset-md-3">
     <div class="card">
       <div class="card-body">
-        <canvas id="ringkasanChart"></canvas>
+        <canvas id="ringkasanChart"
+        data-penjualan="{{ data.total_penjualan|floatformat:0 }}"
+        data-pembelian="{{ data.total_pembelian|floatformat:0 }}"
+        data-pengeluaran="{{ data.total_pengeluaran|floatformat:0 }}"></canvas>
       </div>
     </div>
   </div>
@@ -60,43 +64,6 @@
   </div>
 </div>
 
-<script>
-  const ctx = document.getElementById('ringkasanChart').getContext('2d');
-  const ringkasanChart = new Chart(ctx, {
-    type: 'pie',
-    data: {
-      labels: ['Penjualan', 'Pembelian', 'Pengeluaran'],
-      datasets: [{
-        data: [
-          {{ data.total_penjualan|default:0 }},
-          {{ data.total_pembelian|default:0 }},
-          {{ data.total_pengeluaran|default:0 }}
-        ],
-        backgroundColor: ['#4CAF50', '#2196F3', '#FF9800'],
-      }]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: {
-          position: 'bottom',
-        },
-        title: {
-          display: true,
-          text: 'Proporsi Ringkasan'
-        },
-        datalabels: {
-          formatter: (value, ctx) => {
-            let sum = ctx.chart.data.datasets[0].data.reduce((a,b) => a+b, 0);
-            let percentage = (value / sum * 100).toFixed(1) + "%";
-            return percentage;
-          },
-          color: '#fff',
-        }
-      }
-    },
-    plugins: [ChartDataLabels]
-  });
-</script>
+<script src="{% static 'js/laporan_ringkasan.js' %}"></script>
 
 {% endblock %}
