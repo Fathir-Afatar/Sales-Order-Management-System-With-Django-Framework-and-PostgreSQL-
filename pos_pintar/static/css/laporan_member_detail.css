@@ -1,0 +1,12 @@
+.filter-box {
+  border: 1px solid #ddd;
+  padding: 15px;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  margin-bottom: 20px;
+}
+.filter-box form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

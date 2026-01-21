@@ -1,0 +1,50 @@
+/* --- Filter box --- */
+.filter-box {
+display: flex;
+gap: 1rem;
+align-items: center;
+margin-bottom: 1.5rem;
+flex-wrap: wrap;
+}
+
+.filter-box label {
+font-weight: bold;
+margin-right: 0.5rem;
+}
+
+.filter-box select, .filter-box button {
+padding: 0.4rem 0.6rem;
+border-radius: 4px;
+border: 1px solid #ccc;
+}
+
+.filter-box button {
+background-color: #007bff;
+color: white;
+border: none;
+cursor: pointer;
+}
+
+.filter-box button:hover {
+background-color: #0056b3;
+}
+
+/* --- Card styling --- */
+.card-header {
+font-weight: bold;
+font-size: 1rem;
+}
+
+.card-body p {
+margin: 0.3rem 0;
+font-size: 0.95rem;
+}
+
+/* --- Section titles --- */
+h3 {
+margin-top: 2rem;
+margin-bottom: 1rem;
+font-weight: bold;
+border-bottom: 2px solid #eee;
+padding-bottom: 0.5rem;
+}
