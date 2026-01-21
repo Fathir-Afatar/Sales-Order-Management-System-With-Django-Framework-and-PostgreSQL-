@@ -1,18 +1,9 @@
 {% extends "stok/stok_base.html" %}
-
 {% load humanize %}
 {% block content %}
+{% load static %}
 
-<style>
-  .table-sticky thead th {
-    position: sticky;
-    top: 0;
-    z-index: 10; /* lebih tinggi biar di atas isi tabel */
-    background: #e0e0e0; /* warna solid */
-    color: #555;
-  }
-</style>
-
+<link rel="stylesheet" href="{% static 'css/kartu_stok.css' %}">
 
 <div class="d-flex justify-content-between mb-3">
   <!-- Tombol Back -->

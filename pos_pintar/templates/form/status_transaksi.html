@@ -2,6 +2,7 @@
 {% block title %}Status Transaksi{% endblock %}
 {% load humanize %}
 {% block content %}
+{% load static %}
 
 <div class="d-flex justify-content-between mb-3">
   <!-- Tombol Back -->
@@ -15,15 +16,7 @@
   </a>
 </div>
 
-<style>
-  .table-sticky thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background-color: #fff;
-  }
-</style>
-
+<link  rel="stylesheet" href="{% static 'css/form_status_laporan.css' %}">
 
 <h3>📋 Status Transaksi</h3>
 <p>Tanggal: {{ tanggal|date:"d M Y" }}</p>
