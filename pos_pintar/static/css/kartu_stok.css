@@ -1,0 +1,7 @@
+.table-sticky thead th {
+position: sticky;
+top: 0;
+z-index: 10; /* lebih tinggi biar di atas isi tabel */
+background: #e0e0e0; /* warna solid */
+color: #555;
+}

@@ -1,16 +1,8 @@
 {% extends "stok/stok_base.html" %}
 {% block content %}
+{% load static %}
 
-<style>
-  .table-sticky thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background-color: #e0e0e0;
-    color: #555;
-  }
-</style>
-
+<link rel="stylesheet" href="{% static 'css/stok.css' %}">
 
 <div class="d-flex justify-content-between mb-3">
   <!-- Tombol Back -->

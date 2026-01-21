@@ -1,21 +1,9 @@
 {% extends 'laporan/laporan_base.html' %}
 {% block laporan_content %}
 {% load humanize %}
+{% load static %}
 
-<style>
-.filter-box {
-  border: 1px solid #ddd;
-  padding: 15px;
-  border-radius: 8px;
-  background-color: #f9f9f9;
-  margin-bottom: 20px;
-}
-.filter-box form {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-</style>
+<link rel="stylesheet" href="{% static 'css/laporan_member_detail.css' %}">
 
 <h4>Kartu Laporan Member</h4>
 <div class="card mb-3">
