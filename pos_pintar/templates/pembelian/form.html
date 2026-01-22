@@ -37,7 +37,7 @@
         <input list="produkList" id="produkInput" class="form-control" placeholder="Ketik nama produk">
         <datalist id="produkList">
           {% for p in produk_list %}
-            <option value="{{ p.kode_produk }} - {{ p.nama_produk }}" data-harga="{{ p.harga_beli }}">
+            <option value="{{ p.kode_produk }} - {{ p.nama_produk }}" data-harga="{{ p.harga_beli|floatformat:0 }}"></option>
           {% endfor %}
         </datalist>
       </div>
