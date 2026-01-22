@@ -147,8 +147,8 @@ def hitung_rekap_stok(produk, tanggal_awal, tanggal_akhir, mode="kumulatif"):
     if stok_awal_log:
         stok_awal = stok_awal_log.stok_akhir
     else:
-        stok_awal_log = logs.first()
-        stok_awal = stok_awal_log.stok_akhir if stok_awal_log else 0
+        #stok_awal_log = logs.first()
+        stok_awal = 0
 
     # transaksi dalam periode
     masuk = logs.filter(jenis_perubahan="MASUK") \

@@ -1,18 +1,22 @@
 
 document.getElementById('produkInput').addEventListener('input', function() {
   const val = this.value;
-  const options = document.querySelectorAll('#produkList option');
-  options.forEach(opt => {
-    if (opt.value === val) {
-      document.getElementById('hargaInput').value = opt.dataset.harga;
-    }
-  });
+  const opt = document.querySelector(`#produkList option[value="${val}"]`);
+  if (opt) {
+    const harga = parseFloat(opt.dataset.harga) || 0;
+    document.getElementById('hargaInput').value = harga;
+    document.getElementById('hargaDisplay').value = Number(harga).toLocaleString('id-ID');
+  } else {
+    document.getElementById('hargaInput').value = '';
+    document.getElementById('hargaDisplay').value = '';
+  }
 });
+
 
 function tambahProduk() {
   const produkVal = document.getElementById('produkInput').value;
-  const qty = document.getElementById('qtyInput').value;
-  const harga = document.getElementById('hargaInput').value;
+  const qty = parseInt(document.getElementById('qtyInput').value) || 0;
+  const harga = parseFloat(document.getElementById('hargaInput').value) || 0;
 
   if (!produkVal) return;
 
@@ -28,33 +32,29 @@ function tambahProduk() {
     }
   });
 
-  // fallback kalau tidak ketemu
   if (!kodeProduk) {
     const parts = produkVal.split(' - ');
     kodeProduk = parts[0];
     namaProduk = parts[1] || '';
   }
 
-  // hitung subtotal
   const subtotal = qty * harga;
 
-  // tambahkan ke tabel dengan nama field sesuai view
   const tableBody = document.querySelector('#produkTable tbody');
   const row = document.createElement('tr');
   row.innerHTML = `
     <td><input type="hidden" name="kode_produk" value="${kodeProduk}">${kodeProduk}</td>
     <td>${namaProduk}</td>
     <td><input type="hidden" name="qty_${kodeProduk}" value="${qty}">${qty}</td>
-    <td><input type="hidden" name="harga_beli_${kodeProduk}" value="${harga}">Rp ${harga.toLocaleString('id-ID')}</td>
+    <td><input type="hidden" name="harga_beli_${kodeProduk}" value="${harga}">
+        Rp ${Number(harga).toLocaleString('id-ID')}</td>
     <td class="subtotal">${subtotal.toLocaleString('id-ID')}</td>
     <td><button type="button" class="btn btn-danger btn-sm" onclick="hapusProduk(this)">Hapus</button></td>
   `;
   tableBody.appendChild(row);
 
-  // update total
   updateTotal();
 
-  // reset input
   document.getElementById('produkInput').value = '';
   document.getElementById('qtyInput').value = 1;
   document.getElementById('hargaInput').value = '';
