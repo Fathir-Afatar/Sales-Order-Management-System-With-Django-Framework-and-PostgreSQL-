@@ -1,7 +1,8 @@
 from django.db import models
+from .produk import Produk
 
 class LogHargaBeliHargaJual(models.Model):
-    kode_produk = models.TextField(blank=True, null=True)
+    produk = models.ForeignKey(Produk, on_delete=models.CASCADE, related_name="log_harga", null=True, blank=True)
     harga_beli = models.IntegerField(blank=True, null=True)
     harga_jual = models.IntegerField(blank=True, null=True)
     tanggal = models.DateField(blank=True, null=True)
@@ -10,6 +11,21 @@ class LogHargaBeliHargaJual(models.Model):
     class Meta:
         managed = True
         db_table = 'log_harga_beli_harga_jual'
+
+    def __str__(self):
+        return f"{self.produk.nama_produk} ({self.tanggal})"
+    
+    @property
+    def selisih(self):
+        if self.harga_beli is not None and self.harga_jual is not None:
+            return self.harga_jual - self.harga_beli
+        return None
+
+    @property
+    def margin_persen(self):
+        if self.harga_jual and self.harga_jual > 0:
+            return "{:.1f}".format((self.selisih / self.harga_jual) * 100)
+        return 0
 
 
 class LogStok(models.Model):
