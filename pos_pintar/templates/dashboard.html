@@ -1,7 +1,10 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/tombol.css' %}">
 <div class="container mt-4">
     <h2 class="mb-4 text-center">Menu Utama POS Pintar</h2>
     <div class="row row-cols-1 row-cols-md-3 g-4">
@@ -144,7 +147,7 @@
 
     <!-- Tombol Logout -->
     <div class="text-end mt-4">
-        <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+        <a href="{% url 'logout' %}" class="btn btn-danger">👋 Logout</a>
     </div>
 </div>
 {% endblock %}

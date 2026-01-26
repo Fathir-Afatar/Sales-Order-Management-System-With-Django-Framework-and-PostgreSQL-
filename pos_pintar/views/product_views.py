@@ -5,6 +5,12 @@ import pandas as pd
 import openpyxl # type: ignore
 from pos_pintar.models.produk import Produk, PaketItem, Paket
 from django.http import HttpResponse
+from django.utils.timezone import now
+from datetime import datetime, date
+from calendar import monthrange
+import calendar
+from pos_pintar.models.log import LogHargaBeliHargaJual
+from django.db.models import F, ExpressionWrapper, FloatField, IntegerField
 
 def produk_form(request, pk=None):
 
@@ -193,3 +199,100 @@ def hapus_paket(request, id_paket):
     paket.delete()
     messages.success(request, f"Paket {paket.nama_paket} berhasil dihapus.")
     return redirect("paket_list")
+
+def log_harga_view(request):
+    today = now().date()
+    bulan = int(request.GET.get("bulan") or today.month)
+    tahun = int(request.GET.get("tahun") or today.year)
+
+    logs = LogHargaBeliHargaJual.objects.filter(tanggal__year=tahun, tanggal__month=bulan).order_by("-id", "-tanggal")
+
+    latest_log_id = logs.first().id if logs.exists() else None
+
+    produk_map = {p.kode_produk: p.nama_produk for p in Produk.objects.all()}
+
+    prev_month = bulan -1 if bulan > 1 else 12
+    prev_year = tahun if bulan > 1 else tahun - 1
+    next_month = bulan + 1 if bulan < 12 else 1
+    next_year = tahun if bulan < 12 else tahun + 1
+    bulan_list = [(i, calendar.month_name[i]) for i in range(1, 13)]
+    bulan_nama = calendar.month_name[bulan]
+
+    return render(request, "produk/log_harga.html", {
+        "logs": logs,
+        "bulan": bulan,
+        "tahun": tahun,
+        "latest_log_id": latest_log_id,
+        "produk_map": produk_map,
+        "tahun": tahun,
+        "prev_month": prev_month,
+        "prev_year": prev_year,
+        "next_month": next_month,
+        "next_year": next_year,
+        "bulan_list": bulan_list,
+        "bulan_nama": bulan_nama,
+    })
+
+def kartu_harga_view(request):
+    today = now().date()
+    bulan = int(request.GET.get("bulan") or today.month)
+    tahun = int(request.GET.get("tahun") or today.year)
+    produk_id = request.GET.get("produk_id")
+    print("GET params:", request.GET)
+    print("produk_id raw:", request.GET.get("produk_id"))
+
+    produk_list = Produk.objects.all().order_by("nama_produk")
+
+    produk = None
+    if produk_id and produk_id.strip():
+        try:
+            produk = Produk.objects.get(id_produk=int(produk_id))
+        except (ValueError, Produk.DoesNotExist):
+            produk = None
+
+
+    bulan_nama = [
+        "Januari","Februari","Maret","April","Mei","Juni",
+        "Juli","Agustus","September","Oktober","November","Desember"
+    ][bulan-1]
+
+    logs = []
+    log_map = {}
+    if produk:
+        # annotate margin_persen_calc (float)
+        logs = (
+            LogHargaBeliHargaJual.objects
+            .filter(produk=produk, tanggal__year=tahun, tanggal__month=bulan)
+            .annotate(
+                margin_persen_calc=ExpressionWrapper(
+                    (F("harga_jual") - F("harga_beli")) * 100.0 / F("harga_beli"),
+                    output_field=FloatField()
+                ),
+                selisih_value=ExpressionWrapper(
+                    F("harga_jual") - F("harga_beli"),
+                    output_field=IntegerField()
+                )
+            )
+            .order_by("tanggal", "id")
+        )
+
+        for log in logs:
+            log_map.setdefault(log.tanggal, []).append(log)
+
+    days_in_month = calendar.monthrange(tahun, bulan)[1]
+    tanggal_list = [date(tahun, bulan, d) for d in range(1, days_in_month+1)]
+    rows = [{"tanggal": tgl, "logs": log_map.get(tgl, [])} for tgl in tanggal_list]
+
+    return render(request, "produk/kartu_harga.html", {
+        "produk_list": produk_list,
+        "produk": produk,
+        "rows": rows,
+        "bulan": bulan,
+        "tahun": tahun,
+        "bulan_nama": bulan_nama,
+        "bulan_list": [(i, [
+            "Januari","Februari","Maret","April","Mei","Juni",
+            "Juli","Agustus","September","Oktober","November","Desember"
+        ][i-1]) for i in range(1, 13)],
+        "today": today,
+    })

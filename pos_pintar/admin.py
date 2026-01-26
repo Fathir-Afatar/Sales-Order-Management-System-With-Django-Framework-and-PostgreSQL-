@@ -66,7 +66,7 @@ class LogStokAdmin(admin.ModelAdmin):
 
 @admin.register(LogHargaBeliHargaJual)
 class LogHargaAdmin(admin.ModelAdmin):
-    list_display = ('kode_produk', 'harga_beli', 'harga_jual', 'tanggal')
+    list_display = ('produk', 'harga_beli', 'harga_jual', 'tanggal')
     search_fields = ('kode_produk',)
     date_hierarchy = 'tanggal'
 

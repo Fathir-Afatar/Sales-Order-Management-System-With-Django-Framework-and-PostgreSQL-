@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from .models import Produk, User
+from django.apps import AppConfig
 
 def produk_list(request):
     produk = Produk.objects.all()
@@ -37,3 +38,10 @@ def login_view(request):
 def logout_view(request):
     request.session.flush()
     return redirect("login")
+
+class ProdukConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'produk'
+
+    def ready(self):
+        import signals  # pastikan signal dimuat
