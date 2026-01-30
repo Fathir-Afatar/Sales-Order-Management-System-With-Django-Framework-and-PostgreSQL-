@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.humanize',
     'pos_pintar.apps.PosPintarConfig',
+    'pos_pintar.services.ml',
 ]
 
 MIDDLEWARE = [
