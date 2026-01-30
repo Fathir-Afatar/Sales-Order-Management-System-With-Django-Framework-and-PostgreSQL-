@@ -42,7 +42,11 @@ def prediksi_restock(produk_id, lead_time=3):
     Prediksi kapan perlu restock dari supplier untuk produk tertentu
     lead_time = waktu pengiriman supplier (hari)
     """
-    produk = Produk.objects.get(id_produk=produk_id)
+    try:
+        produk = Produk.objects.get(pk=produk_id)
+    except Produk.DoesNotExist:
+        return "Produk tidak ditemukan"
+
     stok_sekarang = produk.stok
     
     # Ambil data penjualan harian
