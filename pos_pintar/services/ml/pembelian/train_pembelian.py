@@ -66,4 +66,4 @@ def prediksi_restock(produk_id, lead_time=3):
     tanggal_habis = date.today() + timedelta(days=int(hari_habis))
 
     tanggal_restock = tanggal_habis - timedelta(days=lead_time)
-    return f"Perlu restock sekitar {tanggal_restock.strftime("%d-%m-%Y")}"
+    return f"Perlu restock sekitar {tanggal_restock.strftime('%d-%m-%Y')}"
