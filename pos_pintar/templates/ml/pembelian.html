@@ -1,0 +1,56 @@
+{% extends 'ml/ml_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+<link rel="stylesheet" href="{% static 'css/ml_stok.css' %}">
+
+<h2>Prediksi Pembelian</h2>
+<table class="table-prediksi">
+    <thead>
+        <tr>
+            <th>Periode</th>
+            <th>Total Pembelian</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Minggu Depan</td>
+            <td>{{ prediksi_minggu }}</td>
+        </tr>
+        <tr>
+            <td>Bulan Depan</td>
+            <td>{{ prediksi_bulan }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Prediksi Restock Supplier</h2>
+<table class="table-prediksi">
+    <thead>
+        <tr>
+            <th>Produk</th>
+            <th>Estimasi Restock</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Contoh Produk A</td>
+            <td>{{ restock_info }}</td>
+        </tr>
+        <!-- nanti bisa looping semua produk -->
+    </tbody>
+</table>
+{% endblock %}
+
+

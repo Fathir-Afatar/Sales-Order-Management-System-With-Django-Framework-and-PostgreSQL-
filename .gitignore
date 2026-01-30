@@ -40,3 +40,6 @@ docs/
 *.sql
 /docs/migrasi_sqlite
 migrasi_sqlite/
+
+# Ignore ML model file
+*.pkl

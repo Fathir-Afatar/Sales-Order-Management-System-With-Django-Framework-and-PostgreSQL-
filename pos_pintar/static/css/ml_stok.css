@@ -1,0 +1,30 @@
+.table-prediksi {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+.table-prediksi th, .table-prediksi td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+.table-prediksi th {
+    background-color: #e0e0e0;
+    color: #333;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.table-prediksi tr:nth-child(even) {
+    background-color: #f5f5f5;
+}
+
+.table-prediksi tr:hover {
+    background-color: #ddd;
+}
