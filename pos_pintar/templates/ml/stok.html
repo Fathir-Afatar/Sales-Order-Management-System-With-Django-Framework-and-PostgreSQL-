@@ -1,0 +1,38 @@
+{% extends 'ml/ml_base.html' %}
+{% load static %}
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/ml_stok.css' %}">
+
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
+<h2>Prediksi Stok Semua Produk</h2>
+<table class="table-prediksi">
+  <thead>
+      <tr>
+          <th>Produk</th>
+          <th>Stok Sekarang</th>
+          <th>Stok Habis</th>
+          <th>Perkiraan Terjual Bulan Depan</th>
+      </tr>
+      {% for item in hasil_prediksi %}
+      <tr>
+          <td>{{ item.produk }}</td>
+          <td>{{ item.stok_sekarang }}</td>
+          <td>{{ item.prediksi_habis }}</td>
+          <td>{{ item.prediksi_bulan_depan }}</td>
+      </tr>
+      {% endfor %}
+  </thead>
+</table>
+{% endblock %}
