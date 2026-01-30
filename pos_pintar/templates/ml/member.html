@@ -1,0 +1,65 @@
+{% extends 'ml/ml_base.html' %}
+{% load static %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+<link rel="stylesheet" href="{% static 'css/ml_stok.css' %}">
+
+<h2>Prediksi Member</h2>
+
+<!-- Bagian 1: Prediksi siapa belanja minggu depan -->
+<h3>Prediksi Member Belanja Minggu Depan</h3>
+<table class="table-prediksi">
+    <thead>
+        <tr>
+            <th>Nama Member</th>
+            <th>Status Prediksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in data_prediksi_minggu %}
+        <tr>
+            <td>{{ item.nama }}</td>
+            <td>{{ item.perkiraan }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="2">Tidak ada prediksi member minggu depan</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Bagian 2: Prediksi nilai belanja bulan depan -->
+<h3>Prediksi Nilai Belanja Bulan Depan</h3>
+<table class="table-prediksi">
+    <thead>
+        <tr>
+            <th>Nama Member</th>
+            <th>Prediksi Belanja Bulan Depan</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in data_prediksi_bulan %}
+        <tr>
+            <td>{{ item.nama }}</td>
+            <td>{{ item.prediksi_bulan_depan }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="2">Tidak ada prediksi belanja bulan depan</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+

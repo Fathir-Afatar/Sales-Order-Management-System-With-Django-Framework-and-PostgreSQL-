@@ -1,0 +1,46 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard ML</title>
+    <link rel="stylesheet" href="{% static 'css/ml_base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tombol.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+
+<div class="container-fluid mt-4">
+  <div class="row">
+    <!-- Sidebar Navigasi -->
+    <div class="col-md-3 col-lg-2">
+      <div class="list-group">
+        <a href="{% url 'ml_prediksi_stok' %}"
+           class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'ml_prediksi_stok' %}active{% endif %}">
+          📦 Prediksi Stok
+        </a>
+        <a href="{% url 'ml_prediksi_penjualan' %}"
+           class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'ml_prediksi_penjualan' %}active{% endif %}">
+          💰 Prediksi Penjualan
+        </a>
+        <a href="{% url 'ml_prediksi_pembelian' %}"
+           class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'ml_prediksi_pembelian' %}active{% endif %}">
+          🛒 Prediksi Pembelian
+        </a>
+        <a href="{% url 'ml_prediksi_member' %}"
+           class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'ml_prediksi_member' %}active{% endif %}">
+          👥 Prediksi Member
+        </a>
+      </div>
+    </div>
+
+    <!-- Konten -->
+    <div class="col-md-9 col-lg-10">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+</body>
+</html>
