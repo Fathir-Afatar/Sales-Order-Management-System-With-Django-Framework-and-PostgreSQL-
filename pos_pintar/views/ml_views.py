@@ -99,10 +99,10 @@ def prediksi_penjualan(request):
         prediksi_minggu = f"Penjualan: Rp {pred_penjualan_minggu:,.0f}, Laba: Rp{pred_laba_minggu:,.0f}"
         prediksi_bulan = f"Penjualan: Rp {pred_penjualan_bulan:,.0f}, Laba: Rp {pred_laba_bulan:,.0f}"
 
-        context = {
-            'prediksi_minggu': prediksi_minggu,
-            'prediksi_bulan': prediksi_bulan
-        }
+    context = {
+        'prediksi_minggu': prediksi_minggu,
+        'prediksi_bulan': prediksi_bulan
+    }
 
     return render(request, 'ml/penjualan.html', context)
 
