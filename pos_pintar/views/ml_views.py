@@ -138,7 +138,7 @@ def prediksi_pembelian(request):
     
     # Contoh restock untuk produk id = 1
 
-    restock_info = prediksi_restock(produk_id=1, lead_time=3)
+    restock_info = prediksi_restock(lead_time=3)
 
     context = {
         'prediksi_minggu': prediksi_minggu,
