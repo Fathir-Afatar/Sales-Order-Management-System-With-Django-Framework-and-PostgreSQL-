@@ -56,7 +56,7 @@ def prediksi_stok_semua(request):
         })
     
     context = {
-        'hasil_prediksi': prediksi_habis
+        'hasil_prediksi': hasil_prediksi,
     }
     return render(request, 'ml/stok.html', context)
 
