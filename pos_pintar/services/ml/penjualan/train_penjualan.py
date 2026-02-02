@@ -25,6 +25,10 @@ def train_penjualan():
         print("Tidak ada data penjualan.")
         return None
     
+    # Isi NaN dengan 0 agar aman
+    df['total_penjualan'] = df['total_penjualan'].fillna(0)
+    df['total_laba'] = df['total_laba'].fillna(0)
+
     # Tambahkan index hari
     df['hari'] = range(1, len(df) + 1)
 
