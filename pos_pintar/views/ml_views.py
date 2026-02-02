@@ -175,12 +175,11 @@ def prediksi_member(request):
         last_purchase = qs.last().tanggal.date()
         days_since_last = (date.today() - last_purchase).days
 
-        X = [[days_since_last, avg_purchase_value, purchase_count, total_spent]]
-
         # Prediksi minggu depan
         if model_minggu:
+            X = [[days_since_last, avg_purchase_value, purchase_count, total_spent]]
             pred_minggu = model_minggu.predict(X)[0]
-            if pred_minggu == 1:
+            if int(round(pred_minggu)) == 1:
                 data_prediksi_minggu.append({
                     'nama': member.nama,
                     'perkiraan': "Akan belanja minggu depan"
