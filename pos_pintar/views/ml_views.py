@@ -86,13 +86,13 @@ def prediksi_penjualan(request):
         df['hari'] = range(1, len(df)+1)
         hari_terakhir = df['hari'].max()
 
-        # Prediksi minggu depan (7 hari)
-        hari_minggu = [[hari_terakhir + i] for i in range(1,8)]
+        # Prediksi minggu depan (7 hari) dengan DataFrame
+        hari_minggu = pd.DataFrame({'hari': range(hari_terakhir+1, hari_terakhir+8)})
         pred_penjualan_minggu = model_penjualan.predict(hari_minggu).sum()
         pred_laba_minggu = model_laba.predict(hari_minggu).sum()
 
-        # Prediksi bulan depan (30 hari)
-        hari_bulan = [[hari_terakhir + i] for i in range(1, 31)]
+        # Prediksi bulan depan (30 hari) dengan DataFrame
+        hari_bulan = pd.DataFrame({'hari': range(hari_terakhir+1, hari_terakhir+31)})
         pred_penjualan_bulan = model_penjualan.predict(hari_bulan).sum()
         pred_laba_bulan = model_laba.predict(hari_bulan).sum()
 
