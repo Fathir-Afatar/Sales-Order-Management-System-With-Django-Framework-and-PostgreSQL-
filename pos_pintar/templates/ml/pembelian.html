@@ -40,15 +40,18 @@
     <thead>
         <tr>
             <th>Produk</th>
+            <th>Stok Sekarang</th>
             <th>Estimasi Restock</th>
         </tr>
     </thead>
     <tbody>
+        {% for item in restock_info %}
         <tr>
-            <td>Contoh Produk A</td>
-            <td>{{ restock_info }}</td>
+            <td>{{ item.produk }}</td>
+            <td>{{ item.stok_sekarang }}</td>
+            <td>{{ item.restock_info }}</td>
         </tr>
-        <!-- nanti bisa looping semua produk -->
+        {% endfor %}
     </tbody>
 </table>
 {% endblock %}
