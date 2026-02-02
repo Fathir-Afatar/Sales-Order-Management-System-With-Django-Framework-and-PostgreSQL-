@@ -37,37 +37,41 @@ def train_pembelian():
     print("Model pembelian berhasil disimpan.")
     return True
 
-def prediksi_restock(produk_id, lead_time=3):
+def prediksi_restock(lead_time=3):
     """
-    Prediksi kapan perlu restock dari supplier untuk produk tertentu
+    Prediksi kapan perlu restock dari supplier untuk semua produk
     lead_time = waktu pengiriman supplier (hari)
     """
-    try:
-        produk = Produk.objects.get(pk=produk_id)
-    except Produk.DoesNotExist:
-        return "Produk tidak ditemukan"
+    hasil = []
+    for produk in Produk.objects.all():
+        stok_sekarang = produk.stok
 
-    stok_sekarang = produk.stok
-    
-    # Ambil data penjualan harian
-    qs = (
-        DetailPenjualan.objects
-        .filter(produk_id=produk_id)
-        .values('transaksi__tanggal')
-        .annotate(total_terjual=Sum('jumlah'))
-        .order_by('transaksi__tanggal')
-    )
-    df = pd.DataFrame(list(qs))
+        # Ambil data penjualan harian untuk produk ini
+        qs = (
+            DetailPenjualan.objects
+            .filter(produk_id=produk.id_produk)
+            .values('transaksi__tanggal')
+            .annotate(total_terjual=Sum('jumlah'))
+            .order_by('transaksi__tanggal')
+        )
+        df = pd.DataFrame(list(qs))
 
-    if df.empty:
-        return "Belum ada data penjualan"
-    
-    rata_penjualan = df['total_terjual'].mean()
-    if rata_penjualan <= 0:
-        return "Tidak bisa diprediksi"
-    
-    hari_habis = stok_sekarang / rata_penjualan
-    tanggal_habis = date.today() + timedelta(days=int(hari_habis))
+        if df.empty:
+            info = "Belum ada data penjualan"
+        else:
+            rata_penjualan = df['total_terjual'].mean()
+            if rata_penjualan <= 0:
+                info = "Tidak bisa diprediksi"
+            else:
+                hari_habis = stok_sekarang / rata_penjualan
+                tanggal_habis = date.today() + timedelta(days=int(hari_habis))
+                tanggal_restock = tanggal_habis - timedelta(days=lead_time)
+                info = f"Perlu restock sekitar {tanggal_restock.strftime('%d-%m-%Y')}"
 
-    tanggal_restock = tanggal_habis - timedelta(days=lead_time)
-    return f"Perlu restock sekitar {tanggal_restock.strftime('%d-%m-%Y')}"
+        hasil.append({
+            'produk': produk.nama_produk,
+            'stok_sekarang': stok_sekarang,
+            'restock_info': info
+        })
+
+    return hasil
