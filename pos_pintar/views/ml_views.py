@@ -182,6 +182,8 @@ def prediksi_member(request):
             if int(round(pred_minggu)) == 1:
                 data_prediksi_minggu.append({
                     'nama': member.nama,
+                    'tipe': member.tipe,
+                    'ranting': member.ranting,
                     'perkiraan': "Akan belanja minggu depan"
                 })
 
@@ -191,6 +193,8 @@ def prediksi_member(request):
             pred_bulan = model_bulan.predict(X_bulan)[0]
             data_prediksi_bulan.append({
                 'nama': member.nama,
+                'tipe': member.tipe,
+                'ranting':member.ranting,
                 'prediksi_bulan_depan': f"Rp {pred_bulan:,.0f}"
             })
 
