@@ -21,7 +21,9 @@
 <table class="table-prediksi">
     <thead>
         <tr>
-            <th>Nama Member</th>
+            <th>Nama</th>
+            <th>Tipe</th>
+            <th>Ranting</th>
             <th>Status Prediksi</th>
         </tr>
     </thead>
@@ -29,11 +31,13 @@
         {% for item in data_prediksi_minggu %}
         <tr>
             <td>{{ item.nama }}</td>
+            <td>{{ item.tipe }}</td>
+            <td>{{ item.ranting }}</td>
             <td>{{ item.perkiraan }}</td>
         </tr>
         {% empty %}
         <tr>
-            <td colspan="2">Tidak ada prediksi member minggu depan</td>
+            <td colspan="4">Tidak ada prediksi member minggu depan</td>
         </tr>
         {% endfor %}
     </tbody>
@@ -44,7 +48,9 @@
 <table class="table-prediksi">
     <thead>
         <tr>
-            <th>Nama Member</th>
+            <th>Nama</th>
+            <th>Tipe</th>
+            <th>Ranting</th>
             <th>Prediksi Belanja Bulan Depan</th>
         </tr>
     </thead>
@@ -52,11 +58,13 @@
         {% for item in data_prediksi_bulan %}
         <tr>
             <td>{{ item.nama }}</td>
+            <td>{{ item.tipe }}</td>
+            <td>{{ item.ranting }}</td>
             <td>{{ item.prediksi_bulan_depan }}</td>
         </tr>
         {% empty %}
         <tr>
-            <td colspan="2">Tidak ada prediksi belanja bulan depan</td>
+            <td colspan="4">Tidak ada prediksi belanja bulan depan</td>
         </tr>
         {% endfor %}
     </tbody>
