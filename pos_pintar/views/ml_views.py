@@ -100,8 +100,8 @@ def prediksi_penjualan(request):
         prediksi_bulan = f"Penjualan: Rp {pred_penjualan_bulan:,.0f}, Laba: Rp {pred_laba_bulan:,.0f}"
 
     context = {
-        'prediksi_penjualan_minggu': f"Rp {pred_penjualan_minggu:,.0f}",
-        'prediksi_laba_minggu': f"Rp {pred_laba_minggu:,.0f}",
+        'pred_penjualan_minggu': f"Rp {pred_penjualan_minggu:,.0f}",
+        'pred_laba_minggu': f"Rp {pred_laba_minggu:,.0f}",
         'pred_penjualan_bulan': f"Rp {pred_penjualan_bulan:,.0f}",
         'pred_laba_bulan': f"Rp {pred_laba_bulan:,.0f}",
     }
