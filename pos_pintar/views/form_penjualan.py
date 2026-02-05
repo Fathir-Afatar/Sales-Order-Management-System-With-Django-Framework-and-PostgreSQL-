@@ -55,6 +55,20 @@ def form_penjualan(request):
                         member = transaksi.kode_member
 
                         for d in detail_list:
+                            if d.produk:
+                                hpp = int(d.jumlah * d.produk.harga_beli)
+                                kelompok = d.produk.kategori_produk
+                                barang = d.nama_produk
+                            elif d.paket:
+                                # gunakan properti dari Paket
+                                hpp = int(d.jumlah * d.paket.total_harga_beli)
+                                kelompok = "Paket"
+                                barang = d.paket.nama_paket
+                            else:
+                                hpp = 0
+                                kelompok = None
+                                barang = "Tidak diketahui"
+
                             produk_rows.append({
                                 "tanggal": transaksi.tanggal.strftime("%Y-%m-%d"),
                                 "empty": "",
@@ -65,12 +79,12 @@ def form_penjualan(request):
                                 "alamat": getattr(member, "alamat", None),
                                 "no_hp": getattr(member, "no_hp", None),
                                 "status": getattr(member, "tipe", None),
-                                "kelompok": d.produk.kategori_produk if d.produk else None,
-                                "barang": d.nama_produk,
-                                "hpp": int(d.jumlah * d.produk.harga_beli),
+                                "kelompok": kelompok,
+                                "barang": barang,
+                                "hpp": hpp,
                                 "qty": d.jumlah,
                                 "jumlah": int(d.subtotal),
-                                "laba": int(d.subtotal) - int((d.produk.harga_beli * d.jumlah if d.produk else 0))
+                                "laba": int(d.subtotal) - hpp
                             })
                         if transaksi.ongkos_kirim and transaksi.ongkos_kirim > 0:
                             produk_rows.append({
