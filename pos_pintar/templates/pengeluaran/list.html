@@ -60,7 +60,7 @@
             <td>{{ p.date|date:"d-m-y" }}</td>
             <td>{{ p.category.account.name }}</td>
             <td>{{ p.category.name }}</td>
-            <td>Rp {{ p.amount|intcomma }}</td>
+            <td>Rp {{ p.amount|floatformat:0|intcomma }}</td>
             <td>{{ p.note }}</td>
             <td>
                 <a href="{% url 'pengeluaran_edit' p.id %}" class="btn btn-sm btn-warning">✏️ Edit</a>

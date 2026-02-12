@@ -43,7 +43,7 @@
           <td>{{ p.id_pembelian }}</td>
           <td>{{ p.tanggal }}</td>
           <td>{{ p.nama_supplier }}</td>
-          <td>Rp {{ p.total_harga|intcomma }}</td>
+          <td>Rp {{ p.total_harga|floatformat:0|intcomma }}</td>
           <td>
             <a href="{% url 'pembelian_detail' p.id_pembelian %}" class="btn btn-info">📋 Detail</a>
             <a href="{% url 'pembelian_koreksi' p.id_pembelian %}" class="btn btn-danger">✏️ Koreksi</a>
