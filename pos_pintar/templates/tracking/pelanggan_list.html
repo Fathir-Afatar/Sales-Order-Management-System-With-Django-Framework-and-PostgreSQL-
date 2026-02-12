@@ -1,0 +1,104 @@
+{% extends "tracking/tracking_base.html" %}
+{% block content %}
+
+
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
+<h5>Status Pesanan Anda</h5>
+
+<div class="d-flex justify-content-center align-items-center mb-4">
+  <div class="text-center mx-3">
+    <span class="badge {% if status == 'dibuat' %}bg-secondary{% else %}bg-light text-dark{% endif %}">
+      📦 Dibuat
+    </span>
+  </div>
+  <div class="mx-2">→</div>
+  <div class="text-center mx-3">
+    <span class="badge {% if status == 'dikirim' %}bg-primary{% else %}bg-light text-dark{% endif %}">
+      🚚 Dikirim
+    </span>
+  </div>
+  <div class="mx-2">→</div>
+  <div class="text-center mx-3">
+    <span class="badge {% if status == 'selesai' %}bg-success{% else %}bg-light text-dark{% endif %}">
+      ✅ Selesai
+    </span>
+  </div>
+</div>
+
+
+<h5>Pesanan Hari Ini - {{ today|date:'d-M-Y' }}</h5>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nama</th>
+      <th>Ranting</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in tracking_today %}
+      <tr>
+        <td>{{ t.transaksi.id_transaksi }}</td>
+        <td>{{ t.transaksi.nama_member }}</td>
+        <td>{{ t.transaksi.kode_member.ranting }}</td>
+        <td>
+          {% if t.status == "dibuat" %}
+            <span class="badge bg-secondary">📦 Dibuat</span>
+          {% elif t.status == "dikirim" %}
+            <span class="badge bg-primary">🚚 Dikirim</span>
+          {% elif t.status == "selesai" %}
+            <span class="badge bg-success">✅ Selesai</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="text-center">Tidak ada pesanan hari ini</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h5 class="mt-4">Pesanan Kemarin - {{ yesterday|date:'d-M-Y' }}</h5>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nama</th>
+      <th>Ranting</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in tracking_yesterday %}
+      <tr>
+        <td>{{ t.transaksi.id_transaksi }}</td>
+        <td>{{ t.transaksi.nama_member }}</td>
+        <td>{{ t.transaksi.kode_member.ranting }}</td>
+        <td>
+          {% if t.status == "dibuat" %}
+            <span class="badge bg-secondary">📦 Dibuat</span>
+          {% elif t.status == "dikirim" %}
+            <span class="badge bg-primary">🚚 Dikirim</span>
+          {% elif t.status == "selesai" %}
+            <span class="badge bg-success">✅ Selesai</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="text-center">Tidak ada pesanan kemarin</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

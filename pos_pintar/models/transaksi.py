@@ -89,3 +89,18 @@ class TransaksiLuarPenjualan(models.Model):
 
     def __str__(self):
         return f"TransaksiLuarPenjualan #{self.id_transaksi} - {self.member} - {self.nominal}"
+    
+class TrackingPesanan(models.Model):
+    STATUS_CHOICES = (
+        ("dibuat", "Dibuat"),
+        ("dikirim", "Dikirim"),
+        ("selesai", "Selesai"),
+    )
+
+    transaksi = models.OneToOneField('TransaksiPenjualan', on_delete=models.CASCADE)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="dibuat")
+    updated_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.transaksi.id_transaksi} - {self.status}"
