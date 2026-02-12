@@ -1,0 +1,123 @@
+{% extends "tracking/tracking_base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+<link rel="stylesheet" href="{% static 'css/tracking_dashboard.css' %}">
+
+<h2>Dashboard Tracking - {{ month_name }} {{ year }}</h2>
+
+<div class="d-flex align-items-center mb-3 gap-2">
+    <a href="?month={{ prev_month }}&year={{ prev_year }}" class="btn btn-outline-secondary">← Bulan Sebelumnya</a>
+    <a href="?month={{ next_month }}&year={{ next_year }}" class="btn btn-outline-secondary"> Bulan Sesudahnya →</a>
+
+    <form method="get" class="d-flex align-items-center gap-2">
+        <select name="month" class="form-select" style="width: auto;" onchange="this.form.submit()">
+            {% for i, name in months %}
+            <option value="{{ i }}" {% if i == month %}selected{% endif %}>
+                {{ name }}
+            </option>
+            {% endfor %}
+        </select>
+        <input type="number" name="year" value="{{ year }}" style="width:80px;" class="form-control" style="width: 100px;" onchange="this.form.submit()">
+    </form>
+</div>
+
+<!-- Ringkasan tabel -->
+<h4>Ringkasan Transaksi Bulan {{ month_name }} {{ year }}</h4>
+
+<div class="row">
+  <!-- Kolom tabel ringkasan -->
+  <div class="col-md-6">
+    <table class="table table-bordered">
+      <thead class="table-light">
+        <tr>
+          <th>Status</th>
+          <th>Jumlah</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge bg-secondary">Dibuat</span></td>
+          <td id="summary-dibuat">{{ summary.dibuat }}</td>
+        </tr>
+        <tr>
+          <td><span class="badge bg-primary">Dikirim</span></td>
+          <td id="summary-dikirim">{{ summary.dikirim }}</td>
+        </tr>
+        <tr>
+          <td><span class="badge bg-success">Selesai</span></td>
+          <td id="summary-selesai">{{ summary.selesai }}</td>
+        </tr>
+        <tr class="table-light fw-bold">
+          <td>Total</td>
+          <td>{{ summary.dibuat|add:summary.dikirim|add:summary.selesai }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{% static 'js/tracking_dashboard.js' %}"></script>
+  
+  <!-- Kolom pie chart -->
+  <div class="col-md-6 d-flex justify-content-center align-items-center">
+    <div style="max-width:250px; width:100%;">
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+
+
+<div class="table-container">
+  <table class="table table-bordered">
+    <thead class="table-light">
+      <tr>
+        <th>ID Transaksi</th>
+        <th>Member</th>
+        <th>Status</th>
+        <th>Update Terakhir</th>
+        <th>Diupdate Oleh</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tracking_list %}
+      <tr>
+        <td>{{ t.transaksi.id_transaksi }}</td>
+        <td>{{ t.transaksi.nama_member }}</td>
+        <td>
+          {% if t.status == "dibuat" %}
+            <span class="badge bg-secondary">Dibuat</span>
+          {% elif t.status == "dikirim" %}
+            <span class="badge bg-primary">Dikirim</span>
+          {% elif t.status == "selesai" %}
+            <span class="badge bg-success">Selesai</span>
+          {% endif %}
+        </td>
+        <td>{{ t.updated_at }}</td>
+        <td>{% if t.updated_by %}{{ t.updated_by.username }}{% else %}-{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5">Belum ada data tracking pesanan.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+
+{% endblock %}
+
