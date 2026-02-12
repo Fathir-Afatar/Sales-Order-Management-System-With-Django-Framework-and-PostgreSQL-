@@ -27,30 +27,30 @@
           <td>{{ item.kode_produk }}</td>
           <td>{{ item.nama_produk }}</td>
           <td>{{ item.qty }}</td>
-          <td>Rp {{ item.harga_beli|intcomma }}</td>
-          <td>Rp {{ item.qty|mul:item.harga_beli|intcomma }}</td>
+          <td>Rp {{ item.harga_beli|floatformat:0|intcomma }}</td>
+          <td>Rp {{ item.qty|mul:item.harga_beli|floatformat:0|intcomma }}</td>
         </tr>
         {% endfor %}
       </tbody>
       <tfoot>
         <tr>
           <th colspan="4" class="text-end">Subtotal</th>
-          <th>Rp {{ subtotal|intcomma }}</th>
+          <th>Rp {{ subtotal|floatformat:0|intcomma }}</th>
         </tr>
         <tr>
           <th colspan="4" class="text-end">Diskon ({{ diskon_persen }}%)</th>
-          <th>Rp {{ nominal_diskon|intcomma }}</th>
+          <th>Rp {{ nominal_diskon|floatformat:0|intcomma }}</th>
         </tr>
         <tr>
           <th colspan="4" class="text-end">Total Akhir</th>
-          <th>Rp {{ total_harga|intcomma }}</th>
+          <th>Rp {{ total_harga|floatformat:0|intcomma }}</th>
         </tr>
       </tfoot>
     </table>
     <button class="btn btn-info mt-3" onclick="copyFlatNota()">Copy Flat Nota</button>
   </div>
 
-  <p class="mt-3"><strong>Total Harga:</strong> Rp {{ total_harga|intcomma }}</p>
+  <p class="mt-3"><strong>Total Harga:</strong> Rp {{ total_harga|floatformat:0|intcomma }}</p>
   <a href="{% url 'pembelian_list' %}" class="btn btn-secondary mt-3">← Kembali ke Histori</a>
 </div>
 
