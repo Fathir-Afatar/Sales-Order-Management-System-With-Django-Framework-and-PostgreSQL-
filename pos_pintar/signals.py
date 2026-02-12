@@ -2,6 +2,14 @@ from django.db.models.signals import pre_save
 from django.dispatch import receiver
 from datetime import date
 from .models import Produk, LogHargaBeliHargaJual
+from django.db.models.signals import post_save
+from pos_pintar.models.transaksi import TransaksiPenjualan, TrackingPesanan
+
+@receiver(post_save, sender=TransaksiPenjualan)
+def create_tracking(sender, instance, created, **kwargs):
+    if created:
+        TrackingPesanan.objects.create(transaksi=instance, status="dibuat")
+
 
 @receiver(pre_save, sender=Produk)
 def log_harga_change(sender, instance, **kwargs):

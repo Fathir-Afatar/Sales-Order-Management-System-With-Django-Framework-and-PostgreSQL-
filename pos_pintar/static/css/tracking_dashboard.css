@@ -1,0 +1,29 @@
+.table-container {
+  max-height: 400px;   /* tinggi area scroll */
+  overflow-y: auto;    /* aktifkan scroll vertikal */
+  border: 1px solid #ddd;
+}
+
+.table-container table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-container th, 
+.table-container td {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  text-align: left;
+}
+
+.table-container thead th {
+  position: sticky;
+  top: 0;
+  background: #f8f9fa;   /* warna header */
+  z-index: 2;            /* biar tetap di atas */
+}
+
+.table-container tbody tr:hover {
+  background-color: #ddd163;   /* warna highlight saat hover */
+  transition: background-color 0.2s ease; /* animasi halus */
+}
