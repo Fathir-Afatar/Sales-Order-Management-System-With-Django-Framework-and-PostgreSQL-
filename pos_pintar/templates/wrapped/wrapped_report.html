@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block content %}
+
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label for="start_date" class="form-label">Start Date</label>
+        <input type="date" id="start_date" name="start_date" 
+               class="form-control" value="{{ request.GET.start_date }}">
+    </div>
+    <div class="col-md-4">
+        <label for="end_date" class="form-label">End Date</label>
+        <input type="date" id="end_date" name="end_date" 
+               class="form-control" value="{{ request.GET.end_date }}">
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">🔍 Filter</button>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" name="reset" value="1" class="btn btn-secondary w-100">🔄 Reset</button>
+    </div>
+</form>
+
+
+<div class="container mt-4">
+    <h2>Wrapped Report ({{ periode }})</h2>
+
+    <!-- 1. Secara Umum -->
+     <div class="card mb-3">
+        <div class="card-header">Secara Umum</div>
+        <div class="card-body">
+            <p>Jumlah Transaksi: {{ total_transaksi }}</p>
+            <p>Total Qty Terjual: {{ total_qty }}</p>
+            <p>Total Belanja: Rp {{ total_belanja|floatformat:0|intcomma }}</p>
+        </div>
+    </div>
+    <!-- 2. Dari Tipe Member -->
+    <div class="card mb-3">
+        <div class="card-header">Tipe Member</div>
+        <div class="card-body">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Tipe</th>
+                        <th>Jumlah Transaksi</th>
+                        <th>Total Belanja</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in by_tipe %}
+                    <tr>
+                        <td>{{ t.kode_member__tipe }}</td>
+                        <td>{{ t.jumlah }}</td>
+                        <td>Rp {{ t.belanja|floatformat:0|intcomma }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <!-- 3. Dari Ranting -->
+    <div class="card mb-3">
+        <div class="card-header">Ranting</div>
+        <div class="card-body">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Ranting</th>
+                        <th>Jumlah Transaksi</th>
+                        <th>Total Belanja</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in by_ranting %}
+                    <tr>
+                        <td>{{ r.kode_member__ranting }}</td>
+                        <td>{{ r.jumlah }}</td>
+                        <td>Rp {{ r.belanja|floatformat:0|intcomma }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <!-- 4. Top Produk -->
+    <div class="card mb-3">
+        <div class="card-header">Top 5 Produk</div>
+        <div class="card-body">
+            <ol>
+                {% for p in top_produk %}
+                <li>{{ p.nama_produk }} ({{ p.qty }} pcs)</li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+    <!-- 5. Metode Bayar -->
+    <div class="card mb-3">
+        <div class="card-header">Metode Bayar</div>
+        <div class="card-body">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Metode</th>
+                        <th>Jumlah Transaksi</th>
+                        <th>Total Belanja</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in metode_bayar %}
+                    <tr>
+                        <td>{{ m.metode_bayar }}</td>
+                        <td>{{ m.jumlah }}</td>
+                        <td>Rp {{ m.total|floatformat:0|intcomma }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
