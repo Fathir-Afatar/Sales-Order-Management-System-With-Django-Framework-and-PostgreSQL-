@@ -50,4 +50,5 @@ urlpatterns = [
     path("sampah/", include("pos_pintar.urls.sampah_urls")),
     path('ml/', include('pos_pintar.urls.ml_urls')),
     path('tracking/', include('pos_pintar.urls.tracking_urls')),
+    path('wrapped/', include('pos_pintar.urls.wrapped_urls')),
 ]

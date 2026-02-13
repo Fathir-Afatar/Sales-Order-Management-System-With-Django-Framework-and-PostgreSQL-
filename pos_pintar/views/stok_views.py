@@ -11,7 +11,7 @@ from django.http import HttpResponse
 
 def kartu_stok_view(request):
     daftar_nama_barang = get_daftar_nama_barang()
-    daftar_tahun = [2025, 2026, 2027]
+    daftar_tahun = [2025, 2026, 2027, 2028, 2029, 2030]
     nama_bulan_map = {
         1: "Januari", 2: "Februari", 3: "Maret", 4: "April",
         5: "Mei", 6: "Juni", 7: "Juli", 8: "Agustus",
