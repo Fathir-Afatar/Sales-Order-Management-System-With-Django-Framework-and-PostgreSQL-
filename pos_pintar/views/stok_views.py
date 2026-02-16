@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.contrib import messages
-from datetime import datetime
+from datetime import datetime, date
 from pos_pintar.services.stok_services import generate_kartu_stok, get_daftar_nama_barang, get_produk_id_by_nama, get_stok_akhir_semua_produk, cek_log_harian, export_kartu_stok_excel
 from pos_pintar.models.produk import Produk
 from django.db.models import Sum, Min, Max, F
@@ -11,7 +11,8 @@ from django.http import HttpResponse
 
 def kartu_stok_view(request):
     daftar_nama_barang = get_daftar_nama_barang()
-    daftar_tahun = [2025, 2026, 2027, 2028, 2029, 2030]
+    tahun_sekarang = date.today().year
+    daftar_tahun = list(range(tahun_sekarang - 3, tahun_sekarang + 4)) # fleksibel
     nama_bulan_map = {
         1: "Januari", 2: "Februari", 3: "Maret", 4: "April",
         5: "Mei", 6: "Juni", 7: "Juli", 8: "Agustus",
@@ -20,6 +21,9 @@ def kartu_stok_view(request):
     daftar_bulan = [(i, nama_bulan_map[i]) for i in range(1, 13)]
 
     kartu = []
+    total_masuk = 0
+    total_keluar = 0
+    total_akhir = 0
     nama_barang = ""
     bulan = None
     tahun = None
@@ -54,7 +58,11 @@ def kartu_stok_view(request):
                 else:
                     produk_id = get_produk_id_by_nama(nama_barang)
                     if produk_id:
-                        kartu = generate_kartu_stok(produk_id, bulan, tahun)
+                        hasil = generate_kartu_stok(produk_id, bulan, tahun)
+                        kartu = hasil["kartu"]
+                        total_masuk = hasil["total_masuk"]
+                        total_keluar = hasil["total_keluar"]
+                        total_akhir = hasil["total_akhir"]
                     else:
                         messages.warning(request, "Produk tidak ditemukan.")
 
@@ -63,6 +71,9 @@ def kartu_stok_view(request):
         "daftar_bulan": daftar_bulan,
         "daftar_tahun": daftar_tahun,
         "kartu": kartu,
+        "total_masuk": total_masuk,
+        "total_keluar": total_keluar,
+        "total_akhir": total_akhir,
         "nama_barang": nama_barang,
         "bulan": bulan,
         "tahun": tahun,
