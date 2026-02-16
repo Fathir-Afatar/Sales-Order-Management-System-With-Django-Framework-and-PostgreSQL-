@@ -110,6 +110,15 @@
       </tr>
       {% endfor %}
     </tbody>
+    <tfoot>
+      <tr class="table-secondary fw-bold">
+        <td>Total Bulan {{ bulan_nama }}</td>
+        <td>-</td>
+        <td>{{ total_masuk|intcomma }}</td>
+        <td>{{ total_keluar|intcomma }}</td>
+        <td>{{ total_akhir|intcomma }}</td>
+      </tr>
+    </tfoot>
   </table>
 
 {% endif %}
