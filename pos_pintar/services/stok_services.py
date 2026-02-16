@@ -22,74 +22,116 @@ def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan): #
 def get_daftar_nama_barang(): #
     return list(Produk.objects.order_by("nama_produk").values_list("nama_produk", flat=True))
 
-def proses_stok_harian(logs, bulan, tahun): #Proses log menjadi stok harian
-
+def proses_stok_harian(logs, bulan, tahun, saldo_awal_bulan=0):
     hari_ini = datetime.now().day
     stok_harian = {
-        str(i): {"awal": None, "akhir":None, "masuk":0, "keluar": 0,  "hari_ini": i == hari_ini} for i in range(1, monthrange(tahun, bulan)[1] + 1)
+        i: {"awal": None, "akhir": None, "masuk": 0, "keluar": 0, "hari_ini": i == hari_ini}
+        for i in range(1, monthrange(tahun, bulan)[1] + 1)
     }
 
-    for tanggal_str, stok_awal, stok_akhir, jenis in logs:
-        jenis =str(jenis).strip().upper()
-        hari = str(tanggal_str.day) # Ambil tanggal (01-31)
+    # set stok awal hari pertama dari saldo bulan sebelumnya
+    if 1 in stok_harian:
+        stok_harian[1]["awal"] = saldo_awal_bulan
+        stok_harian[1]["akhir"] = saldo_awal_bulan
 
-        print(f"[DEBUG] Tanggal string: {tanggal_str}")
-        print(f"[DEBUG] Hari yang diproses: {hari}")
-        print("[DEBUG] Tipe tanggal:", type(tanggal_str))
+    for tanggal_str, stok_awal, stok_akhir, jenis in logs:
+        jenis = str(jenis).strip().upper()
+        hari = tanggal_str.day  # integer
 
         if jenis == "AWAL":
             stok_harian[hari]["awal"] = stok_akhir
             stok_harian[hari]["akhir"] = stok_akhir
-
         elif jenis == "MASUK":
             if stok_awal is not None and stok_akhir is not None:
                 if stok_harian[hari]["awal"] is None:
                     stok_harian[hari]["awal"] = stok_awal
                 stok_harian[hari]["masuk"] += stok_akhir - stok_awal
                 stok_harian[hari]["akhir"] = stok_akhir
-            else:
-                print(f"[WARNING] stok_awal atau stok _akhir kosong pada hari {hari} | jenis: {jenis}")
         elif jenis == "KELUAR":
             if stok_awal is not None and stok_akhir is not None:
                 if stok_harian[hari]["awal"] is None:
                     stok_harian[hari]["awal"] = stok_awal
                 stok_harian[hari]["keluar"] += stok_awal - stok_akhir
                 stok_harian[hari]["akhir"] = stok_akhir
-        else:
-            print(f"[DEBUG] Hari {hari} | Awal: {stok_awal} | Akhir: {stok_akhir} | Jenis: {jenis}")
-            print(f"[DEBUG] Masuk: {stok_harian[hari]['masuk']} | Keluar : {stok_harian[hari]['keluar']}")
-            print(f"[DEBUG] Jenis perubahan:", repr(jenis))
+
     return stok_harian
 
-def bentuk_kartu_stok(stok_harian, bulan, tahun): # Bentuk kartu stok dari hasil proses
+
+def bentuk_kartu_stok(stok_harian, bulan, tahun):
     kartu = []
+    saldo_sebelumnya = None
     for hari in range(1, monthrange(tahun, bulan)[1] + 1):
-        h = str(hari)
+        data = stok_harian[hari]
+
+        # nilai asli
+        masuk_val = data["masuk"]
+        keluar_val = data["keluar"] or 0
+        awal_val = data["awal"] if data["awal"] is not None else (saldo_sebelumnya if saldo_sebelumnya is not None else 0)
+        akhir_val = data["akhir"] if data["akhir"] is not None else awal_val
+
+        # nilai tampilan
+        awal = awal_val if (data["masuk"] or data["keluar"] or data["awal"] is not None) else "-"
+        masuk = masuk_val if masuk_val != 0 else "-"
+        keluar = keluar_val if keluar_val != 0 else "-"
+        akhir = akhir_val if (data["masuk"] or data["keluar"] or data["akhir"] is not None) else "-"
+
         kartu.append({
-            "tanggal": h,
-            "awal": stok_harian[h]["awal"] if stok_harian[h]["awal"] is not None else 0,
-            "masuk": stok_harian[h]["masuk"],
-            "keluar": stok_harian[h]["keluar"] if stok_harian[h]["keluar"] is not None else 0,
-            "akhir": stok_harian[h]["akhir"] if stok_harian[h]["akhir"] is not None else stok_harian[h]["awal"]or 0,
-            "hari_ini": stok_harian[h]["hari_ini"]
+            "tanggal": hari,
+            "awal": awal,
+            "masuk": masuk,
+            "keluar": keluar,
+            "akhir": akhir,
+            "hari_ini": data["hari_ini"],
+            # simpan nilai asli untuk perhitungan total
+            "awal_val": awal_val,
+            "masuk_val": masuk_val,
+            "keluar_val": keluar_val,
+            "akhir_val": akhir_val,
         })
+
+        saldo_sebelumnya = akhir_val
     return kartu
 
-def generate_kartu_stok(produk_id, bulan, tahun): # FUngsi utama pemanggil semua
-    print("[DEBUG] Produk ID:", produk_id)
+def generate_kartu_stok(produk_id, bulan, tahun):
     tanggal_awal = date(tahun, bulan, 1)
-    tanggal_akhir = date(tahun, bulan, monthrange(tahun, bulan)[1])
 
+    # cari stok akhir bulan sebelumnya
+    bulan_sebelumnya = bulan - 1
+    tahun_sebelumnya = tahun
+    if bulan_sebelumnya == 0:
+        bulan_sebelumnya = 12
+        tahun_sebelumnya -= 1
+
+    tanggal_akhir_sebelumnya = date(tahun_sebelumnya, bulan_sebelumnya, monthrange(tahun_sebelumnya, bulan_sebelumnya)[1])
+    last_log = LogStok.objects.filter(
+        produk_id=produk_id,
+        tanggal__lte=tanggal_akhir_sebelumnya
+    ).order_by("-tanggal").first()
+
+    saldo_awal_bulan = last_log.stok_akhir if last_log else 0
+
+    # proses log bulan ini
+    tanggal_akhir = date(tahun, bulan, monthrange(tahun, bulan)[1])
     logs = LogStok.objects.filter(
         produk_id=produk_id,
         tanggal__range=(tanggal_awal, tanggal_akhir)
     ).order_by("tanggal").values_list("tanggal", "stok_awal", "stok_akhir", "jenis_perubahan")
 
-    print("[DEBUG] Jumlah log ditemukan:", len(logs))
-    for log in logs:
-        print("[DEBUG] Log:", log)
-    stok_harian = proses_stok_harian(logs, bulan, tahun)
-    return bentuk_kartu_stok(stok_harian, bulan, tahun)
+    stok_harian = proses_stok_harian(logs, bulan, tahun, saldo_awal_bulan)
+    kartu = bentuk_kartu_stok(stok_harian, bulan, tahun)
+
+    total_masuk = sum([row["masuk_val"] for row in kartu])
+    total_keluar = sum([row["keluar_val"] for row in kartu])
+    total_akhir = kartu[-1]["akhir_val"] if kartu else 0
+
+    return {
+        "kartu": kartu,
+        "total_masuk": total_masuk,
+        "total_keluar": total_keluar,
+        "total_akhir": total_akhir,
+        "bulan": bulan,
+        "tahun": tahun
+    }
 
 def get_produk_id_by_nama(nama_produk):
     produk = Produk.objects.filter(nama_produk=nama_produk).first()
@@ -156,53 +198,67 @@ def export_kartu_stok_excel(bulan, tahun):
     )
     response["Content-Disposition"] = f'attachment; filename="kartu_stok_{bulan_nama}_{tahun}.xlsx"'
 
+    produk_list = Produk.objects.order_by("nama_produk")
+
     with pd.ExcelWriter(response, engine="openpyxl") as writer:
-        for produk in Produk.objects.order_by("nama_produk"):
-            kartu = generate_kartu_stok(produk.id_produk, bulan, tahun)
+        if not produk_list.exists():
+            # buat sheet dummy agar workbook tidak kosong
+            df = pd.DataFrame([["-", "-", "-", "-", "-"]],
+                              columns=["Tanggal","Stok Awal","Masuk","Keluar","Stok Akhir"])
+            df.to_excel(writer, sheet_name="Dummy", index=False)
+            ws = writer.sheets["Dummy"]
+            ws.sheet_state = "visible"
+        else:
+            for produk in produk_list:
+                hasil = generate_kartu_stok(produk.id_produk, bulan, tahun)
+                df = pd.DataFrame(hasil["kartu"])[["tanggal", "awal", "masuk", "keluar", "akhir"]]
+                df = df.rename(columns={
+                    "tanggal": "Tanggal",
+                    "awal": "Stok Awal",
+                    "masuk": "Masuk",
+                    "keluar": "Keluar",
+                    "akhir": "Stok Akhir"
+                })
 
-            # DataFrame sesuai key dict
-            df = pd.DataFrame(kartu)[["tanggal", "awal", "masuk", "keluar", "akhir"]]
-            df = df.rename(columns={
-                "tanggal": "Tanggal",
-                "awal": "Stok Awal",
-                "masuk": "Masuk",
-                "keluar": "Keluar",
-                "akhir": "Stok Akhir"
-            })
+                # tambah baris total
+                total_row = {
+                    "Tanggal": f"Total Bulan {bulan_nama}",
+                    "Stok Awal": "-",
+                    "Masuk": hasil["total_masuk"],
+                    "Keluar": hasil["total_keluar"],
+                    "Stok Akhir": hasil["total_akhir"],
+                }
+                df = pd.concat([df, pd.DataFrame([total_row])], ignore_index=True)
 
-            sheet_name = (produk.nama_produk or "Produk")[:31]
-            # tulis data mulai baris ke-5 (header otomatis di baris 4)
-            df.to_excel(writer, sheet_name=sheet_name, index=False, startrow=4)
+                sheet_name = (produk.nama_produk or "Produk")[:31]
+                df.to_excel(writer, sheet_name=sheet_name, index=False, startrow=4)
 
-            ws = writer.sheets[sheet_name]
+                ws = writer.sheets[sheet_name]
+                ws.sheet_state = "visible"  # pastikan sheet tidak hidden
 
-            # Baris 1: Judul
-            ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=5)
-            cell1 = ws.cell(row=1, column=1)
-            cell1.value = f"Kartu Stok {produk.nama_produk}"
-            cell1.font = Font(bold=True, size=14)
-            cell1.alignment = Alignment(horizontal="center")
+                # Judul
+                ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=5)
+                cell1 = ws.cell(row=1, column=1)
+                cell1.value = f"Kartu Stok {produk.nama_produk}"
+                cell1.font = Font(bold=True, size=14)
+                cell1.alignment = Alignment(horizontal="center")
 
-            # Baris 2: Bulan & Tahun
-            ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=5)
-            cell2 = ws.cell(row=2, column=1)
-            cell2.value = f"Bulan: {bulan_nama}, Tahun: {tahun}"
-            cell2.font = Font(bold=False, size=12)
-            cell2.alignment = Alignment(horizontal="center")
+                # Bulan & Tahun
+                ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=5)
+                cell2 = ws.cell(row=2, column=1)
+                cell2.value = f"Bulan: {bulan_nama}, Tahun: {tahun}"
+                cell2.font = Font(size=12)
+                cell2.alignment = Alignment(horizontal="center")
 
-            # Baris 3: Kosong (biarkan kosong)
-
-            # Auto-fit kolom (skip baris judul & periode)
-            for i, col in enumerate(ws.columns, 1):
-                max_length = 0
-                col_letter = get_column_letter(i)
-                for cell in col[3:]:  # mulai dari baris 4 (header + data)
-                    if cell.value:
-                        max_length = max(max_length, len(str(cell.value)))
-                ws.column_dimensions[col_letter].width = max_length + 2
-
-            # khusus kolom tanggal, pakai lebar tetap
-            ws.column_dimensions["A"].width = 10
+                # Auto-fit kolom
+                for i, col in enumerate(ws.columns, 1):
+                    max_length = 0
+                    col_letter = get_column_letter(i)
+                    for cell in col[3:]:  # mulai dari baris 4
+                        if cell.value:
+                            max_length = max(max_length, len(str(cell.value)))
+                    ws.column_dimensions[col_letter].width = max_length + 2
+                ws.column_dimensions["A"].width = 10
 
     return response
 
