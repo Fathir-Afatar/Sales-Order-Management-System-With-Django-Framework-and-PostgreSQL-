@@ -5,6 +5,7 @@ from dateutil.relativedelta import relativedelta
 from pos_pintar.services import pembelian_services
 from pos_pintar.models import Produk, Supplier
 from pos_pintar.models import TransaksiPembelian, Produk, Supplier
+from django.db.models import Sum
 
 def pembelian_form(request):
     produk_list = Produk.objects.all()
@@ -142,15 +143,20 @@ def pembelian_list(request):
 
     histori = pembelian_services.get_histori_pembelian(bulan_str)
 
+    # Hitung jumlah transaksi dan total pembelian
+    jumlah_transaksi = histori.count()
+    total_pembelian = histori.aggregate(total=Sum("total_harga"))["total"] or 0
+
     context = {
         "pembelian_list": histori,
         "bulan": bulan_str,
         "prev_bulan": prev_date.strftime("%Y-%m"),
         "next_bulan": next_date.strftime("%Y-%m"),
-        # Label manusiawi (opsional)
         "prev_label": f"{MONTH_ID[prev_date.month-1]} {prev_date.year}",
         "next_label": f"{MONTH_ID[next_date.month-1]} {next_date.year}",
         "current_label": f"{MONTH_ID[current_date.month-1]} {current_date.year}",
+        "jumlah_transaksi": jumlah_transaksi,
+        "total_pembelian": total_pembelian,
     }
     return render(request, "pembelian/list.html", context)
 
