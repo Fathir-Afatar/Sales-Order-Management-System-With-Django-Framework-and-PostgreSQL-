@@ -13,7 +13,14 @@ def supplier_list(request):
         supplier = Supplier.objects.filter(nama_supplier__icontains=keyword)
     else:
         supplier = Supplier.objects.all()
-    return render(request, "supplier/list.html", {"suppliers": supplier, "keyword": keyword})
+
+    jumlah_supplier = supplier.count()
+
+    return render(request, "supplier/list.html", {
+        "suppliers": supplier, 
+        "keyword": keyword,
+        "jumlah_supplier": jumlah_supplier,
+        })
 
 def supplier_add(request):
     if request.method == "POST":
