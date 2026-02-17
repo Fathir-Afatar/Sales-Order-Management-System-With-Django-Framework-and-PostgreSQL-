@@ -93,6 +93,9 @@ def penjualan_view(request):
     total = sum(item["subtotal"] for item in keranjang)
     ongkir = request.session.get("ongkir", 0)
 
+    # jumlah total item (qty semua produk)
+    jumlah_produk = sum(item["jumlah"] for item in keranjang)
+
     tanggal_transaksi = request.session.get("tanggal_transaksi", "")
     member_nama = request.session.get("member_nama", "")
     print("[DEBUG] session member:", request.session.get("member_nama"))
@@ -104,6 +107,7 @@ def penjualan_view(request):
         "daftar_member": daftar_member,
         "keranjang": keranjang,
         "total": total,
+        "jumlah_produk": jumlah_produk,
         "tanggal_transaksi": tanggal_transaksi,
         "ongkir": ongkir,
         "member_nama": member_nama,
