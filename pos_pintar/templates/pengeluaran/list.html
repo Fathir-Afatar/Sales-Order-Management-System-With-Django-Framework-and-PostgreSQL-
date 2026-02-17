@@ -48,6 +48,10 @@
   </div>
 </form>
 
+<div class="alert alert-info mt-2"> 
+  Jumlah Transaksi: <strong>{{ jumlah_transaksi }}</strong> | Total Pengeluaran: <strong>Rp {{ total_pengeluaran|floatformat:0|intcomma }}</strong>
+</div>
+
 <table class="table table-bordered table-striped">
     <thead class="table-dark">
         <tr>

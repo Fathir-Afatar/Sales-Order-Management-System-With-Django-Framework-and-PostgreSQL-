@@ -67,6 +67,10 @@ def pengeluaran_list(request):
         data = pengeluaran_bulan_kategori(start_date, end_date, selected_category_id)
     else:
         data = pengeluaran_per_bulan(start_date, end_date)
+    
+    # Hitung jumlah transaksi & total pengeluaran
+    jumlah_transaksi = data.count()
+    total_pengeluaran = data.aggregate(total=Sum("amount"))["total"] or 0
 
     kategori_list = ExpenseCategory.objects.select_related("account").all()
 
@@ -80,6 +84,8 @@ def pengeluaran_list(request):
         "kategori_list": kategori_list,
         "prev_bulan": prev_bulan,
         "next_bulan": next_bulan,
+        "jumlah_transaksi": jumlah_transaksi,
+        "total_pengeluaran": total_pengeluaran,
     })
 
 def pengeluaran_delete(request, pk):
