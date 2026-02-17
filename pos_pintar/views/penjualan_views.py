@@ -456,6 +456,10 @@ def riwayat_penjualan_view(request):
             total_asli=F("total_harga")
         )
         .order_by("-id_transaksi"))
+    
+    # Hitung jumlah transaksi & total penjualan
+    jumlah_transaksi = transaksi_list.count()
+    total_penjualan = transaksi_list.aggregate(total=Sum("total_final"))["total"] or 0
 
     context = {
         "transaksi_list": transaksi_list,
@@ -463,7 +467,9 @@ def riwayat_penjualan_view(request):
         "tab": tab,
         "subtab": subtab,
         "prev_bulan": prev_date.strftime("%Y-%m"),
-        "next_bulan": next_date.strftime("%Y-%m")
+        "next_bulan": next_date.strftime("%Y-%m"),
+        "jumlah_transaksi": jumlah_transaksi,
+        "total_penjualan": total_penjualan,
     }
     return render(request, "penjualan/riwayat_penjualan.html", context)
 
