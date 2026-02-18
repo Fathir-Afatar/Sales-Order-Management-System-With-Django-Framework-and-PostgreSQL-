@@ -12,7 +12,7 @@ import os
 from django.conf import settings
 from django.http import HttpResponse
 import io
-from django.db.models import F, ExpressionWrapper, DecimalField, Sum
+from django.db.models import F, ExpressionWrapper, DecimalField, Sum, Count
 from pos_pintar.services.penjualan_services import proses_penjualan, get_daftar_member
 from pos_pintar.services.product_services import semua_produk
 from pos_pintar.views.nota_views import format_nota_thermal
@@ -94,7 +94,8 @@ def penjualan_view(request):
     ongkir = request.session.get("ongkir", 0)
 
     # jumlah total item (qty semua produk)
-    jumlah_produk = sum(item["jumlah"] for item in keranjang)
+    total_produk = sum(item["jumlah"] for item in keranjang)
+    jumlah_produk = len(keranjang)
 
     tanggal_transaksi = request.session.get("tanggal_transaksi", "")
     member_nama = request.session.get("member_nama", "")
@@ -107,6 +108,7 @@ def penjualan_view(request):
         "daftar_member": daftar_member,
         "keranjang": keranjang,
         "total": total,
+        "total_produk": total_produk,
         "jumlah_produk": jumlah_produk,
         "tanggal_transaksi": tanggal_transaksi,
         "ongkir": ongkir,
