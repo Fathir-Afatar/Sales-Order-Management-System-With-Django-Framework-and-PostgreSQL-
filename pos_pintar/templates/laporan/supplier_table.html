@@ -26,7 +26,7 @@
   <div class="alert alert-info">
     <strong>Total Qty:</strong> {{ total_qty|intcomma }} |
     <strong>Total Pembelian:</strong> Rp {{ total_pembelian|floatformat:0|intcomma }} |
-    <strong>Total Transaksi:</strong> {{ total_transaksi }}
+    <strong>Total Transaksi:</strong> {{ total_transaksi_keseluruhan }}
   </div>
 
   <!-- Tabel Supplier -->
@@ -47,7 +47,7 @@
         <td>{{ s.nama_supplier }}</td>
         <td>{{ s.qty_terbeli }}</td>
         <td>Rp {{ s.total_pembelian|floatformat:0|intcomma }}</td>
-        <td> {{ total_transaksi }}</td>
+        <td> {{ s.total_transaksi }}</td>
         <td> {{ s.total_transaksi }}</td>
         <td>
           <a href="{% url 'laporan_supplier_detail' s.id_supplier %}?bulan={{ bulan }}" class="btn btn-info btn-sm">✏️ Detail</a>
