@@ -1623,6 +1623,17 @@ def laporan_supplier_table(request):
         tanggal__lte=end_date
     ).count()
 
+    total_produk_keseluruhan = (
+        DetailPembelian.objects
+        .filter(
+            pembelian__tanggal__gte=start_date,
+            pembelian__tanggal__lte=end_date
+        )
+        .values("nama_produk")
+        .distinct()
+        .count()
+    )
+
     # --- Export ke Excel ---
     if export == "excel":
         df = pd.DataFrame(data)
@@ -1639,6 +1650,7 @@ def laporan_supplier_table(request):
         "total_qty": total_qty,
         "total_pembelian": total_pembelian,
         "total_transaksi_keseluruhan": total_transaksi_keseluruhan,
+        "total_produk_keseluruhan" : total_produk_keseluruhan,
         "prev_bulan": prev_bulan,
         "next_bulan": next_bulan,
     })
