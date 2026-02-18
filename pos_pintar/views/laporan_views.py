@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.utils.safestring import mark_safe
 from pos_pintar.services import laporan_services
 from datetime import datetime, date, timedelta, time
-from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, Produk, DetailPembelian, Supplier
+from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, Produk, DetailPembelian, Supplier, TransaksiPembelian
 from pos_pintar.models.transaksi import TransaksiLuarPenjualan
 import json
 from decimal import Decimal
@@ -1618,7 +1618,10 @@ def laporan_supplier_table(request):
     # --- Hitung ringkasan total ---
     total_qty = sum(d["qty_terbeli"] or 0 for d in data)
     total_pembelian = sum(d["total_pembelian"] or 0 for d in data)
-    total_transaksi = sum(d["total_transaksi"] or 0 for d in data)
+    total_transaksi = TransaksiPembelian.objects.filter(
+        tanggal__gte=start_date,
+        tanggal__lte=end_date
+    ).count()
 
     # --- Export ke Excel ---
     if export == "excel":

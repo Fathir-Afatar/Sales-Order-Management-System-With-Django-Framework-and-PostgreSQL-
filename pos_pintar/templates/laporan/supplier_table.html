@@ -34,9 +34,10 @@
     <thead>
       <tr>
         <th>Nama Supplier</th>
-        <th>Jumlah</th>
+        <th>Qty</th>
         <th>Total Pembelian</th>
         <th>Total Transaksi</th>
+        <th>Jumlah Produk</th>
         <th>Detail</th>
       </tr>
     </thead>
@@ -46,6 +47,7 @@
         <td>{{ s.nama_supplier }}</td>
         <td>{{ s.qty_terbeli }}</td>
         <td>Rp {{ s.total_pembelian|floatformat:0|intcomma }}</td>
+        <td> {{ total_transaksi }}</td>
         <td> {{ s.total_transaksi }}</td>
         <td>
           <a href="{% url 'laporan_supplier_detail' s.id_supplier %}?bulan={{ bulan }}" class="btn btn-info btn-sm">✏️ Detail</a>
