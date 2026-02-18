@@ -1618,7 +1618,7 @@ def laporan_supplier_table(request):
     # --- Hitung ringkasan total ---
     total_qty = sum(d["qty_terbeli"] or 0 for d in data)
     total_pembelian = sum(d["total_pembelian"] or 0 for d in data)
-    total_transaksi = TransaksiPembelian.objects.filter(
+    total_transaksi_keseluruhan = TransaksiPembelian.objects.filter(
         tanggal__gte=start_date,
         tanggal__lte=end_date
     ).count()
@@ -1638,7 +1638,7 @@ def laporan_supplier_table(request):
         "tahun": tahun_str,
         "total_qty": total_qty,
         "total_pembelian": total_pembelian,
-        "total_transaksi": total_transaksi,
+        "total_transaksi_keseluruhan": total_transaksi_keseluruhan,
         "prev_bulan": prev_bulan,
         "next_bulan": next_bulan,
     })

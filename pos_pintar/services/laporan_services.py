@@ -771,7 +771,7 @@ def get_detail_supplier(start_date, end_date):
         .annotate(
             qty_terbeli=Sum("transaksipembelian__detailpembelian__qty"),
             total_pembelian=Sum("transaksipembelian__detailpembelian__total"),
-            total_transaksi=Count("transaksipembelian__id_pembelian"),
+            total_transaksi=Count("transaksipembelian__id_pembelian", distinct=True),
         )
         .order_by("nama_supplier"))
 
