@@ -772,6 +772,7 @@ def get_detail_supplier(start_date, end_date):
             qty_terbeli=Sum("transaksipembelian__detailpembelian__qty"),
             total_pembelian=Sum("transaksipembelian__detailpembelian__total"),
             total_transaksi=Count("transaksipembelian__id_pembelian", distinct=True),
+            jumlah_produk=Count("transaksipembelian__detailpembelian__nama_produk", distinct=True)
         )
         .order_by("nama_supplier"))
 
@@ -782,6 +783,7 @@ def get_detail_supplier(start_date, end_date):
             "qty_terbeli": s.qty_terbeli or 0,
             "total_pembelian": s.total_pembelian or 0,
             "total_transaksi": s.total_transaksi or 0,
+            "jumlah_produk": s.jumlah_produk or 0,
         }
         for s in qs
     ]
