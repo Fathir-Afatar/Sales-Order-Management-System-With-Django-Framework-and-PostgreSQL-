@@ -16,6 +16,30 @@
 
 <h2>Prediksi Member</h2>
 
+<div class="d-flex justify-content-between mb-3">
+  <a href="?month={{ prev_month }}&year={{ prev_year }}" class="btn btn-outline-primary">
+    &laquo; Bulan Kemarin
+  </a>
+
+  <form method="get" class="d-flex">
+    <select name="month" class="form-select me-2">
+      {% for m, label in months %}
+        <option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="year" class="form-select me-2">
+      {% for y in years %}
+        <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">🔽 Filter</button>
+  </form>
+
+  <a href="?month={{ next_month }}&year={{ next_year }}" class="btn btn-outline-primary">
+    Bulan Berikutnya &raquo;
+  </a>
+</div>
+
 <!-- Bagian 1: Prediksi siapa belanja minggu depan -->
 <h3>Prediksi Member Belanja Minggu Depan</h3>
 <table class="table-prediksi">

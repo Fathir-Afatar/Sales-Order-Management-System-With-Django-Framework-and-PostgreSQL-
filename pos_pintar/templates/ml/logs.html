@@ -1,0 +1,68 @@
+{% extends 'ml/ml_base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+<link rel="stylesheet" href="{% static 'css/ml_stok.css' %}">
+
+<h2>Logs Training</h2>
+
+<div class="d-flex justify-content-between mb-3">
+  <a href="?month={{ prev_month }}&year={{ prev_year }}" class="btn btn-outline-primary">
+    &laquo; Bulan Kemarin
+  </a>
+
+  <form method="get" class="d-flex">
+    <select name="month" class="form-select me-2">
+      {% for m, label in months %}
+        <option value="{{ m }}" {% if m == month %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="year" class="form-select me-2">
+      {% for y in years %}
+        <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">🔽 Filter</button>
+  </form>
+
+  <a href="?month={{ next_month }}&year={{ next_year }}" class="btn btn-outline-primary">
+    Bulan Berikutnya &raquo;
+  </a>
+</div>
+
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Tanggal Training</th>
+      <th>Status</th>
+      <th>Catatan</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for log in logs %}
+    <tr>
+      <td>{{ log.model_name }}</td>
+      <td>{{ log.tanggal_training|date:"d M Y H:i" }}</td>
+      <td>{{ log.status }}</td>
+      <td>{{ log.notes }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}
+
+
