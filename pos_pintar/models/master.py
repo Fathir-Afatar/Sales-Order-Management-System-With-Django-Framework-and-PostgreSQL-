@@ -59,3 +59,13 @@ class ExpenseTransaction(models.Model):
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     date = models.DateField()
     note = models.TextField(blank=True, null=True)
+
+class TrainingLog(models.Model):
+    id_log = models.AutoField(primary_key=True)
+    model_name = models.CharField(max_length=100)   # contoh: 'member', 'penjualan'
+    tanggal_training = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=50, default="sukses")  # sukses/gagal
+    notes = models.TextField(blank=True, null=True)
+
+    class Meta:
+        db_table = "training_log"
