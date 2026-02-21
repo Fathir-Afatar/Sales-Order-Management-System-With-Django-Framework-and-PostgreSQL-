@@ -1,13 +1,18 @@
 from django.shortcuts import render
 import joblib
 import pandas as pd
-from django.db.models import Sum, F
+from django.db.models import Sum, F, Q
+from django.utils import timezone
 from datetime import date
 from pos_pintar.models import Produk, DetailPenjualan, TransaksiPenjualan, Member
+from pos_pintar.models.master import TrainingLog
 from pos_pintar.services.ml.pembelian.train_pembelian import prediksi_restock
 
 def prediksi_stok_semua(request):
     hasil_prediksi = []
+    today = timezone.now()
+    month = int(request.GET.get("month", today.month))
+    year = int(request.GET.get("year", today.year))
     
     # Loop semua produk
     for produk in Produk.objects.all():
@@ -16,7 +21,9 @@ def prediksi_stok_semua(request):
         # Ambil data penjualan harian
         qs = (
             DetailPenjualan.objects
-            .filter(produk_id=produk.id_produk)
+            .filter(produk_id=produk.id_produk,
+                    transaksi__tanggal__month=month,
+                    transaksi__tanggal__year=year)
             .values('transaksi__tanggal')
             .annotate(total_terjual=Sum('jumlah'))
             .order_by('transaksi__tanggal')
@@ -54,13 +61,37 @@ def prediksi_stok_semua(request):
             'prediksi_habis': prediksi_habis,
             'prediksi_bulan_depan': prediksi_bulan_depan
         })
+
+        # Hitung bulan sebelumnya & berikutnya
+        prev_month, prev_year = (month - 1, year) if month > 1 else (12, year - 1)
+        next_month, next_year = (month + 1, year) if month < 12 else (1, year + 1)
+
+        # Daftar bulan & tahun untuk dropdown
+        months = [
+            (1, "Januari"), (2, "Februari"), (3, "Maret"), (4, "April"),
+            (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"),
+            (9, "September"), (10, "Oktober"), (11, "November"), (12, "Desember")
+        ]
+        years = range(today.year - 2, today.year + 3)  # contoh: 2 tahun ke belakang, 2 tahun ke depan
     
     context = {
+        "month": month,
+        "year": year,
+        "prev_month": prev_month,
+        "prev_year": prev_year,
+        "next_month": next_month,
+        "next_year": next_year,
+        "months": months,
+        "years": years,
         'hasil_prediksi': hasil_prediksi,
     }
     return render(request, 'ml/stok.html', context)
 
 def prediksi_penjualan(request):
+    today = timezone.now()
+    month = int(request.GET.get("month", today.month))
+    year = int(request.GET.get("year", today.year))
+
     try:
         model_penjualan = joblib.load('pos_pintar/services/ml/penjualan/model_penjualan.pkl')
         model_laba = joblib.load('pos_pintar/services/ml/penjualan/model_laba.pkl')
@@ -70,6 +101,8 @@ def prediksi_penjualan(request):
     
     qs = (
         DetailPenjualan.objects
+        .filter(transaksi__tanggal__month=month,
+                transaksi__tanggal__year=year)
         .values('transaksi__tanggal')
         .annotate(
             total_penjualan=Sum(F('jumlah') * F('harga_satuan')),
@@ -79,10 +112,15 @@ def prediksi_penjualan(request):
     )
     df = pd.DataFrame(list(qs))
 
-    if df.empty or not model_penjualan or not model_laba:
-        prediksi_minggu = "Model belum dilatih / data kosong"
-        prediksi_bulan = "Model belum dilatih / data kosong"
-    else:
+    # isi default
+    pred_penjualan_minggu = None
+    pred_laba_minggu = None
+    pred_penjualan_bulan = None
+    pred_laba_bulan = None
+    prediksi_minggu = "Model belum dilatih / data kosong"
+    prediksi_bulan = "Model belum dilatih / data kosong"
+
+    if not df.empty and model_penjualan and model_laba:
         df['hari'] = range(1, len(df)+1)
         hari_terakhir = df['hari'].max()
 
@@ -99,16 +137,42 @@ def prediksi_penjualan(request):
         prediksi_minggu = f"Penjualan: Rp {pred_penjualan_minggu:,.0f}, Laba: Rp{pred_laba_minggu:,.0f}"
         prediksi_bulan = f"Penjualan: Rp {pred_penjualan_bulan:,.0f}, Laba: Rp {pred_laba_bulan:,.0f}"
 
+    # Hitung bulan sebelumnya & berikutnya
+    prev_month, prev_year = (month - 1, year) if month > 1 else (12, year - 1)
+    next_month, next_year = (month + 1, year) if month < 12 else (1, year + 1)
+
+    # Daftar bulan & tahun untuk dropdown
+    months = [
+        (1, "Januari"), (2, "Februari"), (3, "Maret"), (4, "April"),
+        (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"),
+        (9, "September"), (10, "Oktober"), (11, "November"), (12, "Desember")
+    ]
+    years = range(today.year - 2, today.year + 3)  # contoh: 2 tahun ke belakang, 2 tahun ke depan
+
     context = {
-        'pred_penjualan_minggu': f"Rp {pred_penjualan_minggu:,.0f}",
-        'pred_laba_minggu': f"Rp {pred_laba_minggu:,.0f}",
-        'pred_penjualan_bulan': f"Rp {pred_penjualan_bulan:,.0f}",
-        'pred_laba_bulan': f"Rp {pred_laba_bulan:,.0f}",
+        "month": month,
+        "year": year,
+        "prev_month": prev_month,
+        "prev_year": prev_year,
+        "next_month": next_month,
+        "next_year": next_year,
+        "months": months,
+        "years": years,
+        'prediksi_minggu': prediksi_minggu,
+        'prediksi_bulan': prediksi_bulan,
+        'pred_penjualan_minggu': f"Rp {pred_penjualan_minggu:,.0f}" if pred_penjualan_minggu is not None else None,
+        'pred_laba_minggu': f"Rp {pred_laba_minggu:,.0f}" if pred_laba_minggu is not None else None,
+        'pred_penjualan_bulan': f"Rp {pred_penjualan_bulan:,.0f}" if pred_penjualan_bulan is not None else None,
+        'pred_laba_bulan': f"Rp {pred_laba_bulan:,.0f}" if pred_laba_bulan is not None else None,
     }
 
     return render(request, 'ml/penjualan.html', context)
 
 def prediksi_pembelian(request):
+    today = timezone.now()
+    month = int(request.GET.get("month", today.month))
+    year = int(request.GET.get("year", today.year))
+
     try:
         model = joblib.load('pos_pintar/services/ml/pembelian/model_pembelian.pkl')
     except FileNotFoundError:
@@ -116,6 +180,8 @@ def prediksi_pembelian(request):
 
     qs = (
         TransaksiPenjualan.objects
+        .filter(tanggal__month=month,
+                tanggal__year=year)
         .values('tanggal')
         .annotate(total_pembelian=Sum('total_harga'))
         .order_by('tanggal')
@@ -142,7 +208,27 @@ def prediksi_pembelian(request):
 
     restock_info = prediksi_restock(lead_time=3)
 
+    # Hitung bulan sebelumnya & berikutnya
+    prev_month, prev_year = (month - 1, year) if month > 1 else (12, year - 1)
+    next_month, next_year = (month + 1, year) if month < 12 else (1, year + 1)
+
+    # Daftar bulan & tahun untuk dropdown
+    months = [
+        (1, "Januari"), (2, "Februari"), (3, "Maret"), (4, "April"),
+        (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"),
+        (9, "September"), (10, "Oktober"), (11, "November"), (12, "Desember")
+    ]
+    years = range(today.year - 2, today.year + 3)  # contoh: 2 tahun ke belakang, 2 tahun ke depan
+
     context = {
+        "month": month,
+        "year": year,
+        "prev_month": prev_month,
+        "prev_year": prev_year,
+        "next_month": next_month,
+        "next_year": next_year,
+        "months": months,
+        "years": years,
         'prediksi_minggu': prediksi_minggu,
         'prediksi_bulan': prediksi_bulan,
         'restock_info': restock_info
@@ -151,6 +237,10 @@ def prediksi_pembelian(request):
 
 
 def prediksi_member(request):
+    today = timezone.now()
+    month = int(request.GET.get("month", today.month))
+    year = int(request.GET.get("year", today.year))
+    
     # Load model minggu depan
     try:
         model_minggu = joblib.load('pos_pintar/services/ml/member/model_member.pkl')
@@ -167,7 +257,9 @@ def prediksi_member(request):
     data_prediksi_bulan = []
 
     for member in Member.objects.all():
-        qs = TransaksiPenjualan.objects.filter(kode_member=member.id_member).order_by('tanggal')
+        qs = TransaksiPenjualan.objects.filter(kode_member=member.id_member,
+                                               tanggal__month=month,
+                                               tanggal__year=year).order_by('tanggal')
         if not qs.exists():
             continue
 
@@ -200,10 +292,66 @@ def prediksi_member(request):
                 'prediksi_bulan_depan': f"Rp {pred_bulan:,.0f}"
             })
 
+    # Hitung bulan sebelumnya & berikutnya
+    prev_month, prev_year = (month - 1, year) if month > 1 else (12, year - 1)
+    next_month, next_year = (month + 1, year) if month < 12 else (1, year + 1)
+
+    # Daftar bulan & tahun untuk dropdown
+    months = [
+        (1, "Januari"), (2, "Februari"), (3, "Maret"), (4, "April"),
+        (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"),
+        (9, "September"), (10, "Oktober"), (11, "November"), (12, "Desember")
+    ]
+    years = range(today.year - 2, today.year + 3)  # contoh: 2 tahun ke belakang, 2 tahun ke depan
+
     context = {
+        "month": month,
+        "year": year,
+        "prev_month": prev_month,
+        "prev_year": prev_year,
+        "next_month": next_month,
+        "next_year": next_year,
+        "months": months,
+        "years": years,
         'data_prediksi_minggu': data_prediksi_minggu,
         'data_prediksi_bulan': data_prediksi_bulan
     }
     return render(request, 'ml/member.html', context)
+
+
+def training_logs(request):
+    today = timezone.now()
+    month = int(request.GET.get("month", today.month))
+    year = int(request.GET.get("year", today.year))
+
+    logs = TrainingLog.objects.filter(
+        tanggal_training__month=month,
+        tanggal_training__year=year
+    ).order_by("-tanggal_training")
+
+    # Hitung bulan sebelumnya & berikutnya
+    prev_month, prev_year = (month - 1, year) if month > 1 else (12, year - 1)
+    next_month, next_year = (month + 1, year) if month < 12 else (1, year + 1)
+
+    # Daftar bulan & tahun untuk dropdown
+    months = [
+        (1, "Januari"), (2, "Februari"), (3, "Maret"), (4, "April"),
+        (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"),
+        (9, "September"), (10, "Oktober"), (11, "November"), (12, "Desember")
+    ]
+    years = range(today.year - 2, today.year + 3)  # contoh: 2 tahun ke belakang, 2 tahun ke depan
+
+    context = {
+        "logs": logs,
+        "month": month,
+        "year": year,
+        "prev_month": prev_month,
+        "prev_year": prev_year,
+        "next_month": next_month,
+        "next_year": next_year,
+        "months": months,
+        "years": years,
+    }
+    return render(request, "ml/logs.html", context)
 
 
