@@ -5,7 +5,9 @@
 
 <link rel="stylesheet" href="{% static 'css/laporan.css' %}">
 
-<h3>Filter Periode</h3>
+<h3>Ringkasan Member ({{ ringkasan.periode }})</h3>
+
+<h2>Filter Periode</h2>
 <form method="get" class="row g-2 mb-3">
   <div class="col-auto">
     <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
@@ -20,7 +22,6 @@
   </div>
 </form>
 
-<h3>Ringkasan Member ({{ ringkasan.periode }})</h3>
 <div class="row">
   {% for s in ringkasan.status %}
   <div class="col-md-3 mb-3">
