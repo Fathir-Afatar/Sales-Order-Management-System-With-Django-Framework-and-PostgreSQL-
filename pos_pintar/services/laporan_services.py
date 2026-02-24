@@ -526,6 +526,61 @@ def get_detail_member(start_date, end_date):
             })
     return data
 
+def get_dataset_member(year):
+    months = [
+        (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
+        (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
+    ]
+
+    members = Member.objects.all()
+    dataset = []
+
+    for m in members:
+        row = {
+            "kode_member": m.kode_member,
+            "nama": m.nama,
+            "influencer": m.influencer.nama if m.influencer else None,
+            "tipe": m.tipe,
+            "ranting": m.ranting,
+            "bulan": {},
+            "grand": {"qty": 0, "belanja": 0, "kontribusi": 0, "luar": 0}
+        }
+
+        for bulan in range(1, 13):
+            qs = DetailPenjualan.objects.filter(
+                transaksi__kode_member=m,
+                transaksi__tanggal__year=year,
+                transaksi__tanggal__month=bulan
+            ).aggregate(
+                qty=Sum("jumlah"),
+                belanja=Sum(F("harga_satuan") * F("jumlah")),
+                kontribusi=Sum((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah")) + Sum("transaksi__ongkos_kirim")
+            )
+
+            qs_luar = TransaksiLuarPenjualan.objects.filter(
+                member=m,
+                tanggal__year=year,
+                tanggal__month=bulan
+            ).aggregate(
+                luar=Sum("nominal")
+            )
+
+            bulan_data = {
+                "qty": qs["qty"] or 0,
+                "belanja": qs["belanja"] or 0,
+                "kontribusi": qs["kontribusi"] or 0,
+                "luar": qs_luar["luar"] or 0
+            }
+            row["bulan"][bulan] = bulan_data
+
+            for k in row["grand"]:
+                row["grand"][k] += bulan_data[k]
+
+        dataset.append(row)
+
+    return dataset, months
+
+
 def get_detail_member_tahunan(tahun):
     start_date = date(tahun, 1, 1)
     end_date = date(tahun, 12, 31)

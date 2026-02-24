@@ -1055,6 +1055,90 @@ def laporan_member_table(request):
         "tipe_choices": tipe_choices,
     })
 
+def dataset_member(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_member(year)
+    return render(request, "laporan/dataset_member.html", {
+        "dataset": dataset,
+        "months": months,
+        "year":year
+    })
+
+
+def export_dataset_member_excel(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_member(year)
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = f"Dataset Member {year}"
+
+    # Header
+    headers_top = ["Kode", "Nama", "Influencer", "Tipe", "Ranting"]
+    for i, h in enumerate(headers_top, start=1):
+        ws.merge_cells(start_row=1, start_column=i, end_row=2, end_column=i)
+        ws.cell(row=1, column=i).value = h
+
+    col_index = len(headers_top) + 1
+
+    # Header bulan
+    for _, label in months:
+        # merge 4 kolom untuk bulan
+        ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+3)
+        ws.cell(row=1, column=col_index).value = label
+
+        # Sub header
+        ws.cell(row=2, column=col_index).value = "Qty"
+        ws.cell(row=2, column=col_index+1).value = "Belanja"
+        ws.cell(row=2, column=col_index+2).value = "Kontribusi"
+        ws.cell(row=2, column=col_index+3).value = "Luar"
+
+        col_index += 4
+    
+    # Grand total
+    ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+3)
+    ws.cell(row=1, column=col_index).value = "Grand Total"
+    ws.cell(row=2, column=col_index).value = "Qty"
+    ws.cell(row=2, column=col_index).value = "Belanja"
+    ws.cell(row=2, column=col_index).value = "Kontribusi"
+    ws.cell(row=2, column=col_index).value = "Luar"
+
+    # Isi dataset
+    row_index = 3
+    for row in dataset:
+        # identitas member
+        ws.cell(row=row_index, column=1).value = row["kode_member"]
+        ws.cell(row=row_index, column=2).value = row["nama"]
+        ws.cell(row=row_index, column=3).value = row["influencer"]
+        ws.cell(row=row_index, column=4).value = row["tipe"]
+        ws.cell(row=row_index, column=5).value = row["ranting"]
+
+        col_index = 6
+        for bulan, _ in months:
+            bulan_data = row["bulan"][bulan]
+            ws.cell(row=row_index, column=col_index).value = bulan_data["qty"]
+            ws.cell(row=row_index, column=col_index+1).value = bulan_data["belanja"]
+            ws.cell(row=row_index, column=col_index+2).value = bulan_data["kontribusi"]
+            ws.cell(row=row_index, column=col_index+3).value = bulan_data["luar"]
+            col_index += 4
+        #grand total
+        ws.cell(row=row_index, column=col_index).value = row["grand"]["qty"]
+        ws.cell(row=row_index, column=col_index+1).value = row["grand"]["belanja"]
+        ws.cell(row=row_index, column=col_index+2).value = row["grand"]["kontribusi"]
+        ws.cell(row=row_index, column=col_index+3).value = row["grand"]["luar"]
+
+        row_index += 1
+
+    # Response
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    filename = f"dataset_member_{year}.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response
+
+
 def export_member_excel_view(request):
     raw_bulan = request.GET.get("bulan")  # bisa "2025-12" atau "12"
     raw_tahun = request.GET.get("tahun")  # bisa "2025" atau "None" atau None
