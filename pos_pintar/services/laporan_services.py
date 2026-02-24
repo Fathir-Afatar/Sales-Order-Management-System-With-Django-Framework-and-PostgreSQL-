@@ -580,6 +580,54 @@ def get_dataset_member(year):
 
     return dataset, months
 
+def get_dataset_member_kategori_produk(year):
+    # Ambil semua kategori produk
+    kategori_list = (Produk.objects.exclude(kategori_produk__isnull=True)
+                     .exclude(kategori_produk__exact="")
+                     .values_list("kategori_produk", flat=True)
+                     .distinct()
+                     )
+    
+    members = Member.objects.all()
+    dataset = []
+
+    for m in members:
+        row = {
+            "kode_member": m.kode_member,
+            "nama": m.nama,
+            "influencer": m.influencer.nama if m.influencer else None,
+            "tipe": m.tipe,
+            "ranting": m.ranting,
+            "kategori": {},
+            "grand": {"qty": 0, "belanja": 0, "kontribusi": 0}
+        }
+
+        for kat in kategori_list:
+            qs = DetailPenjualan.objects.filter(
+                transaksi__kode_member=m,
+                transaksi__tanggal__year=year,
+                produk__kategori_produk=kat
+            ).aggregate(
+                qty=Sum("jumlah"),
+                belanja=Sum(F("harga_satuan") * F("jumlah")),
+                kontribusi=Sum((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"))
+            )
+
+            kat_data = {
+                "qty": qs["qty"] or 0,
+                "belanja": qs["belanja"] or 0,
+                "kontribusi": qs["kontribusi"] or 0
+            }
+            row["kategori"][kat] = kat_data
+
+            # update grand total
+            for k in row["grand"]:
+                row["grand"][k] += kat_data[k]
+
+        dataset.append(row)
+
+    return dataset, list(kategori_list)
+
 
 def get_detail_member_tahunan(tahun):
     start_date = date(tahun, 1, 1)

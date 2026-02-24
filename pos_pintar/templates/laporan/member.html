@@ -18,7 +18,11 @@
   <div class="col-auto">
     <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
     <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+  </div>
+  <div class="col-auto">
     <a href="{% url 'laporan_member_table' %}?bulan={{ bulan }}" class="btn btn-info">📑 Lihat Table Inti Member</a>
+    <a href="{% url 'dataset_member' %}" class="btn btn-outline-success" title="Dataset 1 tahun kolom bulan">📊 Dataset Member 1</a>
+    <a href="{% url 'dataset_member_kategori_produk' %}" class="btn btn-outline-success" title="Dataset 1 tahun kolom kategori">📊 Dataset Member 2</a>
   </div>
 </form>
 
