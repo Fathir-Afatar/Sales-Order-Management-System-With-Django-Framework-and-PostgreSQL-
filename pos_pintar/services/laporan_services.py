@@ -1,5 +1,5 @@
 from pos_pintar.models.transaksi import DetailPenjualan, TransaksiPembelian, TransaksiPenjualan, DetailPembelian, TransaksiLuarPenjualan
-from pos_pintar.models.master import Supplier, Member, ExpenseTransaction
+from pos_pintar.models.master import Supplier, Member, ExpenseTransaction, ExpenseAccount, ExpenseCategory
 from pos_pintar.models.log import LogStok
 from pos_pintar.models.produk import Produk
 from django.db.models import Sum, Count, F, Case, When, IntegerField, ExpressionWrapper, FloatField
@@ -270,6 +270,39 @@ def get_pengeluaran_harian_per_akun(start_date=None, end_date=None):
         .order_by("tanggal", "category__account__name")
 
     return list(qs), start_date, end_date
+
+def get_dataset_pengeluaran(year):
+    months = [
+        (1, "Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
+        (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
+    ]
+
+    accounts = ExpenseAccount.objects.all()
+    dataset = []
+
+    for acc in accounts:
+        for cat in acc.categories.all():
+            row = {
+                "akun": acc.name,
+                "deskripsi": acc.description,
+                "kategori": cat.name,
+                "bulan": {},
+                "grand": {"amount": 0}
+            }
+
+            for bulan, label in months:
+                qs = ExpenseTransaction.objects.filter(
+                    category=cat,
+                    date__year=year,
+                    date__month=bulan
+                ).aggregate(total=Sum("amount"))
+
+                amount = qs["total"] or 0
+                row["bulan"][bulan] = {"amount": amount}
+                row["grand"]["amount"] += amount
+            
+            dataset.append(row)
+    return dataset, months
 
 # Stok
 def get_stok_pergerakan(start_date=None, end_date=None):

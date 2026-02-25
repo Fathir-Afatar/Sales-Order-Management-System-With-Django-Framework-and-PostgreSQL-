@@ -586,6 +586,68 @@ def laporan_pengeluaran_view(request):
         }
     )
 
+def dataset_pengeluaran(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_pengeluaran(year)
+    return render(request, "laporan/dataset_pengeluaran.html", {
+        "dataset": dataset,
+        "months": months,
+        "year": year,
+    })
+
+def export_dataset_pengeluaran_excel(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_pengeluaran(year)
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = f"Dataset Pengeluaran {year}"
+
+    # Header identitas
+    headers_top = ["Akun", "Deskripsi", "Kategori"]
+    for i, h in enumerate(headers_top, start=1):
+        ws.merge_cells(start_row=1, start_column=i, end_row=2, end_column=i)
+        ws.cell(row=1, column=i).value = h
+
+    col_index = len(headers_top) + 1
+
+    # Header bulan
+    for _, label in months:
+        ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index)
+        ws.cell(row=1, column=col_index).value = label
+        ws.cell(row=2, column=col_index).value = "Amount"
+        col_index += 1
+
+    # Grand total
+    ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index)
+    ws.cell(row=1, column=col_index).value = "Grand Total"
+    ws.cell(row=2, column=col_index).value = "Amount"
+
+    # === ISI DATASET ===
+    row_index = 3
+    for row in dataset:
+        ws.cell(row=row_index, column=1).value = row["akun"]
+        ws.cell(row=row_index, column=2).value = row["deskripsi"]
+        ws.cell(row=row_index, column=3).value = row["kategori"]
+
+        col_index = 4
+        for bulan, _ in months:
+            ws.cell(row=row_index, column=col_index).value = row["bulan"][bulan]["amount"]
+            col_index += 1
+
+        ws.cell(row=row_index, column=col_index).value = row["grand"]["amount"]
+        row_index += 1
+
+    # Response
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    filename = f"dataset_pengeluaran_{year}.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response
+
+
 def laporan_pengeluaran_export(request):
     start_date = request.GET.get("start_date")
     end_date = request.GET.get("end_date")
