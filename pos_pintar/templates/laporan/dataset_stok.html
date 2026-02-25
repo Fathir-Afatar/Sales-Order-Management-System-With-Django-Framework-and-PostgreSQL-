@@ -1,0 +1,46 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+{% load custom_filters %}
+{% load static %}
+
+<h3>📊 Dataset Pergerakan Stok</h3>
+
+<a href="{% url 'export_dataset_stok_excel' %}?year={{ year }}" class="btn btn-success mb-3">
+⬇️ Export Excel
+</a>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-sm">
+    <thead>
+      <tr>
+        <th>Nama Produk</th>
+        {% for num,label in months %}
+          <th colspan="4">{{ label }}</th>
+        {% endfor %}
+      </tr>
+      <tr>
+        <th></th>
+        {% for num,label in months %}
+          <th>Awal</th><th>Masuk</th><th>Keluar</th><th>Akhir</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in dataset %}
+      <tr>
+        <td>{{ row.nama_produk }}</td>
+        {% for num,label in months %}
+          {% with data=row.bulan|get_item:num %}
+            <td>{{ data.awal }}</td>
+            <td>{{ data.masuk }}</td>
+            <td>{{ data.keluar }}</td>
+            <td>{{ data.akhir }}</td>
+          {% endwith %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

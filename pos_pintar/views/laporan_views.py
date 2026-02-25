@@ -789,6 +789,67 @@ def laporan_stok_view(request):
         }
     )
 
+def dataset_stok(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_stok(year)
+    return render(request, "laporan/dataset_stok.html", {
+        "dataset": dataset,
+        "months": months,
+        "year": year,
+    })
+
+def export_dataset_stok_excel(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_stok(year)
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = f"Dataset Stok {year}"
+
+    # Header identitas
+    ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=1)
+    ws.cell(row=1, column=1).value = "Nama Produk"
+
+    col_index = 2
+
+    # Header bulan
+    for _, label in months:
+        ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+3)
+        ws.cell(row=1, column=col_index).value = label
+
+        ws.cell(row=2, column=col_index).value = "Awal"
+        ws.cell(row=2, column=col_index+1).value = "Masuk"
+        ws.cell(row=2, column=col_index+2).value = "Keluar"
+        ws.cell(row=2, column=col_index+3).value = "Akhir"
+
+        col_index += 4
+
+    # === ISI DATASET ===
+    row_index = 3
+    for row in dataset:
+        ws.cell(row=row_index, column=1).value = row["nama_produk"]
+
+        col_index = 2
+        for bulan, _ in months:
+            bulan_data = row["bulan"][bulan]
+            ws.cell(row=row_index, column=col_index).value = bulan_data["awal"]
+            ws.cell(row=row_index, column=col_index+1).value = bulan_data["masuk"]
+            ws.cell(row=row_index, column=col_index+2).value = bulan_data["keluar"]
+            ws.cell(row=row_index, column=col_index+3).value = bulan_data["akhir"]
+            col_index += 4
+
+        row_index += 1
+
+    # Response
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    filename = f"dataset_stok_{year}.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response
+
+
 # -------------------------------
 # Gizi
 # -------------------------------
