@@ -1971,3 +1971,73 @@ def laporan_supplier_detail(request, id_supplier):
         "bulan_filter": bulan_filter,
     }
     return render(request, "laporan/supplier_detail.html", context)
+
+def dataset_supplier(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_supplier(year)
+    return render(request, "laporan/dataset_supplier.html", {
+        "dataset": dataset,
+        "months": months,
+        "year": year,
+    })
+
+
+def export_dataset_supplier_excel(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_supplier(year)
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = f"Dataset Supplier {year}"
+
+    # Header identitas
+    headers_top = ["Nama Supplier", "Alamat", "No HP"]
+    for i, h in enumerate(headers_top, start=1):
+        ws.merge_cells(start_row=1, start_column=i, end_row=2, end_column=i)
+        ws.cell(row=1, column=i).value = h
+
+    col_index = len(headers_top) + 1
+
+    # Header bulan
+    for _, label in months:
+        ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+1)
+        ws.cell(row=1, column=col_index).value = label
+
+        ws.cell(row=2, column=col_index).value = "Qty"
+        ws.cell(row=2, column=col_index+1).value = "Jumlah"
+
+        col_index += 2
+
+    # Grand total
+    ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+1)
+    ws.cell(row=1, column=col_index).value = "Grand Total"
+    ws.cell(row=2, column=col_index).value = "Qty"
+    ws.cell(row=2, column=col_index+1).value = "Jumlah"
+
+    # === ISI DATASET ===
+    row_index = 3
+    for row in dataset:
+        ws.cell(row=row_index, column=1).value = row["nama_supplier"]
+        ws.cell(row=row_index, column=2).value = row["alamat"]
+        ws.cell(row=row_index, column=3).value = row["no_hp"]
+
+        col_index = 4
+        for bulan, _ in months:
+            bulan_data = row["bulan"][bulan]
+            ws.cell(row=row_index, column=col_index).value = bulan_data["qty"]
+            ws.cell(row=row_index, column=col_index+1).value = bulan_data["jumlah"]
+            col_index += 2
+
+        ws.cell(row=row_index, column=col_index).value = row["grand"]["qty"]
+        ws.cell(row=row_index, column=col_index+1).value = row["grand"]["jumlah"]
+
+        row_index += 1
+
+    # Response
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    filename = f"dataset_supplier_{year}.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response
