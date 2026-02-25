@@ -1725,6 +1725,146 @@ def laporan_produk_detail(request, id_produk):
     }
     return render(request, "laporan/produk_detail.html", context)
 
+def dataset_produk_kategori(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_produk_kategori(year)
+    return render(request, "laporan/dataset_produk_kategori.html", {
+        "dataset": dataset,
+        "months": months,
+        "year": year,
+    })
+
+
+def dataset_produk_nama(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_produk_nama(year)
+    return render(request, "laporan/dataset_produk_nama.html", {
+        "dataset": dataset,
+        "months": months,
+        "year": year,
+    })
+
+
+def export_dataset_produk_kategori_excel(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_produk_kategori(year)
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = f"Dataset Produk Kategori {year}"
+
+    # Header identitas
+    ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=1)
+    ws.cell(row=1, column=1).value = "Kategori Produk"
+
+    col_index = 2
+
+    # Header bulan
+    for _, label in months:
+        ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+2)
+        ws.cell(row=1, column=col_index).value = label
+
+        ws.cell(row=2, column=col_index).value = "Qty"
+        ws.cell(row=2, column=col_index+1).value = "Jumlah"
+        ws.cell(row=2, column=col_index+2).value = "Laba"
+
+        col_index += 3
+
+    # Grand total
+    ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+2)
+    ws.cell(row=1, column=col_index).value = "Grand Total"
+    ws.cell(row=2, column=col_index).value = "Qty"
+    ws.cell(row=2, column=col_index+1).value = "Jumlah"
+    ws.cell(row=2, column=col_index+2).value = "Laba"
+
+    # === ISI DATASET ===
+    row_index = 3
+    for row in dataset:
+        ws.cell(row=row_index, column=1).value = row["kategori"]
+
+        col_index = 2
+        for bulan, _ in months:
+            bulan_data = row["bulan"][bulan]
+            ws.cell(row=row_index, column=col_index).value = bulan_data["qty"]
+            ws.cell(row=row_index, column=col_index+1).value = bulan_data["jumlah"]
+            ws.cell(row=row_index, column=col_index+2).value = bulan_data["laba"]
+            col_index += 3
+
+        ws.cell(row=row_index, column=col_index).value = row["grand"]["qty"]
+        ws.cell(row=row_index, column=col_index+1).value = row["grand"]["jumlah"]
+        ws.cell(row=row_index, column=col_index+2).value = row["grand"]["laba"]
+
+        row_index += 1
+
+    # Response
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    filename = f"dataset_produk_kategori_{year}.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response
+
+def export_dataset_produk_nama_excel(request):
+    year = int(request.GET.get("year", timezone.now().year))
+    dataset, months = laporan_services.get_dataset_produk_nama(year)
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = f"Dataset Produk Nama {year}"
+
+    # Header identitas
+    ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=1)
+    ws.cell(row=1, column=1).value = "Nama Produk"
+
+    col_index = 2
+
+    # Header bulan
+    for _, label in months:
+        ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+2)
+        ws.cell(row=1, column=col_index).value = label
+
+        ws.cell(row=2, column=col_index).value = "Qty"
+        ws.cell(row=2, column=col_index+1).value = "Jumlah"
+        ws.cell(row=2, column=col_index+2).value = "Laba"
+
+        col_index += 3
+
+    # Grand total
+    ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+2)
+    ws.cell(row=1, column=col_index).value = "Grand Total"
+    ws.cell(row=2, column=col_index).value = "Qty"
+    ws.cell(row=2, column=col_index+1).value = "Jumlah"
+    ws.cell(row=2, column=col_index+2).value = "Laba"
+
+    # === ISI DATASET ===
+    row_index = 3
+    for row in dataset:
+        ws.cell(row=row_index, column=1).value = row["nama_produk"]
+
+        col_index = 2
+        for bulan, _ in months:
+            bulan_data = row["bulan"][bulan]
+            ws.cell(row=row_index, column=col_index).value = bulan_data["qty"]
+            ws.cell(row=row_index, column=col_index+1).value = bulan_data["jumlah"]
+            ws.cell(row=row_index, column=col_index+2).value = bulan_data["laba"]
+            col_index += 3
+
+        ws.cell(row=row_index, column=col_index).value = row["grand"]["qty"]
+        ws.cell(row=row_index, column=col_index+1).value = row["grand"]["jumlah"]
+        ws.cell(row=row_index, column=col_index+2).value = row["grand"]["laba"]
+
+        row_index += 1
+
+    # Response
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    filename = f"dataset_produk_nama_{year}.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response
+
 def laporan_supplier_view(request):
     bulan_str = request.GET.get("bulan")
     if bulan_str and "-" in bulan_str:

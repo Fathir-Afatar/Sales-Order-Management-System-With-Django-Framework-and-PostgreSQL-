@@ -781,6 +781,8 @@ def get_linechart_qty(start_date, end_date):
           .order_by("transaksi__tanggal__date"))
     return qs
 
+# Produk
+
 def get_detail_produk(start_date, end_date):
     qs = (Produk.objects
         .filter(detailpenjualan__transaksi__tanggal__date__gte=start_date,
@@ -858,6 +860,113 @@ def get_ringkasan_produk_kategori(start_date, end_date):
         }
         for r in qs
     ]
+
+def get_dataset_produk_kategori(year):
+    months = [
+        (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
+        (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
+    ]
+
+    kategori_list = (
+        Produk.objects.exclude(kategori_produk__isnull=True)
+        .exclude(kategori_produk__exact="")
+        .values_list("kategori_produk", flat=True)
+        .distinct()
+    )
+
+    dataset = []
+
+    for kat in kategori_list:
+        row = {
+            "kategori": kat,
+            "bulan": {},
+            "grand": {"qty": 0, "jumlah": 0, "laba": 0}
+        }
+
+        for bulan, label in months:
+            qs = DetailPenjualan.objects.filter(
+                transaksi__tanggal__year=year,
+                transaksi__tanggal__month=bulan,
+                produk__kategori_produk=kat
+            )
+
+            qty_val = qs.aggregate(qty=Sum("jumlah"))["qty"] or 0
+            jumlah_val = qs.aggregate(
+                jumlah=Sum(ExpressionWrapper(F("harga_satuan") * F("jumlah"), output_field=FloatField()))
+            )["jumlah"] or 0
+            laba_val = qs.aggregate(
+                laba=Sum(ExpressionWrapper((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"), output_field=FloatField()))
+            )["laba"] or 0
+
+            bulan_data = {
+                "qty": qty_val,
+                "jumlah": jumlah_val,
+                "laba": laba_val
+            }
+            row["bulan"][bulan] = bulan_data
+
+            # update grand total
+            row["grand"]["qty"] += qty_val
+            row["grand"]["jumlah"] += jumlah_val
+            row["grand"]["laba"] += laba_val
+
+        dataset.append(row)
+
+    return dataset, months
+
+def get_dataset_produk_nama(year):
+    months = [
+        (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
+        (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
+    ]
+
+    produk_list = (
+        Produk.objects.exclude(nama_produk__isnull=True)
+        .exclude(nama_produk__exact="")
+        .values_list("nama_produk", flat=True)
+        .distinct()
+    )
+
+    dataset = []
+
+    for nama in produk_list:
+        row = {
+            "nama_produk": nama,
+            "bulan": {},
+            "grand": {"qty": 0, "jumlah": 0, "laba": 0}
+        }
+
+        for bulan, label in months:
+            qs = DetailPenjualan.objects.filter(
+                transaksi__tanggal__year=year,
+                transaksi__tanggal__month=bulan,
+                produk__nama_produk=nama
+            )
+
+            qty_val = qs.aggregate(qty=Sum("jumlah"))["qty"] or 0
+            jumlah_val = qs.aggregate(
+                jumlah=Sum(ExpressionWrapper(F("harga_satuan") * F("jumlah"), output_field=FloatField()))
+            )["jumlah"] or 0
+            laba_val = qs.aggregate(
+                laba=Sum(ExpressionWrapper((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"), output_field=FloatField()))
+            )["laba"] or 0
+
+            bulan_data = {
+                "qty": qty_val,
+                "jumlah": jumlah_val,
+                "laba": laba_val
+            }
+            row["bulan"][bulan] = bulan_data
+
+            # update grand total
+            row["grand"]["qty"] += qty_val
+            row["grand"]["jumlah"] += jumlah_val
+            row["grand"]["laba"] += laba_val
+
+        dataset.append(row)
+
+    return dataset, months
+
 
 # Supplier
 
