@@ -859,6 +859,8 @@ def get_ringkasan_produk_kategori(start_date, end_date):
         for r in qs
     ]
 
+# Supplier
+
 def get_ringkasan_supplier(start_date, end_date):
     qs_transaksi = TransaksiPembelian.objects.filter(
         tanggal__gte=start_date,
@@ -923,3 +925,45 @@ def get_detail_supplier(start_date, end_date):
         }
         for s in qs
     ]
+
+def get_dataset_supplier(year):
+    months = [
+        (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
+        (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
+    ]
+
+    suppliers = Supplier.objects.all()
+    dataset = []
+
+    for sup in suppliers:
+        row = {
+            "nama_supplier": sup.nama_supplier,
+            "alamat": sup.alamat,
+            "no_hp": sup.no_hp,
+            "bulan": {},
+            "grand": {"qty": 0, "jumlah": 0}
+        }
+
+        for bulan, label in months:
+            qs = DetailPembelian.objects.filter(
+                pembelian__supplier=sup,
+                pembelian__tanggal__year=year,
+                pembelian__tanggal__month=bulan
+            ).aggregate(
+                qty=Sum("qty"),
+                jumlah=Sum("total")
+            )
+
+            bulan_data = {
+                "qty": qs["qty"] or 0,
+                "jumlah": qs["jumlah"] or 0
+            }
+            row["bulan"][bulan] = bulan_data
+
+            # update grand total
+            row["grand"]["qty"] += bulan_data["qty"]
+            row["grand"]["jumlah"] += bulan_data["jumlah"]
+
+        dataset.append(row)
+
+    return dataset, months
