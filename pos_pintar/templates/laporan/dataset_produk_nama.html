@@ -1,0 +1,52 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+{% load custom_filters %}
+{% load static %}
+
+<h3>📊 Dataset Penjualan Per Nama Produk</h3>
+
+<a href="{% url 'export_dataset_produk_nama_excel' %}?year={{ year }}" class="btn btn-success mb-3">
+⬇️ Export Excel
+</a>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-sm">
+    <thead>
+      <tr>
+        <th>Nama Produk</th>
+        {% for num,label in months %}
+          <th colspan="3">{{ label }}</th>
+        {% endfor %}
+        <th colspan="3">Grand Total</th>
+      </tr>
+      <tr>
+        <th></th>
+        {% for num,label in months %}
+          <th>Qty</th><th>Jumlah</th><th>Laba</th>
+        {% endfor %}
+        <th>Qty</th><th>Jumlah</th><th>Laba</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in dataset %}
+      <tr>
+        <td>{{ row.nama_produk }}</td>
+        {% for num,label in months %}
+          {% with data=row.bulan|get_item:num %}
+            <td>{{ data.qty }}</td>
+            <td>{{ data.jumlah|floatformat:0|intcomma }}</td>
+            <td>{{ data.laba|floatformat:0|intcomma }}</td>
+          {% endwith %}
+        {% endfor %}
+        <td>{{ row.grand.qty }}</td>
+        <td>{{ row.grand.jumlah|floatformat:0|intcomma }}</td>
+        <td>{{ row.grand.laba|floatformat:0|intcomma }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+
+{% endblock %}
