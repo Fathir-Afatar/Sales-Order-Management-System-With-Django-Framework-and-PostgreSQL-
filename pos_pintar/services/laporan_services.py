@@ -369,6 +369,49 @@ def get_masuk_keluar_per_barang(produk_id, start_date=None, end_date=None):
     )
     return data
 
+def get_dataset_stok(year):
+    months = [
+        (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
+        (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
+    ]
+
+    produk_list = Produk.objects.exclude(nama_produk__isnull=True).exclude(nama_produk__exact="")
+
+    dataset = []
+
+    for p in produk_list:
+        row = {
+            "nama_produk": p.nama_produk,
+            "bulan": {}
+        }
+
+        stok_awal_bulan = 0  # stok awal, bisa diisi dari stok awal database
+
+        for bulan, label in months:
+            qs = LogStok.objects.filter(
+                produk=p,
+                tanggal__year=year,
+                tanggal__month=bulan
+            )
+
+            stok_masuk = qs.filter(jenis_perubahan="MASUK").aggregate(total=Sum("stok_akhir"))["total"] or 0
+            stok_keluar = qs.filter(jenis_perubahan="KELUAR").aggregate(total=Sum("stok_akhir"))["total"] or 0
+            
+            stok_akhir_bulan = stok_awal_bulan + stok_masuk - stok_keluar
+
+            row["bulan"][bulan] = {
+                "awal": stok_awal_bulan,
+                "masuk": stok_masuk,
+                "keluar": stok_keluar,
+                "akhir": stok_akhir_bulan
+            }
+            # update stok_awal untuk bulan berikutnya
+            stok_awal_bulan = stok_akhir_bulan
+
+        dataset.append(row)
+
+    return dataset, months
+
 # Gizi
 def get_gizi_ringkasan():
     qs = Produk.objects.filter(is_aktif=True)
