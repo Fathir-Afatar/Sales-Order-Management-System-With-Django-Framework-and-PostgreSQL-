@@ -388,21 +388,25 @@ def get_dataset_stok(year):
         stok_awal_bulan = 0  # stok awal, bisa diisi dari stok awal database
 
         for bulan, label in months:
-            qs = LogStok.objects.filter(
+            logs = LogStok.objects.filter(
                 produk=p,
                 tanggal__year=year,
                 tanggal__month=bulan
             )
-
-            stok_masuk = qs.filter(jenis_perubahan="MASUK").aggregate(total=Sum("stok_akhir"))["total"] or 0
-            stok_keluar = qs.filter(jenis_perubahan="KELUAR").aggregate(total=Sum("stok_akhir"))["total"] or 0
+            masuk, keluar = 0, 0
+            for log in logs:
+                jenis = str(log.jenis_perubahan).strip().upper()
+                if jenis == "MASUK" and log.stok_awal is not None and log.stok_akhir is not None:
+                    masuk += (log.stok_akhir - log.stok_awal)
+                elif jenis == "KELUAR" and log.stok_awal is not None and log.stok_akhir is not None:
+                    keluar += (log.stok_awal - log.stok_akhir)
             
-            stok_akhir_bulan = stok_awal_bulan + stok_masuk - stok_keluar
+            stok_akhir_bulan = stok_awal_bulan + masuk - keluar
 
             row["bulan"][bulan] = {
                 "awal": stok_awal_bulan,
-                "masuk": stok_masuk,
-                "keluar": stok_keluar,
+                "masuk": masuk,
+                "keluar": keluar,
                 "akhir": stok_akhir_bulan
             }
             # update stok_awal untuk bulan berikutnya
