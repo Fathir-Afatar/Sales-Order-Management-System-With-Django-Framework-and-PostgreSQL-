@@ -1,0 +1,42 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+{% load humanize %}
+{% load custom_filters %}
+{% load static %}
+
+<h3>📊 Dataset Pengeluaran</h3>
+
+<a href="{% url 'export_dataset_pengeluaran_excel' %}?year={{ year }}" class="btn btn-success mb-3">
+⬇️ Export Excel
+</a>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-sm">
+        <thead>
+        <tr>
+            <th>Akun</th><th>Deskripsi</th><th>Kategori</th>
+            {% for num,label in months %}
+            <th>{{ label }}</th>
+            {% endfor %}
+            <th>Grand Total</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for row in dataset %}
+        <tr>
+            <td>{{ row.akun }}</td>
+            <td>{{ row.deskripsi }}</td>
+            <td>{{ row.kategori }}</td>
+            {% for num,label in months %}
+            {% with data=row.bulan|get_item:num %}
+                <td>{{ data.amount|floatformat:0|intcomma }}</td>
+            {% endwith %}
+            {% endfor %}
+            <td>{{ row.grand.amount|floatformat:0|intcomma }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+
+{% endblock %}
