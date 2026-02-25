@@ -385,14 +385,34 @@ def get_dataset_stok(year):
             "bulan": {}
         }
 
-        stok_awal_bulan = 0  # stok awal, bisa diisi dari stok awal database
+        # Ambil stok akhir bulan Desember tahun sebelumnya
+        prev_year = year - 1
+        saldo_awal = 0
+        prev_logs = LogStok.objects.filter(
+            produk=p,
+            tanggal__year=prev_year,
+            tanggal__month=12
+        )
 
+        masuk_prev, keluar_prev = 0,0
+        for log in prev_logs:
+            jenis = str(log.jenis_perubahan).strip().upper()
+            if jenis == "MASUK" and log.stok_awal is not None and log.stok_akhir is not None:
+                masuk_prev += (log.stok_akhir - log.stok_awal)
+            elif jenis == "KELUAR" and log.stok_awal is not None and log.stok_akhir is not None:
+                keluar_prev += (log.stok_awal - log.stok_akhir)
+        
+        saldo_awal = masuk_prev - keluar_prev # stok akhir Desember
+
+        stok_awal_bulan = saldo_awal
+        
         for bulan, label in months:
             logs = LogStok.objects.filter(
                 produk=p,
                 tanggal__year=year,
                 tanggal__month=bulan
             )
+
             masuk, keluar = 0, 0
             for log in logs:
                 jenis = str(log.jenis_perubahan).strip().upper()
