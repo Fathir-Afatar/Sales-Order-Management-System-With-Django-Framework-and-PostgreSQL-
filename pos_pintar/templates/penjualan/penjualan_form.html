@@ -37,11 +37,11 @@
       <input list="produkList" name="produk_id" id="produk_id" class="form-control" placeholder="Cari produk...">
       <datalist id="produkList">
         {% for produk in daftar_produk %}
-          <option value="{{ produk.id_produk }} - {{ produk.nama_produk }}">{{ produk.nama_produk }} (Stok: {{ produk.stok }}, Harga: Rp{{ produk.harga_jual|intcomma }})</option>
+          <option value="{{ produk.id_produk }} - {{ produk.nama_produk }}">{{ produk.nama_produk }} (Stok: {{ produk.stok }}, Harga: Rp{{ produk.harga_jual|floatformat:0|intcomma }})</option>
         {% endfor %}
         {% for paket in daftar_paket %}
           <option value="PAKET-{{ paket.id_paket }} - {{ paket.nama_paket }}">
-            Paket: {{ paket.nama_paket }} (Harga: Rp{{ paket.harga_paket|intcomma }})
+            Paket: {{ paket.nama_paket }} (Harga: Rp{{ paket.harga_paket|floatformat:0|intcomma }})
           </option>
         {% endfor %}
       </datalist>
@@ -105,8 +105,8 @@
         <tr>
           <td>{{ item.nama_produk }}</td>
           <td>{{ item.jumlah }}</td>
-          <td>Rp{{ item.harga_satuan|intcomma }}</td>
-          <td>Rp{{ item.subtotal|intcomma }}</td>
+          <td>Rp{{ item.harga_satuan|floatformat:0|intcomma }}</td>
+          <td>Rp{{ item.subtotal|floatformat:0|intcomma }}</td>
           <td>
             <form method="post" action="{% url 'hapus_produk' %}">
               {% csrf_token %}
@@ -120,17 +120,17 @@
     <tfoot>
       <tr>
         <td colspan="3" class="text-end"><strong>Subtotal</strong></td>
-        <td><strong>Rp{{ total|intcomma }}</strong></td>
+        <td><strong>Rp{{ total|floatformat:0|intcomma }}</strong></td>
       </tr>
       <tr>
         <td colspan="3" class="text-end"><strong>Ongkir</strong></td>
-        <td><strong>Rp{{ ongkir|intcomma }}</strong></td>
+        <td><strong>Rp{{ ongkir|floatformat:0|intcomma }}</strong></td>
       </tr>
       <tr>
         <td colspan="3" class="text-end"><strong>Total + Ongkir</strong></td>
         <td>
           <strong>
-            Rp{{ total|add:ongkir|intcomma }}
+            Rp{{ total|add:ongkir|floatformat:0|intcomma }}
           </strong>
         </td>
       </tr>
