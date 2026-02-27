@@ -61,6 +61,10 @@
                   class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'laporan_sampah' %}active{% endif %}">
                   ♻️ Sampah
                 </a>
+                <a href="{% url 'dataset_index' %}" 
+                  class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'dataset_index' %}active{% endif %}">
+                  ✨ Dataset
+                </a>
             </div>
          </div>
 
