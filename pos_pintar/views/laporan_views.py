@@ -113,7 +113,12 @@ def laporan_penjualan_view(request):
         for day in week:
             if day != 0:
                 d = date(year, month, day)
-                daily_data[day] = laporan_services.get_penjualan_ringkasan_range(d, d)
+                ringkasan = laporan_services.get_penjualan_ringkasan_range(d, d)
+                detail = laporan_services.get_penjualan_detail_per_member(d, d)
+                daily_data[day] = {
+                    "ringkasan": ringkasan,
+                    "detail": detail
+                }
 
     # Penjualan harian
     daily_sales = qs.annotate(
