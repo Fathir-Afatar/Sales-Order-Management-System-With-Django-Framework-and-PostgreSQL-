@@ -52,10 +52,27 @@ def laporan_ringkasan_view(request):
 
     data = laporan_services.get_ringkasan(start_date, end_date)
 
+    # Kalender bulanan
+    year, month = start_date.year, start_date.month
+    month_name = calendar.month_name[month]
+    cal = calendar.monthcalendar(year, month)
+    daily_data = {}
+    for week in cal:
+        for day in week:
+            if day != 0:
+                d = date(year, month, day)
+                ringkasan = laporan_services.get_ringkasan(d, d)
+                daily_data[day] = ringkasan
+
     context = {
         "data": data,
         "start_date": start_date,
         "end_date": end_date,
+        "calendar": cal,
+        "daily_data": daily_data,
+        "year": year,
+        "month": month,
+        "month_name": month_name,
     }
     return render(request, "laporan/ringkasan.html", context)
 
@@ -86,6 +103,17 @@ def laporan_penjualan_view(request):
 
     # Ringkasan
     ringkasan = laporan_services.get_penjualan_ringkasan_range(start_date, end_date)
+
+    # Kalender bulanan
+    year, month = start_date.year, start_date.month
+    month_name = calendar.month_name[month]
+    cal = calendar.monthcalendar(year, month)
+    daily_data = {}
+    for week in cal:
+        for day in week:
+            if day != 0:
+                d = date(year, month, day)
+                daily_data[day] = laporan_services.get_penjualan_ringkasan_range(d, d)
 
     # Penjualan harian
     daily_sales = qs.annotate(
@@ -313,6 +341,12 @@ def laporan_penjualan_view(request):
         "bulan": bulan,
         "start_date": start_date,
         "end_date": end_date,
+        "periode_text": periode_text,
+        "calendar": cal,
+        "daily_data": daily_data,
+        "year": year,
+        "month": month,
+        "month_name": month_name,
         "grafik_trend": grafik_trend,
         "grafik_jumlah": grafik_jumlah,
         "grafik_pie_duo": grafik_pie_duo,
@@ -387,6 +421,27 @@ def laporan_pembelian_view(request):
     data = laporan_services.get_pembelian_ringkasan(start_date, end_date)
     harian = laporan_services.get_pembelian_harian(start_date, end_date)
     mingguan = laporan_services.get_pembelian_mingguan(start_date, end_date)
+
+    # Kalender bulanan
+    year, month = start_date_obj.year, start_date_obj.month
+    cal = calendar.monthcalendar(year, month)
+    month_name = calendar.month_name[month]
+
+    daily_data = {}
+    for week in cal:
+        for day in week:
+            if day != 0:
+                d = date(year, month, day)
+                # ambil total pembelian untuk 1 hari
+                ringkasan_harian = laporan_services.get_pembelian_ringkasan(
+                    d.strftime("%Y-%m-%d"),
+                    d.strftime("%Y-%m-%d")
+                )
+                # karena fungsi return list per supplier, kita jumlahkan totalnya
+                total_harian = sum(item["total"] for item in ringkasan_harian)
+                daily_data[day] = {
+                    "total": total_harian,
+                    "detail": ringkasan_harian}
 
     periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
 
@@ -470,6 +525,11 @@ def laporan_pembelian_view(request):
             "start_date": start_date,
             "end_date": end_date,
             "periode_text": periode_text,
+            "calendar": cal,
+            "daily_data": daily_data,
+            "year": year,
+            "month": month,
+            "month_name": month_name,
             "grafik_harian": grafik_harian,
             "grafik_tren": grafik_tren,
         }
@@ -487,6 +547,26 @@ def laporan_pengeluaran_view(request):
     periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
     per_akun = laporan_services.get_pengeluaran_per_akun(start_date, end_date)
     per_akun_harian, _, _ = laporan_services.get_pengeluaran_harian_per_akun(start_date, end_date)
+
+    # Kalender bulanan
+    year, month = start_date_obj.year, start_date_obj.month
+    cal = calendar.monthcalendar(year, month)
+    month_name = calendar.month_name[month]
+
+    daily_data = {}
+    for week in cal:
+        for day in week:
+            if day != 0:
+                d = date(year, month, day)
+                ringkasan_harian = laporan_services.get_pengeluaran_ringkasan(
+                    d.strftime("%Y-%m-%d"),
+                    d.strftime("%Y-%m-%d")
+                )
+                total_harian = sum(item["total"] for item in ringkasan_harian)
+                daily_data[day] = {
+                    "total": total_harian,
+                    "detail": ringkasan_harian
+                }
 
     for akun in per_akun:
         labels = [k["nama_kategori"] for k in akun["kategori"]]
@@ -577,6 +657,11 @@ def laporan_pengeluaran_view(request):
         "laporan/pengeluaran.html",
         {
             "data": data,
+            "calendar": cal,
+            "daily_data": daily_data,
+            "year": year,
+            "month": month,
+            "month_name": month_name,
             "per_akun": per_akun,
             "grafik_per_akun": grafik_per_akun,
             "start_date": start_date_obj.strftime("%Y-%m-%d"),

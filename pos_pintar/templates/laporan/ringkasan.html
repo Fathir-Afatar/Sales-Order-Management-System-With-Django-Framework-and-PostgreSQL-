@@ -2,9 +2,10 @@
 {% block laporan_content %}
 {% load humanize %}
 {% load static %}
+{% load custom_filters %}
 
 {% if start_date and end_date %}
-  <h2>📊 Ringkasan {{ start_date|date:"d" }} - {{ end_date|date:"d F Y" }}</h2>
+  <h2>📊 Ringkasan {{ start_date|date:"d F Y" }} - {{ end_date|date:"d F Y" }}</h2>
 {% else %}
   <h2>📊 Ringkasan</h2>
 {% endif %}
@@ -26,6 +27,7 @@
 <!-- Chart.js-->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+<script src="{% static 'js/laporan_ringkasan.js' %}"></script>
 
 <div class="row mt-4">
   <div class="col-md-6 offset-md-3">
@@ -64,6 +66,35 @@
   </div>
 </div>
 
-<script src="{% static 'js/laporan_ringkasan.js' %}"></script>
+<hr>
+<h4>Ringkasan Bulanan {{ month_name }}/{{ year }}</h4>
+
+<table class="table table-bordered text-center">
+  <thead>
+    <tr>
+      <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for week in calendar %}
+    <tr>
+      {% for day in week %}
+        {% if day == 0 %}
+          <td></td>
+        {% else %}
+          <td style="min-width:120px;">
+            <strong>{{ day }}</strong><br>
+            {% with ringkasan=daily_data|get_item:day %}
+              <small class="text-success">Penjualan: {{ ringkasan.total_penjualan|floatformat:0|intcomma }}</small><br>
+              <small class="text-primary">Pembelian: {{ ringkasan.total_pembelian|floatformat:0|intcomma }}</small><br>
+              <small class="text-warning">Pengeluaran: {{ ringkasan.total_pengeluaran|floatformat:0|intcomma }}</small>
+            {% endwith %}
+          </td>
+        {% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
 
 {% endblock %}

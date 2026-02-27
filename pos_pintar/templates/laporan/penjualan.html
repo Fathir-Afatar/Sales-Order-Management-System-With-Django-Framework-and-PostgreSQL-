@@ -1,10 +1,11 @@
 {% extends 'laporan/laporan_base.html' %}
 {% block laporan_content %}
 {% load humanize %}
+{% load custom_filters %}
 
 {% if start_date and end_date %}
   <h2>
-    💰 Laporan Penjualan {{ start_date|date:"d" }} - {{ end_date|date:"d F Y" }}
+    💰 Laporan Penjualan {{ start_date|date:"d F Y" }} - {{ end_date|date:"d F Y" }}
   </h2>
 {% else %}
   <h2>💰 Laporan Penjualan</h2>
@@ -89,5 +90,37 @@
     {{ grafik_metode|safe }}
   </div>
 </div>
+
+<hr>
+<h4>Kalender Penjualan {{ month_name }}/{{ year }}</h4>
+
+<table class="table table-bordered text-center">
+  <thead>
+    <tr>
+      <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for week in calendar %}
+    <tr>
+      {% for day in week %}
+        {% if day == 0 %}
+          <td></td>
+        {% else %}
+          <td style="min-width:140px;">
+            <strong>{{ day }}</strong><br>
+            {% with ringkasan=daily_data|get_item:day %}
+              <small class="text-dark">Transaksi: {{ ringkasan.jumlah_transaksi }}</small><br>
+              <small class="text-success">Penjualan: {{ ringkasan.total_penjualan|floatformat:0|intcomma }}</small><br>
+              <small class="text-danger">Laba: {{ ringkasan.total_laba|floatformat:0|intcomma }}</small>
+            {% endwith %}
+          </td>
+        {% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
 
 {% endblock %}

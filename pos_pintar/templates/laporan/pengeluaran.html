@@ -2,6 +2,7 @@
 {% block laporan_content %}
 {% load humanize %}
 {% load static %}
+{% load custom_filters %}
 
 <link rel="stylesheet" href="{% static 'css/laporan_pembelian_pengeluaran.css' %}">
 
@@ -71,6 +72,52 @@
   <p class="text-muted">Tidak ada data pengeluaran per akun.</p>
   {% endfor %}
 </div>
+
+<hr>
+<h4>Kalender Pengeluaran {{ month_name }} {{ year }}</h4>
+
+<table class="table table-bordered text-center">
+  <thead>
+    <tr>
+      <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for week in calendar %}
+    <tr>
+      {% for day in week %}
+        {% if day == 0 %}
+          <td></td>
+        {% else %}
+          {% with ringkasan=daily_data|get_item:day %}
+            <td style="min-width:120px;"
+                data-bs-toggle="tooltip"
+                data-bs-html="true"
+                title="
+                  {% for item in ringkasan.detail %}
+                    {{ item.category__name }}: {{ item.total|floatformat:0|intcomma }}<br>
+                  {% endfor %}
+                ">
+              <strong>{{ day }}</strong><br>
+              <small class="text-primary">
+                Total: {{ ringkasan.total|floatformat:0|intcomma }}
+              </small>
+            </td>
+          {% endwith %}
+        {% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+  var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+  var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl)
+  })
+</script>
+
 
 <table class="table table-striped">
   <thead>

@@ -189,6 +189,7 @@ def get_pengeluaran_ringkasan(start_date=None, end_date=None):
     ).annotate(total=Sum("amount"))
 
     return list(qs)
+
 def get_pengeluaran_harian(start_date=None, end_date=None):
     if start_date and end_date:
         start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
