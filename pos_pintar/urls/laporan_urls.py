@@ -26,6 +26,7 @@ urlpatterns = [
     path("laporan/sampah/", laporan_views.laporan_sampah_view, name="laporan_sampah"),
     path("produk-detail/", laporan_views.laporan_produk_detail_view, name="laporan_produk_detail"),
     path("laporan/member/export/excel/", laporan_views.export_member_excel_view, name="export_member_excel"),
+    path("lapiran/dataset/", laporan_views.dataset_index, name="dataset_index"),
     path("laporan/dataset-member/", laporan_views.dataset_member, name="dataset_member"),
     path("laporan/dataset-member/export/", laporan_views.export_dataset_member_excel, name="export_dataset_member_excel"),
     path("laporan/dataset-member-kategori-produk/", laporan_views.dataset_member_kategori_produk, name="dataset_member_kategori_produk"),

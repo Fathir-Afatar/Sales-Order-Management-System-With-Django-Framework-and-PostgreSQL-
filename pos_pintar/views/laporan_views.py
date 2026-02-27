@@ -2242,3 +2242,6 @@ def export_dataset_supplier_excel(request):
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
+
+def dataset_index(request):
+    return render(request, "laporan/dataset_index.html")
