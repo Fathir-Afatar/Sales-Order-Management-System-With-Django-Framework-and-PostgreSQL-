@@ -107,19 +107,34 @@
         {% if day == 0 %}
           <td></td>
         {% else %}
-          <td style="min-width:140px;">
-            <strong>{{ day }}</strong><br>
-            {% with ringkasan=daily_data|get_item:day %}
-              <small class="text-dark">Transaksi: {{ ringkasan.jumlah_transaksi }}</small><br>
-              <small class="text-success">Penjualan: {{ ringkasan.total_penjualan|floatformat:0|intcomma }}</small><br>
-              <small class="text-danger">Laba: {{ ringkasan.total_laba|floatformat:0|intcomma }}</small>
-            {% endwith %}
-          </td>
+          {% with data=daily_data|get_item:day %}
+            <td style="min-width:140px;"
+                data-bs-toggle="tooltip"
+                data-bs-html="true"
+                title="
+                  {% for item in data.detail %}
+                    {{ item.nama_member }}: {{ item.total|floatformat:0|intcomma }}<br>
+                  {% endfor %}
+                ">
+              <strong>{{ day }}</strong><br>
+              <small class="text-dark">Transaksi: {{ data.ringkasan.jumlah_transaksi }}</small><br>
+              <small class="text-success">Penjualan: {{ data.ringkasan.total_penjualan|floatformat:0|intcomma }}</small><br>
+              <small class="text-danger">Laba: {{ data.ringkasan.total_laba|floatformat:0|intcomma }}</small>
+            </td>
+          {% endwith %}
         {% endif %}
       {% endfor %}
     </tr>
     {% endfor %}
   </tbody>
+
+  <script>
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+  </script>
+
 </table>
 
 

@@ -51,6 +51,12 @@ def get_penjualan_ringkasan_range(start_date, end_date):
         "total_laba": total_laba,
     }
 
+def get_penjualan_detail_per_member(start_date, end_date):
+    qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
+    qs = qs.values("nama_member").annotate(
+        total=Sum("total_harga")
+    )
+    return list(qs)
 
 def get_penjualan_produk_range(start_date, end_date):
     qs = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date))
