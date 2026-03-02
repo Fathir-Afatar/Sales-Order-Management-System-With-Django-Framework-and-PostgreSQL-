@@ -36,6 +36,7 @@ def laporan_ringkasan_view(request):
     end_date_str = request.GET.get("end_date")
 
     today = timezone.now().date()
+    today_label = timezone.now().day # untuk label hari ini.
 
     if start_date_str and end_date_str:
         try:
@@ -68,6 +69,7 @@ def laporan_ringkasan_view(request):
         "data": data,
         "start_date": start_date,
         "end_date": end_date,
+        "today_label": today_label,
         "calendar": cal,
         "daily_data": daily_data,
         "year": year,
@@ -85,6 +87,8 @@ def laporan_penjualan_view(request):
     end_date_str = request.GET.get("end_date")
 
     today = timezone.now().date()
+
+    today_label = timezone.now().day # Untuk label hari ini
 
     if start_date_str and end_date_str:
         try:
@@ -342,6 +346,7 @@ def laporan_penjualan_view(request):
     grafik_metode = plot(fig_metode, output_type="div", include_plotlyjs=False, config=plotly_config)
 
     context = {
+        "today_label": today_label,
         "ringkasan": ringkasan_periode,
         "bulan": bulan,
         "start_date": start_date,
@@ -401,6 +406,7 @@ def laporan_pembelian_view(request):
 
     # Default: bulan ini (awal bulan sampai hari ini) jika kosong
     today = date.today()
+    today_label = timezone.now().day # Untuk label hari ini 
     default_start = today.replace(day=1)
     default_end = today
 
@@ -527,6 +533,7 @@ def laporan_pembelian_view(request):
         "laporan/pembelian.html",
         {
             "data": data,
+            "today_label": today_label,
             "start_date": start_date,
             "end_date": end_date,
             "periode_text": periode_text,
@@ -546,6 +553,8 @@ def laporan_pembelian_view(request):
 def laporan_pengeluaran_view(request):
     start_date = request.GET.get("start_date")
     end_date = request.GET.get("end_date")
+
+    today_label = timezone.now().day # Label untuk hari ini
 
     data = laporan_services.get_pengeluaran_ringkasan(start_date, end_date)
     harian, start_date_obj, end_date_obj = laporan_services.get_pengeluaran_harian(start_date, end_date)
@@ -662,6 +671,7 @@ def laporan_pengeluaran_view(request):
         "laporan/pengeluaran.html",
         {
             "data": data,
+            "today_label": today_label,
             "calendar": cal,
             "daily_data": daily_data,
             "year": year,
@@ -1062,7 +1072,7 @@ def laporan_sampah_view(request):
         textposition="outside",
         marker=dict(color="gold")
     ))
-    
+
     fig_member.update_layout(
         title=dict(text="Top 10 Member Penyumbang Sampah", x=0.5, font=dict(size=16)),
         xaxis_title="Member",
