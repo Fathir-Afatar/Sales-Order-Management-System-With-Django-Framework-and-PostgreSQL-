@@ -47,7 +47,7 @@
           <td></td>
         {% else %}
           {% with ringkasan=daily_data|get_item:day %}
-            <td style="min-width:120px;"
+            <td style="min-width:120px; {% if day == today_label %} background-color:#ead88f; border:2px solid #28a745;{% endif %}"
                 data-bs-toggle="tooltip"
                 data-bs-html="true"
                 title="
@@ -55,7 +55,12 @@
                     {{ item.supplier__nama_supplier }}: {{ item.total|floatformat:0|intcomma }}<br>
                   {% endfor %}
                 ">
-              <strong>{{ day }}</strong><br>
+              <strong>
+                {{ day }}
+                {% if day == today_label %}
+                  <span class="badge bg-success ms-1">Hari Ini</span>
+                {% endif %}
+              </strong><br>
               <small class="text-success">
                 Jumlah: {{ ringkasan.total|floatformat:0|intcomma }}
               </small>
