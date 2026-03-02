@@ -479,14 +479,17 @@ def get_ringkasan_sampah_per_jenis(start_date=None, end_date=None):
     qs = DetailPenjualan.objects.select_related("produk", "transaksi")
     print(qs.count())
     for d in qs[:5]:
-        print(d.jumlah, d.produk, d.produk.volume_sampah)
+        if d.produk and d.produk.volume_sampah is not None:
+            print(d.jumlah, d.produk, d.produk.volume_sampah)
+        else:
+            print(d.jumlah, d.produk, "volume_sampah kosong")
 
     if start_date and end_date:
         qs = qs.filter(transaksi__tanggal__range=(start_date, end_date))
 
     ringkasan = {}
     for d in qs:
-        if not d.produk:
+        if not d.produk or d.produk.volume_sampah is None:
             continue
         jenis = d.produk.jenis_sampah or "lainnya"
         volume = d.jumlah * (d.produk.volume_sampah or 0)
