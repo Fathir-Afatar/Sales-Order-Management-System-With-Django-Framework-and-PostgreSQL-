@@ -477,6 +477,9 @@ def get_gizi_per_produk():
 # Sampah
 def get_ringkasan_sampah_per_jenis(start_date=None, end_date=None):
     qs = DetailPenjualan.objects.select_related("produk", "transaksi")
+    print(qs.count())
+    for d in qs[:5]:
+        print(d.jumlah, d.produk, d.produk.volume_sampah)
 
     if start_date and end_date:
         qs = qs.filter(transaksi__tanggal__range=(start_date, end_date))
@@ -489,7 +492,7 @@ def get_ringkasan_sampah_per_jenis(start_date=None, end_date=None):
         volume = d.jumlah * (d.produk.volume_sampah or 0)
         ringkasan[jenis] = ringkasan.get(jenis, 0) + volume
 
-    return ringkasan
+    return [{"jenis_sampah": k, "total_volume": v} for k, v in ringkasan.items()]
 
 
 def get_top10_produk_sampah(start_date=None, end_date=None):
@@ -499,19 +502,18 @@ def get_top10_produk_sampah(start_date=None, end_date=None):
         qs = qs.filter(transaksi__tanggal__range=(start_date, end_date))
 
     data = {}
+    jenis_map = {}
     for d in qs:
         if not d.produk:
             continue
         nama = d.produk.nama_produk or "(Tanpa Nama)"
-        data[nama] = data.get(nama, 0) + d.jumlah * (d.produk.volume_sampah or 0)
+        volume = d.jumlah * (d.produk.volume_sampah or 0)
+        data[nama] = data.get(nama, 0) + volume
+        jenis_map[nama] = d.produk.jenis_sampah or "lainnya"
 
     hasil = [
-        {
-            "nama_produk": d.produk.nama_produk or "(Tanpa Nama)",
-            "jenis_sampah": d.produk.jenis_sampah or "lainnya",
-            "volume_sampah": d.jumlah * (d.produk.volume_sampah or 0)
-        }
-        for d in qs if d.produk
+        {"nama_produk": nama, "jenis_sampah": jenis_map[nama], "volume_sampah": volume}
+        for nama, volume in data.items()
     ]
 
     hasil = sorted(hasil, key=lambda x: x["volume_sampah"], reverse=True)
