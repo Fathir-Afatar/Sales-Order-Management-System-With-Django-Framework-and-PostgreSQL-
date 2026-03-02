@@ -101,8 +101,8 @@ def laporan_penjualan_view(request):
 
     qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
 
-    # Ringkasan
-    ringkasan = laporan_services.get_penjualan_ringkasan_range(start_date, end_date)
+    # Ringkasan periode
+    ringkasan_periode = laporan_services.get_penjualan_ringkasan_range(start_date, end_date)
 
     # Kalender bulanan
     year, month = start_date.year, start_date.month
@@ -113,10 +113,10 @@ def laporan_penjualan_view(request):
         for day in week:
             if day != 0:
                 d = date(year, month, day)
-                ringkasan = laporan_services.get_penjualan_ringkasan_range(d, d)
+                ringkasan_harian = laporan_services.get_penjualan_ringkasan_range(d, d)
                 detail = laporan_services.get_penjualan_detail_per_member(d, d)
                 daily_data[day] = {
-                    "ringkasan": ringkasan,
+                    "ringkasan": ringkasan_harian,
                     "detail": detail
                 }
 
@@ -342,7 +342,7 @@ def laporan_penjualan_view(request):
     grafik_metode = plot(fig_metode, output_type="div", include_plotlyjs=False, config=plotly_config)
 
     context = {
-        "ringkasan": ringkasan,
+        "ringkasan": ringkasan_periode,
         "bulan": bulan,
         "start_date": start_date,
         "end_date": end_date,
