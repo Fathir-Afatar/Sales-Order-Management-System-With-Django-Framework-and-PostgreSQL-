@@ -26,6 +26,22 @@
     <div class="card-body">
       {% if ringkasan_jenis %}
         {{ grafik_ringkasan|safe }}
+        <table class="table table-bordered mt-3">
+          <thead>
+            <tr>
+              <th>Jenis Sampah</th>
+              <th>Total Volume</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in ringkasan_jenis %}
+            <tr>
+              <td>{{ item.jenis_sampah|title }}</td>
+              <td>{{ item.total_volume|floatformat:0|intcomma }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
       {% else %}
         <p class="text-muted">Belum ada data ringkasan sampah.</p>
       {% endif %}
@@ -34,40 +50,27 @@
 
   <!-- Top 10 Produk -->
   <h4 class="mt-4">Top 10 Produk Penyumbang Sampah</h4>
-  <div class="row">
-    {% for p in top_produk %}
-    <div class="col-md-4 mb-4">
-      <div class="card h-100">
-        <div class="card-header bg-danger text-white">
-          {{ p.nama_produk }}
-        </div>
-        <div class="card-body">
-          {{ grafik_produk|safe }}
-        </div>
-      </div>
+  <div class="card mb-4">
+    <div class="card-body">
+      {% if grafik_produk %}
+        {{ grafik_produk|safe }}
+      {% else %}
+        <p class="text-muted">Belum ada data produk sampah di periode ini.</p>
+      {% endif %}
     </div>
-    {% empty %}
-      <p class="text-muted">Belum ada data produk sampah di periode ini.</p>
-    {% endfor %}
   </div>
+
 
   <!-- Top 10 Member -->
   <h4 class="mt-4">Top 10 Member Penyumbang Sampah</h4>
-  <div class="row">
-    {% for m in top_member %}
-    <div class="col-md-4 mb-4">
-      <div class="card h-100">
-        <div class="card-header bg-warning text-dark">
-          {{ m.nama_member }}
-        </div>
-        <div class="card-body">
-          {{ grafik_member|safe }}
-        </div>
-      </div>
+  <div class="card mb-4">
+    <div class="card-body">
+      {% if grafik_member %}
+        {{ grafik_member|safe }}
+      {% else %}
+        <p class="text-muted">Belum ada data member sampah di periode ini.</p>
+      {% endif %}
     </div>
-    {% empty %}
-      <p class="text-muted">Belum ada data produk sampah di periode ini.</p>
-    {% endfor %}
   </div>
 </div>
 {% endblock %}
