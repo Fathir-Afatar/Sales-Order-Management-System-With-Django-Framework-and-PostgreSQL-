@@ -976,8 +976,8 @@ def laporan_sampah_view(request):
 
     # Pie chart ringkasan jenis
     if ringkasan_jenis:
-        labels_jenis = [jenis.title() for jenis, _ in ringkasan_jenis.items()]
-        values_jenis = [volume for _, volume in ringkasan_jenis.items()]
+        labels_jenis = [item["jenis_sampah"].title() for item in ringkasan_jenis]
+        values_jenis = [item["total_volume"] for item in ringkasan_jenis]
         fig_ringkasan = go.Figure(data=[go.Pie(
             labels=labels_jenis,
             values=values_jenis,
@@ -1001,16 +1001,43 @@ def laporan_sampah_view(request):
         grafik_ringkasan = None
 
     # Bar chart produk
+    colors = [
+        'rgba(255, 99, 132, 0.7)',
+        'rgba(54, 162, 235, 0.7)',
+        'rgba(255, 205, 86, 0.7)',
+        'rgba(75, 192, 192, 0.7)',
+        'rgba(153, 102, 255, 0.7)',
+        'rgba(255, 159, 64, 0.7)',
+        'rgba(199, 199, 199, 0.7)',
+        'rgba(255, 99, 71, 0.7)',
+        'rgba(0, 128, 0, 0.7)',
+        'rgba(0, 0, 128, 0.7)',
+    ]
+
     fig_produk = go.Figure()
-    for p in top_produk:
-        fig_produk.add_trace(go.Bar(
-            x=[p["nama_produk"]],
-            y=[p["volume_sampah"]],
-            name=p["jenis_sampah"],
-            text=[p["volume_sampah"]],
-            textposition="outside",
-            marker=dict(color="crimson")
-        ))
+
+    produk_names = [p["nama_produk"] for p in top_produk]
+    produk_volumes = [p["volume_sampah"] for p in top_produk]
+
+    fig_produk.add_trace(go.Bar(
+        x=produk_names,
+        y=produk_volumes,
+        text=produk_volumes,
+        textposition="outside",
+        marker=dict(color=[
+            'rgba(255, 99, 132, 0.7)',
+            'rgba(54, 162, 235, 0.7)',
+            'rgba(255, 205, 86, 0.7)',
+            'rgba(75, 192, 192, 0.7)',
+            'rgba(153, 102, 255, 0.7)',
+            'rgba(255, 159, 64, 0.7)',
+            'rgba(199, 199, 199, 0.7)',
+            'rgba(255, 99, 71, 0.7)',
+            'rgba(0, 128, 0, 0.7)',
+            'rgba(0, 0, 128, 0.7)',
+        ][:len(produk_names)])
+    ))
+
     fig_produk.update_layout(
         title=dict(text="Top 10 Produk Penyumbang Sampah", x=0.5, font=dict(size=16)),
         xaxis_title="Produk",
@@ -1019,19 +1046,23 @@ def laporan_sampah_view(request):
         margin=dict(t=60, b=40),
         height=500
     )
+
     grafik_produk = plot(fig_produk, output_type="div", include_plotlyjs=False)
 
     # Bar chart member
     fig_member = go.Figure()
-    for m in top_member:
-        fig_member.add_trace(go.Bar(
-            x=[m["nama_member"]],
-            y=[m["total_sampah"]],
-            name="Sampah",
-            text=[m["total_sampah"]],
-            textposition="outside",
-            marker=dict(color="gold")
-        ))
+
+    member_names = [m["nama_member"] for m in top_member]
+    member_volumes = [m["total_sampah"] for m in top_member]
+
+    fig_member.add_trace(go.Bar(
+        x=member_names,
+        y=member_volumes,
+        text=member_volumes,
+        textposition="outside",
+        marker=dict(color="gold")
+    ))
+    
     fig_member.update_layout(
         title=dict(text="Top 10 Member Penyumbang Sampah", x=0.5, font=dict(size=16)),
         xaxis_title="Member",
@@ -1044,6 +1075,7 @@ def laporan_sampah_view(request):
 
     return render(request, "laporan/sampah.html", {
         "grafik_ringkasan": grafik_ringkasan,
+        "ringkasan_jenis": ringkasan_jenis,
         "grafik_produk": grafik_produk,
         "grafik_member": grafik_member,
         "start_date": start_date,
