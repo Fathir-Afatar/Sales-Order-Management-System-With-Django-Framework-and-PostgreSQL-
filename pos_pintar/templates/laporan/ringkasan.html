@@ -82,12 +82,17 @@
         {% if day == 0 %}
           <td></td>
         {% else %}
-          <td style="min-width:120px;">
-            <strong>{{ day }}</strong><br>
+          <td style="min-width:120px; {% if day == today_label %}background-color:#fbf3d2; border:2px solid #28a745;{% endif %}">
+            <strong>
+              {{ day }}
+              {% if day == today_label %}
+                <span class="badge bg-danger ms-1">Hari Ini</span>
+              {% endif %}
+            </strong><br>
             {% with ringkasan=daily_data|get_item:day %}
               <small class="text-success">Penjualan: {{ ringkasan.total_penjualan|floatformat:0|intcomma }}</small><br>
               <small class="text-primary">Pembelian: {{ ringkasan.total_pembelian|floatformat:0|intcomma }}</small><br>
-              <small class="text-warning">Pengeluaran: {{ ringkasan.total_pengeluaran|floatformat:0|intcomma }}</small>
+              <small class="text-secondary">Pengeluaran: {{ ringkasan.total_pengeluaran|floatformat:0|intcomma }}</small>
             {% endwith %}
           </td>
         {% endif %}
