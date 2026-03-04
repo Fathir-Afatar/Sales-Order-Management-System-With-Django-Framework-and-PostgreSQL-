@@ -1,6 +1,6 @@
 # POS Pintar
 
-POS Pintar adalah sistem Point of Sale modern berbasis **Django** yang dirancang bisnis retail.
+POS Pintar adalah sistem Point of Sales modern berbasis **Django** yang dirancang untuk bisnis retail.
 
 Tidak hanya mencatat transaksi, POS Pintar juga menghadirkan **laporan interaktif** dengan grafik, ringkasan data, dan tampilan kalender yang memudahkan pemilik usaha memahami data secara instan.
 
