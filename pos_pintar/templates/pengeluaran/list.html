@@ -61,7 +61,7 @@
     <tbody>
         {% for p in pengeluaran %}
         <tr>
-            <td>{{ p.date|date:"d-m-y" }}</td>
+            <td>{{ p.date|date:"d M Y" }}</td>
             <td>{{ p.category.account.name }}</td>
             <td>{{ p.category.name }}</td>
             <td>Rp {{ p.amount|floatformat:0|intcomma }}</td>

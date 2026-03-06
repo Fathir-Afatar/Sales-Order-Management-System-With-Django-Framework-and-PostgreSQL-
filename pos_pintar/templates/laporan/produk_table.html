@@ -42,6 +42,14 @@
     </div>
     {% endfor %}
   </div>
+  
+  <!-- Total Ringkasan -->
+  <div class="alert alert-primary mt-3">
+    <strong>Total Qty:</strong> {{ total_qty }} |
+    <strong>Total Beli:</strong> Rp {{ total_beli|floatformat:0|intcomma }} |
+    <strong>Total Jual:</strong> Rp {{ total_jual|floatformat:0|intcomma }} |
+    <strong>Total Laba:</strong> Rp {{ total_laba|floatformat:0|intcomma }}
+  </div>
 
   <!-- Tabel Inti Produk -->
   <h4>📑 Detail Produk</h4>
@@ -72,13 +80,7 @@
     </tbody>
   </table>
 
-  <!-- Total Ringkasan -->
-  <div class="alert alert-primary mt-3">
-    <strong>Total Qty:</strong> {{ total_qty }} |
-    <strong>Total Beli:</strong> Rp {{ total_beli|floatformat:0|intcomma }} |
-    <strong>Total Jual:</strong> Rp {{ total_jual|floatformat:0|intcomma }} |
-    <strong>Total Laba:</strong> Rp {{ total_laba|floatformat:0|intcomma }}
-  </div>
+
 
 </div>
 

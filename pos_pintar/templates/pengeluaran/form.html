@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 {% load static %}
+{% load humanize %}
 
 <h2 class="mb-4">{% if pengeluaran.id %}Edit Pengeluaran{% else %}Tambah Pengeluaran{% endif %}</h2> 
 <form method="post" class="row g-3">
@@ -28,7 +29,7 @@
     <div class="col-md-6">
         <label class="form-label">Nominal</label>
         <input type="text" name="nominal" class="form-control"
-               value="{{ pengeluaran.amount }}">
+               value="{{ pengeluaran.amount|floatformat:0|intcomma }}">
     </div>
 
     <div class="col-12">
