@@ -24,12 +24,25 @@
 <h4>Pilih Transaksi Penjualan</h4>
 
 <form method="get" class="row g-2 mb-3">
+  <!-- Input manual -->
   <div class="col-auto">
-    <input type="text" name="id_transaksi" class="form-control" placeholder="Cari ID Transaksi" value="{{ query_id }}">
+    <input type="text" name="id_transaksi_manual" class="form-control"
+           placeholder="Cari ID Transaksi" value="{{ query_id_manual }}">
   </div>
+
+  <!-- Dropdown transaksi terbaru -->
   <div class="col-auto">
-    <input type="text" name="nama_member" class="form-control" placeholder="Cari Nama Pembeli" value="{{ query_nama }}">
+    <select name="id_transaksi_dropdown" class="form-select">
+      <option value="">-- 50 Transaksi Terbaru --</option>
+      {% for t in transaksi_terbaru %}
+        <option value="{{ t.id_transaksi }}"
+          {% if query_id == t.id_transaksi|stringformat:"s" %}selected{% endif %}>
+          {{ t.id_transaksi }} - {{ t.nama_member }}
+        </option>
+      {% endfor %}
+    </select>
   </div>
+
   <div class="col-auto">
     <button type="submit" class="btn btn-primary">🔍 Cari</button>
   </div>

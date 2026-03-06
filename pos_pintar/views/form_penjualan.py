@@ -11,14 +11,23 @@ import json
 from django.db.models import Case, When
 
 def form_penjualan(request):
-    query_id = request.GET.get("id_transaksi")
-    query_nama = request.GET.get("nama_member")
+    query_id_manual = request.GET.get("id_transaksi_manual")
+    query_id_dropdown = request.GET.get("id_transaksi_dropdown")
+
+    # Bersihkan nilai "None" atau kosong
+    if query_id_manual in [None, "", "None"]:
+        query_id_manual = None
+    if query_id_dropdown in [None, "", "None"]:
+        query_id_dropdown = None
+    
+    # Ambil salah satu yang terisi
+    query_id = query_id_manual or query_id_dropdown
 
     penjualan_list = TransaksiPenjualan.objects.none()
-    if query_id and query_id.isdigit():
+    if query_id and str(query_id).isdigit():
         penjualan_list = TransaksiPenjualan.objects.filter(id_transaksi=int(query_id))
-    elif query_nama:
-        penjualan_list = TransaksiPenjualan.objects.filter(nama_member__icontains=query_nama)
+
+    transaksi_terbaru = TransaksiPenjualan.objects.order_by('-id_transaksi')[:50] # ambil 50 transaksi terakhir
 
     selected_ids = request.session.get("selected_ids", [])
     selected_ids = [int(x) for x in selected_ids if str(x).isdigit()]
@@ -134,8 +143,10 @@ def form_penjualan(request):
         "hpp_rows": hpp_rows,
         "selected_transaksi": selected_transaksi,
         "jumlah_terpilih": jumlah_terpilih,
+        "query_id_manual": query_id_manual,
+        "query_id_dropdown": query_id_dropdown,
         "query_id": query_id,
-        "query_nama": query_nama,
+        "transaksi_terbaru": transaksi_terbaru,
         "mode": mode,
     })
 
