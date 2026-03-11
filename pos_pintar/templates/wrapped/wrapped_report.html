@@ -14,6 +14,14 @@
   </a>
 </div>
 
+<h2>Wrapped Report {{ periode }}</h2>
+
+<div class="mb-3">
+    <a href="?quick=today" class="btn btn-outline-secondary">Hari Ini</a>
+    <a href="?quick=month" class="btn btn-outline-secondary">Bulan Ini</a>
+    <a href="?quick=year" class="btn btn-outline-secondary">Tahun Ini</a>
+</div>
+
 <form method="get" class="row g-3 mb-4">
     <div class="col-md-4">
         <label for="start_date" class="form-label">Start Date</label>
@@ -34,100 +42,50 @@
 </form>
 
 
-<div class="container mt-4">
-    <h2>Wrapped Report ({{ periode }})</h2>
 
-    <!-- 1. Secara Umum -->
-     <div class="card mb-3">
-        <div class="card-header">Secara Umum</div>
-        <div class="card-body">
-            <p>Jumlah Transaksi: {{ total_transaksi }}</p>
-            <p>Total Qty Terjual: {{ total_qty }}</p>
-            <p>Total Belanja: Rp {{ total_belanja|floatformat:0|intcomma }}</p>
-        </div>
-    </div>
-    <!-- 2. Dari Tipe Member -->
-    <div class="card mb-3">
-        <div class="card-header">Tipe Member</div>
-        <div class="card-body">
-            <table class="table table-sm">
+<!-- Loop semua hasil registry -->
+<table class="table table-bordered table-sm">
+  <thead>
+    <tr>
+      <th>Laporan</th>
+      <th>Hasil</th>
+    </tr>
+  </thead>
+    <tbody>
+    {% for key, value in results.items %}
+        <tr>
+        <td>{{ key|title }}</td>
+        <td>
+            {% if value %}
+            {% if value.0 %}
+                <table class="table table-sm">
                 <thead>
                     <tr>
-                        <th>Tipe</th>
-                        <th>Jumlah Transaksi</th>
-                        <th>Total Belanja</th>
+                    {% for col, val in value.0.items %}
+                        <th>{{ col }}</th>
+                    {% endfor %}
                     </tr>
                 </thead>
                 <tbody>
-                    {% for t in by_tipe %}
+                    {% for row in value %}
                     <tr>
-                        <td>{{ t.kode_member__tipe }}</td>
-                        <td>{{ t.jumlah }}</td>
-                        <td>Rp {{ t.belanja|floatformat:0|intcomma }}</td>
+                        {% for col, val in row.items %}
+                        <td>{{ val|floatformat:0|intcomma }}</td>
+                        {% endfor %}
                     </tr>
                     {% endfor %}
                 </tbody>
-            </table>
-        </div>
-    </div>
-    <!-- 3. Dari Ranting -->
-    <div class="card mb-3">
-        <div class="card-header">Ranting</div>
-        <div class="card-body">
-            <table class="table table-sm">
-                <thead>
-                    <tr>
-                        <th>Ranting</th>
-                        <th>Jumlah Transaksi</th>
-                        <th>Total Belanja</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for r in by_ranting %}
-                    <tr>
-                        <td>{{ r.kode_member__ranting }}</td>
-                        <td>{{ r.jumlah }}</td>
-                        <td>Rp {{ r.belanja|floatformat:0|intcomma }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-    <!-- 4. Top Produk -->
-    <div class="card mb-3">
-        <div class="card-header">Top 5 Produk</div>
-        <div class="card-body">
-            <ol>
-                {% for p in top_produk %}
-                <li>{{ p.nama_produk }} ({{ p.qty }} pcs)</li>
-                {% endfor %}
-            </ol>
-        </div>
-    </div>
-    <!-- 5. Metode Bayar -->
-    <div class="card mb-3">
-        <div class="card-header">Metode Bayar</div>
-        <div class="card-body">
-            <table class="table table-sm">
-                <thead>
-                    <tr>
-                        <th>Metode</th>
-                        <th>Jumlah Transaksi</th>
-                        <th>Total Belanja</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for m in metode_bayar %}
-                    <tr>
-                        <td>{{ m.metode_bayar }}</td>
-                        <td>{{ m.jumlah }}</td>
-                        <td>Rp {{ m.total|floatformat:0|intcomma }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
+                </table>
+            {% else %}
+                {{ value|floatformat:0|intcomma }}
+            {% endif %}
+            {% else %}
+            Kosong
+            {% endif %}
+        </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
 {% endblock %}
