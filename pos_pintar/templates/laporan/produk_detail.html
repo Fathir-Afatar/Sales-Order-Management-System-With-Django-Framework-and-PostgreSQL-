@@ -61,7 +61,7 @@
     <tbody>
       {% for d in transaksi_list %}
       <tr>
-        <td>{{ d.transaksi__tanggal|date:"Y-m-d" }}</td>
+        <td>{{ d.transaksi__tanggal|date:"d M Y" }}</td>
         <td>{{ d.jumlah }}</td>
         <td>Rp {{ d.harga_satuan|floatformat:0|intcomma }}</td>
         <td>Rp {{ d.subtotal|floatformat:0|intcomma }}</td>
