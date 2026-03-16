@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load humanize %}
+{% load custom_filters %}
 {% block content %}
 
 <div class="d-flex justify-content-between mb-3">
@@ -70,7 +71,9 @@
                     {% for row in value %}
                     <tr>
                         {% for col, val in row.items %}
-                        <td>{{ val|floatformat:0|intcomma }}</td>
+                        <td>
+                            {{ val|format_value }}
+                        </td>
                         {% endfor %}
                     </tr>
                     {% endfor %}
