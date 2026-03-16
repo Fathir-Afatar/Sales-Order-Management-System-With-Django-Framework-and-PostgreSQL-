@@ -18,10 +18,6 @@
 </div>
 
 <h5>Transaksi</h5>
-<p>
-  Jumlah Transaksi: {{ jumlah_transaksi }} <br>
-  Total Transaksi: Rp {{ total_transaksi|floatformat:0|intcomma }}
-</p>
 
 <div class="filter-box">
   <form method="get">
@@ -64,6 +60,14 @@
   </tbody>
 </table>
 
+<!-- Ringkasan Total -->
+<div class="alert alert-info">
+  <strong>Jumlah Transaksi:</strong> {{ jumlah_transaksi|floatformat:0|intcomma }} |
+  <strong>Total Qty:</strong> {{ total_qty|floatformat:0|intcomma }} |
+  <strong>Total Transaksi:</strong>Rp {{ total_transaksi|floatformat:0|intcomma }} |
+</div>
+
+<h4>📑 Riwayat Transaksi</h4>
 <table class="table table-sm table-bordered">
   <thead>
     <tr>
