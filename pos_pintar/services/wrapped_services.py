@@ -1,7 +1,8 @@
 # wrapped_services.py
-from django.db.models import Sum, Count, Max, F
+from django.db.models import Sum, Count, Max, F, Value, TextField
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, Produk, TransaksiPembelian, DetailPembelian
 from datetime import date, timedelta, datetime
+from django.db.models.functions import Coalesce
 
 class WrappedReports:
     def __init__(self, start_date=None, end_date=None):
@@ -32,7 +33,7 @@ class WrappedReports:
     
     def rata_rata_belanja(self):
         qs = self._filter_penjualan()
-        return qs.aggregate(qvg=Sum("total_harga")/Count("id_transaksi"))["avg"]
+        return qs.aggregate(avg=Sum("total_harga")/Count("id_transaksi"))["avg"]
     
     # 2. Belanja dari tipe member
     def belanja_per_tipe_member(self):
@@ -105,7 +106,17 @@ class WrappedReports:
     
     # 19. Member dengan penggunaan voucher paling banyak
     def top_member_voucher(self):
-        return self._filter_detail_penjualan().values("kode_member__nama").annotate(total_voucher=Sum("voucher")).order_by("-total_voucher")[:5]
+        return self._filter_penjualan() \
+            .annotate(
+                member_name=Coalesce(
+                    F("kode_member__nama"),
+                    Value("Non-member"),
+                    output_field=TextField()
+                )
+            ) \
+            .values("member_name") \
+            .annotate(total_voucher=Sum("voucher")) \
+            .order_by("-total_voucher")[:5]
 
 REPORT_REGISTRY = {
     "total_transaksi": WrappedReports.total_transaksi,
