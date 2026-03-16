@@ -1615,6 +1615,11 @@ def laporan_member_detail(request, id_member):
         (Decimal(t["subtotal"]) if t["subtotal"] is not None else Decimal('0'))
         for t in transaksi_list
     )
+    total_qty = DetailPenjualan.objects.filter(
+        transaksi__kode_member=member,
+        transaksi__tanggal__date__gte=start_date,
+        transaksi__tanggal__date__lte=end_date
+    ).aggregate(total_qty=Sum("jumlah"))["total_qty"]
 
     # --- Line chart transaksi per hari ---
     transaksi_per_hari = (qs_transaksi
@@ -1666,6 +1671,7 @@ def laporan_member_detail(request, id_member):
         "transaksi_list": transaksi_list,
         "jumlah_transaksi": jumlah_transaksi,
         "total_transaksi": total_transaksi,
+        "total_qty": total_qty,
         "bulan_filter": bulan_filter,
     }
     return render(request, "laporan/member_detail.html", context)
@@ -2247,9 +2253,10 @@ def laporan_supplier_detail(request, id_supplier):
         .annotate(subtotal=F("harga_beli") * F("qty"))
         .order_by("pembelian__tanggal"))
 
-    # Hitung jumlah transaksi & total pembelian supplier
+    # Hitung jumlah transaksi, total pembelian supplier, dan total qty
     jumlah_transaksi = qs_transaksi.count()
     total_transaksi = transaksi_list.aggregate(total=Sum("total"))["total"] or 0
+    total_qty = DetailPembelian.objects.filter(pembelian__supplier=supplier, pembelian__tanggal__range=[start_date, end_date]).aggregate(total_qty=Sum("qty"))["total_qty"]
 
     # --- Line chart total pembelian per hari ---
     transaksi_per_hari = (qs_transaksi
@@ -2301,6 +2308,7 @@ def laporan_supplier_detail(request, id_supplier):
         "transaksi_list": transaksi_list,
         "jumlah_transaksi": jumlah_transaksi,
         "total_transaksi": total_transaksi,
+        "total_qty": total_qty,
         "bulan_filter": bulan_filter,
     }
     return render(request, "laporan/supplier_detail.html", context)

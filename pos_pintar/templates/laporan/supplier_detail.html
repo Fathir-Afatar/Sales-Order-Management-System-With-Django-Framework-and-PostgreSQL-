@@ -52,6 +52,12 @@
       {% endfor %}
     </tbody>
   </table>
+  <!-- Ringkasan Total -->
+  <div class="alert alert-info">
+    <strong>Jumlah Transaksi:</strong> {{ jumlah_transaksi|floatformat:0|intcomma }} |
+    <strong>Total Qty:</strong> {{ total_qty|floatformat:0|intcomma }} |
+    <strong>Total Transaksi:</strong> {{ total_transaksi|floatformat:0|intcomma }} |
+  </div>
 
   <!-- Riwayat Transaksi -->
   <h4>📑 Riwayat Transaksi</h4>
