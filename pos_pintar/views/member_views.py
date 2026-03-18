@@ -86,7 +86,19 @@ def member_form(request, id_member=None):
         member.alamat = request.POST.get('alamat')
         member.tipe = request.POST.get('tipe')
         member.ranting = request.POST.get('ranting')
-        member.kode_member = request.POST.get('kode_member')
+        kode_member = request.POST.get('kode_member')
+
+        # validasi duplikat kode_member
+        if Member.objects.filter(kode_member=kode_member).exclude(pk=id_member).exists():
+            messages.error(request, "Kode member sudah digunakan, silakan pilih kode lain.")
+            return render(request, "member/form.html", {
+                'member': member,
+                'tipe_values': tipe_values,
+                'ranting_values': ranting_values,
+                'member_list': member_list
+            })
+        
+        member.kode_member = kode_member
         influencer_id = request.POST.get('influencer_id')
         member.influencer = Member.objects.filter(pk=influencer_id).first() if influencer_id else None
         member.save()

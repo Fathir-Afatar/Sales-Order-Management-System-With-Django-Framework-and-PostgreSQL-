@@ -11,7 +11,7 @@ class Kategori(models.Model):
 class Produk(models.Model):
     id_produk = models.AutoField(primary_key=True)
     nama_produk = models.TextField(blank=True, null=True)
-    kode_produk = models.TextField(blank=True, null=True)
+    kode_produk = models.CharField(max_length=50, unique=True)
     merk = models.TextField(blank=True, null=True)
     harga_beli = models.FloatField(blank=True, null=True)
     harga_jual = models.FloatField(blank=True, null=True)

@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from .models import Produk, User
 from django.apps import AppConfig
+from django.http import JsonResponse
+from .models import Produk
 
 def produk_list(request):
     produk = Produk.objects.all()
@@ -45,3 +47,8 @@ class ProdukConfig(AppConfig):
 
     def ready(self):
         import signals  # pastikan signal dimuat
+
+def check_kode_produk(request):
+    kode = request.GET.get("kode", "").strip()
+    exists = Produk.objects.filter(kode_produk=kode).exists()
+    return JsonResponse({"exists": exists})
