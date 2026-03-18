@@ -3,6 +3,10 @@ from django.core.exceptions import ValidationError
 from pos_pintar.services.stok_services import catat_log_stok
 
 def tambah_produk(data):
+    # cek duplikasi kode_produk
+    if Produk.objects.filter(kode_produk=data["kode_produk"]).exists():
+        raise ValidationError(f"Kode Produk '{data['kode_produk']}' sudah dipakai.")
+    
     try:
         produk = Produk.objects.create(
             nama_produk = data["nama_produk"],

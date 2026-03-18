@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from .models import Produk, Member
 
 def login_view(request):
     if request.method == "POST":
@@ -42,3 +44,14 @@ def ringkasan_view(request):
 
 def about_view(request):
     return render(request, "about.html")
+
+
+def check_kode_produk(request):
+    kode = request.GET.get("kode", "").strip()
+    exists = Produk.objects.filter(kode_produk=kode).exists()
+    return JsonResponse({"exists": exists})
+
+def check_kode_member(request):
+    kode = request.GET.get("kode", "").strip()
+    exists = Member.objects.filter(kode_member=kode).exists()
+    return JsonResponse({"exists": exists})
