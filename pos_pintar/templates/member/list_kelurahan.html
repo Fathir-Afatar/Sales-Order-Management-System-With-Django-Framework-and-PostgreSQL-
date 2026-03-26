@@ -36,8 +36,8 @@
       <td>{{ m.kode_member }}</td>
       <td>{{ m.nama }}</td>
       <td>{{ m.kelurahan.nama }}</td>
-      <td>{{ m.kelurahan.latitude|floatformat:6 }}</td>
-      <td>{{ m.kelurahan.longitude|floatformat:6 }}</td>
+      <td>{{ m.kelurahan.latitude_normalized|floatformat:6 }}</td>
+      <td>{{ m.kelurahan.longitude_normalized|floatformat:6 }}</td>
       <td>
         <a href="{% url 'edit_kelurahan_member' m.id_member %}" class="btn btn-primary">✏️ Edit</a>
       </td>
