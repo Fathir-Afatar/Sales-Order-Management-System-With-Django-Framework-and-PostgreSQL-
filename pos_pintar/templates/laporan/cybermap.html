@@ -1,0 +1,159 @@
+{% extends 'laporan/laporan_base.html' %}
+{% block laporan_content %}
+<h3>CyberMap</h3>
+
+<form method="get" class="row g-2 mb-3">
+  <input type="hidden" name="tab" value="rincian">
+  <div class="col-auto">
+    <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">☰ Tampilkan</button>
+  </div>
+  <div class="col-auto">
+    <a href="?tab=rincian&bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
+    <a href="?tab=rincian&bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+  </div>
+</form>
+
+<p>Sekarang melihat transaksi bulan: <strong>{{ bulan_nama }}</strong></p>
+
+<input type="range" id="timeline" min="0" max="0" value="0" class="form-range mt-3">
+
+<div class="mt-2">
+  <button id="playPauseBtn" class="btn btn-success me-2">
+    <i class="bi bi-play-fill"></i> Play
+  </button>
+  <button id="resetBtn" class="btn btn-success me-2">
+    <i class="bt bi-arrow-counterclockwise"></i> Reset
+  </button>
+</div>
+
+
+<p id="helper-info" class="fw-bold fs-5 mt-3"> Tanggal aktif: - | Member aktif: - </p>
+
+
+<!-- Leaflet CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- AntPath plugin -->
+<script src="https://unpkg.com/leaflet-ant-path/dist/leaflet-ant-path.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-ant-path@1.3.0/dist/leaflet-ant-path.min.js"></script>
+
+<div id="map" style="height:450px;"></div>
+
+<script>
+var map = L.map('map').setView([-7.801, 110.364], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+fetch("{% url 'cybermap_data' %}?bulan={{ bulan }}")
+  .then(res => res.json())
+  .then(resp => {
+    var data = resp.transaksi;
+    if (data.length === 0) {
+      alert("Belum ada transaksi bulan ini.");
+    } else {
+      data.sort((a,b) => new Date(a.tanggal) - new Date(b.tanggal));
+
+      // marker kantor (biru)
+      if (data.length > 0) {
+        L.circleMarker([data[0].source_lat, data[0].source_lon], {
+          radius: 8,
+          color: 'blue',
+          fillColor: 'blue',
+          fillOpacity: 0.7
+        }).addTo(map).bindPopup("Kantor");
+      }
+
+      // set slider max sesuai jumlah transaksi
+      var slider = document.getElementById("timeline");
+      slider.max = data.length - 1;
+
+      let currentLine = null;
+      let autoPlay = true; // kontrol auto-play
+      let i = 0;
+      let playPauseBtn = document.getElementById("playPauseBtn");
+
+      function showTransaction(index) {
+        var trx = data[index];
+        var source = [trx.source_lat, trx.source_lon];
+        var target = [trx.target_lat, trx.target_lon];
+
+        if (currentLine) {
+          map.removeLayer(currentLine);
+        }
+
+        currentLine = L.polyline.antPath([source, target], {
+          color: 'red',
+          weight: 3,
+          opacity: 0.7,
+          dashArray: [10, 20],
+          pulseColor: '#FF0000'
+        }).addTo(map);
+
+        L.circleMarker(target, {
+          radius: 5,
+          color: 'red',
+          fillOpacity: 0.7
+        }).addTo(map).bindPopup(trx.nama + "<br>" + trx.tanggal);
+
+        // helper info → hanya hari
+        let tanggalObj = new Date(trx.tanggal);
+        let hari = tanggalObj.getDate();
+        document.getElementById("helper-info").innerText =
+          "Tanggal aktif: " + hari + " | Member aktif: " + trx.nama;
+
+        // update slider posisi
+        slider.value = index;
+      }
+
+      function autoPlayNext() {
+        if (autoPlay && i < data.length) {
+          showTransaction(i);
+          i++;
+          setTimeout(autoPlayNext, 1500);
+        }
+      }
+
+      // jalankan auto-play pertama kali
+      autoPlayNext();
+
+      // kalau slider digeser manual, hentikan auto-play
+      slider.addEventListener("input", function() {
+        autoPlay = false;
+        showTransaction(this.value);
+      });
+
+      // tombol play/pause
+      playPauseBtn.addEventListener("click", function() {
+        if (autoPlay) {
+          autoPlay = false;
+          this.innerHTML = '<i class="bi bi-play-fill"></i> Play';
+          this.classList.remove("btn-danger");
+          thus.classList.add("btn-success");
+        } else {
+          autoPlay = true;
+          this.innerHTML = '<i class="bi bi-pause-fill"></i> Pause';
+          this.classList.remove("btn-success");
+          this.classList.add("btn-danger");
+          i - parseInt(slider.value); // lanjut dari posisi slider
+          autoPlayNext();
+        }
+      });
+
+      // tombol reset
+      resetBtn.addEventListener("click", function() {
+        autoPlay = false;
+        playPauseBtn.innerHTML = '<i class="bi bi-play-fill"></i> Play';
+        playPauseBtn.classList.remove("btn-danger");
+        playPauseBtn.classList.add("btn-success");
+        i = 0;
+        showTransaction(0); // kembali ke transaksi pertama
+      });
+    }
+  });
+</script>
+
+
+{% endblock %}
