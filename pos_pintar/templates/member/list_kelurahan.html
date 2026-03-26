@@ -24,6 +24,8 @@
     <tr>
       <th>Kode Member</th>
       <th>Nama Member</th>
+      <th>Tipe</th>
+      <th>Ranting</th>
       <th>Kelurahan</th>
       <th>Latitude</th>
       <th>Longitude</th>
@@ -35,6 +37,8 @@
     <tr>
       <td>{{ m.kode_member }}</td>
       <td>{{ m.nama }}</td>
+      <td>{{ m.tipe }}</td>
+      <td>{{ m.ranting }}</td>
       <td>{{ m.kelurahan.nama }}</td>
       <td>{{ m.kelurahan.latitude_fixed|floatformat:-6 }}</td>
       <td>{{ m.kelurahan.longitude_fixed|floatformat:-6 }}</td>
