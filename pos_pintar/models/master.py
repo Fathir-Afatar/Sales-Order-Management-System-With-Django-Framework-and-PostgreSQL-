@@ -40,6 +40,15 @@ class Kelurahan(models.Model):
     latitude = models.FloatField()
     longitude = models.FloatField()
 
+    @property
+    def latitude_fixed(self):
+        return self.latitude / 1e6 if abs(self.latitude) > 180 else self.latitude
+
+    @property
+    def longitude_fixed(self):
+        return self.longitude / 1e6 if abs(self.longitude) > 180 else self.longitude
+
+
 class Pengeluaran(models.Model):
     id_pengeluaran = models.AutoField(primary_key=True)
     tanggal = models.DateField(blank=True, null=True)
