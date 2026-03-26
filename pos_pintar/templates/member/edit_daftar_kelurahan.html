@@ -24,11 +24,11 @@
   </div>
   <div class="form-group">
     <label>Latitude</label>
-    <input type="text" name="latitude" class="form-control" value="{{ kelurahan.latitude|floatformat:6 }}">
+    <input type="text" name="latitude" class="form-control" value="{{ kelurahan.latitude_normalized|floatformat:6 }}">
   </div>
   <div class="form-group">
     <label>Longitude</label>
-    <input type="text" name="longitude" class="form-control" value="{{ kelurahan.longitude|floatformat:6 }}">
+    <input type="text" name="longitude" class="form-control" value="{{ kelurahan.longitude_normalized|floatformat:6 }}">
   </div>
   <button type="submit" class="btn btn-success">💾 Simpan</button>
 </form>

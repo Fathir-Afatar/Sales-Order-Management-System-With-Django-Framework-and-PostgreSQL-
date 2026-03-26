@@ -40,6 +40,14 @@ class Kelurahan(models.Model):
     latitude = models.FloatField()
     longitude = models.FloatField()
 
+    @property
+    def latitude_normalized(self):
+        return self.latitude / 1e6
+    
+    @property
+    def logitude_normalized(self):
+        return self.longitude / 1e6
+
 
 class Pengeluaran(models.Model):
     id_pengeluaran = models.AutoField(primary_key=True)
