@@ -3,9 +3,11 @@ from django.shortcuts import render, get_object_or_404
 from django.db.models import Sum, F, Count
 from django.db.models.functions import TruncDate, TruncDay
 from django.utils import timezone
+from django.utils.timezone import now
 from django.utils.safestring import mark_safe
 from pos_pintar.services import laporan_services
 from datetime import datetime, date, timedelta, time
+from pos_pintar.models.master import Kelurahan
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, Produk, DetailPembelian, Supplier, TransaksiPembelian
 from pos_pintar.models.transaksi import TransaksiLuarPenjualan
 import json
@@ -2385,3 +2387,83 @@ def export_dataset_supplier_excel(request):
 
 def dataset_index(request):
     return render(request, "laporan/dataset_index.html")
+
+# CyberMap
+def cybermap_data(request):
+
+    # Ambil filter bulan (format YYYY-MM)
+    bulan_filter = request.GET.get("bulan")
+    if bulan_filter and "-" in bulan_filter:
+        tahun, bulan = map(int, bulan_filter.split("-"))
+    else:
+        today = date.today()
+        tahun, bulan = today.year, today.month
+        bulan_filter = f"{tahun}-{bulan:02d}"
+
+    # Range bulan aktif
+    start_date = date(tahun, bulan, 1)
+    last_day = calendar.monthrange(tahun, bulan)[1]
+    end_date = date(tahun, bulan, last_day)
+
+    # Navigasi bulan sebelumnya & berikutnya
+    prev_month = (start_date - timedelta(days=1)).replace(day=1)
+    next_month = (end_date + timedelta(days=1)).replace(day=1)
+    prev_bulan = prev_month.strftime("%Y-%m")
+    next_bulan = next_month.strftime("%Y-%m")
+
+    # ambil koordinat kantor
+    kantor = Kelurahan.objects.filter(nama="Kantor").first()
+    if not kantor:
+        return JsonResponse([], safe=False)
+
+    transaksis = TransaksiPenjualan.objects.filter(
+        tanggal__date__gte=start_date,
+        tanggal__date__lte=end_date
+    ).order_by("tanggal")
+
+    data = []
+    for t in transaksis:
+        if t.kode_member and t.kode_member.kelurahan and t.kode_member.kelurahan.latitude and t.kode_member.kelurahan.longitude:
+            data.append({
+                "nama": t.nama_member,
+                "source_lat": kantor.latitude,
+                "source_lon": kantor.longitude,
+                "target_lat": t.kode_member.kelurahan.latitude,
+                "target_lon": t.kode_member.kelurahan.longitude,
+                "tanggal": t.tanggal.date().isoformat()
+            })
+    return JsonResponse({
+        "bulan_filter": bulan_filter,
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+        "transaksi": data
+    })
+
+def cybermap_view(request):
+    bulan_filter = request.GET.get("bulan")
+    if bulan_filter and "-" in bulan_filter:
+        tahun, bulan = map(int, bulan_filter.split("-"))
+    else:
+        today = date.today()
+        tahun, bulan = today.year, today.month
+        bulan_filter = f"{tahun}-{bulan:02d}"
+
+    # Range bulan aktif
+    start_date = date(tahun, bulan, 1)
+    last_day = calendar.monthrange(tahun, bulan)[1]
+    end_date = date(tahun, bulan, last_day)
+
+    # Navigasi bulan sebelumnya & berikutnya
+    prev_month = (start_date - timedelta(days=1)).replace(day=1)
+    next_month = (end_date + timedelta(days=1)).replace(day=1)
+    prev_bulan = prev_month.strftime("%Y-%m")
+    next_bulan = next_month.strftime("%Y-%m")
+    bulan_nama = f"{calendar.month_name[bulan]} {tahun}"
+
+    context = {
+        "bulan_filter": bulan_filter,
+        "bulan_nama": bulan_nama,
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+    }
+    return render(request, "laporan/cybermap.html", context)

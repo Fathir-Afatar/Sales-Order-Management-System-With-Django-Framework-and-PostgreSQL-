@@ -29,9 +29,16 @@ class Member(models.Model):
         related_name='referrals'
     )
 
+    kelurahan = models.ForeignKey('Kelurahan', on_delete=models.SET_NULL, null=True, blank=True)
+
     class Meta:
         managed = True
         db_table = 'member'
+
+class Kelurahan(models.Model):
+    nama = models.CharField(max_length=200, unique=True)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
 
 
 class Pengeluaran(models.Model):

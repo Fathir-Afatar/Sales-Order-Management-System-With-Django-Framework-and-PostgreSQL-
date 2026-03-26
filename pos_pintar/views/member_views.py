@@ -1,5 +1,5 @@
 import pandas as pd
-from pos_pintar.models.master import Member
+from pos_pintar.models.master import Member, Kelurahan
 from django.db import models
 from django.shortcuts import render, get_object_or_404, redirect
 from pos_pintar.services.member_services import member_filter
@@ -180,3 +180,65 @@ def export_member_excel_modul_member(request):
     response['Content-Disposition'] = 'attachment; filename=members.xlsx'
     wb.save(response)
     return response
+
+# Untuk kelurahan, CyberMap
+def list_kelurahan_member(request):
+    members = Member.objects.select_related("kelurahan").all()
+    return render(request, "member/list_kelurahan.html", {"members": members})
+
+def add_kelurahan(request):
+    if request.method == "POST":
+        nama = request.POST.get("nama")
+        longitude = request.POST.get("longitude")
+        latitude = request.POST.get("latitude")
+        Kelurahan.objects.create(nama=nama, longitude=longitude, latitude=latitude)
+        messages.success(request, "Kelurahan baru berhasil ditambahkan.")
+        return redirect("list_kelurahan")
+    return render(request, "member/tambah_kelurahan.html")
+
+
+def list_kelurahan(request):
+    kelurahans = Kelurahan.objects.all()
+    return render(request, "member/daftar_kelurahan.html", {"kelurahans": kelurahans})
+
+def edit_kelurahan_member(request, id_member):
+    member = get_object_or_404(Member, pk=id_member)
+    if request.method == "POST":
+        kelurahan_id = request.POST.get("kelurahan_id")
+        member.kelurahan = Kelurahan.objects.filter(pk=kelurahan_id).first()
+        member.save()
+        messages.success(request, "Kelurahan berhasil diperbarui.")
+        return redirect("list_kelurahan_member")
+    return render(request, "member/edit_kelurahan.html", {"member": member, "kelurahans": Kelurahan.objects.all()})
+
+def import_kelurahan(request):
+    if request.method == "POST" and request.FILES["file"]:
+        df = pd.read_excel(request.FILES["file"])
+        for _,  row in df.iterrows():
+            Kelurahan.objects.get_or_create(
+                nama=row["nama_kelurahan"],
+                defaults={
+                    "latitude": row["latitude"],
+                    "longitude": row["longitude"]
+                }
+            )
+        messages.success(request, "Data kelurahan berhasil diimport.")
+        return redirect("list_kelurahan")
+    return render(request, "member/kelurahan_import.html")
+
+def edit_kelurahan(request, id_kelurahan):
+    kelurahan = get_object_or_404(Kelurahan, pk=id_kelurahan)
+    if request.method == "POST":
+        kelurahan.nama = request.POST.get("nama")
+        kelurahan.longitude = request.POST.get("longitude")
+        kelurahan.latitude = request.POST.get("latitude")
+        kelurahan.save()
+        messages.success(request, "Data kelurahan berhasil diperbarui.")
+        return redirect("list_kelurahan")
+    return render(request, "member/edit_daftar_kelurahan.html", {"kelurahan": kelurahan})
+
+def delete_kelurahan(request, id_kelurahan):
+    kelurahan = get_object_or_404(Kelurahan, pk=id_kelurahan)
+    kelurahan.delete()
+    messages.success(request, "Kelurahan berhasil dihapus.")
+    return redirect("list_kelurahan")
