@@ -34,8 +34,8 @@
     {% for kel in kelurahans %}
     <tr>
       <td>{{ kel.nama }}</td>
-      <td>{{ kel.latitude_normalized|floatformat:6 }}</td>
-      <td>{{ kel.longitude_normalized|floatformat:6 }}</td>
+      <td>{{ kel.latitude }}</td>
+      <td>{{ kel.longitude }}</td>
       <td>
         <a href="{% url 'edit_kelurahan' kel.id %}" class="btn btn-warning">✏️ Edit</a>
         <a href="{% url 'delete_kelurahan' kel.id %}" class="btn btn-danger"
