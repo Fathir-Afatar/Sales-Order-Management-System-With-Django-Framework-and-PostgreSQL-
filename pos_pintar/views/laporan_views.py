@@ -80,6 +80,8 @@ def laporan_ringkasan_view(request):
     }
     return render(request, "laporan/ringkasan.html", context)
 
+
+
 # -------------------------------
 # Penjualan
 # -------------------------------
