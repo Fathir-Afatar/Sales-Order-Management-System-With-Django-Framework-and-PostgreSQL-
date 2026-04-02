@@ -1,7 +1,8 @@
 from django.urls import path
 from pos_pintar.views import laporan_views
 print("DEBUG: laporan_views file:", laporan_views.__file__)
-
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     # Laporan utama
@@ -43,7 +44,8 @@ urlpatterns = [
     path("laporan/dataset-stok/export", laporan_views.export_dataset_stok_excel, name="export_dataset_stok_excel"),
     path("laporan/cybermap/data/", laporan_views.cybermap_data, name="cybermap_data"),
     path("laporan/cybermap/", laporan_views.cybermap_view, name="cybermap_view"),
+    path("laporan/barchart/", laporan_views.barchart_dashboard, name="barchart_dashboard"),
     #path("laporan/member/export/", laporan_views.laporan_member_export, name="laporan_member_export"),
     #path("laporan/produk/export/", laporan_views.laporan_produk_export, name="laporan_produk_export"),
     #path("laporan/supplier/export/", laporan_views.laporan_supplier_export, name="laporan_supplier_export"),
-]
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

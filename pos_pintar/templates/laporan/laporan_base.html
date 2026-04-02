@@ -69,6 +69,10 @@
                   class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'cybermap_view' %}active{% endif %}">
                   🌍 CyberMap
                 </a>
+                <a href="{% url 'barchart_dashboard' %}" 
+                  class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'barchart_dashboard' %}active{% endif %}">
+                  💠 Barchart Racing
+                </a>
             </div>
          </div>
 

@@ -22,7 +22,8 @@ from pos_pintar import views
 from pos_pintar import auth_views
 from pos_pintar.views.ringkasan_views import ringkasan_view
 from pos_pintar.views.form_penjualan import form_penjualan
-
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('',auth_views.login_view, name='login'),
@@ -51,4 +52,4 @@ urlpatterns = [
     path('ml/', include('pos_pintar.urls.ml_urls')),
     path('tracking/', include('pos_pintar.urls.tracking_urls')),
     path('wrapped/', include('pos_pintar.urls.wrapped_urls')),
-]
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

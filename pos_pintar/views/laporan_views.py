@@ -2469,3 +2469,13 @@ def cybermap_view(request):
         "next_bulan": next_bulan,
     }
     return render(request, "laporan/cybermap.html", context)
+
+def barchart_dashboard(request):
+    context = {
+        'produk_penjualan': laporan_services.top5_produk_penjualan(),
+        'produk_kategori': laporan_services.top5_produk_kategori(),
+        'member_tipe': laporan_services.top5_member_tipe(),
+        'member_ranting': laporan_services.top5_member_ranting(),
+        'supplier_pembelian': laporan_services.top5_supplier_pembelian(),
+    }
+    return render(request, 'laporan/barchart.html', context)

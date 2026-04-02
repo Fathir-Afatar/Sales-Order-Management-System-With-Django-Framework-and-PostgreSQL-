@@ -5,6 +5,7 @@ from pos_pintar.models.produk import Produk
 from django.db.models import Sum, Count, F, Case, When, IntegerField, ExpressionWrapper, FloatField
 from django.db.models.functions import TruncWeek, TruncMonth, TruncDate, TruncDay
 from datetime import datetime, date, timedelta
+import pandas as pd
 
 # ------ Ringkasan
 
@@ -1195,3 +1196,29 @@ def get_dataset_supplier(year):
         dataset.append(row)
 
     return dataset, months
+
+# Bar Chart Racing
+def top5_produk_penjualan():
+    qs = DetailPenjualan.objects.values('nama_produk').annotate(total=Sum('jumlah')).order_by('-total')[:5]
+    df = pd.DataFrame(list(qs))
+    return df
+
+def top5_produk_kategori():
+    qs = DetailPenjualan.objects.values('produk__kategori_produk').annotate(total=Sum('jumlah')).order_by('-total')[:5]
+    df = pd.DataFrame(list(qs))
+    return df
+
+def top5_member_tipe():
+    qs = TransaksiPenjualan.objects.values('kode_member__tipe').annotate(total=Sum('total_harga')).order_by('-total')[:5]
+    df = pd.DataFrame(list(qs))
+    return df
+
+def top5_member_ranting():
+    qs = TransaksiPenjualan.objects.values('kode_member__ranting').annotate(total=Sum('total_harga')).order_by('-total')[:5]
+    df = pd.DataFrame(list(qs))
+    return df
+
+def top5_supplier_pembelian():
+    qs = TransaksiPembelian.objects.values('supplier__nama_supplier').annotate(total=Sum('total_harga')).order_by('-total')[:5]
+    df = pd.DataFrame(list(qs))
+    return df
