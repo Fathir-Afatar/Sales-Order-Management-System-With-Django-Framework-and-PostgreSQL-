@@ -18,6 +18,47 @@ def ringkasan_view(request):
     # filter pakai __date karena field DateTimeField
     transaksi = TransaksiPenjualan.objects.filter(tanggal__date=tanggal)
 
+    # ringkasan per pembeli
+    pembeli_ringkasan = []
+    for trx in transaksi:
+        # identifikasi nama pembeli
+        if trx.kode_member:
+            nama = trx.kode_member.nama
+            ranting = trx.kode_member.ranting
+        elif trx.nama_member:
+            nama = trx.nama_member
+            ranting = "-"
+        else:
+            nama = "Umum"
+            ranting ="-"
+        
+        # Ambil detail barang dari transaksi
+        detail_barang = DetailPenjualan.objects.filter(transaksi=trx).values("nama_produk").annotate(
+            total_qty=Sum("jumlah")
+        )
+
+        pembeli_ringkasan.append({
+            "nama": nama,
+            "ranting": ranting,
+            "barang": list(detail_barang),
+            "total_nominal": trx.total_harga
+        })
+
+    # Gabungkan per nama pembeli (jika ada transaksi lebih dari 1)
+    ringkasan_dict = {}
+    for p in pembeli_ringkasan:
+        if p["nama"] not in ringkasan_dict:
+            ringkasan_dict[p["nama"]] = {
+                "nama": p["nama"],
+                "ranting": p["ranting"],
+                "barang": [],
+                "total_nominal": 0
+            }
+        ringkasan_dict[p["nama"]]["barang"].extend(p["barang"])
+        ringkasan_dict[p["nama"]]["total_nominal"] += p["total_nominal"]
+    
+    pembeli_ringkasan_final = ringkasan_dict.values()
+
     pembeli_list = []
     for trx in transaksi:
         if trx.kode_member:
@@ -61,9 +102,10 @@ def ringkasan_view(request):
     context = {
         "tanggal": tanggal,
         "pembeli": pembeli_unik,
+        "pembeli_ringkasan": pembeli_ringkasan_final,
         "barang": barang_ringkasan,
-        "jumlah_pembeli": jumlah_pembeli,
-        "jumlah_barang": jumlah_barang,
+        "jumlah_pembeli": len(pembeli_ringkasan_final),
+        "jumlah_barang": barang_ringkasan.count(),
         "prev_date": prev_date,
         "next_date": next_date,
         "total_harian": total_harian,
