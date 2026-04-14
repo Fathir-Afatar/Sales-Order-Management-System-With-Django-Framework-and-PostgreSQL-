@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.contrib import messages
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from pos_pintar.services.stok_services import generate_kartu_stok, get_daftar_nama_barang, get_produk_id_by_nama, get_stok_akhir_semua_produk, cek_log_harian, export_kartu_stok_excel
 from pos_pintar.models.produk import Produk
 from django.db.models import Sum, Min, Max, F
@@ -115,11 +115,18 @@ def audit_log_harian_view(request, produk_id):
         nama_produk = produk.nama_produk
     except Produk.DoesNotExist:
         nama_produk = _("(Produk tidak ditemukan)")
+
+    # Tambahkan prev/next
+    prev_date = (tanggal_obj - timedelta(days=1)).strftime("%Y-%m-%d")
+    next_date = (tanggal_obj + timedelta(days=1)).strftime("%Y-%m-%d")
+
     return render(request, "stok/log_harian.html", {
         "produk_id": produk_id,
         "nama_produk": nama_produk,
         "tanggal": tanggal_obj,
-        "logs": logs
+        "logs": logs,
+        "prev_date": prev_date,
+        "next_date": next_date,
     })
 
 def rekap_stok_view(request):
