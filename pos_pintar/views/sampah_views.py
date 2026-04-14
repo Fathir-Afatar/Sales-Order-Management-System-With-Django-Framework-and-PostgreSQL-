@@ -2,6 +2,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from pos_pintar.models.produk import Produk
 from pos_pintar.models.forms import ProdukSampahForm
+from django.utils.translation import gettext_lazy as _
 
 def sampah_view(request):
     # ambil semua produk aktif

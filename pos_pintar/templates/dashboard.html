@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
 {% block title %}Dashboard{% endblock %}
 
@@ -6,13 +7,13 @@
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 <link rel="stylesheet" href="{% static 'css/tombol.css' %}">
 <div class="container mt-4">
-    <h2 class="mb-4 text-center">Menu Utama POS Pintar</h2>
+    <h2 class="mb-4 text-center">{% trans "Menu Utama POS Pintar" %}</h2>
     <div class="row row-cols-1 row-cols-md-3 g-4">
         <!-- Supplier -->
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Supplier</h5>
+                    <h5 class="card-title">{% trans "Supplier" %}</h5>
                     <a href="{% url 'supplier_list' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -21,7 +22,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Member</h5>
+                    <h5 class="card-title">{% trans "Member" %}</h5>
                     <a href="{% url 'member_list' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -30,7 +31,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Produk</h5>
+                    <h5 class="card-title">{% trans "Produk" %}</h5>
                     <a href="{% url 'produk_list' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -39,7 +40,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Pengeluaran</h5>
+                    <h5 class="card-title">{% trans "Pengeluaran" %}</h5>
                     <a href="{% url 'pengeluaran_list' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -48,7 +49,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Pembelian</h5>
+                    <h5 class="card-title">{% trans "Pembelian" %}</h5>
                     <a href="{% url 'pembelian_list' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -57,7 +58,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Stok</h5>
+                    <h5 class="card-title">{% trans "Stok" %}</h5>
                     <a href="{% url 'rekap_stok' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -66,7 +67,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Penjualan</h5>
+                    <h5 class="card-title">{% trans "Penjualan" %}</h5>
                     <a href="{% url 'transaksi_penjualan' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -75,7 +76,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Debug</h5>
+                    <h5 class="card-title">{% trans "Debug" %}</h5>
                     <a href="{% url 'debug_view' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -84,7 +85,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Pengaturan</h5>
+                    <h5 class="card-title">{% trans "Pengaturan" %}</h5>
                     <a href="{% url 'pengaturan' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -93,7 +94,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Ringkasan</h5>
+                    <h5 class="card-title">{% trans "Ringkasan" %}</h5>
                     <a href="{% url 'ringkasan' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -102,7 +103,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Form</h5>
+                    <h5 class="card-title">{% trans "Form" %}</h5>
                     <a href="{% url 'status_transaksi' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -111,7 +112,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Gizi</h5>
+                    <h5 class="card-title">{% trans "Gizi" %}</h5>
                     <a href="{% url 'gizi' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -120,7 +121,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Sampah</h5>
+                    <h5 class="card-title">{% trans "Sampah" %}</h5>
                     <a href="{% url 'sampah' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -129,7 +130,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Laporan</h5>
+                    <h5 class="card-title">{% trans "Laporan" %}</h5>
                     <a href="{% url 'laporan_ringkasan' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -138,7 +139,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Prediksi</h5>
+                    <h5 class="card-title">{% trans "Prediksi" %}</h5>
                     <a href="{% url 'ml_prediksi_stok' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -147,7 +148,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Tracking</h5>
+                    <h5 class="card-title">{% trans "Tracking" %}</h5>
                     <a href="{% url 'tracking_dashboard' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -156,7 +157,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">Wrapped</h5>
+                    <h5 class="card-title">{% trans "Wrapped" %}</h5>
                     <a href="{% url 'wrapped_report' %}" class="stretched-link"></a>
                 </div>
             </div>
@@ -165,7 +166,7 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body text-center">
-                    <h5 class="card-title">About</h5>
+                    <h5 class="card-title">{% trans "About" %}</h5>
                     <a href="{% url 'about' %}" class="stretched-link"></a>
                 </div>
             </div>

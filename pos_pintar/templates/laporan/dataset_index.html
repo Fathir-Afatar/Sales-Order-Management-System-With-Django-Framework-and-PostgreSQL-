@@ -1,19 +1,20 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 {% load custom_filters %}
 {% load static %}
 
-<h3>Dataset Laporan</h3>
-<p>Pilih dataset yang ingin diakses:</p>
+<h3>{% trans "Dataset Laporan" %}</h3>
+<p>{% trans "Pilih dataset yang ingin diakses:" %}</p>
 
 <div class="row">
   <div class="col-md-4 mb-3">
     <div class="card shadow-sm">
       <div class="card-body text-center">
         <h5 class="card-title">📊 Member</h5>
-        <p class="card-text">Dataset Member</p>
-        <a href="{% url 'dataset_member' %}" class="btn btn-primary">Buka</a>
+        <p class="card-text">{% trans "Dataset Member" %}</p>
+        <a href="{% url 'dataset_member' %}" class="btn btn-primary">{% trans "Buka" %}</a>
       </div>
     </div>
   </div>
@@ -21,53 +22,53 @@
     <div class="card shadow-sm">
       <div class="card-body text-center">
         <h5 class="card-title">💸 Member</h5>
-        <p class="card-text">Dataset Member ke Kategori Produk</p>
-        <a href="{% url 'dataset_member_kategori_produk' %}" class="btn btn-primary">Buka</a>
+        <p class="card-text">{% trans "Dataset Member ke Kategori Produk" %}</p>
+        <a href="{% url 'dataset_member_kategori_produk' %}" class="btn btn-primary">{% trans "Buka" %}</a>
       </div>
     </div>
   </div>
   <div class="col-md-4 mb-3">
     <div class="card shadow-sm">
       <div class="card-body text-center">
-        <h5 class="card-title">💸 Pengeluaran</h5>
-        <p class="card-text">Dataset Pengeluaran</p>
-        <a href="{% url 'dataset_pengeluaran' %}" class="btn btn-primary">Buka</a>
+        <h5 class="card-title">{% trans "💸 Pengeluaran" %}</h5>
+        <p class="card-text">{% trans "Dataset Pengeluaran" %}</p>
+        <a href="{% url 'dataset_pengeluaran' %}" class="btn btn-primary">{% trans "Buka" %}</a>
       </div>
     </div>
   </div>
   <div class="col-md-4 mb-3">
     <div class="card shadow-sm">
       <div class="card-body text-center">
-        <h5 class="card-title">💸 Supplier</h5>
-        <p class="card-text">Dataset Supplier</p>
-        <a href="{% url 'dataset_supplier' %}" class="btn btn-primary">Buka</a>
+        <h5 class="card-title">{% trans "💸 Supplier" %}</h5>
+        <p class="card-text">{% trans "Dataset Supplier" %}</p>
+        <a href="{% url 'dataset_supplier' %}" class="btn btn-primary">{% trans "Buka" %}</a>
       </div>
     </div>
   </div>
   <div class="col-md-4 mb-3">
     <div class="card shadow-sm">
       <div class="card-body text-center">
-        <h5 class="card-title">💸 Produk</h5>
-        <p class="card-text">Dataset Produk Kategori</p>
-        <a href="{% url 'dataset_produk_kategori' %}" class="btn btn-primary">Buka</a>
+        <h5 class="card-title">{% trans "💸 Produk" %}</h5>
+        <p class="card-text">{% trans "Dataset Produk Kategori" %}</p>
+        <a href="{% url 'dataset_produk_kategori' %}" class="btn btn-primary">{% trans "Buka" %}</a>
       </div>
     </div>
   </div>
   <div class="col-md-4 mb-3">
     <div class="card shadow-sm">
       <div class="card-body text-center">
-        <h5 class="card-title">💸 Produk</h5>
-        <p class="card-text">Dataset Produk Nama</p>
-        <a href="{% url 'dataset_produk_nama' %}" class="btn btn-primary">Buka</a>
+        <h5 class="card-title">{% trans "💸 Produk" %}</h5>
+        <p class="card-text">{% trans "Dataset Produk Nama" %}</p>
+        <a href="{% url 'dataset_produk_nama' %}" class="btn btn-primary">{% trans "Buka" %}</a>
       </div>
     </div>
   </div>
   <div class="col-md-4 mb-3">
     <div class="card shadow-sm">
       <div class="card-body text-center">
-        <h5 class="card-title">💸 Stok</h5>
+        <h5 class="card-title">{% trans "💸 Stok" %}</h5>
         <p class="card-text">Dataset Stok</p>
-        <a href="{% url 'dataset_stok' %}" class="btn btn-primary">Buka</a>
+        <a href="{% url 'dataset_stok' %}" class="btn btn-primary">{% trans "Buka" %}</a>
       </div>
     </div>
   </div>

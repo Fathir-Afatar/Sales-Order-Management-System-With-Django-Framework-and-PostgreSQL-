@@ -1,4 +1,5 @@
 {% load static %}
+{% load i18n %}
 
 <!DOCTYPE html>
 <html lang="id">
@@ -8,6 +9,12 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
   <link rel="stylesheet" href="{% static 'css/stok_base.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+  <style>
+      body {
+          font-family: "{{ pengaturan.font_web|safe }}", sans-serif;
+      }
+  </style>
 </head>
 <body>
 
@@ -18,15 +25,15 @@
       <div class="list-group">
         <a href="{% url 'rekap_stok' %}"
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'rekap_stok' %}active{% endif %}">
-          📊 Rekap Stok
+          {% trans "📊 Rekap Stok" %}
         </a>
         <a href="{% url 'ringkasan_stok' %}"
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'ringkasan_stok' %}active{% endif %}">
-          📋 Ringkasan
+          {% trans "📋 Ringkasan" %}
         </a>
         <a href="{% url 'kartu_stok' %}"
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'kartu_stok' %}active{% endif %}">
-          📇 Kartu Stok
+          {% trans "📇 Kartu Stok" %}
         </a>
       </div>
     </div>

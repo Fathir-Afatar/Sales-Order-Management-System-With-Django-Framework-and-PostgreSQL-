@@ -1,10 +1,23 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from pos_pintar.models.pengaturan import PengaturanUmum
 from pos_pintar.services.pengaturan_services import ambil_format_nota, simpan_format_nota, get_usb_printer_list, simpan_printer_default, test_cetak_usb, cetak_nota_perayaan
+from django.utils.translation import gettext_lazy as _
+from django.utils import translation
+from django.conf import settings
 
 def pengaturan_view(request):
     nota_config = ambil_format_nota()
     printer_list = get_usb_printer_list()
+    pengaturan_umum, created = PengaturanUmum.objects.get_or_create(
+        id=1,
+        defaults={
+            "bahasa": "id",
+            "mata_uang": "IDR",
+            "simbol_mata_uang": "Rp",
+            "font_web": "default"
+        }
+    )
 
     if request.method == "POST":
         printer_id = request.POST.get("printer_usb")
@@ -53,12 +66,37 @@ def pengaturan_view(request):
                     messages.error(request, "Tes cetak gagal.")
             else:
                 messages.error(request, "Pilih printer terlebih dahulu.")
+        
+        # simpan pengaturan umum (bahasa, mata uang, font)
+        elif "simpan_umum" in request.POST:
+            bahasa = request.POST.get("bahasa")
+            pengaturan_umum.bahasa = bahasa
+            pengaturan_umum.mata_uang = request.POST.get("mata_uang")
+            pengaturan_umum.font_web = request.POST.get("font_web")
+            pengaturan_umum.simbol_mata_uang = "$" if pengaturan_umum.mata_uang == "USD" else "Rp"
+            pengaturan_umum.save()
+
+            # aktifkan bahasa pilihan
+            translation.activate(bahasa)
+
+            # simpan ke session
+            request.session["django_language"] = bahasa
+
+            # simpan ke cookie agar LocaleMiddleware konsisten
+            response = redirect("pengaturan")
+            response.set_cookie(settings.LANGUAGE_COOKIE_NAME, bahasa)
+
+            messages.success(request, _("Pengaturan umum berhasil disimpan."))
+            return response
+
         return redirect("pengaturan")
+    
     return render(request, "pengaturan/pengaturan_panel.html", {
         "nota_config": nota_config,
         "printer_list": printer_list,
         "preview_nota": request.session.pop("preview_nota", ""),
         "font_size": request.session.pop("font_size", nota_config.font_size),
+        "pengaturan": pengaturan_umum,
     })
 
 def cetak_nota_perayaan_view(request):

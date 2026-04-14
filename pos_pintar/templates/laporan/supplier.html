@@ -1,38 +1,39 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 
 <div class="container mt-4">
 
-  <h3>🏭 Laporan Supplier</h3>
+  <h3>{% trans "🏭 Laporan Supplier" %}</h3>
 
-  <h2>Filter Periode</h2>
+  <h2>{% trans "Filter Periode" %}</h2>
   <!-- Filter Bulan -->
   <form method="get" class="row g-2 mb-3 align-items-center">
     <div class="col-auto">
       <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
     </div>
     <div class="col-auto">
-      <button type="submit" class="btn btn-primary">☰ Tampilkan</button>
+      <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
     </div>
     <div class="col-auto">
-      <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
-      <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+      <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+      <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
     </div>
     <div class="col-auto">
       <a href="{% url 'laporan_supplier_table' %}?bulan={{ bulan }}" class="btn btn-info">
-        📑 Lihat Tabel Inti Supplier
+        {% trans "📑 Lihat Tabel Inti Supplier" %}
       </a>
     </div>
   </form>
 
   <!-- Ringkasan -->
-  <h4>📊 Ringkasan Supplier</h4>
+  <h4>{% trans "📊 Ringkasan Supplier" %}</h4>
   <div class="row mb-4">
     <div class="col-md-3">
       <div class="card text-center">
         <div class="card-body">
-          <h5 class="card-title">Jumlah Supplier</h5>
+          <h5 class="card-title">{% trans "Jumlah Supplier" %}</h5>
           <p class="card-text">{{ ringkasan.jumlah_supplier }}</p>
         </div>
       </div>
@@ -40,15 +41,15 @@
     <div class="col-md-3">
       <div class="card text-center">
         <div class="card-body">
-          <h5 class="card-title">Total Harga Beli</h5>
-          <p class="card-text">Rp {{ ringkasan.total_harga|floatformat:0|intcomma }}</p>
+          <h5 class="card-title">{% trans "Total Harga Beli" %}</h5>
+          <p class="card-text">{{ pengaturan.simbol_mata_uang }} {{ ringkasan.total_harga|floatformat:0|intcomma }}</p>
         </div>
       </div>
     </div>
     <div class="col-md-3">
       <div class="card text-center">
         <div class="card-body">
-          <h5 class="card-title">Jumlah Transaksi</h5>
+          <h5 class="card-title">{% trans "Jumlah Transaksi" %}</h5>
           <p class="card-text">{{ ringkasan.jumlah_transaksi|intcomma }}</p>
         </div>
       </div>
@@ -56,7 +57,7 @@
     <div class="col-md-3">
       <div class="card text-center">
         <div class="card-body">
-          <h5 class="card-title">Qty Terbeli</h5>
+          <h5 class="card-title">{% trans "Qty Terbeli" %}</h5>
           <p class="card-text">{{ ringkasan.qty_terbeli|intcomma }}</p>
         </div>
       </div>

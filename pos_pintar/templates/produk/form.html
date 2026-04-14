@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% load static %}
 {% load format_filter %}
 {% load humanize %}
@@ -9,55 +10,55 @@
 <script src="{% static 'js/form_tambah_produk.js' %}"></script>
 
 <div class="container mt-4">
-  <h2 class="mb-4">{% if produk %}Edit Produk{% else %}Tambah Produk{% endif %}</h2>
+  <h2 class="mb-4">{% if produk %}{% trans "Edit Produk" %}{% else %}Tambah Produk{% endif %}</h2>
 
   <form method="post" class="row g-3">
     {% csrf_token %}
 
     <div class="col-md-6">
-      <label class="form-label">Nama Produk:</label>
+      <label class="form-label">{% trans "Nama Produk:" %}</label>
       <input type="text" name="nama_produk" class="form-control" value="{{ produk.nama_produk|default:'' }}">
     </div>
 
     <div class="col-md-6">
-      <label class="form-label">Kode Produk:</label>
+      <label class="form-label">{% trans "Kode Produk:" %}</label>
       <input type="text" id="kode_produk" name="kode_produk" class="form-control" value="{{ produk.kode_produk|default:'' }}" required>
       <small id="kode_produk" class="text-danger"></small>
     </div>
 
     <div class="col-md-6">
-      <label class="form-label">Kategori:</label>
+      <label class="form-label">{% trans "Kategori:" %}</label>
       <input type="text" name="kategori_produk" class="form-control" value="{{ produk.kategori_produk|default:'' }}">
     </div>
 
     <div class="col-md-6">
-      <label class="form-label">Merk:</label>
+      <label class="form-label">{% trans "Merk:" %}</label>
       <input type="text" name="merk" class="form-control" value="{{ produk.merk|default:'' }}">
     </div>
 
     <div class="col-md-6">
-      <label class="form-label">Harga Beli:</label>
+      <label class="form-label">{% trans "Harga Beli:" %}</label>
       <input type="text" name="harga_beli" class="form-control" value="{{ produk.harga_beli|default:''|floatformat:0|intcomma }}">
     </div>
 
     <div class="col-md-6">
-      <label class="form-label">Harga Jual:</label>
+      <label class="form-label">{% trans "Harga Jual:" %}</label>
       <input type="text" name="harga_jual" class="form-control" value="{{ produk.harga_jual|default:''|floatformat:0|intcomma }}">
     </div>
 
     <div class="col-md-6">
-      <label class="form-label">Stok:</label>
+      <label class="form-label">{% trans "Stok:" %}</label>
       <input type="number" name="stok" class="form-control" value="{{ produk.stok|default:'' }}">
     </div>
 
     <div class="col-md-6">
-      <label class="form-label">Berat (gram):</label>
+      <label class="form-label">{% trans "Berat (gram):" %}</label>
       <input type="number" step="0.01" name="berat" class="form-control" value="{{ produk.berat|default:''|floatformat:0|intcomma }}" required>
     </div>
 
     <div class="col-12">
-      <button type="submit" class="btn btn-primary">💾 Simpan</button>
-      <a href="{% url 'produk_list' %}" class="btn btn-secondary">🔙 Kembali</a>
+      <button type="submit" class="btn btn-primary">{% trans "💾 Simpan" %}</button>
+      <a href="{% url 'produk_list' %}" class="btn btn-secondary">{% trans "🔙 Kembali" %}</a>
     </div>
   </form>
 </div>

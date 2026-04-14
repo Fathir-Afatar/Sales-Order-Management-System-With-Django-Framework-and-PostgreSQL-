@@ -7,6 +7,7 @@ from django.db.models import Q
 from django.contrib import messages
 import openpyxl # type: ignore
 from django.http import HttpResponse
+from django.utils.translation import gettext_lazy as _
 
 def tambah_member(request):
     if request.method == "POST":
@@ -15,11 +16,11 @@ def tambah_member(request):
         influencer_id = request.POST.get("influncer_id")
 
         if not nama or not kode_member:
-            messages.error(request, "Nama dan kode member wajib diisi.")
+            messages.error(request, _("Nama dan kode member wajib diisi."))
             return redirect("member_add")
         
         if Member.objects.filter(kode_member=kode_member).exists():
-            messages.error(request, "Kode member sudah digunakan.")
+            messages.error(request, _("Kode member sudah digunakan."))
             return redirect("member_add")
         
         influencer = None
@@ -35,7 +36,7 @@ def tambah_member(request):
             kode_member=kode_member,
             influencer=influencer
         )
-        messages.success(request, "Member berhasil ditambahkan")
+        messages.success(request, _("Member berhasil ditambahkan"))
         return redirect("member_list")
 
 def member_list(request):
@@ -90,7 +91,7 @@ def member_form(request, id_member=None):
 
         # validasi duplikat kode_member
         if Member.objects.filter(kode_member=kode_member).exclude(pk=id_member).exists():
-            messages.error(request, "Kode member sudah digunakan, silakan pilih kode lain.")
+            messages.error(request, _("Kode member sudah digunakan, silakan pilih kode lain."))
             return render(request, "member/form.html", {
                 'member': member,
                 'tipe_values': tipe_values,
@@ -102,7 +103,7 @@ def member_form(request, id_member=None):
         influencer_id = request.POST.get('influencer_id')
         member.influencer = Member.objects.filter(pk=influencer_id).first() if influencer_id else None
         member.save()
-        messages.success(request, "Data Member berhasil diperbarui." if id else "Member berhasil ditambahkan.")
+        messages.success(request, _("Data Member berhasil diperbarui.") if id else _("Member berhasil ditambahkan."))
         return redirect('member_list')
 
     return render(request, 'member/form.html', {
@@ -116,14 +117,14 @@ def import_member(request):
     if request.method == "POST":
         file = request.FILES.get("file")
         if not file:
-            messages.error(request, "File tidak ditemukan.")
+            messages.error(request, _("File tidak ditemukan."))
             return redirect("import_member")
 
         try:
             df = pd.read_excel(file) if file.name.endswith(".xlsx") else pd.read_csv(file)
             required = {"Kode Member", "Nama", "Nomor HP", "Alamat", "Tipe", "Ranting"}
             if not required.issubset(df.columns):
-                messages.error(request, "Format kolom salah.")
+                messages.error(request, _("Format kolom salah."))
                 return redirect("import_member")
 
             count = 0
@@ -142,18 +143,18 @@ def import_member(request):
                 except Exception as e:
                     print("[ERROR]", row["Nama"], e)
 
-            messages.success(request, f"{count} member berhasil diimport.")
+            messages.success(request, _("%(count)s member berhasil diimport.") % {"count": count})
             return redirect("member_list")
         except Exception as e:
-            messages.error(request, f"Gagal import: {e}")
+            messages.error(request, _("Gagal import: %(error)s") % {"error": e})
     return render(request, "member/import.html")
 
 def hapus_member(request, id_member):
     try:
         Member.objects.get(pk=id_member).delete()
-        messages.success(request, "Member berhasil dihapus.")
+        messages.success(request, _("Member berhasil dihapus."))
     except Exception as e:
-        messages.error(request, f"Gagal hapus: {e}")
+        messages.error(request, _("Gagal import: %(error)s") % {"error": e})
     return redirect('member_list')
 
 def export_member_excel_modul_member(request):
@@ -192,7 +193,7 @@ def add_kelurahan(request):
         longitude = request.POST.get("longitude")
         latitude = request.POST.get("latitude")
         Kelurahan.objects.create(nama=nama, longitude=longitude, latitude=latitude)
-        messages.success(request, "Kelurahan baru berhasil ditambahkan.")
+        messages.success(request, _("Kelurahan baru berhasil ditambahkan."))
         return redirect("list_kelurahan")
     return render(request, "member/tambah_kelurahan.html")
 
@@ -207,7 +208,7 @@ def edit_kelurahan_member(request, id_member):
         kelurahan_id = request.POST.get("kelurahan_id")
         member.kelurahan = Kelurahan.objects.filter(pk=kelurahan_id).first()
         member.save()
-        messages.success(request, "Kelurahan berhasil diperbarui.")
+        messages.success(request, _("Kelurahan berhasil diperbarui."))
         return redirect("list_kelurahan_member")
     return render(request, "member/edit_kelurahan.html", {"member": member, "kelurahans": Kelurahan.objects.all()})
 
@@ -222,7 +223,7 @@ def import_kelurahan(request):
                     "longitude": row["longitude"]
                 }
             )
-        messages.success(request, "Data kelurahan berhasil diimport.")
+        messages.success(request, _("Data kelurahan berhasil diimport."))
         return redirect("list_kelurahan")
     return render(request, "member/kelurahan_import.html")
 
@@ -233,12 +234,12 @@ def edit_kelurahan(request, id_kelurahan):
         kelurahan.longitude = request.POST.get("longitude")
         kelurahan.latitude = request.POST.get("latitude")
         kelurahan.save()
-        messages.success(request, "Data kelurahan berhasil diperbarui.")
+        messages.success(request, _("Data kelurahan berhasil diperbarui."))
         return redirect("list_kelurahan")
     return render(request, "member/edit_daftar_kelurahan.html", {"kelurahan": kelurahan})
 
 def delete_kelurahan(request, id_kelurahan):
     kelurahan = get_object_or_404(Kelurahan, pk=id_kelurahan)
     kelurahan.delete()
-    messages.success(request, "Kelurahan berhasil dihapus.")
+    messages.success(request, _("Kelurahan berhasil dihapus."))
     return redirect("list_kelurahan")

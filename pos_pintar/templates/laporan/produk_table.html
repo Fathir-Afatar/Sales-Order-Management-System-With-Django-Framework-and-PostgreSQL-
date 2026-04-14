@@ -1,9 +1,10 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 <div class="container mt-4">
 
-  <h2>📦 Tabel Inti Produk</h2>
+  <h2>{% trans "📦 Tabel Inti Produk" %}</h2>
 
   <!-- Filter Periode -->
     <form method="get" class="row g-1 mb-3 align-items-center">
@@ -14,11 +15,11 @@
         <input type="number" name="tahun" class="form-control" value="{{ tahun }}" min="2000" max="2100">
       </div>
       <div class="col-auto">
-        <button type="submit" class="btn btn-primary">☰ Tampilkan</button>
+        <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
       </div>
       <div class="col-auto">
-        <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
-        <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+        <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+        <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
       </div>
       <div class="col-auto">
         <a href="?export=excel&bulan={{ bulan }}" class="btn btn-success">⬇️ Export Excel</a>
@@ -26,7 +27,7 @@
     </form>
 
   <!-- Ringkasan per Kategori -->
-  <h4>📊 Ringkasan per Kategori Produk</h4>
+  <h4>{% trans "📊 Ringkasan per Kategori Produk" %}</h4>
   <div class="row mb-4">
     {% for r in ringkasan_kategori %}
     <div class="col-md-3">
@@ -34,9 +35,9 @@
         <div class="card-body">
           <h5 class="card-title">{{ r.kategori }}</h5>
           <p class="card-text">Qty: {{ r.total_qty }}</p>
-          <p class="card-text">Beli: Rp {{ r.total_beli|floatformat:0|intcomma }}</p>
-          <p class="card-text">Jual: Rp {{ r.total_jual|floatformat:0|intcomma }}</p>
-          <p class="card-text">Laba: Rp {{ r.total_laba|floatformat:0|intcomma }}</p>
+          <p class="card-text">Beli: {{ pengaturan.simbol_mata_uang }} {{ r.total_beli|floatformat:0|intcomma }}</p>
+          <p class="card-text">Jual: {{ pengaturan.simbol_mata_uang }} {{ r.total_jual|floatformat:0|intcomma }}</p>
+          <p class="card-text">Laba: {{ pengaturan.simbol_mata_uang }} {{ r.total_laba|floatformat:0|intcomma }}</p>
         </div>
       </div>
     </div>
@@ -45,23 +46,23 @@
   
   <!-- Total Ringkasan -->
   <div class="alert alert-primary mt-3">
-    <strong>Total Qty:</strong> {{ total_qty }} |
-    <strong>Total Beli:</strong> Rp {{ total_beli|floatformat:0|intcomma }} |
-    <strong>Total Jual:</strong> Rp {{ total_jual|floatformat:0|intcomma }} |
-    <strong>Total Laba:</strong> Rp {{ total_laba|floatformat:0|intcomma }}
+    <strong>{% trans "Total Qty:" %}</strong> {{ total_qty }} |
+    <strong>{% trans "Total Beli:" %}</strong> {{ pengaturan.simbol_mata_uang }} {{ total_beli|floatformat:0|intcomma }} |
+    <strong>{% trans "Total Jual:" %}</strong> {{ pengaturan.simbol_mata_uang }} {{ total_jual|floatformat:0|intcomma }} |
+    <strong>{% trans "Total Laba:" %}</strong> {{ pengaturan.simbol_mata_uang }} {{ total_laba|floatformat:0|intcomma }}
   </div>
 
   <!-- Tabel Inti Produk -->
-  <h4>📑 Detail Produk</h4>
+  <h4>{% trans "📑 Detail Produk" %}</h4>
   <table class="table table-striped table-bordered">
     <thead class="table-dark">
       <tr>
-        <th>Nama Produk</th>
-        <th>Qty Terjual</th>
-        <th>Total Harga Beli</th>
-        <th>Total Harga Jual</th>
-        <th>Total Laba</th>
-        <th>Detail</th>
+        <th>{% trans "Nama Produk" %}</th>
+        <th>{% trans "Qty Terjual" %}</th>
+        <th>{% trans "Total Harga Beli" %}</th>
+        <th>{% trans "Total Harga Jual" %}</th>
+        <th>{% trans "Total Laba" %}</th>
+        <th>{% trans "Detail" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -69,11 +70,11 @@
       <tr>
         <td>{{ p.nama_produk }}</td>
         <td>{{ p.qty }}</td>
-        <td>Rp {{ p.total_beli|floatformat:0|intcomma }}</td>
-        <td>Rp {{ p.total_jual|floatformat:0|intcomma }}</td>
-        <td>Rp {{ p.total_laba|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ p.total_beli|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ p.total_jual|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ p.total_laba|floatformat:0|intcomma }}</td>
         <td>
-          <a href="{% url 'laporan_produk_detail' p.id_produk %}" class="btn btn-info btn-sm">📋 Detail</a>
+          <a href="{% url 'laporan_produk_detail' p.id_produk %}" class="btn btn-info btn-sm">{% trans "📋 Detail" %}</a>
         </td>
       </tr>
       {% endfor %}

@@ -1,4 +1,5 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 {% load static %}
@@ -7,20 +8,20 @@
 
 <h3>Ringkasan Member ({{ ringkasan.periode }})</h3>
 
-<h2>Filter Periode</h2>
+<h2>{% trans "Filter Periode" %}</h2>
 <form method="get" class="row g-2 mb-3">
   <div class="col-auto">
     <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
   </div>
   <div class="col-auto">
-    <button type="submit" class="btn btn-primary">☰ Tampilkan</button>
+    <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
   </div>
   <div class="col-auto">
-    <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
-    <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+    <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+    <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
   </div>
   <div class="col-auto">
-    <a href="{% url 'laporan_member_table' %}?bulan={{ bulan }}" class="btn btn-info">📑 Lihat Table Inti Member</a>
+    <a href="{% url 'laporan_member_table' %}?bulan={{ bulan }}" class="btn btn-info">{% trans "📑 Lihat Table Inti Member" %}</a>
   </div>
 </form>
 
@@ -32,7 +33,7 @@
         Tipe: {{ s.kode_member__tipe }}
       </div>
       <div class="card-body text-center">
-        <p>Jumlah Transaksi: Rp {{ s.jumlah_transaksi|floatformat:0|intcomma }}</p>
+        <p>Jumlah Transaksi: {{ pengaturan.simbol_mata_uang }} {{ s.jumlah_transaksi|floatformat:0|intcomma }}</p>
         <p>Frekuensi: {{ s.frekuensi }}</p>
       </div>
     </div>
@@ -48,7 +49,7 @@
         Ranting: {{ r.kode_member__ranting }}
       </div>
       <div class="card-body text-center">
-        <p>Jumlah Transaksi: Rp {{ r.jumlah_transaksi|floatformat:0|intcomma }}</p>
+        <p>Jumlah Transaksi: {{ pengaturan.simbol_mata_uang }} {{ r.jumlah_transaksi|floatformat:0|intcomma }}</p>
         <p>Frekuensi: {{ r.frekuensi }}</p>
       </div>
     </div>

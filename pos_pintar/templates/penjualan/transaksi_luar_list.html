@@ -1,4 +1,5 @@
 {% extends "penjualan/penjualan_base.html" %}
+{% load i18n %}
 {% block content %}
 {% load humanize %}
 
@@ -16,7 +17,7 @@
 
 <div class="mb-3">
   <!-- Judul di atas -->
-  <h4 class="mb-3">Transaksi Luar Penjualan</h4>
+  <h4 class="mb-3">{% trans "Transaksi Luar Penjualan" %}</h4>
 
   <!-- Baris tombol filter + tambah -->
   <div class="d-flex justify-content-between align-items-center">
@@ -26,18 +27,18 @@
         <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
       </div>
       <div class="col-auto">
-        <button type="submit" class="btn btn-primary">☰ Tampilkan</button>
+        <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
       </div>
       <div class="col-auto">
-        <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
-        <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+        <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+        <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
       </div>
     </form>
     <a href="{% url 'transaksi_luar_export_excel' %}?bulan={{ bulan }}" class="btn btn-outline-primary">
-      📊 Export Excel
+      {% trans "📊 Export Excel" %}
     </a>
     <a href="{% url 'transaksi_luar_create' %}" class="btn btn-success">
-      ➕ Tambah Transaksi Luar
+      {% trans "➕ Tambah Transaksi Luar" %}
     </a>
   </div>
 </div>
@@ -45,13 +46,13 @@
 <table class="table table-striped">
   <thead>
     <tr>
-      <th>Tanggal</th>
-      <th>Member</th>
-      <th>Tipe</th>
-      <th>Nominal</th>
-      <th>Metode Bayar</th>
-      <th>Laba</th>
-      <th>Catatan</th>
+      <th>{% trans "Tanggal" %}</th>
+      <th>{% trans "Member" %}</th>
+      <th>{% trans "Tipe" %}</th>
+      <th>{% trans "Nominal" %}</th>
+      <th>{% trans "Metode Bayar" %}</th>
+      <th>{% trans "Laba" %}</th>
+      <th>{% trans "Catatan" %}</th>
     </tr>
   </thead>
   <tbody>
@@ -60,11 +61,11 @@
       <td>{{ t.tanggal|date:"d M Y" }}</td>
       <td>{{ t.member.nama }}</td>
       <td>{{ t.get_tipe_transaksi_display }}</td>
-      <td>Rp {{ t.nominal|floatformat:0|intcomma }}</td>
+      <td>{{ pengaturan.simbol_mata_uang }} {{ t.nominal|floatformat:0|intcomma }}</td>
       <td>{{ t.get_metode_bayar_display }}</td>
       <td>
         {% if t.laba %}
-          Rp {{ t.laba|floatformat:0|intcomma }}
+          {{ pengaturan.simbol_mata_uang }} {{ t.laba|floatformat:0|intcomma }}
         {% else %}
           -
         {% endif %}
@@ -75,19 +76,19 @@
   </tbody>
 </table>
 
-<h5>Ringkasan per Tipe</h5>
+<h5>{% trans "Ringkasan per Tipe" %}</h5>
 <table class="table table-bordered">
   <thead>
     <tr>
-      <th>Tipe Transaksi</th>
-      <th>Total Nominal</th>
+      <th>{% trans "Tipe Transaksi" %}</th>
+      <th>{% trans "Total Nominal" %}</th>
     </tr>
   </thead>
   <tbody>
     {% for s in summary %}
     <tr>
       <td>{{ s.tipe_label }}</td>
-      <td>Rp {{ s.total_nominal|floatformat:0|intcomma }}</td>
+      <td>{{ pengaturan.simbol_mata_uang }} {{ s.total_nominal|floatformat:0|intcomma }}</td>
     </tr>
     {% endfor %}
   </tbody>

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Daftar Paket{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Daftar Paket" %}{% endblock %}
 {% block content %}
 {% load humanize %}
 <div class="d-flex justify-content-between mb-3">
@@ -14,19 +15,19 @@
   </a>
 </div>
 
-<h2 class="mb-4">Daftar Paket</h2>
+<h2 class="mb-4">{% trans "Daftar Paket" %}</h2>
 <table class="table table-bordered table-striped">
     <thead class="table-light">
         <tr>
-            <th>Kode Paket</th>
-            <th>Nama Paket</th>
-            <th>Mode Harga</th>
-            <th>Harga Paket</th>
-            <th>Total Harga Beli Isi</th>
-            <th>Margin Paket</th>
-            <th>Margin %</th>
-            <th>Isi Produk</th>
-            <th>Aksi</th>
+            <th>{% trans "Kode Paket" %}</th>
+            <th>{% trans "Nama Paket" %}</th>
+            <th>{% trans "Mode Harga" %}</th>
+            <th>{% trans "Harga Paket" %}</th>
+            <th>{% trans "Total Harga Beli Isi" %}</th>
+            <th>{% trans "Margin Paket" %}</th>
+            <th>{% trans "Margin %" %}</th>
+            <th>{% trans "Isi Produk" %}</th>
+            <th>{% trans "Aksi" %}</th>
         </tr>
     </thead>
     <tbody>
@@ -35,14 +36,14 @@
             <td>{{ p.kode_paket }}</td>
             <td>{{ p.nama_paket }}</td>
             <td>
-                {% if p.mode_harga == "manual" %}Manual
-                {% elif p.mode_harga == "jual" %}Hitung dari Harga Jual
-                {% elif p.mode_harga == "beli" %}Hitung dari Harga Beli + Markup
+                {% if p.mode_harga == "manual" %}{% trans "Manual" %}
+                {% elif p.mode_harga == "jual" %}{% trans "Hitung dari Harga Jual" %}
+                {% elif p.mode_harga == "beli" %}{% trans "Hitung dari Harga Beli + Markup" %}
                 {% endif %}
             </td>
-            <td>Rp {{ p.harga_paket|floatformat:0|intcomma }}</td>
-            <td>Rp {{ p.total_harga_beli|floatformat:0|intcomma }}</td>
-            <td>Rp {{ p.margin_paket|floatformat:0|intcomma }}</td>
+            <td>{{ pengaturan.simbol_mata_uang }} {{ p.harga_paket|floatformat:0|intcomma }}</td>
+            <td>{{ pengaturan.simbol_mata_uang }} {{ p.total_harga_beli|floatformat:0|intcomma }}</td>
+            <td>{{ pengaturan.simbol_mata_uang }} {{ p.margin_paket|floatformat:0|intcomma }}</td>
             <td>{{ p.margin_persen|floatformat:0|intcomma }}</td>
             <td>
                 <ul class="mb-0">
@@ -52,9 +53,9 @@
                 </ul>
             </td>
             <td>
-                <a href="{% url 'paket_form_edit' p.id_paket %}" class="btn btn-sm btn-primary">Edit</a>
+                <a href="{% url 'paket_form_edit' p.id_paket %}" class="btn btn-sm btn-primary">{% trans "✏️ Edit" %}</a>
                 <a href="{% url 'hapus_paket' p.id_paket %}" class="btn btn-sm btn-danger"
-                    onclick="return confirm('Yakin hapus paket ini?')">Hapus</a>
+                    onclick="return confirm('Yakin hapus paket ini?')">{% trans "🗑️ Hapus" %}</a>
             </td>
         </tr>
         {% endfor %}
@@ -63,5 +64,5 @@
 
 <p>Total Paket: {{ paket_list|length }}</p>
 
-<a href="{% url 'paket_form' %}" class="btn btn-success">Tambah Paket Barang Baru</a>
+<a href="{% url 'paket_form' %}" class="btn btn-success">{% trans "Tambah Paket Barang Baru" %}</a>
 {% endblock %}

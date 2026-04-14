@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Ringkasan Hari Ini{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Ringkasan Hari Ini" %}{% endblock %}
 {% load humanize %}
 {% block content %}
 {% load static %}
@@ -21,19 +22,19 @@
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 <script src="{% static 'js/ringkasan.js' %}"></script>
 
-<h3>📋 Modul Ringkasan</h3>
+<h3>{% trans "📋 Modul Ringkasan" %}</h3>
 <p>Tanggal: {{ tanggal|date:"d M Y" }}</p>
 
 <div class="d-flex justify-content-between mb-3">
   <a href="?tanggal={{ prev_date|date:'Y-m-d' }}" class="btn btn-outline-secondary">
-    <i class="bi bi-arrow-left"></i> Hari Sebelumnya
+    <i class="bi bi-arrow-left"></i> {% trans "Hari Sebelumnya" %}
   </a>
   <form method="get" class="d-flex align-items-center">
     <input type="date" name="tanggal" value="{{ tanggal|date:'Y-m-d' }}" class="form-control me-2">
-    <button type="submit" class="btn btn-outline-primary">📅 Pilih</button>
+    <button type="submit" class="btn btn-outline-primary">{% trans "📅 Pilih" %}</button>
   </form>
   <a href="?tanggal={{ next_date|date:'Y-m-d' }}" class="btn btn-outline-secondary">
-    Hari Berikutnya <i class="bi bi-arrow-right"></i>
+    {% trans "Hari Berikutnya" %} <i class="bi bi-arrow-right"></i>
   </a>
 </div>
 
@@ -53,7 +54,7 @@
                 <small class="text-muted">Tipe: {{ p.tipe }}, Ranting: {{ p.ranting }}</small>
               </li>
             {% empty %}
-              <li class="list-group-item">Tidak ada transaksi di tanggal ini</li>
+              <li class="list-group-item">{% trans "Tidak ada transaksi di tanggal ini" %}</li>
             {% endfor %}
           </ul>
         </div>
@@ -77,7 +78,7 @@
                 </small>
               </li>
             {% empty %}
-              <li class="list-group-item">Tidak ada transaksi di tanggal ini</li>
+              <li class="list-group-item">{% trans "Tidak ada transaksi di tanggal ini" %}</li>
             {% endfor %}
           </ul>
         </div>

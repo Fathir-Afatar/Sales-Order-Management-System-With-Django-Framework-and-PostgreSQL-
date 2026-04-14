@@ -1,4 +1,5 @@
 {% extends "penjualan/penjualan_base.html" %}
+{% load i18n %}
 {% block content %}
 {% load humanize %}
 
@@ -16,36 +17,36 @@
 
 
 <div class="container mt-4">
-  <h3>Riwayat Transaksi</h3>
+  <h3>{% trans "Riwayat Transaksi" %}</h3>
   <form method="get" class="row g-2 mb-3">
     <input type="hidden" name="tab" value="rincian">
     <div class="col-auto">
       <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
     </div>
     <div class="col-auto">
-      <button type="submit" class="btn btn-primary">☰ Tampilkan</button>
+      <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
     </div>
     <div class="col-auto">
-      <a href="?tab=rincian&bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
-      <a href="?tab=rincian&bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+      <a href="?tab=rincian&bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+      <a href="?tab=rincian&bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
     </div>
   </form>
 
   <div class="alert alert-info mt-2">
-    Jumlah Transaksi: <strong>{{ jumlah_transaksi }}</strong> | Total Penjualan: <strong>Rp {{ total_penjualan|floatformat:0|intcomma }}</strong>
+    Jumlah Transaksi: <strong>{{ jumlah_transaksi }}</strong> | Total Penjualan: <strong>{{ pengaturan.simbol_mata_uang }} {{ total_penjualan|floatformat:0|intcomma }}</strong>
   </div>
 
   <table class="table table-bordered">
     <thead>
       <tr>
-        <th>ID</th>
-        <th>Tanggal</th>
-        <th>Nama</th>
-        <th>Subtotal</th>
-        <th>Voucher</th>
-        <th>Total Akhir</th>
-        <th>Status</th>
-        <th>Aksi</th>
+        <th>{% trans "ID" %}</th>
+        <th>{% trans "Tanggal" %}</th>
+        <th>{% trans "Nama" %}</th>
+        <th>{% trans "Subtotal" %}</th>
+        <th>{% trans "Voucher" %}</th>
+        <th>{% trans "Total Akhir" %}</th>
+        <th>{% trans "Status" %}</th>
+        <th>{% trans "Aksi" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -54,9 +55,9 @@
         <td>{{ t.id_transaksi }}</td>
         <td>{{ t.tanggal|date:"d M Y" }}</td>
         <td>{{ t.nama_member }}</td>
-        <td>Rp {{ t.total_asli|floatformat:0|intcomma }}</td>
-        <td>Rp {{ t.voucher|default:0|floatformat:0|intcomma }}</td>
-        <td>Rp {{ t.total_final|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ t.total_asli|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ t.voucher|default:0|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ t.total_final|floatformat:0|intcomma }}</td>
         <td>
           {% if t.status == "SELESAI" %}
             <span class="badge bg-success">Selesai</span>
@@ -65,7 +66,7 @@
           {% endif %}
         </td>
 
-        <td><a href="{% url 'preview_nota' t.id_transaksi %}" class="btn btn-sm btn-info">📑 Lihat Nota</a></td>
+        <td><a href="{% url 'preview_nota' t.id_transaksi %}" class="btn btn-sm btn-info">{% trans "📑 Lihat Nota" %}</a></td>
       </tr>
       {% endfor %}
     </tbody>

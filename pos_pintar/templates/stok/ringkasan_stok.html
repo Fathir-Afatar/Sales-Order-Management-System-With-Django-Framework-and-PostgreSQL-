@@ -1,4 +1,5 @@
 {% extends "stok/stok_base.html" %}
+{% load i18n %}
 {% block content %}
 {% load humanize %}
 {% load static %}
@@ -20,12 +21,12 @@
 <form method="get" class="mb-3">
   <div class="row g-2 align-items-end">
     <div class="col-md-3">
-      <label for="tanggal" class="form-label">Tanggal</label>
+      <label for="tanggal" class="form-label">{% trans "Tanggal" %}</label>
       <input type="date" name="tanggal" id="tanggal" class="form-control" value="{{ tanggal }}" required>
     </div>
     <div class="col-md-2">
       <input type="hidden" name="tab" value="ringkasan">
-      <button type="submit" class="btn btn-primary w-100">☰ Tampilkan</button>
+      <button type="submit" class="btn btn-primary w-100">{% trans "☰ Tampilkan" %}</button>
     </div>
   </div>
 </form>
@@ -41,10 +42,10 @@
   <table class="table table-bordered table-striped table-sticky">
     <thead>
       <tr>
-        <th>ID Produk</th>
-        <th>Nama Produk</th>
-        <th>Stok Akhir</th>
-        <th>Aksi</th>
+        <th>{% trans "ID Produk" %}</th>
+        <th>{% trans "Nama Produk" %}</th>
+        <th>{% trans "Stok Akhir" %}</th>
+        <th>{% trans "Aksi" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -54,7 +55,7 @@
         <td>{{ item.nama }}</td>
         <td>{{ item.stok|intcomma }}</td>
         <td>
-          <a href="{% url 'audit_log_harian' item.id %}?tanggal={{ tanggal }}" class="btn btn-sm btn-outline-secondary">Audit</a>
+          <a href="{% url 'audit_log_harian' item.id %}?tanggal={{ tanggal }}" class="btn btn-sm btn-outline-secondary">{% trans "Audit" %}</a>
         </td>
       </tr>
       {% endfor %}

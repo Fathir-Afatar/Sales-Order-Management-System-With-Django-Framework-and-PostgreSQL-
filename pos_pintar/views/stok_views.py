@@ -8,6 +8,7 @@ from pos_pintar.models.log import LogStok
 import openpyxl # type: ignore
 from openpyxl.styles import Font # type: ignore
 from django.http import HttpResponse
+from django.utils.translation import gettext_lazy as _
 
 def kartu_stok_view(request):
     daftar_nama_barang = get_daftar_nama_barang()
@@ -39,14 +40,14 @@ def kartu_stok_view(request):
         tahun_str = request.POST.get("tahun")
 
         if not bulan_str or not tahun_str:
-            messages.warning(request, "Bulan dan tahun wajib diisi.")
+            messages.warning(request, _("Bulan dan tahun wajib diisi."))
         else:
             try:
                 bulan = int(bulan_str)
                 tahun = int(tahun_str)
                 bulan_nama = nama_bulan_map.get(bulan, str(bulan))
             except ValueError:
-                messages.warning(request, "Format bulan/tahun tidak valid.")
+                messages.warning(request, _("Format bulan/tahun tidak valid."))
 
             if is_export and bulan and tahun:
                 return export_kartu_stok_excel(bulan, tahun)
@@ -54,7 +55,7 @@ def kartu_stok_view(request):
             if is_tampilkan and bulan and tahun:
                 nama_barang = request.POST.get("nama_barang")
                 if not nama_barang:
-                    messages.warning(request, "Barang harus dipilih untuk menampilkan kartu stok.")
+                    messages.warning(request, _("Barang harus dipilih untuk menampilkan kartu stok."))
                 else:
                     produk_id = get_produk_id_by_nama(nama_barang)
                     if produk_id:
@@ -64,7 +65,7 @@ def kartu_stok_view(request):
                         total_keluar = hasil["total_keluar"]
                         total_akhir = hasil["total_akhir"]
                     else:
-                        messages.warning(request, "Produk tidak ditemukan.")
+                        messages.warning(request, _("Produk tidak ditemukan."))
 
     return render(request, "stok/kartu_stok.html", {
         "daftar_nama_barang": daftar_nama_barang,
@@ -113,7 +114,7 @@ def audit_log_harian_view(request, produk_id):
         produk = Produk.objects.get(id_produk=produk_id)
         nama_produk = produk.nama_produk
     except Produk.DoesNotExist:
-        nama_produk = "(Produk tidak ditemukan)"
+        nama_produk = _("(Produk tidak ditemukan)")
     return render(request, "stok/log_harian.html", {
         "produk_id": produk_id,
         "nama_produk": nama_produk,

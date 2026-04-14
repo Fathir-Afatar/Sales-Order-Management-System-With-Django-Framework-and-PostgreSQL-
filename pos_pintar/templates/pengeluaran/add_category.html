@@ -1,26 +1,27 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block content %}
 <div class="container mt-4">
-    <h2 class="mb-4">Tambah Kategori Pengeluaran</h2>
+    <h2 class="mb-4">{% trans "Tambah Kategori Pengeluaran" %}</h2>
     <form method="post" class="row g-3">
         {% csrf_token %}
         <div class="col-md-6">
-            <label class="form-label">Akun</label>
+            <label class="form-label">{% trans "Akun" %}</label>
             <select name="account_id" class="form-select" required>
-                <option value="">-- Pilih Akun --</option>
+                <option value="">{% trans "-- Pilih Akun --" %}</option>
                 {% for acc in accounts %}
                 <option value="{{ acc.id }}">{{ acc.name }}</option>
                 {% endfor %}
             </select>
         </div>
         <div class="col-md-6">
-            <label class="form-label">Nama Kategori</label>
+            <label class="form-label">{% trans "Nama Kategori" %}</label>
             <input type="text" name="name" class="form-control" required>
         </div>
         <div class="col-12">
-            <button type="submit" class="btn btn-primary">💾 Simpan</button>
-            <a href="{% url 'account_list' %}" class="btn btn-secondary">🔙 Kembali</a>
+            <button type="submit" class="btn btn-primary">{% trans "💾 Simpan" %}</button>
+            <a href="{% url 'account_list' %}" class="btn btn-secondary">{% trans "🔙 Kembali" %}</a>
         </div>
     </form>
 </div>

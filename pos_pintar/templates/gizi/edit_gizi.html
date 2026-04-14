@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% block content %}
 <div class="container mt-4">
   <h2>Edit Gizi untuk {{ produk.nama_produk }}</h2>
@@ -15,8 +16,8 @@
         {% endfor %}
       </tbody>
     </table>
-    <button type="submit" class="btn btn-primary">💾 Simpan</button>
-    <a href="{% url 'gizi' %}" class="btn btn-secondary">Batal</a>
+    <button type="submit" class="btn btn-primary">{% trans "💾 Simpan" %}</button>
+    <a href="{% url 'gizi' %}" class="btn btn-secondary">{% trans "🔙 Batal" %}</a>
   </form>
 </div>
 {% endblock %}

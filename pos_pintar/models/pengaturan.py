@@ -15,3 +15,25 @@ class PengaturanPrinter(models.Model):
     product_id = models.CharField(max_length=10)
     nama_printer = models.CharField(max_length=100, blank=True, null=True)
     id = models.BigAutoField(primary_key=True)
+
+class PengaturanUmum(models.Model):
+    bahasa = models.CharField(
+        max_length=10,
+        choices=[('id', 'Indonesia'), ('en', "English")],
+        default='id'
+    )
+    mata_uang = models.CharField(
+        max_length=10,
+        choices=[('Rp', 'Rupiah'), ('USD', 'Dollar')],
+        default='Rp'
+    )
+    simbol_mata_uang = models.CharField(max_length=5, default='Rp')
+    font_web = models.CharField(
+        max_length=50,
+        choices=[('Arial', 'Arial'), ('Poppins', 'Poppins'), ('Roboto', 'Roboto')],
+        default='Arial'
+    )
+    id = models.BigAutoField(primary_key=True)
+
+    def __str__(self):
+        return f"Pengaturan Umum ({self.bahasa}, {self.mata_uang}, {self.font_web})"

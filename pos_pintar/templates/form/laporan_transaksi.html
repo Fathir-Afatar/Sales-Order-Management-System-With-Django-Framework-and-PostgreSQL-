@@ -1,5 +1,6 @@
 {% extends "form/form_base.html" %}
-{% block title %}Laporan Transaksi{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Laporan Transaksi" %}{% endblock %}
 {% load humanize %}
 {% block content %}
 {% load static %}
@@ -19,25 +20,25 @@
 
 <link  rel="stylesheet" href="{% static 'css/form_status_laporan.css' %}">
 
-<h3>📊 Laporan Transaksi</h3>
+<h3>{% trans "📊 Laporan Transaksi" %}</h3>
 
 <form method="get" class="mb-3 d-flex">
   <input type="date" name="tanggal" value="{{ tanggal_str }}" class="form-control me-2">
   <input type="month" name="bulan" value="{{ bulan_str }}" class="form-control me-2">
-  <button type="submit" class="btn btn-outline-primary">🔽 Filter</button>
-  <a href="{% url 'laporan_transaksi' %}" class="btn btn-outline-secondary">🔄 Reset</a>
+  <button type="submit" class="btn btn-outline-primary">{% trans "🔽 Filter" %}</button>
+  <a href="{% url 'laporan_transaksi' %}" class="btn btn-outline-secondary">{% trans "🔄 Reset" %}</a>
 </form>
 
 <div class="row">
     <!-- Rekap per status -->
      <div class="col-md-6">
-        <h5>Ringkasan Status</h5>
+        <h5>{% trans "Ringkasan Status" %}</h5>
         <table class="table table-bordered w-50">
         <thead>
             <tr>
-            <th>Status</th>
-            <th>Jumlah</th>
-            <th>Total (Rp)</th>
+            <th>{% trans "Status" %}</th>
+            <th>{% trans "Jumlah" %}</th>
+            <th>{% trans "Total" %} ({{ pengaturan.simbol_mata_uang }})</th>
             </tr>
         </thead>
         <tbody>
@@ -45,11 +46,11 @@
             <tr>
             <td>{{ r.status }}</td>
             <td>{{ r.jumlah }}</td>
-            <td>Rp {{ r.total|floatformat:0|intcomma }}</td>
+            <td>{{ pengaturan.simbol_mata_uang }} {{ r.total|floatformat:0|intcomma }}</td>
             </tr>
             {% empty %}
             <tr>
-              <td colspan="3" class="text-center">Tidak ada data</td>
+              <td colspan="3" class="text-center">{% trans "Tidak ada data" %}</td>
             </tr>
             {% endfor %}
             
@@ -57,14 +58,14 @@
             <tr class="table-secondary fw-bold">
               <td>Total</td>
               <td>{{ total_jumlah }}</td>
-              <td>Rp {{total_harga|floatformat:0|intcomma }}</td>
+              <td>{{ pengaturan.simbol_mata_uang }} {{total_harga|floatformat:0|intcomma }}</td>
             </tr>
             {% endif %}
         </tbody>
         </table>
     </div>
     <div class="col-md-6">
-        <h6>Status Transaksi</h6>
+        <h6>{% trans "Status Transaksi" %}</h6>
         <canvas id="statusChart" data-labels='{{ chart_labels_json|safe }}' data-values='{{ chart_values_json|safe }}' style="max-width:230px; max-height:250px;"></canvas>
     </div>
 </div>
@@ -72,14 +73,14 @@
 <div class="row mt-4">
   <!-- Rekap per metode bayar -->
   <div class="col-md-6">
-    <h5>Ringkasan Metode Bayar</h5>
+    <h5>{% trans "Ringkasan Metode Bayar" %}</h5>
     <table class="table table-bordered w-75">
       <thead>
         <tr>
-          <th>Metode Bayar</th>
-          <th>Jumlah</th>
-          <th>Total (Rp)</th>
-          <th>Voucher (Rp)</th>
+          <th>{% trans "Metode Bayar" %}</th>
+          <th>{% trans "Jumlah" %}</th>
+          <th>{% trans "Total" %} ({{ pengaturan.simbol_mata_uang }})</th>
+          <th>{% trans "Voucher" %} ({{ pengaturan.simbol_mata_uang }})</th>
         </tr>
       </thead>
       <tbody>
@@ -87,8 +88,8 @@
         <tr>
           <td>{{ r.metode_bayar|default:"-" }}</td>
           <td>{{ r.jumlah }}</td>
-          <td>Rp {{ r.total|floatformat:0|intcomma }}</td>
-          <td>Rp {{ r.total_voucher|default_if_none:"0"|floatformat:0|intcomma }}</td>
+          <td>{{ pengaturan.simbol_mata_uang }} {{ r.total|floatformat:0|intcomma }}</td>
+          <td>{{ pengaturan.simbol_mata_uang }} {{ r.total_voucher|default_if_none:"0"|floatformat:0|intcomma }}</td>
         </tr>
         {% empty %}
         <tr>
@@ -97,17 +98,17 @@
         {% endfor %}
         {% if rekap_bayar %}
         <tr class="table-secondary fw-bold">
-          <td>Total</td>
+          <td>{% trans "Total" %}</td>
           <td>{{ total_bayar_jumlah }}</td>
-          <td>Rp {{ total_bayar_total|floatformat:0|intcomma }}</td>
-          <td>Rp {{ total_bayar_voucher|floatformat:0|intcomma }}</td>
+          <td>{{ pengaturan.simbol_mata_uang }} {{ total_bayar_total|floatformat:0|intcomma }}</td>
+          <td>{{ pengaturan.simbol_mata_uang }} {{ total_bayar_voucher|floatformat:0|intcomma }}</td>
         </tr>
         {% endif %}
       </tbody>
     </table>
   </div>
   <div class="col-md-6">
-    <h6>Metode Bayar</h6>
+    <h6>{% trans "Metode Bayar" %}</h6>
     <canvas id="bayarChart"
         data-labels='{{ chart_bayar_labels_json|safe }}'
         data-values='{{ chart_bayar_values_json|safe }}'
@@ -125,20 +126,20 @@
 
 
 
-<h5>Rincian Transaksi</h5>
+<h5>{% trans "Rincian Transaksi" %}</h5>
 <table class="table table-bordered table-sticky">
   <thead>
     <tr>
-      <th>ID</th>
-      <th>Tanggal Transaksi</th>
-      <th>Pembeli</th>
-      <th>Subtotal</th>
-      <th>Voucher</th>
-      <th>Total</th>
-      <th>Status</th>
-      <th>Metode Bayar</th>
-      <th>Tanggal Kembali</th>
-      <th>Selisih (Hari)</th>
+      <th>{% trans "ID" %}</th>
+      <th>{% trans "Tanggal Transaksi" %}</th>
+      <th>{% trans "Pembeli" %}</th>
+      <th>{% trans "Subtotal" %}</th>
+      <th>{% trans "Voucher" %}</th>
+      <th>{% trans "Total" %}</th>
+      <th>{% trans "Status" %}</th>
+      <th>{% trans "Metode Bayar" %}</th>
+      <th>{% trans "Tanggal Kembali" %}</th>
+      <th>{% trans "Selisih (Hari)" %}</th>
     </tr>
   </thead>
 <tbody>
@@ -147,21 +148,21 @@
     <td>{{ item.obj.id_transaksi }}</td>
     <td>{{ item.obj.tanggal|date:"d M Y" }}</td>
     <td>{{ item.obj.nama_member|default:"Umum" }}</td>
-    <td>Rp {{ item.obj.total_asli|floatformat:0|intcomma }}</td>
-    <td>Rp {{ item.obj.voucher|default_if_none:"0"|floatformat:0|intcomma }}</td>
-    <td>Rp {{ item.obj.total_final|floatformat:0|intcomma }}</td>
+    <td>{{ pengaturan.simbol_mata_uang }} {{ item.obj.total_asli|floatformat:0|intcomma }}</td>
+    <td>{{ pengaturan.simbol_mata_uang }} {{ item.obj.voucher|default_if_none:"0"|floatformat:0|intcomma }}</td>
+    <td>{{ pengaturan.simbol_mata_uang }} {{ item.obj.total_final|floatformat:0|intcomma }}</td>
     <td>
       {% if item.obj.status == "SELESAI" %}
-        <span class="badge bg-success">Selesai</span>
+        <span class="badge bg-success">{% trans "Selesai" %}</span>
       {% else %}
-        <span class="badge bg-warning">Draft</span>
+        <span class="badge bg-warning">{% trans "Draft" %}</span>
       {% endif %}
     </td>
     <td>
       {% if item.obj.metode_bayar == "CASH" %}
-        <span class="badge bg-light text-success border border-success">Cash</span>
+        <span class="badge bg-light text-success border border-success">{% trans "Cash" %}</span>
       {% elif item.obj.metode_bayar == "TRANSFER" %}
-        <span class="badge bg-info text-dark">Transfer</span>
+        <span class="badge bg-info text-dark">{% trans "Transfer" %}</span>
       {% else %}
         <span class="badge bg-secondary">-</span>
       {% endif %}
@@ -183,7 +184,7 @@
   </tr>
   {% empty %}
   <tr>
-    <td colspan="7" class="text-center">Tidak ada transaksi</td>
+    <td colspan="7" class="text-center">{% trans "Tidak ada transaksi" %}</td>
   </tr>
   {% endfor %}
 </tbody>

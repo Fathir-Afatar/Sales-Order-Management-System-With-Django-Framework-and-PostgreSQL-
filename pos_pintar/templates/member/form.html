@@ -1,44 +1,45 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
-{% block title %}Edit Member{% endblock %}
+{% block title %}{% trans "Edit Member" %}{% endblock %}
 {% block content %}
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 <script src="{% static 'js/form_tambah_member.js' %}"></script>
 
-<h2 class="mb-4">{% if member.id_member %}Edit Member{% else %}Tambah Member{% endif %}</h2>
+<h2 class="mb-4">{% if member.id_member %}{% trans "Edit Member" %}{% else %}Tambah Member{% endif %}</h2>
 <form method="post" class="row g-3">
     {% csrf_token %}
     <div class="col-md-6">
-        <label class="form-label">Kode Member</label>
+        <label class="form-label">{% trans "Kode Member" %}</label>
         <input id="kode_member" name="kode_member" class="form-control" value="{{ member.kode_member}}" required>
         <div id="kode_member_error"></div>
     </div>
     <div class="col-md-6">
-        <label class="form-label">Nama</label>
+        <label class="form-label">{% trans "Nama" %}</label>
         <input name="nama" class="form-control" value="{{ member.nama }}">
     </div>
     <div class="col-md-6">
-        <label class="form-label">Nomor HP</label>
+        <label class="form-label">{% trans "Nomor HP" %}</label>
         <input name="no_hp" class="form-control" value="{{ member.no_hp }}">
     </div>
     <div class="col-md-6">
-        <label class="form-label">Alamat</label>
+        <label class="form-label">{% trans "Alamat" %}</label>
         <input name="alamat" class="form-control" value="{{ member.alamat }}">
     </div>
     <div class="col-md-6">
-        <label class="form-label">Tipe</label>
+        <label class="form-label">{% trans "Tipe" %}</label>
         <input name="tipe" class="form-control" value="{{ member.tipe }}">
     </div>
     <div class="col-md-6">
-        <label class="form-label">Ranting</label>
+        <label class="form-label">{% trans "Ranting" %}</label>
         <input name="ranting" class="form-control" value="{{ member.ranting }}">
     </div>
     <div class="col-md-6">
-        <label class="form-label">Influencer</label>
+        <label class="form-label">{% trans "Influencer" %}</label>
         <select name="influencer_id" class="form-select">
-            <option value="">-- Tidak ada influencer --</option>
+            <option value="">{% trans "-- Tidak ada influencer --" %}</option>
             {% for m in member_list %}
                 {% if m.id_member != member.id_member %}
                     <option value="{{ m.id_member }}"
@@ -57,11 +58,11 @@
                 });
             });
         </script>
-        <div class="form-text">Pilih member yang membawa member ini (opsional).</div>
+        <div class="form-text">{% trans "Pilih member yang membawa member ini (opsional)." %}</div>
     </div>
     <div class="col-12">
-        <button type="submit" class="btn btn-primary">💾 Simpan</button>
-        <a href="{% url 'member_list' %}" class="btn btn-secondary">🔙 Kembali</a>
+        <button type="submit" class="btn btn-primary">{% trans "💾 Simpan" %}</button>
+        <a href="{% url 'member_list' %}" class="btn btn-secondary">{% trans "🔙 Kembali" %}</a>
     </div>
 </form>
 

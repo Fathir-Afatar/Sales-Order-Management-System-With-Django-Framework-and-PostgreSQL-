@@ -1,4 +1,5 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 {% load static %}
@@ -6,7 +7,7 @@
 
 <link rel="stylesheet" href="{% static 'css/laporan_pembelian_pengeluaran.css' %}">
 
-<h2>🛒 Laporan Pembelian</h2>
+<h2>{% trans "🛒 Laporan Pembelian" %}</h2>
 
 <div class="filter-box">
     <form method="get" style="display:flex; gap:10px;">
@@ -36,7 +37,13 @@
 <table class="table table-bordered text-center">
   <thead>
     <tr>
-      <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+      <th>{% trans "Sen" %}</th>
+      <th>{% trans "Sel" %}</th>
+      <th>{% trans "Rab" %}</th>
+      <th>{% trans "Kam" %}</th>
+      <th>{% trans "Jum" %}</th>
+      <th>{% trans "Sab" %}</th>
+      <th>{% trans "Min" %}</th>
     </tr>
   </thead>
   <tbody>

@@ -1,4 +1,5 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 {% load static %}
@@ -8,25 +9,31 @@
 
 <div class="container mt-4">
   <h2>📦 Detail Laporan Produk: {{ produk.nama_produk }}</h2>
-  <p>Harga Beli: Rp {{ produk.harga_beli|floatformat:0|intcomma }}</p>
-  <p>Harga Jual: Rp {{ produk.harga_jual|floatformat:0|intcomma }}</p>
+  <p>Harga Beli: {{ pengaturan.simbol_mata_uang }} {{ produk.harga_beli|floatformat:0|intcomma }}</p>
+  <p>Harga Jual: {{ pengaturan.simbol_mata_uang }} {{ produk.harga_jual|floatformat:0|intcomma }}</p>
 
   <form method="get">
-    <label for="bulan">Pilih Bulan:</label>
+    <label for="bulan">{% trans "Pilih Bulan:" %}</label>
     <input type="month" id="bulan" name="bulan" value="{{ bulan_filter }}">
     <button type="submit" class="btn btn-primary btn-sm">🔽 Filter</button>
-    <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary btn-sm">← Bulan Sebelumnya</a>
-    <a href="?bulan={{ next_bulan }}" class="btn btn-secondary btn-sm">Bulan Sesudahnya →</a>
+    <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary btn-sm">{% trans "← Bulan Sebelumnya" %}</a>
+    <a href="?bulan={{ next_bulan }}" class="btn btn-secondary btn-sm">{% trans "Bulan Sesudahnya →" %}</a>
   </form>
 
-  <h4>📈 Grafik Transaksi</h4>
+  <h4>{% trans "📈 Grafik Transaksi" %}</h4>
   {{ grafik_html|safe }}
 
-  <h4>📅 Kalender Transaksi</h4>
+  <h4>{% trans "📅 Kalender Transaksi" %}</h4>
   <table class="table table-bordered text-center">
     <thead>
       <tr>
-        <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+        <th>{% trans "Sen" %}</th>
+        <th>{% trans "Sel" %}</th>
+        <th>{% trans "Rab" %}</th>
+        <th>{% trans "Kam" %}</th>
+        <th>{% trans "Jum" %}</th>
+        <th>{% trans "Sab" %}</th>
+        <th>{% trans "Min" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -48,14 +55,14 @@
     </tbody>
   </table>
 
-  <h4>📑 Riwayat Transaksi</h4>
+  <h4>{% trans "📑 Riwayat Transaksi" %}</h4>
   <table class="table table-striped">
     <thead>
       <tr>
-        <th>Tanggal</th>
-        <th>Jumlah</th>
-        <th>Harga Satuan</th>
-        <th>Subtotal</th>
+        <th>{% trans "Tanggal" %}</th>
+        <th>{% trans "Jumlah" %}</th>
+        <th>{% trans "Harga Satuan" %}</th>
+        <th>{% trans "Subtotal" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -63,8 +70,8 @@
       <tr>
         <td>{{ d.transaksi__tanggal|date:"d M Y" }}</td>
         <td>{{ d.jumlah }}</td>
-        <td>Rp {{ d.harga_satuan|floatformat:0|intcomma }}</td>
-        <td>Rp {{ d.subtotal|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ d.harga_satuan|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ d.subtotal|floatformat:0|intcomma }}</td>
       </tr>
       {% endfor %}
     </tbody>

@@ -1,5 +1,6 @@
 {% extends "form/form_base.html" %}
-{% block title %}Status Transaksi{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Status Transaksi" %}{% endblock %}
 {% load humanize %}
 {% block content %}
 {% load static %}
@@ -18,41 +19,41 @@
 
 <link  rel="stylesheet" href="{% static 'css/form_status_laporan.css' %}">
 
-<h3>📋 Status Transaksi</h3>
+<h3>{% trans "📋 Status Transaksi" %}</h3>
 <p>Tanggal: {{ tanggal|date:"d M Y" }}</p>
 
 <form method="get" class="mb-3 d-flex align-items-center">
   <!-- Navigasi Hari -->
   <div class="btn-group me-2" role="group">
     <a href="{% url 'status_transaksi' %}?tanggal={{ prev_date|date:'Y-m-d' }}" 
-       class="btn btn-outline-secondary">← Sebelumnya</a>
+       class="btn btn-outline-secondary">{% trans "← Sebelumnya" %}</a>
     <a href="{% url 'status_transaksi' %}?tanggal={{ next_date|date:'Y-m-d' }}" 
-       class="btn btn-outline-secondary">→ Berikutnya</a>
+       class="btn btn-outline-secondary">{% trans "→ Berikutnya" %}</a>
   </div>
 
   <!-- Tombol Hari Ini -->
   <a href="{% url 'status_transaksi' %}?tanggal={{ today|date:'Y-m-d' }}" 
-     class="btn btn-outline-info me-2">📅 Hari Ini</a>
+     class="btn btn-outline-info me-2">{% trans "📅 Hari Ini" %}</a>
 
   <!-- Input tanggal -->
   <input type="date" name="tanggal" value="{{ tanggal|date:'Y-m-d' }}" 
          class="form-control me-2" style="max-width:180px;">
 
   <!-- Tombol Filter -->
-  <button type="submit" class="btn btn-outline-primary">🔽 Filter</button>
+  <button type="submit" class="btn btn-outline-primary">{% trans "🔽 Filter" %}</button>
 </form>
 
 <table class="table table-bordered table-sticky">
   <thead>
     <tr>
-      <th>ID</th>
-      <th>Pembeli</th>
-      <th>Tipe</th>
-      <th>Total</th>
-      <th>Status</th>
-      <th>Metode Bayar</th>
-      <th>Voucher</th>
-      <th>Aksi</th>
+      <th>{% trans "ID" %}</th>
+      <th>{% trans "Pembeli" %}</th>
+      <th>{% trans "Tipe" %}</th>
+      <th>{% trans "Total" %}</th>
+      <th>{% trans "Status" %}</th>
+      <th>{% trans "Metode Bayar" %}</th>
+      <th>{% trans "Voucher" %}</th>
+      <th>{% trans "Aksi" %}</th>
     </tr>
   </thead>
   <tbody>
@@ -61,7 +62,7 @@
       <td>{{ trx.id_transaksi }}</td>
       <td>{{ trx.nama_member|default:"Umum" }}</td>
       <td>{{ trx.kode_member.tipe|default:"-" }}</td>
-      <td>Rp {{ trx.total_harga|floatformat:0|intcomma }}</td>
+      <td>{{ pengaturan.simbol_mata_uang }} {{ trx.total_harga|floatformat:0|intcomma }}</td>
       <td>
         {% if trx.status == "SELESAI" %}
           <span class="badge bg-success">Selesai</span>
@@ -71,9 +72,9 @@
       </td>
       <td>
         {% if trx.metode_bayar == "CASH" %}
-          <span class="badge bg-light text-success border border-success">Cash</span>
+          <span class="badge bg-light text-success border border-success">{% trans "Cash" %}</span>
         {% elif trx.metode_bayar == "TRANSFER" %}
-          <span class="badge bg-info text-dark">Transfer</span>
+          <span class="badge bg-info text-dark">{% trans "Transfer" %}</span>
         {% else %}
           <span class="badge bg-secondary">-</span>
         {% endif %}
@@ -86,23 +87,23 @@
             {% csrf_token %}
             <select name="metode_bayar" class="form-select form-select-sm mb-1">
               <option value="">--Pilih--</option>
-              <option value="CASH" {% if trx.metode_bayar == "CASH" %}selected{% endif %}>Cash</option>
-              <option value="TRANSFER" {% if trx.metode_bayar == "TRANSFER" %}selected{% endif %}>Transfer</option>
+              <option value="CASH" {% if trx.metode_bayar == "CASH" %}selected{% endif %}>{% trans "Cash" %}</option>
+              <option value="TRANSFER" {% if trx.metode_bayar == "TRANSFER" %}selected{% endif %}>{% trans "Transfer" %}</option>
             </select>
             <input type="number" name="voucher" class="form-control form-control-sm mb-1"
                   value="{{ trx.voucher|default_if_none:"" }}" placeholder="Voucher">
-            <button type="submit" class="btn btn-sm btn-primary">💾 Simpan</button>
+            <button type="submit" class="btn btn-sm btn-primary">{% trans "💾 Simpan" %}</button>
           </form>
 
           <a href="{% url 'tandai_selesai' trx.pk %}?tanggal={{ tanggal|date:'Y-m-d' }}"
             class="btn btn-sm btn-success"
-            onclick="return confirm('Yakin tandai transaksi ini selesai?')">✅ Tandai Selesai</a>
+            onclick="return confirm('Yakin tandai transaksi ini selesai?')">{% trans "✅ Tandai Selesai" %}</a>
         {% endif %}
       </td>
     </tr>
     {% empty %}
     <tr>
-      <td colspan="8" class="text-center">Tidak ada transaksi</td>
+      <td colspan="8" class="text-center">{% trans "Tidak ada transaksi" %}</td>
     </tr>
     {% endfor %}
   </tbody>

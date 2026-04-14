@@ -1,5 +1,7 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% block content %}
+
 <div class="d-flex justify-content-between mb-3">
   <!-- Tombol Back -->
   <a href="javascript:history.back()" class="btn btn-secondary">
@@ -12,48 +14,62 @@
   </a>
 </div>
 
+{% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+      <div class="alert 
+        {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-danger{% else %}alert-info{% endif %} 
+        alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
 <div class="container mt-4">
-  <h3>⚙️ Pengaturan Nota & Printer</h3>
+  <h3>{% trans "⚙️ Pengaturan Nota & Printer" %}</h3>
  
   <div class="card mb-4">
-    <div class="card-header">Format Nota Thermal</div>
+    <div class="card-header">{% trans "Format Nota Thermal" %}</div>
     <div class="card-body">
         <form method="post">
             {% csrf_token %}
             <div class="mb-3">
-                <label class="form-label">Header Nota</label>
+                <label class="form-label">{% trans "Header Nota" %}</label>
                 <textarea name="header" class="form-control" rows="3">{{ nota_config.header }}</textarea>
             </div>
             <div class="mb-3">
-                <label class="form-label">Footer Nota</label>
+                <label class="form-label">{% trans "Footer Nota" %}</label>
                 <textarea name="footer" class="form-control" rows="3">{{ nota_config.footer }}</textarea>
             </div>
             <div class="mb-3">
-                <label class="form-label">Ukuran Font</label>
+                <label class="form-label">{% trans "Ukuran Font" %}</label>
                 <input type="number", name="font_size" class="form-control" value="{{ nota_config.font_size }}">
             </div>
             <div class="d-flex gap-2">
-                <button name="simpan_nota" class="btn btn-success">💾 Simpan Format Nota</button>
-                <button name="preview_nota" class="btn btn-secondary">👓 Preview</button>
+                <button name="simpan_nota" class="btn btn-success">{% trans "💾 Simpan Format Nota" %}</button>
+                <button name="preview_nota" class="btn btn-secondary">{% trans "👓 Preview" %}</button>
             </div>
         </form>
         {% if preview_nota %}
             <hr>
-            <label class="form-label mt-3">Preview Nota:</label>
+            <label class="form-label mt-3">{% trans "Preview Nota:" %}</label>
             <pre class="border p-3 bg-light" style="font-size: {{ font_size }}px">{{ preview_nota }}</pre>
         {% endif %}
     </div>
   </div>
   <div class="card">
-    <div class="card-header">Pengaturan Printer USB</div>
+    <div class="card-header">{% trans "Pengaturan Printer USB" %}</div>
     <div class="card-body">
         <form method="post">
             {% csrf_token %}
             <div class="mb-3">
-                <label class="form-label">Pilih Printer USB</label>
+                <label class="form-label">{% trans "Pilih Printer USB" %}</label>
                 <select name="printer_usb" class="form-select">
                 {% for printer in printer_list %}
                     <option value="{{ printer }}">{{ printer }}</option>
@@ -61,11 +77,66 @@
                 </select>
             </div>
             <div class="d-flex gap-2">
-                <button name="test_printer" class="btn btn-primary">🖨️ Tes Cetak</button>
-                <button name="simpan_printer" class="btn btn-success">💾 Simpan Printer Default</button>
+                <button name="test_printer" class="btn btn-primary">{% trans "🖨️ Tes Cetak" %}</button>
+                <button name="simpan_printer" class="btn btn-success">{% trans "💾 Simpan Printer Default" %}</button>
             </div>
         </form>
     </div>
   </div>
 </div>
+<div class="card mt-4">
+  <div class="card-header">{% trans "Pengaturan Umum" %}</div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Bahasa / Language</label>
+        <div class="btn-group" role="group" aria-label="Pilih Bahasa">
+          <input type="radio" class="btn-check" name="bahasa" id="bahasa_id" value="id"
+                {% if pengaturan.bahasa == 'id' %}checked{% endif %}>
+          <label class="btn btn-outline-primary" for="bahasa_id">Indonesia</label>
+
+          <input type="radio" class="btn-check" name="bahasa" id="bahasa_en" value="en"
+                {% if pengaturan.bahasa == 'en' %}checked{% endif %}>
+          <label class="btn btn-outline-primary" for="bahasa_en">English</label>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Mata Uang / Currency</label>
+        <div class="btn-group" role="group" aria-label="Pilih Mata Uang">
+          <input type="radio" class="btn-check" name="mata_uang" id="mata_uang_idr" value="Rp"
+                {% if pengaturan.mata_uang == 'Rp' %}checked{% endif %}>
+          <label class="btn btn-outline-primary" for="mata_uang_idr">Rupiah (Rp)</label>
+
+          <input type="radio" class="btn-check" name="mata_uang" id="mata_uang_usd" value="USD"
+                {% if pengaturan.mata_uang == 'USD' %}checked{% endif %}>
+          <label class="btn btn-outline-primary" for="mata_uang_usd">Dollar ($)</label>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">{% trans "Font" %}</label>
+        <div class="btn-group" role="group" aria-label="Pilih Font">
+          <input type="radio" class="btn-check" name="font_web" id="font_arial" value="Arial"
+                {% if pengaturan.font_web == 'Arial' %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="font_arial">Arial</label>
+
+          <input type="radio" class="btn-check" name="font_web" id="font_poppins" value="Poppins"
+                {% if pengaturan.font_web == 'Poppins' %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="font_poppins">Poppins</label>
+
+          <input type="radio" class="btn-check" name="font_web" id="font_roboto" value="Roboto"
+                {% if pengaturan.font_web == 'Roboto' %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="font_roboto">Roboto</label>
+        </div>
+      </div>
+
+      <button type="submit" name="simpan_umum" class="btn btn-success">
+        {% trans "💾 Simpan Pengaturan Umum" %}
+      </button>
+    </form>
+  </div>
+</div>
+
 {% endblock %}

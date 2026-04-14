@@ -1,20 +1,21 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% block content %}
 {% load static %}
 {% load humanize %}
 
-<h2 class="mb-4">{% if pengeluaran.id %}Edit Pengeluaran{% else %}Tambah Pengeluaran{% endif %}</h2> 
+<h2 class="mb-4">{% if pengeluaran.id %}{% trans "Edit Pengeluaran" %}{% else %}{% trans "Tambah Pengeluaran" %}{% endif %}</h2> 
 <form method="post" class="row g-3">
     {% csrf_token %}
     <div class="col-md-4">
-        <label class="form-label">Tanggal</label>
+        <label class="form-label">{% trans "Tanggal" %}</label>
         <input type="date" name="date" class="form-control"
                value="{{ pengeluaran.date|date:'Y-m-d' }}">
     </div>
 <div class="col-md-8">
-  <label class="form-label">Kategori</label>
+  <label class="form-label">{% trans "Kategori" %}</label>
   <select name="category_id" id="categorySelect" class="form-select">
-    <option value="">-- Pilih Kategori --</option>
+    <option value="">{% trans "-- Pilih Kategori --" %}</option>
     {% for kategori in kategori_list %}
       <option value="{{ kategori.id }}"
               data-description="{{ kategori.account.description }}"
@@ -27,18 +28,18 @@
 </div>
 
     <div class="col-md-6">
-        <label class="form-label">Nominal</label>
+        <label class="form-label">{% trans "Nominal" %}</label>
         <input type="text" name="nominal" class="form-control"
                value="{{ pengeluaran.amount|floatformat:0|intcomma }}">
     </div>
 
     <div class="col-12">
-        <label class="form-label">Keterangan</label>
+        <label class="form-label">{% trans "Keterangan" %}</label>
         <textarea name="keterangan" class="form-control">{{ pengeluaran.note }}</textarea>
     </div>
     <div class="col-12">
-        <button type="submit" class="btn btn-primary">💾 Simpan</button>
-        <a href="{% url 'pengeluaran_list' %}" class="btn btn-secondary">🔙 Kembali</a>
+        <button type="submit" class="btn btn-primary">{% trans "💾 Simpan" %}</button>
+        <a href="{% url 'pengeluaran_list' %}" class="btn btn-secondary">{% trans "🔙 Kembali" %}</a>
     </div>
 </form>
 
