@@ -38,6 +38,13 @@
   </a>
 </div>
 
+<style>
+  .drag-over {
+    border: 2px dashed #0d6efd; /* biru Bootstrap */
+    background-color: #f0f8ff;   /* sedikit highlight */
+  }
+</style>
+
 <div class="container mt-4">
   <div class="row">
     <!-- Card Pembeli -->
@@ -85,6 +92,81 @@
       </div>
     </div>
   </div>
+    
+  <div class="row mt-4" id="cardContainer">
+    {% for p in pembeli_ringkasan %}
+      <div class="col-md-3 mb-3" draggable="true">
+        <div class="card h-100">
+          <div class="card-header bg-info text-white">
+            {{ p.nama }}
+          </div>
+          <div class="card-body">
+            <p><strong>Ranting:</strong> {{ p.ranting }}</p>
+            <hr>
+            <p><strong>Barang:</strong></p>
+            <ul>
+              {% for b in p.barang %}
+                <li>{{ b.nama_produk }} ({{ b.total_qty }})</li>
+              {% endfor %}
+            </ul>
+            <hr>
+            <p><strong>Total:</strong> {{ p.total_nominal|floatformat:0|intcomma }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <style>
+    .drag-over {
+      border: 2px dashed #0d6efd; /* biru Bootstrap */
+      background-color: #f0f8ff;   /* sedikit highlight */
+    }
+  </style>
+
+  <script>
+    const container = document.getElementById("cardContainer");
+    let dragged;
+
+    container.addEventListener("dragstart", e => {
+      if (e.target.closest(".col-md-3")) {
+        dragged = e.target.closest(".col-md-3");
+        e.target.style.opacity = 0.5;
+      }
+    });
+
+    container.addEventListener("dragend", e => {
+      e.target.style.opacity = "";
+    });
+
+    container.addEventListener("dragover", e => {
+      e.preventDefault();
+    });
+
+    container.addEventListener("dragenter", e => {
+      const target = e.target.closest(".col-md-3");
+      if (target && target !== dragged) {
+        target.classList.add("drag-over");
+      }
+    });
+
+    container.addEventListener("dragleave", e => {
+      const target = e.target.closest(".col-md-3");
+      if (target) {
+        target.classList.remove("drag-over");
+      }
+    });
+
+    container.addEventListener("drop", e => {
+      e.preventDefault();
+      const target = e.target.closest(".col-md-3");
+      if (target && dragged !== target) {
+        container.insertBefore(dragged, target);
+      }
+      target?.classList.remove("drag-over");
+    });
+  </script>
+
 
 <!-- Total Harian -->
   <div class="row mt-4">
