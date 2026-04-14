@@ -18,6 +18,7 @@ from pos_pintar.services.product_services import semua_produk
 from pos_pintar.views.nota_views import format_nota_thermal
 from pos_pintar.models.produk import Paket
 from openpyxl import Workbook # type: ignore
+from django.utils.translation import gettext_lazy as _
 
 
 def penjualan_view(request):
@@ -127,7 +128,7 @@ def tambah_ke_keranjang_view(request):
             request.session["tanggal_transaksi"] = None
             request.session["ongkir"] = 0
             request.session.modified = True
-            messages.warning(request, "Transaksi telah direset.")
+            messages.warning(request, _("Transaksi telah direset."))
             return redirect("transaksi_penjualan")
 
         elif action == "tambah":
@@ -152,7 +153,7 @@ def tambah_ke_keranjang_view(request):
                 if ongkir:
                     messages.info(request, f"Ongkir diperbarui: Rp{ongkir}")
                 elif member_nama or tanggal_transaksi:
-                    messages.info(request, "Data transaksi diperbarui")
+                    messages.info(request, _("Data transaksi diperbarui"))
                 return redirect("transaksi_penjualan")
             
             # Ambil produk dari database
@@ -163,7 +164,7 @@ def tambah_ke_keranjang_view(request):
         paket_id = produk_id.replace("PAKET-", "")
         paket = Paket.objects.filter(id_paket=paket_id).first()
         if not paket:
-            messages.error(request, "Paket tidak ditemukan.")
+            messages.error(request, _("Paket tidak ditemukan."))
             return redirect("transaksi_penjualan")
 
         harga_satuan = int(harga_manual) if harga_manual else paket.harga_paket
@@ -234,7 +235,7 @@ def simpan_penjualan_view(request):
             request.session.modified = True
             request.session["member_nama"] = ""
             request.session["tanggal_transaksi"] = None
-            messages.warning(request, "Transaksi telah direset.")
+            messages.warning(request, _("Transaksi telah direset."))
             return redirect("transaksi_penjualan")
 
         # TAMBAH ITEM KE KERANJANG
@@ -259,7 +260,7 @@ def simpan_penjualan_view(request):
                 if ongkir:
                     messages.info(request, f"Ongkir diperbarui: Rp{ongkir}")
                 elif member_nama or tanggal_transaksi:
-                    messages.info(request, "Data transaksi diperbarui")
+                    messages.info(request, _("Data transaksi diperbarui"))
                 return redirect("transaksi_penjualan")
 
             # Ambil ID dari input
@@ -268,7 +269,7 @@ def simpan_penjualan_view(request):
             try:
                 jumlah = int(jumlah_str)
             except ValueError:
-                messages.error(request, "Jumlah harus berupa angka")
+                messages.error(request, _("Jumlah harus berupa angka"))
                 return redirect("transaksi_penjualan")
 
             keranjang = request.session.get("keranjang", [])
@@ -278,7 +279,7 @@ def simpan_penjualan_view(request):
                 paket_id = produk_id_str.replace("PAKET-", "")
                 paket = Paket.objects.filter(pk=paket_id).first()
                 if not paket:
-                    messages.error(request, "Paket tidak ditemukan.")
+                    messages.error(request, _("Paket tidak ditemukan."))
                     return redirect("transaksi_penjualan")
 
                 harga_satuan = int(harga_manual) if harga_manual else paket.harga_paket
@@ -303,7 +304,7 @@ def simpan_penjualan_view(request):
                 produk_id = int(produk_id_str)
                 produk = Produk.objects.filter(pk=produk_id).first()
                 if not produk:
-                    messages.error(request, "Produk tidak ditemukan.")
+                    messages.error(request, _("Produk tidak ditemukan."))
                     return redirect("transaksi_penjualan")
 
                 harga_satuan = int(harga_manual) if harga_manual else produk.harga_jual
@@ -324,7 +325,7 @@ def simpan_penjualan_view(request):
                 return redirect("transaksi_penjualan")
 
             else:
-                messages.error(request, "Produk/Paket ID tidak valid.")
+                messages.error(request, _("Produk/Paket ID tidak valid."))
                 return redirect("transaksi_penjualan")
 
         # SIMPAN TRANSAKSI
@@ -368,7 +369,7 @@ def simpan_penjualan_view(request):
                 return redirect("transaksi_penjualan")
 
         else:
-            messages.error(request, "Aksi tidak dikenali.")
+            messages.error(request, _("Aksi tidak dikenali."))
             return redirect("transaksi_penjualan")
 
 def preview_nota_view(request, transaksi_id):
@@ -482,7 +483,7 @@ def hapus_produk_view(request):
         keranjang = [item for item in keranjang if str(item["produk_id"]) != str(produk_id)]
         request.session["keranjang"] = keranjang
         request.session.modified = True
-        messages.success(request, "Produk dihapus dari keranjang.")
+        messages.success(request, _("Produk dihapus dari keranjang."))
     return redirect("transaksi_penjualan")
 
 def reset_transaksi_view(request):
@@ -492,7 +493,7 @@ def reset_transaksi_view(request):
     request.session["ongkir"] = 0
     request.session.pop("ongkir", None)
     request.session.modified = True
-    messages.success(request, "Transaksi telah direset.")
+    messages.success(request, _("Transaksi telah direset."))
     return redirect("transaksi_penjualan")
 
 # lanjut ke flat_nota_view

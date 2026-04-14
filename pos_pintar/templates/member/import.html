@@ -1,18 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Import Member dari Excel{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Import Member dari Excel" %}{% endblock %}
 {% block content %}
 
-<h2 class="mb-4">Import Member dari Excel</h2>
+<h2 class="mb-4">{% trans "Import Member dari Excel" %}</h2>
 
 <form method="post" enctype="multipart/form-data" class="row g-3">
     {% csrf_token %}
     <div class="col-md-6">
-        <label class="form-label">Pilih File (.xlsx atau .csv)</label>
+        <label class="form-label">{% trans "Pilih File (.xlsx atau .csv)" %}</label>
         <input type="file" name="file" class="form-control" accept=".xlsx,.csv" required>
     </div>
     <div class="col-12">
-        <button type="submit" name="confirm" class="btn btn-success">Import</button>
-        <a href="{% url 'member_list' %}" class="btn btn-secondary">🔙 Kembali</a>
+        <button type="submit" name="confirm" class="btn btn-success">{% trans "📥 Import" %}</button>
+        <a href="{% url 'member_list' %}" class="btn btn-secondary">{% trans "🔙 Kembali" %}</a>
     </div>
 </form>
 {% endblock %}

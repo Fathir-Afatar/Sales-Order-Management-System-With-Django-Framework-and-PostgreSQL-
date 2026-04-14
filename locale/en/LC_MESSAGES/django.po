@@ -1,0 +1,3780 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-04-14 11:25+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: pos_pintar/templates/dashboard.html:10
+msgid "Menu Utama POS Pintar"
+msgstr "Smart POS Main Menu"
+
+#: pos_pintar/templates/dashboard.html:16
+#: pos_pintar/templates/pembelian/list.html:39
+msgid "Supplier"
+msgstr "Supplier"
+
+#: pos_pintar/templates/dashboard.html:25
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:50
+msgid "Member"
+msgstr "Member"
+
+#: pos_pintar/templates/dashboard.html:34
+#: pos_pintar/templates/gizi/gizi.html:28
+#: pos_pintar/templates/penjualan/penjualan_form.html:97
+#: pos_pintar/templates/sampah/sampah.html:25
+msgid "Produk"
+msgstr "Product"
+
+#: pos_pintar/templates/dashboard.html:43
+msgid "Pengeluaran"
+msgstr "Expense"
+
+#: pos_pintar/templates/dashboard.html:52
+msgid "Pembelian"
+msgstr "Procurement"
+
+#: pos_pintar/templates/dashboard.html:61
+#: pos_pintar/templates/produk/list.html:133
+msgid "Stok"
+msgstr "Stock"
+
+#: pos_pintar/templates/dashboard.html:70
+msgid "Penjualan"
+msgstr "Sale"
+
+#: pos_pintar/templates/dashboard.html:79
+msgid "Debug"
+msgstr "Debug"
+
+#: pos_pintar/templates/dashboard.html:88
+msgid "Pengaturan"
+msgstr "Settings"
+
+#: pos_pintar/templates/dashboard.html:97
+msgid "Ringkasan"
+msgstr "Summary"
+
+#: pos_pintar/templates/dashboard.html:106
+msgid "Form"
+msgstr "Form"
+
+#: pos_pintar/templates/dashboard.html:115
+msgid "Gizi"
+msgstr "Nutrition"
+
+#: pos_pintar/templates/dashboard.html:124
+msgid "Sampah"
+msgstr "Waste"
+
+#: pos_pintar/templates/dashboard.html:133
+msgid "Laporan"
+msgstr "Report"
+
+#: pos_pintar/templates/dashboard.html:142
+msgid "Prediksi"
+msgstr "Prediction"
+
+#: pos_pintar/templates/dashboard.html:151
+msgid "Tracking"
+msgstr "Tracking"
+
+#: pos_pintar/templates/dashboard.html:160
+msgid "Wrapped"
+msgstr "Wrapped"
+
+#: pos_pintar/templates/dashboard.html:169
+msgid "About"
+msgstr "About"
+
+#: pos_pintar/templates/debug/debug_panel.html:22
+msgid "🐞 Debug"
+msgstr "🐞 Debug"
+
+#: pos_pintar/templates/debug/debug_panel.html:27
+msgid "Log Sistem"
+msgstr "System Logs"
+
+#: pos_pintar/templates/debug/debug_panel.html:44
+msgid "Status Sistem"
+msgstr "System Status"
+
+#: pos_pintar/templates/debug/debug_panel.html:49
+msgid "Status Database"
+msgstr "Database State"
+
+#: pos_pintar/templates/debug/debug_panel.html:71
+msgid "Tes Cetak Nota"
+msgstr "Note Print Test"
+
+#: pos_pintar/templates/debug/debug_panel.html:76
+msgid "ID Transaksi:"
+msgstr "Transaction ID:"
+
+#: pos_pintar/templates/debug/debug_panel.html:78
+msgid "Simulasi Cetak"
+msgstr "Print Simulation"
+
+#: pos_pintar/templates/debug/debug_panel.html:83
+msgid "Hasil Simulasi:"
+msgstr "Simulation Results:"
+
+#: pos_pintar/templates/form/form_base.html:22
+msgid "✅ Status transaksi"
+msgstr "✅ Transaction status"
+
+#: pos_pintar/templates/form/form_base.html:26
+msgid "📝 Form penjualan"
+msgstr "📝 Sales form"
+
+#: pos_pintar/templates/form/form_base.html:30
+msgid "📊 Laporan transaksi"
+msgstr "📊 Transaction reports"
+
+#: pos_pintar/templates/form/form_penjualan.html:23
+msgid "📝 Modul Form"
+msgstr "📝 Form Module"
+
+#: pos_pintar/templates/form/form_penjualan.html:25
+msgid "Pilih Transaksi Penjualan"
+msgstr "Select Sales Transaction"
+
+#: pos_pintar/templates/form/form_penjualan.html:37
+msgid "-- 50 Transaksi Terbaru --"
+msgstr "-- 50 Latest Transactions --"
+
+#: pos_pintar/templates/form/form_penjualan.html:48
+#: pos_pintar/templates/laporan/penjualan.html:23
+#: pos_pintar/templates/laporan/ringkasan.html:22
+#: pos_pintar/templates/produk/list.html:37
+#: pos_pintar/templates/produk/log_harga.html:37
+#: pos_pintar/templates/supplier/list.html:24
+msgid "🔍 Cari"
+msgstr "🔍 Search"
+
+#: pos_pintar/templates/form/form_penjualan.html:57
+#: pos_pintar/templates/produk/paket_form.html:47
+msgid "Pilih"
+msgstr "Choose"
+
+#: pos_pintar/templates/form/form_penjualan.html:58
+#: pos_pintar/templates/form/form_penjualan.html:92
+#: pos_pintar/templates/form/laporan_transaksi.html:133
+#: pos_pintar/templates/form/status_transaksi.html:49
+#: pos_pintar/templates/pembelian/list.html:37
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:42
+msgid "ID"
+msgstr "ID"
+
+#: pos_pintar/templates/form/form_penjualan.html:59
+#: pos_pintar/templates/form/form_penjualan.html:93
+#: pos_pintar/templates/form/form_penjualan.html:166
+#: pos_pintar/templates/laporan/dataset_member.html:22
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:22
+#: pos_pintar/templates/laporan/member_table.html:91
+#: pos_pintar/templates/member/form.html:20
+#: pos_pintar/templates/member/import_preview.html:22
+#: pos_pintar/templates/member/list.html:96
+#: pos_pintar/templates/pembelian/form.html:71
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:44
+#: pos_pintar/templates/produk/list.html:125
+#: pos_pintar/templates/supplier/list.html:37
+msgid "Nama"
+msgstr "Name"
+
+#: pos_pintar/templates/form/form_penjualan.html:60
+#: pos_pintar/templates/form/form_penjualan.html:94
+#: pos_pintar/templates/form/form_penjualan.html:163
+#: pos_pintar/templates/laporan/member_detail.html:81
+#: pos_pintar/templates/laporan/produk_detail.html:62
+#: pos_pintar/templates/laporan/supplier_detail.html:74
+#: pos_pintar/templates/pembelian/list.html:38
+#: pos_pintar/templates/pengeluaran/form.html:11
+#: pos_pintar/templates/pengeluaran/list.html:59
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:43
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:49
+#: pos_pintar/templates/produk/kartu_harga.html:52
+#: pos_pintar/templates/produk/log_harga.html:86
+#: pos_pintar/templates/stok/kartu_stok.html:93
+#: pos_pintar/templates/stok/ringkasan_stok.html:24
+msgid "Tanggal"
+msgstr "Date"
+
+#: pos_pintar/templates/form/form_penjualan.html:61
+#: pos_pintar/templates/form/form_penjualan.html:95
+#: pos_pintar/templates/form/laporan_transaksi.html:101
+#: pos_pintar/templates/form/laporan_transaksi.html:138
+#: pos_pintar/templates/form/status_transaksi.html:52
+#: pos_pintar/templates/laporan/member_table.html:46
+#: pos_pintar/templates/laporan/pengeluaran.html:137
+msgid "Total"
+msgstr "Total"
+
+#: pos_pintar/templates/form/form_penjualan.html:75
+msgid "Belum ada pencarian"
+msgstr "No searches yet"
+
+#: pos_pintar/templates/form/form_penjualan.html:80
+msgid "➕ Tambah ke Pilihan"
+msgstr "➕ Add to Options"
+
+#: pos_pintar/templates/form/form_penjualan.html:81
+msgid "🔄 Reset Pilihan"
+msgstr "🔄 Reset Options"
+
+#: pos_pintar/templates/form/form_penjualan.html:82
+msgid "🧾 Generate Flat Nota Gabungan(HPP)"
+msgstr "🧾 Generate Flat Joint Note (COGS)"
+
+#: pos_pintar/templates/form/form_penjualan.html:83
+msgid "📊 Generate Flat Nota (Excel)"
+msgstr "📊 Generate Flat Notes (Excel)"
+
+#: pos_pintar/templates/form/form_penjualan.html:115
+msgid "Flat Nota Produk"
+msgstr "Product Note Flat"
+
+#: pos_pintar/templates/form/form_penjualan.html:136
+msgid "Flat Nota HPP"
+msgstr "COGS Flat Note"
+
+#: pos_pintar/templates/form/form_penjualan.html:159
+msgid "Flat Nota Format Excel"
+msgstr "Excel Format Note Flat"
+
+#: pos_pintar/templates/form/form_penjualan.html:164
+#: pos_pintar/templates/stok/kartu_stok.html:35
+#: pos_pintar/templates/stok/kartu_stok.html:61
+msgid "Bulan"
+msgstr "Month"
+
+#: pos_pintar/templates/form/form_penjualan.html:165
+msgid "No Anggota"
+msgstr "Member Number"
+
+#: pos_pintar/templates/form/form_penjualan.html:167
+#: pos_pintar/templates/laporan/dataset_member.html:22
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:22
+#: pos_pintar/templates/laporan/member_table.html:92
+#: pos_pintar/templates/member/form.html:40
+#: pos_pintar/templates/member/list.html:60
+#: pos_pintar/templates/member/list.html:101
+msgid "Influencer"
+msgstr "Influencer"
+
+#: pos_pintar/templates/form/form_penjualan.html:168
+#: pos_pintar/templates/laporan/dataset_member.html:22
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:22
+#: pos_pintar/templates/laporan/member_table.html:60
+#: pos_pintar/templates/laporan/member_table.html:94
+#: pos_pintar/templates/member/form.html:36
+#: pos_pintar/templates/member/import_preview.html:26
+#: pos_pintar/templates/member/list.html:49
+#: pos_pintar/templates/member/list.html:100
+msgid "Ranting"
+msgstr "Branch"
+
+#: pos_pintar/templates/form/form_penjualan.html:169
+#: pos_pintar/templates/laporan/dataset_supplier.html:19
+#: pos_pintar/templates/member/form.html:28
+#: pos_pintar/templates/member/import_preview.html:24
+#: pos_pintar/templates/member/list.html:98
+#: pos_pintar/templates/supplier/list.html:38
+msgid "Alamat"
+msgstr "Address"
+
+#: pos_pintar/templates/form/form_penjualan.html:170
+#: pos_pintar/templates/laporan/dataset_supplier.html:20
+#: pos_pintar/templates/member/import_preview.html:23
+#: pos_pintar/templates/member/list.html:97
+#: pos_pintar/templates/supplier/list.html:39
+msgid "No HP"
+msgstr "Phone Number"
+
+#: pos_pintar/templates/form/form_penjualan.html:171
+#: pos_pintar/templates/form/laporan_transaksi.html:39
+#: pos_pintar/templates/form/laporan_transaksi.html:139
+#: pos_pintar/templates/form/status_transaksi.html:53
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:48
+msgid "Status"
+msgstr "Status"
+
+#: pos_pintar/templates/form/form_penjualan.html:172
+msgid "Kelompok"
+msgstr "Group"
+
+#: pos_pintar/templates/form/form_penjualan.html:173
+#: pos_pintar/templates/laporan/member_detail.html:82
+#: pos_pintar/templates/stok/kartu_stok.html:26
+msgid "Barang"
+msgstr "Goods"
+
+#: pos_pintar/templates/form/form_penjualan.html:174
+msgid "HPP"
+msgstr "COGS"
+
+#: pos_pintar/templates/form/form_penjualan.html:175
+#: pos_pintar/templates/laporan/dataset_member.html:31
+#: pos_pintar/templates/laporan/dataset_member.html:33
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:31
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:33
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:27
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:29
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:27
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:29
+#: pos_pintar/templates/laporan/dataset_supplier.html:29
+#: pos_pintar/templates/laporan/dataset_supplier.html:32
+#: pos_pintar/templates/laporan/member_detail.html:83
+#: pos_pintar/templates/laporan/supplier_detail.html:76
+#: pos_pintar/templates/laporan/supplier_table.html:39
+#: pos_pintar/templates/pembelian/detail.html:20
+#: pos_pintar/templates/pembelian/konfirmasi.html:23
+#: pos_pintar/templates/pembelian/koreksi.html:31
+#: pos_pintar/templates/produk/paket_form.html:51
+msgid "Qty"
+msgstr "Qty"
+
+#: pos_pintar/templates/form/form_penjualan.html:176
+#: pos_pintar/templates/form/laporan_transaksi.html:40
+#: pos_pintar/templates/form/laporan_transaksi.html:81
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:31
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:33
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:27
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:29
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:27
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:29
+#: pos_pintar/templates/laporan/dataset_supplier.html:30
+#: pos_pintar/templates/laporan/dataset_supplier.html:33
+#: pos_pintar/templates/laporan/produk_detail.html:63
+#: pos_pintar/templates/pembelian/form.html:72
+#: pos_pintar/templates/penjualan/penjualan_form.html:51
+#: pos_pintar/templates/penjualan/penjualan_form.html:98
+msgid "Jumlah"
+msgstr "Amount"
+
+#: pos_pintar/templates/form/form_penjualan.html:177
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:31
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:33
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:27
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:29
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:27
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:29
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:54
+msgid "Laba"
+msgstr "Profit"
+
+#: pos_pintar/templates/form/form_penjualan.html:203
+msgid "📋 Copy Flat Nota Excel"
+msgstr "📋 Copy Flat Excel Notes"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:3
+msgid "Laporan Transaksi"
+msgstr "Transaction Reports"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:23
+msgid "📊 Laporan Transaksi"
+msgstr "📊 Transaction Reports"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:28
+#: pos_pintar/templates/form/status_transaksi.html:43
+#: pos_pintar/templates/member/list.html:73
+#: pos_pintar/templates/pembelian/list.html:28
+msgid "🔽 Filter"
+msgstr "🔽 Filter"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:29
+#: pos_pintar/templates/laporan/penjualan.html:24
+#: pos_pintar/templates/member/list.html:74
+#: pos_pintar/templates/penjualan/penjualan_form.html:85
+#: pos_pintar/templates/produk/list.html:38
+msgid "🔄 Reset"
+msgstr "🔄 Reset"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:35
+msgid "Ringkasan Status"
+msgstr "Status Summary"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:41
+#: pos_pintar/templates/form/laporan_transaksi.html:82
+msgid "Total (Rp)"
+msgstr "Total (Rp)"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:53
+msgid "Tidak ada data"
+msgstr "No data"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:68
+#: pos_pintar/templates/form/status_transaksi.html:3
+msgid "Status Transaksi"
+msgstr "Transaction Status"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:76
+msgid "Ringkasan Metode Bayar"
+msgstr "Payment Method Summary"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:80
+#: pos_pintar/templates/form/laporan_transaksi.html:111
+#: pos_pintar/templates/form/laporan_transaksi.html:140
+#: pos_pintar/templates/form/status_transaksi.html:54
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:49
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:53
+msgid "Metode Bayar"
+msgstr "Payment Method"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:83
+msgid "Voucher (Rp)"
+msgstr "Vouchers (Rp)"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:129
+msgid "Rincian Transaksi"
+msgstr "Transaction Details"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:134
+#: pos_pintar/templates/penjualan/penjualan_form.html:79
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:24
+msgid "Tanggal Transaksi"
+msgstr "Transaction Date"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:135
+#: pos_pintar/templates/form/status_transaksi.html:50
+msgid "Pembeli"
+msgstr "Procurement"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:136
+#: pos_pintar/templates/laporan/member_detail.html:84
+#: pos_pintar/templates/laporan/produk_detail.html:65
+#: pos_pintar/templates/laporan/supplier_detail.html:78
+#: pos_pintar/templates/pembelian/detail.html:22
+#: pos_pintar/templates/pembelian/detail.html:38
+#: pos_pintar/templates/pembelian/form.html:74
+#: pos_pintar/templates/pembelian/konfirmasi.html:25
+#: pos_pintar/templates/penjualan/penjualan_form.html:100
+#: pos_pintar/templates/penjualan/penjualan_form.html:123
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:45
+msgid "Subtotal"
+msgstr "Sub-Total"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:137
+#: pos_pintar/templates/form/status_transaksi.html:55
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:46
+msgid "Voucher"
+msgstr "Voucher"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:141
+msgid "Tanggal Kembali"
+msgstr "Return Date"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:142
+msgid "Selisih (Hari)"
+msgstr "Difference (Days)"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:156
+msgid "Selesai"
+msgstr "Finish"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:158
+msgid "Draft"
+msgstr "Draft"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:163
+#: pos_pintar/templates/form/status_transaksi.html:75
+#: pos_pintar/templates/form/status_transaksi.html:90
+msgid "Cash"
+msgstr "Cash"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:165
+#: pos_pintar/templates/form/status_transaksi.html:77
+#: pos_pintar/templates/form/status_transaksi.html:91
+msgid "Transfer"
+msgstr "Transfer"
+
+#: pos_pintar/templates/form/laporan_transaksi.html:187
+#: pos_pintar/templates/form/status_transaksi.html:106
+msgid "Tidak ada transaksi"
+msgstr "No transaction"
+
+#: pos_pintar/templates/form/status_transaksi.html:22
+msgid "📋 Status Transaksi"
+msgstr "📋 Transaction Status"
+
+#: pos_pintar/templates/form/status_transaksi.html:29
+msgid "← Sebelumnya"
+msgstr "← Previous"
+
+#: pos_pintar/templates/form/status_transaksi.html:31
+msgid "→ Berikutnya"
+msgstr "→ Next"
+
+#: pos_pintar/templates/form/status_transaksi.html:36
+msgid "📅 Hari Ini"
+msgstr "📅 Today"
+
+#: pos_pintar/templates/form/status_transaksi.html:51
+#: pos_pintar/templates/laporan/dataset_member.html:22
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:22
+#: pos_pintar/templates/laporan/member_table.html:30
+#: pos_pintar/templates/laporan/member_table.html:93
+#: pos_pintar/templates/member/form.html:32
+#: pos_pintar/templates/member/import_preview.html:25
+#: pos_pintar/templates/member/list.html:38
+#: pos_pintar/templates/member/list.html:99
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:51
+msgid "Tipe"
+msgstr "Type"
+
+#: pos_pintar/templates/form/status_transaksi.html:56
+#: pos_pintar/templates/gizi/gizi.html:33
+#: pos_pintar/templates/member/list.html:102
+#: pos_pintar/templates/pembelian/form.html:75
+#: pos_pintar/templates/pembelian/list.html:41
+#: pos_pintar/templates/pengeluaran/account_list.html:28
+#: pos_pintar/templates/pengeluaran/list.html:64
+#: pos_pintar/templates/penjualan/penjualan_form.html:101
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:49
+#: pos_pintar/templates/produk/list.html:135
+#: pos_pintar/templates/produk/paket_list.html:30
+#: pos_pintar/templates/sampah/sampah.html:28
+#: pos_pintar/templates/stok/ringkasan_stok.html:48
+#: pos_pintar/templates/supplier/list.html:40
+msgid "Aksi"
+msgstr "Action"
+
+#: pos_pintar/templates/form/status_transaksi.html:95
+#: pos_pintar/templates/gizi/edit_gizi.html:19
+#: pos_pintar/templates/member/form.html:64
+#: pos_pintar/templates/pembelian/konfirmasi.html:50
+#: pos_pintar/templates/pengeluaran/add_account.html:18
+#: pos_pintar/templates/pengeluaran/add_category.html:23
+#: pos_pintar/templates/pengeluaran/edit_account.html:15
+#: pos_pintar/templates/pengeluaran/form.html:41
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:70
+#: pos_pintar/templates/produk/form.html:60
+#: pos_pintar/templates/produk/kategori_form.html:11
+#: pos_pintar/templates/produk/paket_form.html:74
+#: pos_pintar/templates/sampah/edit_sampah.html:25
+#: pos_pintar/templates/supplier/form.html:30
+msgid "💾 Simpan"
+msgstr "💾 Save"
+
+#: pos_pintar/templates/form/status_transaksi.html:100
+msgid "✅ Tandai Selesai"
+msgstr "✅ Mark Complete"
+
+#: pos_pintar/templates/gizi/edit_gizi.html:20
+#: pos_pintar/templates/pembelian/konfirmasi.html:51
+#: pos_pintar/templates/pengeluaran/edit_account.html:16
+#: pos_pintar/templates/sampah/edit_sampah.html:26
+msgid "🔙 Batal"
+msgstr "🔙 Cancel"
+
+#: pos_pintar/templates/gizi/gizi.html:23
+msgid "🍎 Modul Gizi"
+msgstr "🍎 Nutrition Module"
+
+#: pos_pintar/templates/gizi/gizi.html:29
+msgid "Karbohidrat (g)"
+msgstr "Carbohydrates (g)"
+
+#: pos_pintar/templates/gizi/gizi.html:30
+msgid "Gula (g)"
+msgstr "Sugar (g)"
+
+#: pos_pintar/templates/gizi/gizi.html:31
+msgid "Lemak (g)"
+msgstr "Fat (g)"
+
+#: pos_pintar/templates/gizi/gizi.html:32
+msgid "Garam (g)"
+msgstr "Salt (g)"
+
+#: pos_pintar/templates/gizi/gizi.html:45
+msgid "✏️ Edit Gizi"
+msgstr "✏️ Edit Nutrition"
+
+#: pos_pintar/templates/gizi/gizi.html:50
+msgid "Belum ada data gizi"
+msgstr "There is no nutritional data yet"
+
+#: pos_pintar/templates/laporan/barchart.html:12
+#: pos_pintar/templates/laporan/cybermap.html:28
+msgid "Halaman Dalam Perbaikan"
+msgstr "Page Under Construction"
+
+#: pos_pintar/templates/laporan/barchart.html:14
+#: pos_pintar/templates/laporan/cybermap.html:30
+msgid "Pengerjaan pada Halaman ini sedang ditunda."
+msgstr "Work on this page is currently pending."
+
+#: pos_pintar/templates/laporan/barchart.html:18
+#: pos_pintar/templates/laporan/cybermap.html:34
+msgid "⏳ Estimasi selesai:"
+msgstr "⏳ Estimated completion:"
+
+#: pos_pintar/templates/laporan/barchart.html:18
+#: pos_pintar/templates/laporan/cybermap.html:34
+msgid "Tidak ditentukan"
+msgstr "File Not Found."
+
+#: pos_pintar/templates/laporan/barchart.html:26
+msgid "Bar Chart Racing Dashboard"
+msgstr "Bar Chart Racing Dashboard"
+
+#: pos_pintar/templates/laporan/barchart.html:30
+msgid "Top 5 Produk Penjualan (Nama)"
+msgstr "Top 5 Sales Products (Name)"
+
+#: pos_pintar/templates/laporan/barchart.html:36
+msgid "Top 5 Produk Penjualan (Kategori)"
+msgstr "Top 5 Sales Products (Categories)"
+
+#: pos_pintar/templates/laporan/barchart.html:42
+msgid "Top 5 Member berdasarkan Tipe"
+msgstr "Top 5 Members by Type"
+
+#: pos_pintar/templates/laporan/barchart.html:48
+msgid "Top 5 Member berdasarkan Ranting"
+msgstr "Top 5 Members by Branch"
+
+#: pos_pintar/templates/laporan/barchart.html:54
+msgid "Top 5 Supplier (Pembelian)"
+msgstr "Top 5 Suppliers (Purchase)"
+
+#: pos_pintar/templates/laporan/cybermap.html:12
+#: pos_pintar/templates/laporan/member.html:17
+#: pos_pintar/templates/laporan/member_table.html:16
+#: pos_pintar/templates/laporan/produk.html:17
+#: pos_pintar/templates/laporan/produk_table.html:18
+#: pos_pintar/templates/laporan/supplier.html:17
+#: pos_pintar/templates/laporan/supplier_detail.html:18
+#: pos_pintar/templates/laporan/supplier_table.html:15
+#: pos_pintar/templates/pengeluaran/list.html:34
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:27
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:30
+#: pos_pintar/templates/stok/kartu_stok.html:51
+#: pos_pintar/templates/stok/rekap_stok.html:33
+#: pos_pintar/templates/stok/ringkasan_stok.html:29
+msgid "☰ Tampilkan"
+msgstr "☰ Show"
+
+#: pos_pintar/templates/laporan/cybermap.html:15
+#: pos_pintar/templates/laporan/member.html:20
+#: pos_pintar/templates/laporan/member_detail.html:28
+#: pos_pintar/templates/laporan/produk.html:20
+#: pos_pintar/templates/laporan/produk_detail.html:19
+#: pos_pintar/templates/laporan/produk_table.html:21
+#: pos_pintar/templates/laporan/supplier.html:20
+#: pos_pintar/templates/laporan/supplier_detail.html:21
+#: pos_pintar/templates/laporan/supplier_table.html:18
+#: pos_pintar/templates/pengeluaran/list.html:37
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:30
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:33
+#: pos_pintar/templates/produk/log_harga.html:22
+msgid "← Bulan Sebelumnya"
+msgstr "← Previous Month"
+
+#: pos_pintar/templates/laporan/cybermap.html:16
+#: pos_pintar/templates/laporan/member.html:21
+#: pos_pintar/templates/laporan/produk.html:21
+#: pos_pintar/templates/laporan/produk_table.html:22
+#: pos_pintar/templates/laporan/supplier.html:21
+#: pos_pintar/templates/laporan/supplier_detail.html:22
+#: pos_pintar/templates/laporan/supplier_table.html:19
+#: pos_pintar/templates/pengeluaran/list.html:38
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:31
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:34
+msgid "Bulan Berikutnya →"
+msgstr "Next Month →"
+
+#: pos_pintar/templates/laporan/cybermap.html:20
+msgid "Sekarang melihat transaksi bulan: "
+msgstr "Now looking at the month's transactions: "
+
+#: pos_pintar/templates/laporan/dataset_index.html:8
+msgid "Dataset Laporan"
+msgstr "Report Dataset"
+
+#: pos_pintar/templates/laporan/dataset_index.html:9
+msgid "Pilih dataset yang ingin diakses:"
+msgstr "Select the dataset you want to access:"
+
+#: pos_pintar/templates/laporan/dataset_index.html:16
+msgid "Dataset Member"
+msgstr "Member Dataset"
+
+#: pos_pintar/templates/laporan/dataset_index.html:17
+#: pos_pintar/templates/laporan/dataset_index.html:26
+#: pos_pintar/templates/laporan/dataset_index.html:35
+#: pos_pintar/templates/laporan/dataset_index.html:44
+#: pos_pintar/templates/laporan/dataset_index.html:53
+#: pos_pintar/templates/laporan/dataset_index.html:62
+#: pos_pintar/templates/laporan/dataset_index.html:71
+msgid "Buka"
+msgstr "Open"
+
+#: pos_pintar/templates/laporan/dataset_index.html:25
+msgid "Dataset Member ke Kategori Produk"
+msgstr "Member Dataset to Product Category"
+
+#: pos_pintar/templates/laporan/dataset_index.html:33
+#: pos_pintar/templates/laporan/laporan_base.html:39
+msgid "💸 Pengeluaran"
+msgstr "Expense"
+
+#: pos_pintar/templates/laporan/dataset_index.html:34
+msgid "Dataset Pengeluaran"
+msgstr "Expense Dataset"
+
+#: pos_pintar/templates/laporan/dataset_index.html:42
+msgid "💸 Supplier"
+msgstr "💸 Supplier"
+
+#: pos_pintar/templates/laporan/dataset_index.html:43
+msgid "Dataset Supplier"
+msgstr "Supplier Dataset"
+
+#: pos_pintar/templates/laporan/dataset_index.html:51
+#: pos_pintar/templates/laporan/dataset_index.html:60
+msgid "💸 Produk"
+msgstr "💸 Product"
+
+#: pos_pintar/templates/laporan/dataset_index.html:52
+msgid "Dataset Produk Kategori"
+msgstr "Category Product Dataset"
+
+#: pos_pintar/templates/laporan/dataset_index.html:61
+msgid "Dataset Produk Nama"
+msgstr "Product Name Dataset"
+
+#: pos_pintar/templates/laporan/dataset_index.html:69
+msgid "💸 Stok"
+msgstr "💸 Stock"
+
+#: pos_pintar/templates/laporan/dataset_member.html:12
+msgid "📊 Dataset Member 1"
+msgstr "📊 Member Dataset 1"
+
+#: pos_pintar/templates/laporan/dataset_member.html:22
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:22
+#: pos_pintar/templates/member/import_preview.html:21
+#: pos_pintar/templates/member/list.html:95
+#: pos_pintar/templates/pembelian/form.html:70
+#: pos_pintar/templates/pembelian/konfirmasi.html:22
+#: pos_pintar/templates/produk/list.html:126
+msgid "Kode"
+msgstr "Code"
+
+#: pos_pintar/templates/laporan/dataset_member.html:31
+#: pos_pintar/templates/laporan/dataset_member.html:33
+msgid "Belanja"
+msgstr "Shopping"
+
+#: pos_pintar/templates/laporan/dataset_member.html:31
+#: pos_pintar/templates/laporan/dataset_member.html:33
+msgid "Kontribusi"
+msgstr "Contribution"
+
+#: pos_pintar/templates/laporan/dataset_member.html:31
+#: pos_pintar/templates/laporan/dataset_member.html:33
+msgid "Luar"
+msgstr "Outside"
+
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:12
+msgid "📊 Dataset Member 2"
+msgstr "📊 Dataset Member 2"
+
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:8
+msgid "📊 Dataset Pengeluaran"
+msgstr "📊 Expense Dataset"
+
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:18
+#: pos_pintar/templates/laporan/pengeluaran.html:133
+#: pos_pintar/templates/pengeluaran/add_category.html:10
+#: pos_pintar/templates/pengeluaran/list.html:60
+msgid "Akun"
+msgstr "Account"
+
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:18
+#: pos_pintar/templates/laporan/pengeluaran.html:134
+#: pos_pintar/templates/pengeluaran/account_list.html:26
+#: pos_pintar/templates/pengeluaran/add_account.html:14
+#: pos_pintar/templates/pengeluaran/edit_account.html:12
+msgid "Deskripsi"
+msgstr "Description"
+
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:18
+#: pos_pintar/templates/laporan/pengeluaran.html:135
+#: pos_pintar/templates/pengeluaran/form.html:16
+#: pos_pintar/templates/pengeluaran/list.html:61
+#: pos_pintar/templates/produk/list.html:25
+#: pos_pintar/templates/produk/list.html:127
+msgid "Kategori"
+msgstr "Category"
+
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:8
+msgid "📊 Dataset Penjualan Per Kategori Produk"
+msgstr "📊 Sales Dataset Per Product Category"
+
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:18
+msgid "Kategori Produk"
+msgstr "Category Product"
+
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:18
+#: pos_pintar/templates/laporan/dataset_stok.html:18
+#: pos_pintar/templates/laporan/produk_table.html:60
+#: pos_pintar/templates/pembelian/detail.html:19
+#: pos_pintar/templates/pembelian/koreksi.html:30
+#: pos_pintar/templates/produk/log_harga.html:81
+#: pos_pintar/templates/produk/paket_form.html:48
+#: pos_pintar/templates/stok/rekap_stok.html:52
+#: pos_pintar/templates/stok/ringkasan_stok.html:46
+msgid "Nama Produk"
+msgstr "Product name"
+
+#: pos_pintar/templates/laporan/dataset_stok.html:8
+msgid "📊 Dataset Pergerakan Stok"
+msgstr "📊 Stock Movement Dataset"
+
+#: pos_pintar/templates/laporan/dataset_stok.html:26
+msgid "Awal"
+msgstr "Beginning"
+
+#: pos_pintar/templates/laporan/dataset_stok.html:27
+#: pos_pintar/templates/stok/kartu_stok.html:95
+#: pos_pintar/templates/stok/log_harian.html:46
+#: pos_pintar/templates/stok/rekap_stok.html:54
+msgid "Masuk"
+msgstr "Enter"
+
+#: pos_pintar/templates/laporan/dataset_stok.html:28
+#: pos_pintar/templates/stok/kartu_stok.html:96
+#: pos_pintar/templates/stok/log_harian.html:48
+#: pos_pintar/templates/stok/rekap_stok.html:55
+msgid "Keluar"
+msgstr "Exit"
+
+#: pos_pintar/templates/laporan/dataset_stok.html:29
+msgid "Akhir"
+msgstr "End"
+
+#: pos_pintar/templates/laporan/dataset_supplier.html:8
+msgid "📊 Dataset Supplier"
+msgstr "📊 Supplier Dataset"
+
+#: pos_pintar/templates/laporan/dataset_supplier.html:18
+#: pos_pintar/templates/laporan/supplier_table.html:38
+msgid "Nama Supplier"
+msgstr "Supplier Name"
+
+#: pos_pintar/templates/laporan/gizi.html:8
+msgid "📊 Laporan Gizi Produk"
+msgstr "📊 Product Nutrition Report"
+
+#: pos_pintar/templates/laporan/laporan_base.html:27
+msgid "📊 Ringkasan"
+msgstr "📊 Summary"
+
+#: pos_pintar/templates/laporan/laporan_base.html:31
+msgid "💰 Penjualan"
+msgstr "💰 Sale"
+
+#: pos_pintar/templates/laporan/laporan_base.html:35
+msgid "🛒 Pembelian"
+msgstr "🛒 Procurement"
+
+#: pos_pintar/templates/laporan/laporan_base.html:43
+msgid "👥 Member"
+msgstr "👥 Member"
+
+#: pos_pintar/templates/laporan/laporan_base.html:47
+msgid "🎁 Produk"
+msgstr "🎁 Product"
+
+#: pos_pintar/templates/laporan/laporan_base.html:51
+msgid "🏭 Supplier"
+msgstr "🏭 Supplier"
+
+#: pos_pintar/templates/laporan/laporan_base.html:55
+msgid "📦 Stok"
+msgstr "📦 Stock"
+
+#: pos_pintar/templates/laporan/laporan_base.html:59
+msgid "🍎 Gizi"
+msgstr "🍎 GNutrition"
+
+#: pos_pintar/templates/laporan/laporan_base.html:63
+msgid "♻️ Sampah"
+msgstr "Waste"
+
+#: pos_pintar/templates/laporan/laporan_base.html:67
+msgid "🧱 Dataset"
+msgstr "🧱 Dataset"
+
+#: pos_pintar/templates/laporan/laporan_base.html:71
+msgid "🌍 CyberMap"
+msgstr "🌍 CyberMap"
+
+#: pos_pintar/templates/laporan/laporan_base.html:75
+msgid "💠 Barchart Racing"
+msgstr "💠 Barchart Racing"
+
+#: pos_pintar/templates/laporan/member.html:11
+#: pos_pintar/templates/laporan/produk.html:11
+#: pos_pintar/templates/laporan/supplier.html:10
+msgid "Filter Periode"
+msgstr "Period Filter"
+
+#: pos_pintar/templates/laporan/member.html:24
+msgid "📑 Lihat Table Inti Member"
+msgstr "📑 See Member Core Table"
+
+#: pos_pintar/templates/laporan/member_detail.html:9
+msgid "Kartu Laporan Member"
+msgstr "Member Report Card"
+
+#: pos_pintar/templates/laporan/member_detail.html:12
+msgid "Kode Member:"
+msgstr "Member Code"
+
+#: pos_pintar/templates/laporan/member_detail.html:13
+#: pos_pintar/templates/supplier/form.html:17
+msgid "Nama:"
+msgstr "Name:"
+
+#: pos_pintar/templates/laporan/member_detail.html:14
+#: pos_pintar/templates/supplier/form.html:21
+msgid "Alamat:"
+msgstr "Address"
+
+#: pos_pintar/templates/laporan/member_detail.html:15
+msgid "Tipe:"
+msgstr "Type"
+
+#: pos_pintar/templates/laporan/member_detail.html:16
+msgid "Ranting:"
+msgstr "Branch"
+
+#: pos_pintar/templates/laporan/member_detail.html:17
+msgid "Influencer:"
+msgstr "Influencer:"
+
+#: pos_pintar/templates/laporan/member_detail.html:21
+msgid "Transaksi"
+msgstr "Transaction"
+
+#: pos_pintar/templates/laporan/member_detail.html:25
+#: pos_pintar/templates/laporan/produk_detail.html:16
+#: pos_pintar/templates/produk/log_harga.html:27
+msgid "Pilih Bulan:"
+msgstr "Select Month:"
+
+#: pos_pintar/templates/laporan/member_detail.html:29
+#: pos_pintar/templates/laporan/produk_detail.html:20
+#: pos_pintar/templates/produk/log_harga.html:23
+msgid "Bulan Sesudahnya →"
+msgstr "Next Month →"
+
+#: pos_pintar/templates/laporan/member_detail.html:33
+msgid "Grafik Jumlah Transaksi per Hari"
+msgstr "Graph of Number of Transactions per Day"
+
+#: pos_pintar/templates/laporan/member_detail.html:38
+msgid "Kalender Transaksi"
+msgstr "Transaction Calendar"
+
+#: pos_pintar/templates/laporan/member_detail.html:42
+#: pos_pintar/templates/laporan/pembelian.html:40
+#: pos_pintar/templates/laporan/pengeluaran.html:79
+#: pos_pintar/templates/laporan/penjualan.html:101
+#: pos_pintar/templates/laporan/produk_detail.html:30
+#: pos_pintar/templates/laporan/supplier_detail.html:35
+msgid "Sen"
+msgstr "Mon"
+
+#: pos_pintar/templates/laporan/member_detail.html:43
+#: pos_pintar/templates/laporan/pembelian.html:41
+#: pos_pintar/templates/laporan/pengeluaran.html:80
+#: pos_pintar/templates/laporan/penjualan.html:102
+#: pos_pintar/templates/laporan/produk_detail.html:31
+#: pos_pintar/templates/laporan/supplier_detail.html:36
+msgid "Sel"
+msgstr "Tue"
+
+#: pos_pintar/templates/laporan/member_detail.html:44
+#: pos_pintar/templates/laporan/pembelian.html:42
+#: pos_pintar/templates/laporan/pengeluaran.html:81
+#: pos_pintar/templates/laporan/penjualan.html:103
+#: pos_pintar/templates/laporan/produk_detail.html:32
+#: pos_pintar/templates/laporan/supplier_detail.html:37
+msgid "Rab"
+msgstr "Wed"
+
+#: pos_pintar/templates/laporan/member_detail.html:45
+#: pos_pintar/templates/laporan/pembelian.html:43
+#: pos_pintar/templates/laporan/pengeluaran.html:82
+#: pos_pintar/templates/laporan/penjualan.html:104
+#: pos_pintar/templates/laporan/produk_detail.html:33
+#: pos_pintar/templates/laporan/supplier_detail.html:38
+msgid "Kam"
+msgstr "Thu"
+
+#: pos_pintar/templates/laporan/member_detail.html:46
+#: pos_pintar/templates/laporan/pembelian.html:44
+#: pos_pintar/templates/laporan/pengeluaran.html:83
+#: pos_pintar/templates/laporan/penjualan.html:105
+#: pos_pintar/templates/laporan/produk_detail.html:34
+#: pos_pintar/templates/laporan/supplier_detail.html:39
+msgid "Jum"
+msgstr "Fri"
+
+#: pos_pintar/templates/laporan/member_detail.html:47
+#: pos_pintar/templates/laporan/pembelian.html:45
+#: pos_pintar/templates/laporan/pengeluaran.html:84
+#: pos_pintar/templates/laporan/penjualan.html:106
+#: pos_pintar/templates/laporan/produk_detail.html:35
+#: pos_pintar/templates/laporan/supplier_detail.html:40
+msgid "Sab"
+msgstr "Sat"
+
+#: pos_pintar/templates/laporan/member_detail.html:48
+#: pos_pintar/templates/laporan/pembelian.html:46
+#: pos_pintar/templates/laporan/pengeluaran.html:85
+#: pos_pintar/templates/laporan/penjualan.html:107
+#: pos_pintar/templates/laporan/produk_detail.html:36
+#: pos_pintar/templates/laporan/supplier_detail.html:41
+msgid "Min"
+msgstr "Sun"
+
+#: pos_pintar/templates/laporan/member_detail.html:72
+#: pos_pintar/templates/laporan/supplier_detail.html:64
+#: pos_pintar/templates/pembelian/list.html:32
+#: pos_pintar/templates/pengeluaran/list.html:53
+msgid "Jumlah Transaksi:"
+msgstr "Transaction Amount:"
+
+#: pos_pintar/templates/laporan/member_detail.html:73
+#: pos_pintar/templates/laporan/produk_table.html:49
+#: pos_pintar/templates/laporan/supplier_detail.html:65
+#: pos_pintar/templates/laporan/supplier_table.html:28
+msgid "Total Qty:"
+msgstr "Total Qty:"
+
+#: pos_pintar/templates/laporan/member_detail.html:74
+#: pos_pintar/templates/laporan/supplier_detail.html:66
+#: pos_pintar/templates/laporan/supplier_table.html:30
+msgid "Total Transaksi:"
+msgstr "Total Transaction:"
+
+#: pos_pintar/templates/laporan/member_detail.html:77
+#: pos_pintar/templates/laporan/produk_detail.html:58
+#: pos_pintar/templates/laporan/supplier_detail.html:70
+msgid "📑 Riwayat Transaksi"
+msgstr "📑 Transaction History"
+
+#: pos_pintar/templates/laporan/member_table.html:7
+msgid "Table Inti Member"
+msgstr "Core Member Table"
+
+#: pos_pintar/templates/laporan/member_table.html:22
+msgid "📊 Ringkasan Grand Total"
+msgstr "📊 Grand Total Summary"
+
+#: pos_pintar/templates/laporan/member_table.html:26
+msgid "Per Tipe"
+msgstr "Per Type"
+
+#: pos_pintar/templates/laporan/member_table.html:31
+#: pos_pintar/templates/laporan/member_table.html:61
+#: pos_pintar/templates/laporan/member_table.html:95
+msgid "Total Belanja"
+msgstr "Total Shopping"
+
+#: pos_pintar/templates/laporan/member_table.html:32
+#: pos_pintar/templates/laporan/member_table.html:62
+#: pos_pintar/templates/laporan/member_table.html:96
+msgid "Kontribusi (Laba)"
+msgstr "Contribution (Profit)"
+
+#: pos_pintar/templates/laporan/member_table.html:56
+msgid "Per Ranting"
+msgstr "Per Branch"
+
+#: pos_pintar/templates/laporan/member_table.html:90
+#: pos_pintar/templates/member/form.html:15
+msgid "Kode Member"
+msgstr "Member Code"
+
+#: pos_pintar/templates/laporan/member_table.html:100
+#: pos_pintar/templates/laporan/produk_table.html:65
+#: pos_pintar/templates/laporan/supplier_table.html:43
+msgid "Detail"
+msgstr "Detail"
+
+#: pos_pintar/templates/laporan/member_table.html:120
+#: pos_pintar/templates/laporan/produk_table.html:77
+#: pos_pintar/templates/pembelian/list.html:52
+msgid "📋 Detail"
+msgstr "📋 Detail"
+
+#: pos_pintar/templates/laporan/pembelian.html:10
+msgid "🛒 Laporan Pembelian"
+msgstr "🛒 Purchase Report"
+
+#: pos_pintar/templates/laporan/pengeluaran.html:10
+msgid "💸 Laporan Pengeluaran"
+msgstr "💸 Expense Report"
+
+#: pos_pintar/templates/laporan/pengeluaran.html:24
+msgid "📈 Total Pengeluaran Harian"
+msgstr "📈 Total Daily Expenditure"
+
+#: pos_pintar/templates/laporan/pengeluaran.html:31
+msgid "📊 Total Pengeluaran Per Akun"
+msgstr "📊 Total Spending Per Account"
+
+#: pos_pintar/templates/laporan/pengeluaran.html:39
+msgid "Rincian Pengeluaran Per Akun"
+msgstr "Expense Details Per Account"
+
+#: pos_pintar/templates/laporan/pengeluaran.html:62
+#: pos_pintar/templates/pengeluaran/account_list.html:27
+msgid "Total Pengeluaran"
+msgstr "Total Expenditures"
+
+#: pos_pintar/templates/laporan/pengeluaran.html:69
+msgid "Tidak ada data pengeluaran per akun."
+msgstr "There is no spending data per account."
+
+#: pos_pintar/templates/laporan/pengeluaran.html:136
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:64
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:55
+msgid "Catatan"
+msgstr "Notes"
+
+#: pos_pintar/templates/laporan/penjualan.html:12
+msgid "💰 Laporan Penjualan"
+msgstr "💰 Sales Report"
+
+#: pos_pintar/templates/laporan/penjualan.html:19
+#: pos_pintar/templates/laporan/ringkasan.html:18
+msgid "Periode"
+msgstr "Period"
+
+#: pos_pintar/templates/laporan/penjualan.html:33
+msgid "Hari Transaksi"
+msgstr "Transaction Day"
+
+#: pos_pintar/templates/laporan/penjualan.html:41
+#: pos_pintar/templates/laporan/supplier.html:52
+msgid "Jumlah Transaksi"
+msgstr "Number of Transactions"
+
+#: pos_pintar/templates/laporan/penjualan.html:49
+msgid "Total Penjualan"
+msgstr "Total Sales"
+
+#: pos_pintar/templates/laporan/penjualan.html:57
+#: pos_pintar/templates/laporan/produk.html:59
+#: pos_pintar/templates/laporan/produk_table.html:64
+msgid "Total Laba"
+msgstr "Total Profit"
+
+#: pos_pintar/templates/laporan/produk.html:8
+msgid "🎁 Laporan Produk"
+msgstr "🎁 Product Reports"
+
+#: pos_pintar/templates/laporan/produk.html:25
+msgid "📑 Lihat Tabel Inti Produk"
+msgstr "📑 View Product Core Table"
+
+#: pos_pintar/templates/laporan/produk.html:35
+#: pos_pintar/templates/laporan/produk_table.html:61
+msgid "Qty Terjual"
+msgstr "Qty Sold"
+
+#: pos_pintar/templates/laporan/produk.html:43
+msgid "Total Beli"
+msgstr "Total Purchase"
+
+#: pos_pintar/templates/laporan/produk.html:51
+msgid "Total Jual"
+msgstr "Total Sales"
+
+#: pos_pintar/templates/laporan/produk.html:69
+msgid "📈 Total Penjualan (Harga Jual)"
+msgstr "📈 Total Sales (Selling Price)"
+
+#: pos_pintar/templates/laporan/produk.html:76
+msgid "📊 Qty Produk Terjual"
+msgstr "📊 Product Qty Sold"
+
+#: pos_pintar/templates/laporan/produk_detail.html:23
+msgid "📈 Grafik Transaksi"
+msgstr "📈 Transaction Graph"
+
+#: pos_pintar/templates/laporan/produk_detail.html:26
+#: pos_pintar/templates/laporan/supplier_detail.html:31
+msgid "📅 Kalender Transaksi"
+msgstr "📅 Transaction Calendar"
+
+#: pos_pintar/templates/laporan/produk_detail.html:64
+#: pos_pintar/templates/pembelian/detail.html:21
+#: pos_pintar/templates/penjualan/penjualan_form.html:99
+msgid "Harga Satuan"
+msgstr "Unit price"
+
+#: pos_pintar/templates/laporan/produk_table.html:7
+msgid "📦 Tabel Inti Produk"
+msgstr "📦 Product Core Table"
+
+#: pos_pintar/templates/laporan/produk_table.html:30
+msgid "📊 Ringkasan per Kategori Produk"
+msgstr "📊 Summary per Product Category"
+
+#: pos_pintar/templates/laporan/produk_table.html:50
+msgid "Total Beli:"
+msgstr "Total Purchase:"
+
+#: pos_pintar/templates/laporan/produk_table.html:51
+msgid "Total Jual:"
+msgstr "Total Sales:"
+
+#: pos_pintar/templates/laporan/produk_table.html:52
+msgid "Total Laba:"
+msgstr "Total Profit:"
+
+#: pos_pintar/templates/laporan/produk_table.html:56
+msgid "📑 Detail Produk"
+msgstr "📑 Product Details"
+
+#: pos_pintar/templates/laporan/produk_table.html:62
+#: pos_pintar/templates/laporan/supplier.html:44
+msgid "Total Harga Beli"
+msgstr "Total Purchase Price"
+
+#: pos_pintar/templates/laporan/produk_table.html:63
+msgid "Total Harga Jual"
+msgstr "Total Selling Price"
+
+#: pos_pintar/templates/laporan/sampah.html:7
+msgid "🗑️ Laporan Sampah"
+msgstr "🗑️ Junk Report"
+
+#: pos_pintar/templates/laporan/sampah.html:11
+msgid "Tanggal Mulai"
+msgstr "Start Date"
+
+#: pos_pintar/templates/laporan/sampah.html:15
+msgid "Tanggal Selesai"
+msgstr "Completion Date"
+
+#: pos_pintar/templates/laporan/sampah.html:25
+msgid "Ringkasan Total Sampah per Jenis"
+msgstr "Summary of Total Waste per Type"
+
+#: pos_pintar/templates/laporan/sampah.html:33
+#: pos_pintar/templates/sampah/edit_sampah.html:12
+#: pos_pintar/templates/sampah/sampah.html:26
+msgid "Jenis Sampah"
+msgstr "Waste Type"
+
+#: pos_pintar/templates/laporan/sampah.html:34
+msgid "Total Volume"
+msgstr "Total Volume"
+
+#: pos_pintar/templates/laporan/sampah.html:47
+msgid "Belum ada data ringkasan sampah."
+msgstr "There is no waste summary data yet."
+
+#: pos_pintar/templates/laporan/sampah.html:53
+msgid "Top 10 Produk Penyumbang Sampah"
+msgstr "Top 10 Waste Contributing Products"
+
+#: pos_pintar/templates/laporan/sampah.html:59
+msgid "Belum ada data produk sampah di periode ini."
+msgstr "There is no data on waste products in this period."
+
+#: pos_pintar/templates/laporan/sampah.html:66
+msgid "Top 10 Member Penyumbang Sampah"
+msgstr "Top 10 Waste Contributing Members"
+
+#: pos_pintar/templates/laporan/sampah.html:72
+msgid "Belum ada data member sampah di periode ini."
+msgstr "There is no waste member data in this period."
+
+#: pos_pintar/templates/laporan/stok.html:8
+msgid "📦 Laporan Stok"
+msgstr "📦 Stock Report"
+
+#: pos_pintar/templates/laporan/supplier.html:8
+msgid "🏭 Laporan Supplier"
+msgstr "🏭 Supplier List"
+
+#: pos_pintar/templates/laporan/supplier.html:25
+msgid "📑 Lihat Tabel Inti Supplier"
+msgstr "📑 View Core Supplier Table"
+
+#: pos_pintar/templates/laporan/supplier.html:31
+msgid "📊 Ringkasan Supplier"
+msgstr "🏭 Supplier List"
+
+#: pos_pintar/templates/laporan/supplier.html:36
+msgid "Jumlah Supplier"
+msgstr "Number of Suppliers:"
+
+#: pos_pintar/templates/laporan/supplier.html:60
+msgid "Qty Terbeli"
+msgstr "Qty Purchased"
+
+#: pos_pintar/templates/laporan/supplier_detail.html:27
+msgid "📈 Grafik Total Pembelian"
+msgstr "📈 Total Purchase Graph"
+
+#: pos_pintar/templates/laporan/supplier_detail.html:75
+msgid "Nama Barang"
+msgstr "Name of goods"
+
+#: pos_pintar/templates/laporan/supplier_detail.html:77
+#: pos_pintar/templates/pembelian/form.html:73
+#: pos_pintar/templates/pembelian/koreksi.html:32
+#: pos_pintar/templates/produk/kartu_harga.html:53
+#: pos_pintar/templates/produk/list.html:129
+#: pos_pintar/templates/produk/log_harga.html:82
+#: pos_pintar/templates/produk/paket_form.html:49
+msgid "Harga Beli"
+msgstr "Purchase price"
+
+#: pos_pintar/templates/laporan/supplier_table.html:7
+msgid "📑 Tabel Inti Supplier"
+msgstr "📑 Core Supplier Table"
+
+#: pos_pintar/templates/laporan/supplier_table.html:22
+msgid "⬇️ Export Excel"
+msgstr "⬇️ Export Excel"
+
+#: pos_pintar/templates/laporan/supplier_table.html:29
+#: pos_pintar/templates/pembelian/list.html:32
+msgid "Total Pembelian:"
+msgstr "Total Purchase:"
+
+#: pos_pintar/templates/laporan/supplier_table.html:31
+msgid "Total Produk:"
+msgstr "Total Product:"
+
+#: pos_pintar/templates/laporan/supplier_table.html:40
+msgid "Total Pembelian"
+msgstr "Total Procurement"
+
+#: pos_pintar/templates/laporan/supplier_table.html:41
+#: pos_pintar/templates/pengeluaran/account_detail.html:29
+msgid "Total Transaksi"
+msgstr "Total Transactions"
+
+#: pos_pintar/templates/laporan/supplier_table.html:42
+msgid "Jumlah Produk"
+msgstr "Total Product"
+
+#: pos_pintar/templates/laporan/supplier_table.html:55
+msgid "✏️ Detail"
+msgstr "✏️ Detail"
+
+#: pos_pintar/templates/member/form.html:4
+#: pos_pintar/templates/member/form.html:11
+msgid "Edit Member"
+msgstr "Edit Member"
+
+#: pos_pintar/templates/member/form.html:24
+msgid "Nomor HP"
+msgstr "Phone Number"
+
+#: pos_pintar/templates/member/form.html:42
+msgid "-- Tidak ada influencer --"
+msgstr "-- No influencers --"
+
+#: pos_pintar/templates/member/form.html:61
+msgid "Pilih member yang membawa member ini (opsional)."
+msgstr "Select the member that brought this member (optional)."
+
+#: pos_pintar/templates/member/form.html:65
+#: pos_pintar/templates/member/import.html:16
+#: pos_pintar/templates/pengeluaran/add_account.html:19
+#: pos_pintar/templates/pengeluaran/add_category.html:24
+#: pos_pintar/templates/pengeluaran/form.html:42
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:71
+#: pos_pintar/templates/produk/form.html:61
+#: pos_pintar/templates/produk/import.html:23
+#: pos_pintar/templates/produk/kategori_form.html:12
+#: pos_pintar/templates/produk/paket_form.html:75
+#: pos_pintar/templates/supplier/form.html:31
+#: pos_pintar/templates/supplier/import.html:18
+msgid "🔙 Kembali"
+msgstr "🔙 Back"
+
+#: pos_pintar/templates/member/import.html:3
+#: pos_pintar/templates/member/import.html:6
+msgid "Import Member dari Excel"
+msgstr "Import Member from Excel"
+
+#: pos_pintar/templates/member/import.html:11
+#: pos_pintar/templates/supplier/import.html:13
+msgid "Pilih File (.xlsx atau .csv)"
+msgstr "Select File (.xlsx or .csv)"
+
+#: pos_pintar/templates/member/import.html:15
+#: pos_pintar/templates/produk/import.html:22
+#: pos_pintar/templates/supplier/import.html:17
+msgid "📥 Import"
+msgstr "📥 Import"
+
+#: pos_pintar/templates/member/import_preview.html:3
+#: pos_pintar/templates/member/import_preview.html:17
+msgid "Preview Data Import"
+msgstr "Preview Data Import"
+
+#: pos_pintar/templates/member/import_preview.html:45
+msgid "Konfirmasi Import"
+msgstr "Import Confirmation"
+
+#: pos_pintar/templates/member/import_preview.html:46
+msgid "Batal"
+msgstr "Cancel"
+
+#: pos_pintar/templates/member/list.html:20
+msgid "👥 Daftar Member"
+msgstr "👥 Member List"
+
+#: pos_pintar/templates/member/list.html:22
+msgid "➕ Tambah Member"
+msgstr "➕ Add Member"
+
+#: pos_pintar/templates/member/list.html:23
+msgid "📥 Import dari Excel"
+msgstr "📥 Import From Excel"
+
+#: pos_pintar/templates/member/list.html:24
+msgid "📤 Export ke Excel"
+msgstr "📤 Export to Excel"
+
+#: pos_pintar/templates/member/list.html:25
+msgid "Kelurahan"
+msgstr "Village"
+
+#: pos_pintar/templates/member/list.html:30
+msgid "Cari"
+msgstr "Search"
+
+#: pos_pintar/templates/member/list.html:40
+msgid "Semua Tipe"
+msgstr "All Type"
+
+#: pos_pintar/templates/member/list.html:51
+msgid "Semua Ranting"
+msgstr "All Branch"
+
+#: pos_pintar/templates/member/list.html:62
+msgid "Semua Influencer"
+msgstr "All Influencer"
+
+#: pos_pintar/templates/member/list.html:80
+msgid "Jumlah Member: "
+msgstr "Number of Member:"
+
+#: pos_pintar/templates/member/list.html:116
+#: pos_pintar/templates/pengeluaran/account_list.html:46
+#: pos_pintar/templates/pengeluaran/list.html:76
+#: pos_pintar/templates/produk/list.html:152
+#: pos_pintar/templates/produk/paket_list.html:56
+#: pos_pintar/templates/supplier/list.html:51
+msgid "✏️ Edit"
+msgstr "✏️ Edit"
+
+#: pos_pintar/templates/member/list.html:117
+#: pos_pintar/templates/pengeluaran/account_list.html:47
+#: pos_pintar/templates/pengeluaran/list.html:77
+#: pos_pintar/templates/penjualan/penjualan_form.html:115
+#: pos_pintar/templates/produk/list.html:153
+#: pos_pintar/templates/produk/paket_list.html:58
+#: pos_pintar/templates/supplier/list.html:52
+msgid "🗑️ Hapus"
+msgstr "🗑️ Delete"
+
+#: pos_pintar/templates/pembelian/detail.html:11
+msgid "Supplier:"
+msgstr "Supplier"
+
+#: pos_pintar/templates/pembelian/detail.html:12
+msgid "Tanggal:"
+msgstr "Date:"
+
+#: pos_pintar/templates/pembelian/detail.html:18
+#: pos_pintar/templates/pembelian/koreksi.html:29
+msgid "Kode Produk"
+msgstr "Product Code"
+
+#: pos_pintar/templates/pembelian/detail.html:46
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:47
+msgid "Total Akhir"
+msgstr "Final Total"
+
+#: pos_pintar/templates/pembelian/detail.html:51
+msgid "Copy Flat Nota"
+msgstr "Copy Flat Note"
+
+#: pos_pintar/templates/pembelian/detail.html:55
+msgid "← Kembali ke Histori"
+msgstr "← Back to History"
+
+#: pos_pintar/templates/pembelian/form.html:18
+#: pos_pintar/templates/pembelian/list.html:22
+msgid "➕ Tambah Pembelian"
+msgstr "➕ Add Procurement"
+
+#: pos_pintar/templates/pembelian/form.html:24
+msgid "Nama Supplier:"
+msgstr "Supplier Name:"
+
+#: pos_pintar/templates/pembelian/form.html:37
+#: pos_pintar/templates/produk/form.html:19
+msgid "Nama Produk:"
+msgstr "Product Name"
+
+#: pos_pintar/templates/pembelian/form.html:48
+msgid "Jumlah:"
+msgstr "Amount:"
+
+#: pos_pintar/templates/pembelian/form.html:54
+#: pos_pintar/templates/produk/form.html:40
+msgid "Harga Beli:"
+msgstr "Purchase price:"
+
+#: pos_pintar/templates/pembelian/form.html:61
+msgid "🛒 Tambah"
+msgstr "🛒 Add"
+
+#: pos_pintar/templates/pembelian/form.html:83
+#, python-format
+msgid "Diskon (%%)"
+msgstr "Discount (%)"
+
+#: pos_pintar/templates/pembelian/form.html:90
+msgid "Silakan tambahkan minimal satu produk sebelum menyimpan!"
+msgstr "Please add at least one product before saving!"
+
+#: pos_pintar/templates/pembelian/form.html:93
+msgid "💾 Simpan Pembelian"
+msgstr "💾 Save Purchases"
+
+#: pos_pintar/templates/pembelian/konfirmasi.html:16
+msgid "Konfirmasi Pembelian"
+msgstr "Confirm Purchase"
+
+#: pos_pintar/templates/pembelian/konfirmasi.html:24
+msgid "Harga"
+msgstr "Price"
+
+#: pos_pintar/templates/pembelian/koreksi.html:52
+msgid "💾 Simpan Koreksi"
+msgstr "💾 Save Correction"
+
+#: pos_pintar/templates/pembelian/koreksi.html:53
+msgid "← Batal"
+msgstr "← Cancel"
+
+#: pos_pintar/templates/pembelian/list.html:19
+msgid "🛒 Daftar Pembelian"
+msgstr "🛒 Procurement List"
+
+#: pos_pintar/templates/pembelian/list.html:40
+msgid "Total Harga"
+msgstr "Total Amount"
+
+#: pos_pintar/templates/pembelian/list.html:53
+msgid "✏️ Koreksi"
+msgstr "✏️ Correction"
+
+#: pos_pintar/templates/pembelian/list.html:57
+msgid "Belum ada transaksi pembelian."
+msgstr "There are no purchase transactions yet."
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:35
+msgid "⚙️ Pengaturan Nota & Printer"
+msgstr "Note and Printer Settings"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:38
+msgid "Format Nota Thermal"
+msgstr "Thermal Note Format"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:43
+msgid "Header Nota"
+msgstr "Note Header"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:47
+msgid "Footer Nota"
+msgstr "Note Footer"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:51
+msgid "Ukuran Font"
+msgstr "Font Size"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:55
+msgid "💾 Simpan Format Nota"
+msgstr "💾 Save Note Format"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:56
+msgid "👓 Preview"
+msgstr "👓 Preview"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:61
+msgid "Preview Nota:"
+msgstr "Note Preview:"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:67
+msgid "Pengaturan Printer USB"
+msgstr "USB Printer Settings"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:72
+msgid "Pilih Printer USB"
+msgstr "USB Printer Settings"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:80
+msgid "🖨️ Tes Cetak"
+msgstr "Print Test"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:81
+msgid "💾 Simpan Printer Default"
+msgstr "Save Default Printer"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:88
+msgid "Pengaturan Umum"
+msgstr "General Settings"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:93
+msgid "Bahasa"
+msgstr "Language"
+
+#: pos_pintar/templates/pengaturan/pengaturan_panel.html:118
+msgid "💾 Simpan Pengaturan Umum"
+msgstr "💾 Save General Settings"
+
+#: pos_pintar/templates/pengeluaran/account_detail.html:21
+msgid "Kategori dalam akun"
+msgstr ""
+
+#: pos_pintar/templates/pengeluaran/account_detail.html:28
+#: pos_pintar/templates/pengeluaran/add_category.html:19
+#: pos_pintar/templates/produk/kategori_form.html:8
+msgid "Nama Kategori"
+msgstr "Category Name"
+
+#: pos_pintar/templates/pengeluaran/account_detail.html:40
+msgid "Belum ada kategori"
+msgstr "There are no categories yet"
+
+#: pos_pintar/templates/pengeluaran/account_list.html:18
+msgid "👤 Daftar Akun Pengeluaran"
+msgstr "👤 Register a Spending Account"
+
+#: pos_pintar/templates/pengeluaran/account_list.html:19
+msgid "➕ Tambah Akun"
+msgstr "➕ Add Account"
+
+#: pos_pintar/templates/pengeluaran/account_list.html:25
+#: pos_pintar/templates/pengeluaran/add_account.html:10
+#: pos_pintar/templates/pengeluaran/edit_account.html:8
+msgid "Nama Akun"
+msgstr "Account Name"
+
+#: pos_pintar/templates/pengeluaran/account_list.html:44
+msgid "☰ Detail"
+msgstr "☰ Detail"
+
+#: pos_pintar/templates/pengeluaran/account_list.html:45
+msgid "➕ Tambah Kategori"
+msgstr "➕ Add Category"
+
+#: pos_pintar/templates/pengeluaran/account_list.html:52
+msgid "Belum ada akun pengeluaran"
+msgstr "There is no expense account yet"
+
+#: pos_pintar/templates/pengeluaran/add_account.html:6
+msgid "Tambah Akun Pengeluaran"
+msgstr "Add Expense Account"
+
+#: pos_pintar/templates/pengeluaran/add_category.html:6
+msgid "Tambah Kategori Pengeluaran"
+msgstr "Add Expense Category"
+
+#: pos_pintar/templates/pengeluaran/add_category.html:12
+msgid "-- Pilih Akun --"
+msgstr "-- Select Account --"
+
+#: pos_pintar/templates/pengeluaran/edit_account.html:4
+msgid "Edit Akun"
+msgstr "Edit Account"
+
+#: pos_pintar/templates/pengeluaran/form.html:7
+msgid "Edit Pengeluaran"
+msgstr "Edit Expense"
+
+#: pos_pintar/templates/pengeluaran/form.html:7
+msgid "Tambah Pengeluaran"
+msgstr "Add Expense"
+
+#: pos_pintar/templates/pengeluaran/form.html:18
+msgid "-- Pilih Kategori --"
+msgstr "-- Select Category --"
+
+#: pos_pintar/templates/pengeluaran/form.html:31
+#: pos_pintar/templates/pengeluaran/list.html:62
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:42
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:52
+msgid "Nominal"
+msgstr "Nominal"
+
+#: pos_pintar/templates/pengeluaran/form.html:37
+#: pos_pintar/templates/pengeluaran/list.html:63
+msgid "Keterangan"
+msgstr "Information"
+
+#: pos_pintar/templates/pengeluaran/list.html:21
+msgid "💸 Daftar Pengeluaran"
+msgstr "💸 Expense List"
+
+#: pos_pintar/templates/pengeluaran/list.html:23
+msgid "➕ Tambah Pengeluaran"
+msgstr "➕ Add Expense"
+
+#: pos_pintar/templates/pengeluaran/list.html:24
+msgid "👤➕ Tambah Akun"
+msgstr "👤➕ Add Account"
+
+#: pos_pintar/templates/pengeluaran/list.html:25
+msgid "🧹➕ Tambah Kategori"
+msgstr "🧹➕ Add Category"
+
+#: pos_pintar/templates/pengeluaran/list.html:42
+#: pos_pintar/templates/produk/list.html:27
+msgid "Semua Kategori"
+msgstr "All Category"
+
+#: pos_pintar/templates/pengeluaran/list.html:53
+msgid "Total Pengeluaran:"
+msgstr "Total Expense:"
+
+#: pos_pintar/templates/pengeluaran/list.html:82
+msgid "Belum ada data pengeluaran"
+msgstr "There is no expenditure data yet"
+
+#: pos_pintar/templates/penjualan/penjualan_base.html:23
+msgid "💰 Transaksi"
+msgstr "💰 Transactions"
+
+#: pos_pintar/templates/penjualan/penjualan_base.html:27
+msgid "📋 Rincian"
+msgstr "📋 Details"
+
+#: pos_pintar/templates/penjualan/penjualan_base.html:31
+msgid "💸 Lainnya"
+msgstr "💸 More"
+
+#: pos_pintar/templates/penjualan/penjualan_form.html:30
+msgid "Transaksi Penjualan"
+msgstr "Sales Transactions"
+
+#: pos_pintar/templates/penjualan/penjualan_form.html:37
+msgid "Pilih Produk"
+msgstr "Select Product"
+
+#: pos_pintar/templates/penjualan/penjualan_form.html:55
+msgid "Harga Manual (Opsional)"
+msgstr "Manual Pricing (Optional)"
+
+#: pos_pintar/templates/penjualan/penjualan_form.html:63
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:12
+msgid "Nama Member"
+msgstr "Member Name"
+
+#: pos_pintar/templates/penjualan/penjualan_form.html:74
+msgid "Ongkos Kirim"
+msgstr "Shipping cost"
+
+#: pos_pintar/templates/penjualan/penjualan_form.html:84
+msgid "🛒 Tambah ke Keranjang"
+msgstr "🛒 Add to Cart"
+
+#: pos_pintar/templates/penjualan/penjualan_form.html:86
+msgid "💾 Simpan Transaksi"
+msgstr "💾 Save Transaction"
+
+#: pos_pintar/templates/penjualan/penjualan_form.html:90
+msgid "Keranjang"
+msgstr "Cart"
+
+#: pos_pintar/templates/penjualan/penjualan_form.html:131
+msgid "Total + Ongkir"
+msgstr "Total + Shipping Cost"
+
+#: pos_pintar/templates/penjualan/preview_nota.html:27
+msgid "⬇️ Unduh Nota sebagai Gambar"
+msgstr "⬇️ Download Notes as Images"
+
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:20
+msgid "Riwayat Transaksi"
+msgstr "Transaction History"
+
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:69
+msgid "📑 Lihat Nota"
+msgstr "📑 View Notes"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:6
+msgid "Tambah Transaksi Luar Penjualan"
+msgstr "Add Outside Sales Transactions"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:31
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:83
+msgid "Tipe Transaksi"
+msgstr "Type of Transaction"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:33
+msgid "Service AC"
+msgstr "AC Service"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:34
+msgid "Angsuran"
+msgstr "Installments"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:35
+msgid "Iuran"
+msgstr "Dues"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:36
+msgid "Investasi"
+msgstr "Invesment"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:37
+msgid "Lainnya"
+msgstr "Other"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:52
+msgid "Transfer Bank"
+msgstr "Bank Transfer"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:57
+msgid "Laba (opsional)"
+msgstr "Profit (optional)"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:20
+msgid "Transaksi Luar Penjualan"
+msgstr "Outside Sales Transactions"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:38
+msgid "📊 Export Excel"
+msgstr "📊 Export Excel"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:41
+msgid "➕ Tambah Transaksi Luar"
+msgstr "➕ Add Outside Transaction"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:79
+msgid "Ringkasan per Tipe"
+msgstr "Summary per Type"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_list.html:84
+msgid "Total Nominal"
+msgstr "Total Nominal"
+
+#: pos_pintar/templates/produk/form.html:13
+msgid "Edit Produk"
+msgstr "Edit Product"
+
+#: pos_pintar/templates/produk/form.html:24
+msgid "Kode Produk:"
+msgstr "Product Code"
+
+#: pos_pintar/templates/produk/form.html:30
+msgid "Kategori:"
+msgstr "Category:"
+
+#: pos_pintar/templates/produk/form.html:35
+msgid "Merk:"
+msgstr "Brand:"
+
+#: pos_pintar/templates/produk/form.html:45
+msgid "Harga Jual:"
+msgstr "Selling Price"
+
+#: pos_pintar/templates/produk/form.html:50
+msgid "Stok:"
+msgstr "Stock"
+
+#: pos_pintar/templates/produk/form.html:55
+msgid "Berat (gram):"
+msgstr "Weight (gram)"
+
+#: pos_pintar/templates/produk/import.html:5
+msgid "📥 Import Produk dari Excel"
+msgstr "📥 Import Product from Excel"
+
+#: pos_pintar/templates/produk/import.html:19
+msgid "Pilih File Excel (.xlsx atau .csv)"
+msgstr "Select File (.xlsx or .csv)"
+
+#: pos_pintar/templates/produk/kartu_harga.html:3
+msgid "Kartu Harga"
+msgstr "Price Card"
+
+#: pos_pintar/templates/produk/kartu_harga.html:25
+msgid "Produk:"
+msgstr "Product"
+
+#: pos_pintar/templates/produk/kartu_harga.html:35
+msgid "Bulan:"
+msgstr "Month"
+
+#: pos_pintar/templates/produk/kartu_harga.html:42
+#: pos_pintar/templates/produk/log_harga.html:35
+msgid "Tahun:"
+msgstr "Year:"
+
+#: pos_pintar/templates/produk/kartu_harga.html:46
+msgid "Terapkan"
+msgstr "Apply"
+
+#: pos_pintar/templates/produk/kartu_harga.html:54
+#: pos_pintar/templates/produk/list.html:130
+#: pos_pintar/templates/produk/log_harga.html:83
+#: pos_pintar/templates/produk/paket_form.html:50
+msgid "Harga Jual"
+msgstr "Selling Price"
+
+#: pos_pintar/templates/produk/kartu_harga.html:55
+#: pos_pintar/templates/produk/log_harga.html:84
+msgid "Selisih"
+msgstr "Spread"
+
+#: pos_pintar/templates/produk/kartu_harga.html:56
+#: pos_pintar/templates/produk/log_harga.html:85
+#: pos_pintar/templates/produk/paket_list.html:28
+#, python-format
+msgid "Margin %%"
+msgstr "Margin %"
+
+#: pos_pintar/templates/produk/kartu_harga.html:99
+msgid "Silakan pilih produk, bulan, dan tahun."
+msgstr "Please select product, month and year."
+
+#: pos_pintar/templates/produk/kategori_form.html:4
+msgid "Tambah Kategori"
+msgstr "Add Category"
+
+#: pos_pintar/templates/produk/list.html:21
+#: pos_pintar/templates/produk/produk_base.html:23
+msgid "📦 Daftar Produk"
+msgstr "📦 Product List"
+
+#: pos_pintar/templates/produk/list.html:39
+msgid "➕ Tambah Produk"
+msgstr "➕ Add Product"
+
+#: pos_pintar/templates/produk/list.html:40
+#: pos_pintar/templates/supplier/list.html:27
+msgid "📥 Import Excel"
+msgstr "📥 Import Excel"
+
+#: pos_pintar/templates/produk/list.html:41
+#: pos_pintar/templates/stok/rekap_stok.html:37
+#: pos_pintar/templates/supplier/list.html:28
+msgid "📤 Export Excel"
+msgstr "📤 Export Excel"
+
+#: pos_pintar/templates/produk/list.html:42
+msgid "Tambah Paket"
+msgstr "Add Package"
+
+#: pos_pintar/templates/produk/list.html:43
+#: pos_pintar/templates/produk/paket_list.html:3
+#: pos_pintar/templates/produk/paket_list.html:18
+msgid "Daftar Paket"
+msgstr "Package List"
+
+#: pos_pintar/templates/produk/list.html:50
+msgid "📦 Jumlah Produk"
+msgstr "📦 Number of Products"
+
+#: pos_pintar/templates/produk/list.html:59
+msgid "📊 Total Stok"
+msgstr "📊 Total Stock"
+
+#: pos_pintar/templates/produk/list.html:69
+msgid "💰 Nilai Beli (Rp)"
+msgstr "💰 Purchase Value (Rp)"
+
+#: pos_pintar/templates/produk/list.html:79
+msgid "💰 Nilai Jual (Rp)"
+msgstr "💰 Selling Value (Rp)"
+
+#: pos_pintar/templates/produk/list.html:89
+msgid "⚖️Total Selisih (Laba)"
+msgstr "⚖️Total Spread (Profit)"
+
+#: pos_pintar/templates/produk/list.html:100
+msgid "Total Berat (g)"
+msgstr "Total Weight (g)"
+
+#: pos_pintar/templates/produk/list.html:112
+msgid "Filter Kategori"
+msgstr "Category Filter"
+
+#: pos_pintar/templates/produk/list.html:128
+msgid "Merk"
+msgstr "Brand"
+
+#: pos_pintar/templates/produk/list.html:131
+msgid "Selisih (Laba)"
+msgstr "Spread (Profit)"
+
+#: pos_pintar/templates/produk/list.html:132
+#, python-format
+msgid "%% Margin"
+msgstr "% Margin"
+
+#: pos_pintar/templates/produk/list.html:134
+msgid "Berat"
+msgstr "Weight"
+
+#: pos_pintar/templates/produk/list.html:157
+msgid "Belum ada produk"
+msgstr "There are no products yet"
+
+#: pos_pintar/templates/produk/log_harga.html:3
+msgid "Log Harga"
+msgstr "Price Log"
+
+#: pos_pintar/templates/produk/log_harga.html:105
+msgid "Tidak ada perubahan harga pada tanggal ini."
+msgstr "There are no price changes on this date."
+
+#: pos_pintar/templates/produk/paket_form.html:3
+msgid "Form Paket"
+msgstr "Package Form"
+
+#: pos_pintar/templates/produk/paket_form.html:7
+msgid "Edit Paket"
+msgstr "Edit Package"
+
+#: pos_pintar/templates/produk/paket_form.html:13
+#: pos_pintar/templates/produk/paket_list.html:22
+msgid "Kode Paket"
+msgstr "Package Code"
+
+#: pos_pintar/templates/produk/paket_form.html:17
+#: pos_pintar/templates/produk/paket_list.html:23
+msgid "Nama Paket"
+msgstr "Package Name"
+
+#: pos_pintar/templates/produk/paket_form.html:24
+#: pos_pintar/templates/produk/paket_list.html:24
+msgid "Mode Harga"
+msgstr "Price Mode"
+
+#: pos_pintar/templates/produk/paket_form.html:26
+#: pos_pintar/templates/produk/paket_list.html:39
+msgid "Manual"
+msgstr "Manual"
+
+#: pos_pintar/templates/produk/paket_form.html:27
+#: pos_pintar/templates/produk/paket_list.html:40
+msgid "Hitung dari Harga Jual"
+msgstr "Calculate from the Selling Price"
+
+#: pos_pintar/templates/produk/paket_form.html:28
+#: pos_pintar/templates/produk/paket_list.html:41
+msgid "Hitung dari Harga Beli + Markup"
+msgstr "Calculate from Purchase Price + Markup"
+
+#: pos_pintar/templates/produk/paket_form.html:32
+msgid "Harga Manual"
+msgstr "Manual Price"
+
+#: pos_pintar/templates/produk/paket_form.html:36
+msgid "Markup"
+msgstr "Markup"
+
+#: pos_pintar/templates/produk/paket_form.html:43
+msgid "Produk dalam Paket"
+msgstr "Products in Packages"
+
+#: pos_pintar/templates/produk/paket_list.html:25
+msgid "Harga Paket"
+msgstr "Package Price"
+
+#: pos_pintar/templates/produk/paket_list.html:26
+msgid "Total Harga Beli Isi"
+msgstr "Total Purchase Price Contents"
+
+#: pos_pintar/templates/produk/paket_list.html:27
+msgid "Margin Paket"
+msgstr "Package Margin"
+
+#: pos_pintar/templates/produk/paket_list.html:29
+msgid "Isi Produk"
+msgstr "Product Contents"
+
+#: pos_pintar/templates/produk/paket_list.html:67
+msgid "Tambah Paket Barang Baru"
+msgstr "Add New Item Package"
+
+#: pos_pintar/templates/produk/produk_base.html:27
+msgid "💰 Log Harga"
+msgstr "💰 Price Log"
+
+#: pos_pintar/templates/produk/produk_base.html:31
+msgid "📇 Kartu Harga"
+msgstr "💰 Price Log"
+
+#: pos_pintar/templates/ringkasan/ringkasan.html:3
+msgid "Ringkasan Hari Ini"
+msgstr "Today's Summary"
+
+#: pos_pintar/templates/ringkasan/ringkasan.html:25
+msgid "📋 Modul Ringkasan"
+msgstr "📋 Summary Module"
+
+#: pos_pintar/templates/ringkasan/ringkasan.html:30
+msgid "Hari Sebelumnya"
+msgstr "Previous Day"
+
+#: pos_pintar/templates/ringkasan/ringkasan.html:34
+msgid "📅 Pilih"
+msgstr "📅 Select"
+
+#: pos_pintar/templates/ringkasan/ringkasan.html:37
+msgid "Hari Berikutnya"
+msgstr "Next day"
+
+#: pos_pintar/templates/ringkasan/ringkasan.html:57
+#: pos_pintar/templates/ringkasan/ringkasan.html:81
+msgid "Tidak ada transaksi di tanggal ini"
+msgstr "There are no transactions on this date"
+
+#: pos_pintar/templates/sampah/edit_sampah.html:16
+#: pos_pintar/templates/sampah/sampah.html:27
+msgid "Volume Sampah"
+msgstr "Trash Volume"
+
+#: pos_pintar/templates/sampah/edit_sampah.html:20
+msgid "Satuan"
+msgstr "Unit"
+
+#: pos_pintar/templates/sampah/sampah.html:20
+msgid "♻️ Modul Sampah"
+msgstr "♻️ Trash Module"
+
+#: pos_pintar/templates/sampah/sampah.html:50
+msgid "✏️ Isi Sampah"
+msgstr "✏️ Fill Trash"
+
+#: pos_pintar/templates/sampah/sampah.html:55
+msgid "Belum ada data produk"
+msgstr "There is no product data yet"
+
+#: pos_pintar/templates/stok/kartu_stok.html:28
+msgid "-- Pilih Barang --"
+msgstr "-- Select Item --"
+
+#: pos_pintar/templates/stok/kartu_stok.html:43
+#: pos_pintar/templates/stok/kartu_stok.html:69
+msgid "Tahun"
+msgstr "Year"
+
+#: pos_pintar/templates/stok/kartu_stok.html:77
+msgid "⬇ Export Excel"
+msgstr "⬇ Export Excel"
+
+#: pos_pintar/templates/stok/kartu_stok.html:94
+#: pos_pintar/templates/stok/log_harian.html:33
+#: pos_pintar/templates/stok/rekap_stok.html:53
+msgid "Stok Awal"
+msgstr "Initial Stock"
+
+#: pos_pintar/templates/stok/kartu_stok.html:97
+#: pos_pintar/templates/stok/log_harian.html:34
+#: pos_pintar/templates/stok/rekap_stok.html:56
+#: pos_pintar/templates/stok/ringkasan_stok.html:47
+msgid "Stok Akhir"
+msgstr "Ending Stock"
+
+#: pos_pintar/templates/stok/kartu_stok.html:105
+msgid "Hari Ini"
+msgstr "Today"
+
+#: pos_pintar/templates/stok/log_harian.html:23
+msgid "Log Stok Produk"
+msgstr "Product Stock Log"
+
+#: pos_pintar/templates/stok/log_harian.html:32
+msgid "Waktu"
+msgstr "Time"
+
+#: pos_pintar/templates/stok/log_harian.html:35
+msgid "Jenis Perubahan"
+msgstr "Type of Change"
+
+#: pos_pintar/templates/stok/log_harian.html:60
+msgid "Tidak ada log stok untuk tanggal ini."
+msgstr "There are no stock logs for this date."
+
+#: pos_pintar/templates/stok/rekap_stok.html:25
+msgid "Dari Tanggal"
+msgstr "From Date"
+
+#: pos_pintar/templates/stok/rekap_stok.html:29
+msgid "Sampai Tanggal"
+msgstr "Until Date"
+
+#: pos_pintar/templates/stok/rekap_stok.html:74
+msgid "Tidak ada data stok untuk tanggal ini"
+msgstr "There is no stock data for this date"
+
+#: pos_pintar/templates/stok/ringkasan_stok.html:45
+msgid "ID Produk"
+msgstr "Product ID"
+
+#: pos_pintar/templates/stok/ringkasan_stok.html:58
+msgid "Audit"
+msgstr "Audit"
+
+#: pos_pintar/templates/stok/stok_base.html:22
+msgid "📊 Rekap Stok"
+msgstr "📊 Stock Recap"
+
+#: pos_pintar/templates/stok/stok_base.html:26
+msgid "📋 Ringkasan"
+msgstr "📋 Summary"
+
+#: pos_pintar/templates/stok/stok_base.html:30
+msgid "📇 Kartu Stok"
+msgstr "📇 Card Stock"
+
+#: pos_pintar/templates/supplier/form.html:8
+#: pos_pintar/templates/supplier/list.html:26
+msgid "Tambah Supplier"
+msgstr "Add Supplier"
+
+#: pos_pintar/templates/supplier/form.html:13
+msgid "Kode Supplier:"
+msgstr "Supplier Code"
+
+#: pos_pintar/templates/supplier/form.html:25
+msgid "No HP:"
+msgstr "Phone Number"
+
+#: pos_pintar/templates/supplier/import.html:8
+msgid "Import Supplier dari Excel"
+msgstr "Import Supplier from Excel"
+
+#: pos_pintar/templates/supplier/list.html:21
+msgid "🏭 Daftar Supplier"
+msgstr "🏭 Supplier List"
+
+#: pos_pintar/templates/supplier/list.html:25
+msgid "🔄 Reset Cari"
+msgstr "🔄 Reset Search"
+
+#: pos_pintar/templates/supplier/list.html:31
+msgid "Jumlah Supplier: "
+msgstr "Number of Suppliers:"
+
+#: pos_pintar/templates/supplier/list.html:36
+msgid "Kode Supplier"
+msgstr "Supplier Code"
+
+#: pos_pintar/views/member_views.py:19
+msgid "Nama dan kode member wajib diisi."
+msgstr "Member name and code must be filled in."
+
+#: pos_pintar/views/member_views.py:23
+msgid "Kode member sudah digunakan."
+msgstr "Member code has been used."
+
+#: pos_pintar/views/member_views.py:39
+msgid "Member berhasil ditambahkan"
+msgstr "Member added successfully."
+
+#: pos_pintar/views/member_views.py:94
+msgid "Kode member sudah digunakan, silakan pilih kode lain."
+msgstr "Member code has been used, please choose another code."
+
+#: pos_pintar/views/member_views.py:106
+msgid "Data Member berhasil diperbarui."
+msgstr "Member data has been updated successfully."
+
+#: pos_pintar/views/member_views.py:106
+msgid "Member berhasil ditambahkan."
+msgstr "Member added successfully."
+
+#: pos_pintar/views/member_views.py:120 pos_pintar/views/supplier_views.py:74
+msgid "File tidak ditemukan."
+msgstr "File Not Found."
+
+#: pos_pintar/views/member_views.py:127 pos_pintar/views/supplier_views.py:81
+msgid "Format kolom salah."
+msgstr "Incorrect column format."
+
+#: pos_pintar/views/member_views.py:146
+#, python-format
+msgid "%(count)s member berhasil diimport."
+msgstr "%(count)s member successfully imported."
+
+#: pos_pintar/views/member_views.py:149 pos_pintar/views/member_views.py:157
+#: pos_pintar/views/product_views.py:89 pos_pintar/views/supplier_views.py:101
+#, python-format
+msgid "Gagal import: %(error)s"
+msgstr "Import failed: %(error)s"
+
+#: pos_pintar/views/member_views.py:155
+msgid "Member berhasil dihapus."
+msgstr "member updated successfully."
+
+#: pos_pintar/views/member_views.py:196
+msgid "Kelurahan baru berhasil ditambahkan."
+msgstr "New subdistrict successfully added."
+
+#: pos_pintar/views/member_views.py:211
+msgid "Kelurahan berhasil diperbarui."
+msgstr "subdistrict updated successfully."
+
+#: pos_pintar/views/member_views.py:226
+msgid "Data kelurahan berhasil diimport."
+msgstr "Subdistrict data imported successfully."
+
+#: pos_pintar/views/member_views.py:237
+msgid "Data kelurahan berhasil diperbarui."
+msgstr "Subdistrict data has been successfully updated."
+
+#: pos_pintar/views/member_views.py:244
+msgid "Kelurahan berhasil dihapus."
+msgstr "The subdistrict has been successfully deleted."
+
+#: pos_pintar/views/pembelian_views.py:59
+#: pos_pintar/views/pembelian_views.py:125
+msgid "Pembelian berhasil disimpan."
+msgstr "Purchase successfully saved."
+
+#: pos_pintar/views/pembelian_views.py:62
+#: pos_pintar/views/pembelian_views.py:128
+#, python-format
+msgid "Gagal menyimpan pembelian: %(error)s"
+msgstr "Failed to save purchase: %(error)s"
+
+#: pos_pintar/views/pembelian_views.py:85
+msgid "Tidak ada produk yang dipilih."
+msgstr "No products selected."
+
+#: pos_pintar/views/pembelian_views.py:175
+msgid "Detail transaksi tidak ditemukan."
+msgstr "Transaction details not found."
+
+#: pos_pintar/views/pembelian_views.py:192
+msgid "Semua jumlah produk nol. Koreksi tidak disimpan."
+msgstr "All product quantities are zero. Corrections are not saved."
+
+#: pos_pintar/views/pembelian_views.py:197
+msgid "Koreksi berhasil disimpan."
+msgstr "Correction saved successfully."
+
+#: pos_pintar/views/pembelian_views.py:200
+#, python-format
+msgid "Gagal menyimpan koreksi: %(error)s"
+msgstr "Failed to save correction: %(error)s"
+
+#: pos_pintar/views/pengaturan_views.py:89
+msgid "Pengaturan umum berhasil disimpan."
+msgstr "General settings saved successfully"
+
+#: pos_pintar/views/pengeluaran_views.py:27
+msgid "Pengeluaran berhasil diupdate."
+msgstr "Expenses updated successfully."
+
+#: pos_pintar/views/pengeluaran_views.py:30
+msgid "Pengeluaran berhasil ditambahkan."
+msgstr "Expense added successfully."
+
+#: pos_pintar/views/pengeluaran_views.py:34
+#, python-format
+msgid "Gagal menyimpan: %(error)s"
+msgstr "Import to Save: %(error)s"
+
+#: pos_pintar/views/pengeluaran_views.py:95
+msgid "Pengeluaran berhasil dihapus."
+msgstr "Expenses successfully deleted."
+
+#: pos_pintar/views/pengeluaran_views.py:115
+msgid "Nama akun wajib diisi."
+msgstr "The account name is mandatory."
+
+#: pos_pintar/views/pengeluaran_views.py:119
+msgid "Nama akun sudah digunakan."
+msgstr "The account name is already in use."
+
+#: pos_pintar/views/pengeluaran_views.py:142
+msgid "Akun dan nama kategori wajib diisi."
+msgstr "Account and category name are required."
+
+#: pos_pintar/views/pengeluaran_views.py:148
+msgid "Kategori dengan nama ini sudah ada di akun tersebut."
+msgstr "A category with this name already exists on the account."
+
+#: pos_pintar/views/pengeluaran_views.py:152
+msgid "Kategori berhasil ditambahkan."
+msgstr "Category added successfully."
+
+#: pos_pintar/views/penjualan_views.py:131
+#: pos_pintar/views/penjualan_views.py:238
+#: pos_pintar/views/penjualan_views.py:496
+msgid "Transaksi telah direset."
+msgstr "Transaction has been reset."
+
+#: pos_pintar/views/penjualan_views.py:156
+#: pos_pintar/views/penjualan_views.py:263
+msgid "Data transaksi diperbarui"
+msgstr "Transaction data updated"
+
+#: pos_pintar/views/penjualan_views.py:167
+#: pos_pintar/views/penjualan_views.py:282
+msgid "Paket tidak ditemukan."
+msgstr "Package Not Found."
+
+#: pos_pintar/views/penjualan_views.py:272
+msgid "Jumlah harus berupa angka"
+msgstr "The amount must be a number"
+
+#: pos_pintar/views/penjualan_views.py:307 pos_pintar/views/stok_views.py:68
+msgid "Produk tidak ditemukan."
+msgstr "Product Not Found."
+
+#: pos_pintar/views/penjualan_views.py:328
+msgid "Produk/Paket ID tidak valid."
+msgstr "Product/Package ID is invalid."
+
+#: pos_pintar/views/penjualan_views.py:372
+msgid "Aksi tidak dikenali."
+msgstr "Action not recognized."
+
+#: pos_pintar/views/penjualan_views.py:486
+msgid "Produk dihapus dari keranjang."
+msgstr "Product removed from cart."
+
+#: pos_pintar/views/product_views.py:21
+msgid "Produk tidak ditemukan"
+msgstr "Product Not Found."
+
+#: pos_pintar/views/product_views.py:38
+#, python-format
+msgid "Pastikan semua angka valid. Detail: %(error)s"
+msgstr "Make sure all numbers are valid. Details: %(error)s"
+
+#: pos_pintar/views/product_views.py:49
+#, python-format
+msgid "Gagal menyimpan produk: %(error)s"
+msgstr "Failed to save product: %(error)s"
+
+#: pos_pintar/views/product_views.py:55
+msgid "Produk berhasil dihapus."
+msgstr "The product has been successfully deleted."
+
+#: pos_pintar/views/product_views.py:57
+#, python-format
+msgid "Gagal menghapus produk: %(error)s"
+msgstr "Failed to delete product: %(error)s"
+
+#: pos_pintar/views/product_views.py:86
+#, python-format
+msgid "%(count)s produk berhasil diimport."
+msgstr "%(count)s product successfully imported."
+
+#: pos_pintar/views/product_views.py:188
+msgid "Paket berhasil disimpan."
+msgstr "Package successfully saved."
+
+#: pos_pintar/views/stok_views.py:43
+msgid "Bulan dan tahun wajib diisi."
+msgstr "Month and year are required."
+
+#: pos_pintar/views/stok_views.py:50
+msgid "Format bulan/tahun tidak valid."
+msgstr "Invalid month/year format."
+
+#: pos_pintar/views/stok_views.py:58
+msgid "Barang harus dipilih untuk menampilkan kartu stok."
+msgstr "Items must be selected to display the stock card."
+
+#: pos_pintar/views/stok_views.py:117
+msgid "(Produk tidak ditemukan)"
+msgstr "(Product Not Found)"
+
+#: pos_pintar/views/supplier_views.py:38
+msgid "Supplier berhasil ditambahkan."
+msgstr "Supplier added successfully."
+
+#: pos_pintar/views/supplier_views.py:41
+#, python-format
+msgid "Gagal tambah supplier: %(error)s"
+msgstr "Failed to add supplier: %(error)s"
+
+#: pos_pintar/views/supplier_views.py:55
+msgid "Supplier berhasil diperbarui."
+msgstr "Supplier updated successfully."
+
+#: pos_pintar/views/supplier_views.py:58
+#, python-format
+msgid "Gagal edit supplier: %(error)s"
+msgstr "Failed to edit supplier: %(error)s"
+
+#: pos_pintar/views/supplier_views.py:98
+#, python-format
+msgid "%(count)s supplier berhasil diimport."
+msgstr "%(count)s suppliers successfully imported."
+
+#: venv/lib/python3.12/site-packages/django/contrib/messages/apps.py:16
+msgid "Messages"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/contrib/sitemaps/apps.py:8
+msgid "Site Maps"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/contrib/staticfiles/apps.py:9
+msgid "Static Files"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/contrib/syndication/apps.py:7
+msgid "Syndication"
+msgstr ""
+
+#. Translators: String used to replace omitted page numbers in elided page
+#. range generated by paginators, e.g. [1, 2, '…', 5, 6, 7, '…', 9, 10].
+#: venv/lib/python3.12/site-packages/django/core/paginator.py:30
+msgid "…"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/paginator.py:32
+msgid "That page number is not an integer"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/paginator.py:33
+msgid "That page number is less than 1"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/paginator.py:34
+msgid "That page contains no results"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:22
+msgid "Enter a valid value."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:70
+msgid "Enter a valid domain name."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:153
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:775
+msgid "Enter a valid URL."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:200
+msgid "Enter a valid integer."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:211
+msgid "Enter a valid email address."
+msgstr ""
+
+#. Translators: "letters" means latin letters: a-z and A-Z.
+#: venv/lib/python3.12/site-packages/django/core/validators.py:289
+msgid ""
+"Enter a valid “slug” consisting of letters, numbers, underscores or hyphens."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:297
+msgid ""
+"Enter a valid “slug” consisting of Unicode letters, numbers, underscores, or "
+"hyphens."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:309
+#: venv/lib/python3.12/site-packages/django/core/validators.py:318
+#: venv/lib/python3.12/site-packages/django/core/validators.py:332
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2220
+#, python-format
+msgid "Enter a valid %(protocol)s address."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:311
+msgid "IPv4"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:320
+#: venv/lib/python3.12/site-packages/django/utils/ipv6.py:43
+msgid "IPv6"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:334
+msgid "IPv4 or IPv6"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:375
+msgid "Enter only digits separated by commas."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:381
+#, python-format
+msgid "Ensure this value is %(limit_value)s (it is %(show_value)s)."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:416
+#, python-format
+msgid "Ensure this value is less than or equal to %(limit_value)s."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:425
+#, python-format
+msgid "Ensure this value is greater than or equal to %(limit_value)s."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:434
+#, python-format
+msgid "Ensure this value is a multiple of step size %(limit_value)s."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:441
+#, python-format
+msgid ""
+"Ensure this value is a multiple of step size %(limit_value)s, starting from "
+"%(offset)s, e.g. %(offset)s, %(valid_value1)s, %(valid_value2)s, and so on."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:473
+#, python-format
+msgid ""
+"Ensure this value has at least %(limit_value)d character (it has "
+"%(show_value)d)."
+msgid_plural ""
+"Ensure this value has at least %(limit_value)d characters (it has "
+"%(show_value)d)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:491
+#, python-format
+msgid ""
+"Ensure this value has at most %(limit_value)d character (it has "
+"%(show_value)d)."
+msgid_plural ""
+"Ensure this value has at most %(limit_value)d characters (it has "
+"%(show_value)d)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:514
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:366
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:405
+msgid "Enter a number."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:516
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit in total."
+msgid_plural "Ensure that there are no more than %(max)s digits in total."
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:521
+#, python-format
+msgid "Ensure that there are no more than %(max)s decimal place."
+msgid_plural "Ensure that there are no more than %(max)s decimal places."
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:526
+#, python-format
+msgid ""
+"Ensure that there are no more than %(max)s digit before the decimal point."
+msgid_plural ""
+"Ensure that there are no more than %(max)s digits before the decimal point."
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:597
+#, python-format
+msgid ""
+"File extension “%(extension)s” is not allowed. Allowed extensions are: "
+"%(allowed_extensions)s."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/core/validators.py:659
+msgid "Null characters are not allowed."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/base.py:1600
+#: venv/lib/python3.12/site-packages/django/forms/models.py:908
+msgid "and"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/base.py:1602
+#, python-format
+msgid "%(model_name)s with this %(field_labels)s already exists."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/constraints.py:22
+#, python-format
+msgid "Constraint “%(name)s” is violated."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:134
+#, python-format
+msgid "Value %(value)r is not a valid choice."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:135
+msgid "This field cannot be null."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:136
+msgid "This field cannot be blank."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:137
+#, python-format
+msgid "%(model_name)s with this %(field_label)s already exists."
+msgstr ""
+
+#. Translators: The 'lookup_type' is one of 'date', 'year' or
+#. 'month'. Eg: "Title must be unique for pub_date year"
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:141
+#, python-format
+msgid ""
+"%(field_label)s must be unique for %(date_field_label)s %(lookup_type)s."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:180
+#, python-format
+msgid "Field of type: %(field_type)s"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1162
+#, python-format
+msgid "“%(value)s” value must be either True or False."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1163
+#, python-format
+msgid "“%(value)s” value must be either True, False, or None."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1165
+msgid "Boolean (Either True or False)"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1215
+#, python-format
+msgid "String (up to %(max_length)s)"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1217
+msgid "String (unlimited)"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1326
+msgid "Comma-separated integers"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1427
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid date format. It must be in YYYY-MM-DD "
+"format."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1431
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1566
+#, python-format
+msgid ""
+"“%(value)s” value has the correct format (YYYY-MM-DD) but it is an invalid "
+"date."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1435
+msgid "Date (without time)"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1562
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid format. It must be in YYYY-MM-DD HH:MM[:ss[."
+"uuuuuu]][TZ] format."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1570
+#, python-format
+msgid ""
+"“%(value)s” value has the correct format (YYYY-MM-DD HH:MM[:ss[.uuuuuu]]"
+"[TZ]) but it is an invalid date/time."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1575
+msgid "Date (with time)"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1702
+#, python-format
+msgid "“%(value)s” value must be a decimal number."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1704
+msgid "Decimal number"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1864
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid format. It must be in [DD] [[HH:]MM:]ss[."
+"uuuuuu] format."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1868
+msgid "Duration"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1920
+msgid "Email address"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:1945
+msgid "File path"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2023
+#, python-format
+msgid "“%(value)s” value must be a float."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2025
+msgid "Floating point number"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2065
+#, python-format
+msgid "“%(value)s” value must be an integer."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2067
+msgid "Integer"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2163
+msgid "Big (8 byte) integer"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2180
+msgid "Small integer"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2188
+msgid "IPv4 address"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2219
+msgid "IP address"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2310
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2311
+#, python-format
+msgid "“%(value)s” value must be either None, True or False."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2313
+msgid "Boolean (Either True, False or None)"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2364
+msgid "Positive big integer"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2379
+msgid "Positive integer"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2394
+msgid "Positive small integer"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2410
+#, python-format
+msgid "Slug (up to %(max_length)s)"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2446
+msgid "Text"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2526
+#, python-format
+msgid ""
+"“%(value)s” value has an invalid format. It must be in HH:MM[:ss[.uuuuuu]] "
+"format."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2530
+#, python-format
+msgid ""
+"“%(value)s” value has the correct format (HH:MM[:ss[.uuuuuu]]) but it is an "
+"invalid time."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2534
+msgid "Time"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2642
+msgid "URL"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2666
+msgid "Raw binary data"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2731
+#, python-format
+msgid "“%(value)s” is not a valid UUID."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/__init__.py:2733
+msgid "Universally unique identifier"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/files.py:244
+msgid "File"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/files.py:420
+msgid "Image"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/json.py:24
+msgid "A JSON object"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/json.py:26
+msgid "Value must be valid JSON."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/related.py:979
+#, python-format
+msgid "%(model)s instance with %(field)s %(value)r is not a valid choice."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/related.py:982
+msgid "Foreign Key (type determined by related field)"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/related.py:1276
+msgid "One-to-one relationship"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/related.py:1333
+#, python-format
+msgid "%(from)s-%(to)s relationship"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/related.py:1335
+#, python-format
+msgid "%(from)s-%(to)s relationships"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/db/models/fields/related.py:1383
+msgid "Many-to-many relationship"
+msgstr ""
+
+#. Translators: If found as last label character, these punctuation
+#. characters will prevent the default label_suffix to be appended to the label
+#: venv/lib/python3.12/site-packages/django/forms/boundfield.py:185
+msgid ":?.!"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:95
+msgid "This field is required."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:315
+msgid "Enter a whole number."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:486
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:1267
+msgid "Enter a valid date."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:509
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:1268
+msgid "Enter a valid time."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:536
+msgid "Enter a valid date/time."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:570
+msgid "Enter a valid duration."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:571
+#, python-brace-format
+msgid "The number of days must be between {min_days} and {max_days}."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:640
+msgid "No file was submitted. Check the encoding type on the form."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:641
+msgid "No file was submitted."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:642
+msgid "The submitted file is empty."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:644
+#, python-format
+msgid "Ensure this filename has at most %(max)d character (it has %(length)d)."
+msgid_plural ""
+"Ensure this filename has at most %(max)d characters (it has %(length)d)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:649
+msgid "Please either submit a file or check the clear checkbox, not both."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:717
+msgid ""
+"Upload a valid image. The file you uploaded was either not an image or a "
+"corrupted image."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:889
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:975
+#: venv/lib/python3.12/site-packages/django/forms/models.py:1592
+#, python-format
+msgid "Select a valid choice. %(value)s is not one of the available choices."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:977
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:1096
+#: venv/lib/python3.12/site-packages/django/forms/models.py:1590
+msgid "Enter a list of values."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:1097
+msgid "Enter a complete value."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:1339
+msgid "Enter a valid UUID."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/fields.py:1369
+msgid "Enter a valid JSON."
+msgstr ""
+
+#. Translators: This is the default suffix added to form field labels
+#: venv/lib/python3.12/site-packages/django/forms/forms.py:97
+msgid ":"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/forms.py:239
+#, python-format
+msgid "(Hidden field %(name)s) %(error)s"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/formsets.py:61
+#, python-format
+msgid ""
+"ManagementForm data is missing or has been tampered with. Missing fields: "
+"%(field_names)s. You may need to file a bug report if the issue persists."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/formsets.py:65
+#, python-format
+msgid "Please submit at most %(num)d form."
+msgid_plural "Please submit at most %(num)d forms."
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/forms/formsets.py:70
+#, python-format
+msgid "Please submit at least %(num)d form."
+msgid_plural "Please submit at least %(num)d forms."
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/forms/formsets.py:484
+#: venv/lib/python3.12/site-packages/django/forms/formsets.py:491
+msgid "Order"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/formsets.py:499
+msgid "Delete"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/models.py:901
+#, python-format
+msgid "Please correct the duplicate data for %(field)s."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/models.py:906
+#, python-format
+msgid "Please correct the duplicate data for %(field)s, which must be unique."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/models.py:913
+#, python-format
+msgid ""
+"Please correct the duplicate data for %(field_name)s which must be unique "
+"for the %(lookup)s in %(date_field)s."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/models.py:922
+msgid "Please correct the duplicate values below."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/models.py:1359
+msgid "The inline value did not match the parent instance."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/models.py:1450
+msgid "Select a valid choice. That choice is not one of the available choices."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/models.py:1594
+#, python-format
+msgid "“%(pk)s” is not a valid value."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/utils.py:229
+#, python-format
+msgid ""
+"%(datetime)s couldn’t be interpreted in time zone %(current_timezone)s; it "
+"may be ambiguous or it may not exist."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/widgets.py:527
+msgid "Clear"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/widgets.py:528
+msgid "Currently"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/widgets.py:529
+msgid "Change"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/widgets.py:866
+msgid "Unknown"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/widgets.py:867
+msgid "Yes"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/forms/widgets.py:868
+msgid "No"
+msgstr ""
+
+#. Translators: Please do not add spaces around commas.
+#: venv/lib/python3.12/site-packages/django/template/defaultfilters.py:873
+msgid "yes,no,maybe"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/template/defaultfilters.py:903
+#: venv/lib/python3.12/site-packages/django/template/defaultfilters.py:920
+#, python-format
+msgid "%(size)d byte"
+msgid_plural "%(size)d bytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/template/defaultfilters.py:922
+#, python-format
+msgid "%s KB"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/template/defaultfilters.py:924
+#, python-format
+msgid "%s MB"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/template/defaultfilters.py:926
+#, python-format
+msgid "%s GB"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/template/defaultfilters.py:928
+#, python-format
+msgid "%s TB"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/template/defaultfilters.py:930
+#, python-format
+msgid "%s PB"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dateformat.py:74
+msgid "p.m."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dateformat.py:75
+msgid "a.m."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dateformat.py:80
+msgid "PM"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dateformat.py:81
+msgid "AM"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dateformat.py:153
+msgid "midnight"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dateformat.py:155
+msgid "noon"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:7
+msgid "Monday"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:8
+msgid "Tuesday"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:9
+msgid "Wednesday"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:10
+msgid "Thursday"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:11
+msgid "Friday"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:12
+msgid "Saturday"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:13
+msgid "Sunday"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:16
+msgid "Mon"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:17
+msgid "Tue"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:18
+msgid "Wed"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:19
+msgid "Thu"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:20
+msgid "Fri"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:21
+msgid "Sat"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:22
+msgid "Sun"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:25
+msgid "January"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:26
+msgid "February"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:27
+msgid "March"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:28
+msgid "April"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:29
+msgid "May"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:30
+msgid "June"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:31
+msgid "July"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:32
+msgid "August"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:33
+msgid "September"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:34
+msgid "October"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:35
+msgid "November"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:36
+msgid "December"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:39
+msgid "jan"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:40
+msgid "feb"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:41
+msgid "mar"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:42
+msgid "apr"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:43
+msgid "may"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:44
+msgid "jun"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:45
+msgid "jul"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:46
+msgid "aug"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:47
+msgid "sep"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:48
+msgid "oct"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:49
+msgid "nov"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:50
+msgid "dec"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:53
+msgctxt "abbrev. month"
+msgid "Jan."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:54
+msgctxt "abbrev. month"
+msgid "Feb."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:55
+msgctxt "abbrev. month"
+msgid "March"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:56
+msgctxt "abbrev. month"
+msgid "April"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:57
+msgctxt "abbrev. month"
+msgid "May"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:58
+msgctxt "abbrev. month"
+msgid "June"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:59
+msgctxt "abbrev. month"
+msgid "July"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:60
+msgctxt "abbrev. month"
+msgid "Aug."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:61
+msgctxt "abbrev. month"
+msgid "Sept."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:62
+msgctxt "abbrev. month"
+msgid "Oct."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:63
+msgctxt "abbrev. month"
+msgid "Nov."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:64
+msgctxt "abbrev. month"
+msgid "Dec."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:67
+msgctxt "alt. month"
+msgid "January"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:68
+msgctxt "alt. month"
+msgid "February"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:69
+msgctxt "alt. month"
+msgid "March"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:70
+msgctxt "alt. month"
+msgid "April"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:71
+msgctxt "alt. month"
+msgid "May"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:72
+msgctxt "alt. month"
+msgid "June"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:73
+msgctxt "alt. month"
+msgid "July"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:74
+msgctxt "alt. month"
+msgid "August"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:75
+msgctxt "alt. month"
+msgid "September"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:76
+msgctxt "alt. month"
+msgid "October"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:77
+msgctxt "alt. month"
+msgid "November"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/dates.py:78
+msgctxt "alt. month"
+msgid "December"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/ipv6.py:20
+msgid "This is not a valid IPv6 address."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/text.py:76
+#, python-format
+msgctxt "String to return when truncating text"
+msgid "%(truncated_text)s…"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/text.py:287
+msgid "or"
+msgstr ""
+
+#. Translators: This string is used as a separator between list elements
+#: venv/lib/python3.12/site-packages/django/utils/text.py:306
+#: venv/lib/python3.12/site-packages/django/utils/timesince.py:135
+msgid ", "
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/utils/timesince.py:8
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/utils/timesince.py:9
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/utils/timesince.py:10
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/utils/timesince.py:11
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/utils/timesince.py:12
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/utils/timesince.py:13
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: venv/lib/python3.12/site-packages/django/views/csrf.py:29
+msgid "Forbidden"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/csrf.py:30
+msgid "CSRF verification failed. Request aborted."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/csrf.py:34
+msgid ""
+"You are seeing this message because this HTTPS site requires a “Referer "
+"header” to be sent by your web browser, but none was sent. This header is "
+"required for security reasons, to ensure that your browser is not being "
+"hijacked by third parties."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/csrf.py:40
+msgid ""
+"If you have configured your browser to disable “Referer” headers, please re-"
+"enable them, at least for this site, or for HTTPS connections, or for “same-"
+"origin” requests."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/csrf.py:45
+msgid ""
+"If you are using the <meta name=\"referrer\" content=\"no-referrer\"> tag or "
+"including the “Referrer-Policy: no-referrer” header, please remove them. The "
+"CSRF protection requires the “Referer” header to do strict referer checking. "
+"If you’re concerned about privacy, use alternatives like <a "
+"rel=\"noreferrer\" …> for links to third-party sites."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/csrf.py:54
+msgid ""
+"You are seeing this message because this site requires a CSRF cookie when "
+"submitting forms. This cookie is required for security reasons, to ensure "
+"that your browser is not being hijacked by third parties."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/csrf.py:60
+msgid ""
+"If you have configured your browser to disable cookies, please re-enable "
+"them, at least for this site, or for “same-origin” requests."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/csrf.py:66
+msgid "More information is available with DEBUG=True."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:44
+msgid "No year specified"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:64
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:115
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:214
+msgid "Date out of range"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:94
+msgid "No month specified"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:147
+msgid "No day specified"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:194
+msgid "No week specified"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:353
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:384
+#, python-format
+msgid "No %(verbose_name_plural)s available"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:680
+#, python-format
+msgid ""
+"Future %(verbose_name_plural)s not available because %(class_name)s."
+"allow_future is False."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/dates.py:720
+#, python-format
+msgid "Invalid date string “%(datestr)s” given format “%(format)s”"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/detail.py:56
+#, python-format
+msgid "No %(verbose_name)s found matching the query"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/list.py:70
+msgid "Page is not “last”, nor can it be converted to an int."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/list.py:77
+#, python-format
+msgid "Invalid page (%(page_number)s): %(message)s"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/generic/list.py:173
+#, python-format
+msgid "Empty list and “%(class_name)s.allow_empty” is False."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/static.py:49
+msgid "Directory indexes are not allowed here."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/static.py:51
+#, python-format
+msgid "“%(path)s” does not exist"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/static.py:68
+#: venv/lib/python3.12/site-packages/django/views/templates/directory_index.html:8
+#: venv/lib/python3.12/site-packages/django/views/templates/directory_index.html:11
+#, python-format
+msgid "Index of %(directory)s"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/templates/default_urlconf.html:7
+#: venv/lib/python3.12/site-packages/django/views/templates/default_urlconf.html:204
+msgid "The install worked successfully! Congratulations!"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/templates/default_urlconf.html:206
+#, python-format
+msgid ""
+"View <a href=\"https://docs.djangoproject.com/en/%(version)s/releases/\" "
+"target=\"_blank\" rel=\"noopener\">release notes</a> for Django %(version)s"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/templates/default_urlconf.html:208
+#, python-format
+msgid ""
+"You are seeing this page because <a href=\"https://docs.djangoproject.com/en/"
+"%(version)s/ref/settings/#debug\" target=\"_blank\" "
+"rel=\"noopener\">DEBUG=True</a> is in your settings file and you have not "
+"configured any URLs."
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/templates/default_urlconf.html:217
+msgid "Django Documentation"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/templates/default_urlconf.html:218
+msgid "Topics, references, &amp; how-to’s"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/templates/default_urlconf.html:226
+msgid "Tutorial: A Polling App"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/templates/default_urlconf.html:227
+msgid "Get started with Django"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/templates/default_urlconf.html:235
+msgid "Django Community"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/django/views/templates/default_urlconf.html:236
+msgid "Connect, get help, or contribute"
+msgstr ""
+
+#: venv/lib/python3.12/site-packages/osgeo_utils/auxiliary/gdal_argparse.py:78
+msgid "show this help message and exit"
+msgstr ""
+
+#~ msgid "Import"
+#~ msgstr "Import"

@@ -1,4 +1,5 @@
 {% extends "laporan/laporan_base.html" %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 
@@ -14,24 +15,30 @@
       <input type="month" name="bulan" class="form-control" value="{{ bulan_filter }}">
     </div>
     <div class="col-auto">
-      <button type="submit" class="btn btn-primary">☰ Tampilkan</button>
+      <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
     </div>
     <div class="col-auto">
-      <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
-      <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+      <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+      <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
     </div>
   </form>
 
   <!-- Grafik -->
-  <h4>📈 Grafik Total Pembelian</h4>
+  <h4>{% trans "📈 Grafik Total Pembelian" %}</h4>
   {{ grafik_html|safe }}
 
   <!-- Kalender -->
-  <h4>📅 Kalender Transaksi</h4>
+  <h4>{% trans "📅 Kalender Transaksi" %}</h4>
   <table class="table table-bordered text-center">
     <thead>
       <tr>
-        <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+        <th>{% trans "Sen" %}</th>
+        <th>{% trans "Sel" %}</th>
+        <th>{% trans "Rab" %}</th>
+        <th>{% trans "Kam" %}</th>
+        <th>{% trans "Jum" %}</th>
+        <th>{% trans "Sab" %}</th>
+        <th>{% trans "Min" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -54,21 +61,21 @@
   </table>
   <!-- Ringkasan Total -->
   <div class="alert alert-info">
-    <strong>Jumlah Transaksi:</strong> {{ jumlah_transaksi|floatformat:0|intcomma }} |
-    <strong>Total Qty:</strong> {{ total_qty|floatformat:0|intcomma }} |
-    <strong>Total Transaksi:</strong> {{ total_transaksi|floatformat:0|intcomma }} |
+    <strong>{% trans "Jumlah Transaksi:" %}</strong> {{ jumlah_transaksi|floatformat:0|intcomma }} |
+    <strong>{% trans "Total Qty:" %}</strong> {{ total_qty|floatformat:0|intcomma }} |
+    <strong>{% trans "Total Transaksi:" %}</strong> {{ total_transaksi|floatformat:0|intcomma }} |
   </div>
 
   <!-- Riwayat Transaksi -->
-  <h4>📑 Riwayat Transaksi</h4>
+  <h4>{% trans "📑 Riwayat Transaksi" %}</h4>
   <table class="table table-striped">
     <thead>
       <tr>
-        <th>Tanggal</th>
-        <th>Nama Barang</th>
-        <th>Qty</th>
-        <th>Harga Beli</th>
-        <th>Subtotal</th>
+        <th>{% trans "Tanggal" %}</th>
+        <th>{% trans "Nama Barang" %}</th>
+        <th>{% trans "Qty" %}</th>
+        <th>{% trans "Harga Beli" %}</th>
+        <th>{% trans "Subtotal" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -77,8 +84,8 @@
         <td>{{ d.pembelian__tanggal|date:"d M Y" }}</td>
         <td>{{ d.nama_produk }}</td>
         <td>{{ d.qty }}</td>
-        <td>Rp {{ d.harga_beli|floatformat:0|intcomma }}</td>
-        <td>Rp {{ d.subtotal|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ d.harga_beli|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ d.subtotal|floatformat:0|intcomma }}</td>
       </tr>
       {% endfor %}
     </tbody>

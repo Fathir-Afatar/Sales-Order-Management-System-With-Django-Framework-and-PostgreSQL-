@@ -1,21 +1,22 @@
 {% extends 'base.html' %}
-
+{% load i18n %}
 {% block content %}
+
 <div class="container mt-4">
-    <h2 class="mb-4">Tambah Akun Pengeluaran</h2>
+    <h2 class="mb-4">{% trans "Tambah Akun Pengeluaran" %}</h2>
     <form method="post" class="row g-3">
         {% csrf_token %}
         <div class="col-md-6">
-            <label class="form-label">Nama Akun</label>
+            <label class="form-label">{% trans "Nama Akun" %}</label>
             <input type="text" name="name" class="form-control" required>
         </div>
         <div class="col-md-6">
-            <label class="form-label">Deskripsi</label>
+            <label class="form-label">{% trans "Deskripsi" %}</label>
             <input type="text" name="description" class="form-control">
         </div>
         <div class="col-12">
-            <button type="submit" class="btn btn-primary">💾 Simpan</button>
-            <a href="{% url 'account_list' %}" class="btn btn-secondary">🔙 Kembali</a>
+            <button type="submit" class="btn btn-primary">{% trans "💾 Simpan" %}</button>
+            <a href="{% url 'account_list' %}" class="btn btn-secondary">{% trans "🔙 Kembali" %}</a>
         </div>
     </form>
 </div>

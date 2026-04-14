@@ -1,37 +1,57 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load static %}
 
+<div class="container mt-5">
+    
+    <div class="alert alert-warning shadow-sm d-flex align-items-center p-4" role="alert">
+        <div class="fs-1 me-4">🚧</div>
+        
+        <div>
+            <h4 class="alert-heading fw-bold">{% trans "Halaman Dalam Perbaikan" %}</h4>
+            <p class="mb-0">
+                {% trans "Pengerjaan pada Halaman ini sedang ditunda." %}"
+            </p>
+            <hr>
+            <p class="mb-0 px-1 small text-muted">
+                {% trans "⏳ Estimasi selesai:" %} <strong>{% trans "Tidak ditentukan" %}</strong>
+            </p>
+        </div>
+    </div>
+
+</div>
+
 <div class="container mt-4">
-  <h2>Bar Chart Racing Dashboard</h2>
+  <h2>{% trans "Bar Chart Racing Dashboard" %}</h2>
 
   <!-- Top 5 Produk Penjualan -->
   <section class="mb-5">
-    <h4>Top 5 Produk Penjualan (Nama)</h4>
+    <h4>{% trans "Top 5 Produk Penjualan (Nama)" %}</h4>
     <img src="{% get_media_prefix %}produk_penjualan.gif" alt="Top Produk Penjualan">
   </section>
 
   <!-- Top 5 Produk Kategori -->
   <section class="mb-5">
-    <h4>Top 5 Produk Penjualan (Kategori)</h4>
+    <h4>{% trans "Top 5 Produk Penjualan (Kategori)" %}</h4>
     <img src="{% get_media_prefix %}produk_kategori.gif" alt="Top Produk Kategori">
   </section>
 
   <!-- Top 5 Member Tipe -->
   <section class="mb-5">
-    <h4>Top 5 Member berdasarkan Tipe</h4>
+    <h4>{% trans "Top 5 Member berdasarkan Tipe" %}</h4>
     <img src="{% get_media_prefix %}member_tipe.gif" alt="Top Member Tipe">
   </section>
 
   <!-- Top 5 Member Ranting -->
   <section class="mb-5">
-    <h4>Top 5 Member berdasarkan Ranting</h4>
+    <h4>{% trans "Top 5 Member berdasarkan Ranting" %}</h4>
     <img src="{% get_media_prefix %}member_ranting.gif" alt="Top Member Ranting">
   </section>
 
   <!-- Top 5 Supplier -->
   <section class="mb-5">
-    <h4>Top 5 Supplier (Pembelian)</h4>
+    <h4>{% trans "Top 5 Supplier (Pembelian)" %}</h4>
     <img src="{% get_media_prefix %}supplier_pembelian.gif" alt="Top Supplier">
   </section>
 </div>

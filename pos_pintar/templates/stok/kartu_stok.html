@@ -1,4 +1,5 @@
 {% extends "stok/stok_base.html" %}
+{% load i18n %}
 {% load humanize %}
 {% block content %}
 {% load static %}
@@ -22,16 +23,16 @@
   {% csrf_token %}
   <div class="row g-2 align-items-end">
     <div class="col-md-4">
-      <label class="form-label">Barang</label>
+      <label class="form-label">{% trans "Barang" %}</label>
       <select name="nama_barang" class="form-select" required>
-        <option value="">-- Pilih Barang --</option>
+        <option value="">{% trans "-- Pilih Barang --" %}</option>
         {% for nama in daftar_nama_barang %}
           <option value="{{ nama }}">{{ nama }}</option>
         {% endfor %}
       </select>
     </div>
     <div class="col-md-2">
-      <label class="form-label">Bulan</label>
+      <label class="form-label">{% trans "Bulan" %}</label>
       <select name="bulan" class="form-select" required>
         {% for b, nama in daftar_bulan %}
           <option value="{{ b }}" {% if b == bulan %}selected{% endif %}>{{ b }} - {{ nama }}</option>
@@ -39,7 +40,7 @@
       </select>
     </div>
     <div class="col-md-2">
-      <label class="form-label">Tahun</label>
+      <label class="form-label">{% trans "Tahun" %}</label>
       <select name="tahun" class="form-select" required>
         {% for t in daftar_tahun %}
           <option value="{{ t }}" {% if t == tahun %}selected{% endif %}>{{ t }}</option>
@@ -47,7 +48,7 @@
       </select>
     </div>
     <div class="col-md-2">
-      <button type="submit" class="btn btn-primary w-100" name="tampilkan">☰ Tampilkan</button>
+      <button type="submit" class="btn btn-primary w-100" name="tampilkan">{% trans "☰ Tampilkan" %}</button>
     </div>
   </div>
 </form>
@@ -57,7 +58,7 @@
   {% csrf_token %}
   <div class="row g-2 align-items-end">
     <div class="col-md-2">
-      <label class="form-label">Bulan</label>
+      <label class="form-label">{% trans "Bulan" %}</label>
       <select name="bulan" class="form-select" required>
         {% for b, nama in daftar_bulan %}
           <option value="{{ b }}" {% if b == bulan %}selected{% endif %}>{{ b }} - {{ nama }}</option>
@@ -65,7 +66,7 @@
       </select>
     </div>
     <div class="col-md-2">
-      <label class="form-label">Tahun</label>
+      <label class="form-label">{% trans "Tahun" %}</label>
       <select name="tahun" class="form-select" required>
         {% for t in daftar_tahun %}
           <option value="{{ t }}" {% if t == tahun %}selected{% endif %}>{{ t }}</option>
@@ -73,7 +74,7 @@
       </select>
     </div>
     <div class="col-md-2">
-      <button type="submit" class="btn btn-success w-100" name="export_excel">⬇ Export Excel</button>
+      <button type="submit" class="btn btn-success w-100" name="export_excel">{% trans "⬇ Export Excel" %}</button>
     </div>
   </div>
 </form>
@@ -89,11 +90,11 @@
   <table class="table table-bordered table-striped align-middle table-sticky">
     <thead>
       <tr>
-        <th>Tanggal</th>
-        <th>Stok Awal</th>
-        <th>Masuk</th>
-        <th>Keluar</th>
-        <th>Stok Akhir</th>
+        <th>{% trans "Tanggal" %}</th>
+        <th>{% trans "Stok Awal" %}</th>
+        <th>{% trans "Masuk" %}</th>
+        <th>{% trans "Keluar" %}</th>
+        <th>{% trans "Stok Akhir" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -101,7 +102,7 @@
       <tr class="{% if row.hari_ini %}table-success{% endif %}">
         <td>{{ row.tanggal }}
             {% if row.hari_ini %}
-              <span class="badge bg-success ms-2"><i class="bi bi-calendar-check"></i> Hari Ini</span>
+              <span class="badge bg-success ms-2"><i class="bi bi-calendar-check"></i> {% trans "Hari Ini" %}</span>
             {% endif %}</td>
         <td>{{ row.awal|default:"-"|intcomma }}</td>
         <td>{{ row.masuk|default:"-"|intcomma }}</td>

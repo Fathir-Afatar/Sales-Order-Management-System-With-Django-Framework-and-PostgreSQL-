@@ -1,10 +1,11 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load static %}
 
 <link rel="stylesheet" href="{% static 'css/laporan_pembelian_pengeluaran.css' %}">
 
-<h2>📦 Laporan Stok</h2>
+<h2>{% trans "📦 Laporan Stok" %}</h2>
 
 <!-- Grafik Top 10 Barang -->
 <div class="filter-box">

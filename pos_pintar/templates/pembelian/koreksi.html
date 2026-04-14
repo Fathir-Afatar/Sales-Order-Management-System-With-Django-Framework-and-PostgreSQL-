@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load humanize %}
 {% block content %}
 <div class="d-flex justify-content-between mb-3">
@@ -25,10 +26,10 @@
       <table class="table table-bordered table-striped">
         <thead class="table-dark">
           <tr>
-            <th>Kode Produk</th>
-            <th>Nama Produk</th>
-            <th>Qty</th>
-            <th>Harga Beli</th>
+            <th>{% trans "Kode Produk" %}</th>
+            <th>{% trans "Nama Produk" %}</th>
+            <th>{% trans "Qty" %}</th>
+            <th>{% trans "Harga Beli" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -40,7 +41,7 @@
               <input type="number" name="qty_{{ item.kode_produk }}" value="{{ item.qty }}" min="0" class="form-control" required>
             </td>
             <td>
-              <input type="number" name="harga_beli_{{ item.kode_produk }}" value="{{ item.harga_beli }}" step="0.01" class="form-control" required>
+              <input type="number" name="harga_beli_{{ item.kode_produk }}" value="{{ item.harga_beli|floatformat:0 }}" step="0.01" class="form-control" required>
             </td>
           </tr>
           {% endfor %}
@@ -48,8 +49,8 @@
       </table>
     </div>
 
-    <button type="submit" class="btn btn-success mt-3">💾 Simpan Koreksi</button>
-    <a href="{% url 'pembelian_list' %}" class="btn btn-secondary mt-3">← Batal</a>
+    <button type="submit" class="btn btn-success mt-3">{% trans "💾 Simpan Koreksi" %}</button>
+    <a href="{% url 'pembelian_list' %}" class="btn btn-secondary mt-3">{% trans "← Batal" %}</a>
   </form>
 </div>
 {% endblock %}

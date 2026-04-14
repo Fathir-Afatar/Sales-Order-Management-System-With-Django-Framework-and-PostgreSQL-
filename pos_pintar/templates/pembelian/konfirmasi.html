@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load humanize %}
 <div class="d-flex justify-content-between mb-3">
   <!-- Tombol Back -->
@@ -12,12 +13,17 @@
   </a>
 </div>
 
-<h3>Konfirmasi Pembelian</h3>
+<h3>{% trans "Konfirmasi Pembelian" %}</h3>
 <p>Supplier: {{ supplier.nama_supplier }}</p>
 
 <table>
   <thead>
-    <tr><th>Kode</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr>
+    <tr>
+      <th>{% trans "Kode" %}</th>
+      <th>{% trans "Qty" %}</th>
+      <th>{% trans "Harga" %}</th>
+      <th>{% trans "Subtotal" %}</th>
+    </tr>
   </thead>
   <tbody>
     {% for p in produk_terpilih %}
@@ -41,8 +47,8 @@
     <input type="hidden" name="qty_{{ p.kode_produk }}" value="{{ p.qty }}">
     <input type="hidden" name="harga_beli_{{ p.kode_produk }}" value="{{ p.harga_beli }}">
   {% endfor %}
-  <button type="submit">Simpan</button>
-  <a href="{% url 'pembelian_form' %}">Batal</a>
+  <button type="submit">{% trans "💾 Simpan" %}</button>
+  <a href="{% url 'pembelian_form' %}">{% trans "🔙 Batal" %}</a>
 </form>
 
 {% endblock %}

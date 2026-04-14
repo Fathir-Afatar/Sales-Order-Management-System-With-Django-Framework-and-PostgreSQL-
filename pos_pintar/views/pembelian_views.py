@@ -6,6 +6,7 @@ from pos_pintar.services import pembelian_services
 from pos_pintar.models import Produk, Supplier
 from pos_pintar.models import TransaksiPembelian, Produk, Supplier
 from django.db.models import Sum
+from django.utils.translation import gettext_lazy as _
 
 def pembelian_form(request):
     produk_list = Produk.objects.all()
@@ -55,10 +56,10 @@ def pembelian_form(request):
                 nominal_diskon=nominal_diskon,
                 total_akhir=total_akhir,
                 nama_supplier=nama_supplier)
-            messages.success(request, "Pembelian berhasil disimpan.")
+            messages.success(request, _("Pembelian berhasil disimpan."))
             return redirect("pembelian_list")
         except Exception as e:
-            messages.error(request, f"Gagal menyimpan pembelian: {e}")
+            messages.error(request, _("Gagal menyimpan pembelian: %(error)s") % {"error": e})
 
     return render(request, "pembelian/form.html", {
         "produk_list": produk_list,
@@ -81,7 +82,7 @@ def pembelian_konfirmasi(request):
                 })
 
         if not produk_terpilih:
-            messages.warning(request, "Tidak ada produk yang dipilih.")
+            messages.warning(request, _("Tidak ada produk yang dipilih."))
             return redirect("pembelian_form")
 
         supplier = Supplier.objects.filter(id_supplier=supplier_id).first()
@@ -121,10 +122,10 @@ def pembelian_simpan(request):
                 total_akhir=sum(p["qty"] * p["harga_beli"] for p in produk_terpilih),
                 nama_supplier=nama_supplier   # <-- kirim ke service
             )
-            messages.success(request, "Pembelian berhasil disimpan.")
+            messages.success(request, _("Pembelian berhasil disimpan."))
 
         except Exception as e:
-            messages.error(request, f"Gagal menyimpan pembelian: {e}")
+            messages.error(request, _("Gagal menyimpan pembelian: %(error)s") % {"error": e})
         return redirect("pembelian_list")
 
 MONTH_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]
@@ -171,7 +172,7 @@ def bersihkan_rupiah(rp_string):
 def pembelian_koreksi(request, pembelian_id):
     pembelian = pembelian_services.get_pembelian_untuk_koreksi(pembelian_id)
     if not pembelian["detail"]:
-        messages.warning(request, "Detail transaksi tidak ditemukan.")
+        messages.warning(request, _("Detail transaksi tidak ditemukan."))
         return redirect("pembelian_list")
 
     if request.method == "POST":
@@ -188,15 +189,15 @@ def pembelian_koreksi(request, pembelian_id):
                 })
 
         if not hasil_koreksi:
-            messages.warning(request, "Semua jumlah produk nol. Koreksi tidak disimpan.")
+            messages.warning(request, _("Semua jumlah produk nol. Koreksi tidak disimpan."))
             return redirect("pembelian_koreksi", pembelian_id=pembelian_id)
 
         try:
             pembelian_services.update_pembelian(pembelian_id, hasil_koreksi)
-            messages.success(request, "Koreksi berhasil disimpan.")
+            messages.success(request, _("Koreksi berhasil disimpan."))
             return redirect("pembelian_list")
         except Exception as e:
-            messages.error(request, f"Gagal menyimpan koreksi: {e}")
+            messages.error(request, _("Gagal menyimpan koreksi: %(error)s") % {"error": e})
 
     return render(request, "pembelian/koreksi.html", {
         "pembelian_id": pembelian_id,

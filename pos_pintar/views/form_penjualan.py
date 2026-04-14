@@ -7,7 +7,7 @@ from django.db.models import Count, Sum, Case, When, F, ExpressionWrapper, Decim
 from django.urls import reverse
 from datetime import timedelta
 import json
-
+from django.utils.translation import gettext_lazy as _
 from django.db.models import Case, When
 
 def form_penjualan(request):

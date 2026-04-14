@@ -1,5 +1,6 @@
 {% extends "produk/produk_base.html" %}
-{% block title %}Kartu Harga{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Kartu Harga" %}{% endblock %}
 {% block content %}
 {% load humanize %}
 {% load static %}
@@ -21,7 +22,7 @@
 <h2>Kartu Harga {% if produk %}{{ produk.nama_produk }}{% endif %} Bulan {{ bulan_nama }} {{ tahun }}</h2>
 
 <form method="get" class="filter-form">
-  <label for="produk_id">Produk:</label>
+  <label for="produk_id">{% trans "Produk:" %}</label>
   <select name="produk_id" id="produk_id" onchange="console.log(this.value)">
     {% for p in produk_list %}
       <option value="{{ p.id_produk }}" {% if produk and p.id_produk == produk.id_produk %}selected{% endif %}>
@@ -31,28 +32,28 @@
   </select>
 
 
-  <label for="bulan">Bulan:</label>
+  <label for="bulan">{% trans "Bulan:" %}</label>
   <select name="bulan" id="bulan">
     {% for num, name in bulan_list %}
       <option value="{{ num }}" {% if num == bulan %}selected{% endif %}>{{ name }}</option>
     {% endfor %}
   </select>
 
-  <label for="tahun">Tahun:</label>
+  <label for="tahun">{% trans "Tahun:" %}</label>
   <input type="number" name="tahun" id="tahun" value="{{ tahun }}">
   <input type="hidden" name="debug" value="test">
 
-  <button type="submit" class="btn btn-primary">Terapkan</button>
+  <button type="submit" class="btn btn-primary">{% trans "Terapkan" %}</button>
 </form>
 
 <table class="table table-bordered">
   <thead>
     <tr>
-      <th>Tanggal</th>
-      <th>Harga Beli</th>
-      <th>Harga Jual</th>
-      <th>Selisih</th>
-      <th>Margin %</th>
+      <th>{% trans "Tanggal" %}</th>
+      <th>{% trans "Harga Beli" %}</th>
+      <th>{% trans "Harga Jual" %}</th>
+      <th>{% trans "Selisih" %}</th>
+      <th>{% trans "Margin %" %}</th>
     </tr>
   </thead>
   <tbody>
@@ -67,17 +68,17 @@
         </td>
         <td>
           {% if row.logs %}
-            {% for log in row.logs %}Rp {{ log.harga_beli|intcomma }}<br>{% endfor %}
+            {% for log in row.logs %}{{ pengaturan.simbol_mata_uang }} {{ log.harga_beli|intcomma }}<br>{% endfor %}
           {% else %}-{% endif %}
         </td>
         <td>
           {% if row.logs %}
-            {% for log in row.logs %}Rp {{ log.harga_jual|intcomma }}<br>{% endfor %}
+            {% for log in row.logs %}{{ pengaturan.simbol_mata_uang }} {{ log.harga_jual|intcomma }}<br>{% endfor %}
           {% else %}-{% endif %}
         </td>
         <td>
           {% if row.logs %}
-            {% for log in row.logs %}Rp {{ log.selisih_value|intcomma }}<br>{% endfor %}
+            {% for log in row.logs %}{{ pengaturan.simbol_mata_uang }} {{ log.selisih_value|intcomma }}<br>{% endfor %}
           {% else %}-{% endif %}
         </td>
         <td>
@@ -95,7 +96,7 @@
       </tr>
       {% endfor %}
     {% else %}
-      <tr><td colspan="4">Silakan pilih produk, bulan, dan tahun.</td></tr>
+      <tr><td colspan="4">{% trans "Silakan pilih produk, bulan, dan tahun." %}</td></tr>
     {% endif %}
   </tbody>
 </table>

@@ -1,4 +1,5 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 {% load custom_filters %}
@@ -8,19 +9,19 @@
     💰 Laporan Penjualan {{ start_date|date:"d F Y" }} - {{ end_date|date:"d F Y" }}
   </h2>
 {% else %}
-  <h2>💰 Laporan Penjualan</h2>
+  <h2>{% trans "💰 Laporan Penjualan" %}</h2>
 {% endif %}
 
 <!-- Filter Rentang Tanggal -->
 <div class="card mb-3">
   <div class="card-body">
     <form method="get" class="d-flex align-items-center">
-      <label class="mr-2 mb-0">Periode</label>
+      <label class="mr-2 mb-0">{% trans "Periode" %}</label>
       <input type="date" name="start_date" class="form-control mr-2" value="{{ start_date|date:'Y-m-d' }}">
       <span class="mr-2">s/d</span>
       <input type="date" name="end_date" class="form-control mr-2" value="{{ end_date|date:'Y-m-d' }}">
-      <button type="submit" class="btn btn-primary mr-2">🔍 Cari</button>
-      <a href="{{ request.path }}" class="btn btn-secondary">🔄 Reset</a>
+      <button type="submit" class="btn btn-primary mr-2">{% trans "🔍 Cari" %}</button>
+      <a href="{{ request.path }}" class="btn btn-secondary">{% trans "🔄 Reset" %}</a>
     </form>
   </div>
 </div>
@@ -29,7 +30,7 @@
   <div class="col-md-3">
     <div class="card text-center shadow-sm">
       <div class="card-body">
-        <h6 class="card-title">Hari Transaksi</h6>
+        <h6 class="card-title">{% trans "Hari Transaksi" %}</h6>
         <p class="card-text h5">{{ ringkasan.jumlah_hari }}</p>
       </div>
     </div>
@@ -37,7 +38,7 @@
   <div class="col-md-3">
     <div class="card text-center shadow-sm">
       <div class="card-body">
-        <h6 class="card-title">Jumlah Transaksi</h6>
+        <h6 class="card-title">{% trans "Jumlah Transaksi" %}</h6>
         <p class="card-text h5">{{ ringkasan.jumlah_transaksi }}</p>
       </div>
     </div>
@@ -45,16 +46,16 @@
   <div class="col-md-3">
     <div class="card text-center shadow-sm">
       <div class="card-body">
-        <h6 class="card-title">Total Penjualan</h6>
-        <p class="card-text h5 text-success">Rp {{ ringkasan.total_penjualan|floatformat:0|intcomma }}</p>
+        <h6 class="card-title">{% trans "Total Penjualan" %}</h6>
+        <p class="card-text h5 text-success">{{ pengaturan.simbol_mata_uang }} {{ ringkasan.total_penjualan|floatformat:0|intcomma }}</p>
       </div>
     </div>
   </div>
   <div class="col-md-3">
     <div class="card text-center shadow-sm">
       <div class="card-body">
-        <h6 class="card-title">Total Laba</h6>
-        <p class="card-text h5 text-danger">Rp {{ ringkasan.total_laba|floatformat:0|intcomma }}</p>
+        <h6 class="card-title">{% trans "Total Laba" %}</h6>
+        <p class="card-text h5 text-danger">{{ pengaturan.simbol_mata_uang }} {{ ringkasan.total_laba|floatformat:0|intcomma }}</p>
       </div>
     </div>
   </div>
@@ -97,7 +98,13 @@
 <table class="table table-bordered text-center">
   <thead>
     <tr>
-      <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+      <th>{% trans "Sen" %}</th>
+      <th>{% trans "Sel" %}</th>
+      <th>{% trans "Rab" %}</th>
+      <th>{% trans "Kam" %}</th>
+      <th>{% trans "Jum" %}</th>
+      <th>{% trans "Sab" %}</th>
+      <th>{% trans "Min" %}</th>
     </tr>
   </thead>
   <tbody>

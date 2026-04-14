@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% block content %}
 <div class="container mt-4">
   <h2>Edit Sampah untuk {{ produk.nama_produk }}</h2>
@@ -8,21 +9,21 @@
     <table class="table table-striped table-bordered">
       <tbody>
         <tr>
-          <th style="width: 200px;">Jenis Sampah</th>
+          <th style="width: 200px;">{% trans "Jenis Sampah" %}</th>
           <td>{{ form.jenis_sampah }}</td>
         </tr>
         <tr>
-          <th>Volume Sampah</th>
+          <th>{% trans "Volume Sampah" %}</th>
           <td>{{ form.volume_sampah }}</td>
         </tr>
         <tr>
-          <th>Satuan</th>
+          <th>{% trans "Satuan" %}</th>
           <td>{{ form.satuan }}</td>
         </tr>
       </tbody>
     </table>
-    <button type="submit" class="btn btn-primary">💾 Simpan</button>
-    <a href="{% url 'sampah' %}" class="btn btn-secondary">Batal</a>
+    <button type="submit" class="btn btn-primary">{% trans "💾 Simpan" %}</button>
+    <a href="{% url 'sampah' %}" class="btn btn-secondary">{% trans "🔙 Batal" %}</a>
   </form>
 </div>
 {% endblock %}

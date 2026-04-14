@@ -1,4 +1,5 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 <h3>CyberMap</h3>
 
@@ -8,15 +9,15 @@
     <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
   </div>
   <div class="col-auto">
-    <button type="submit" class="btn btn-primary">☰ Tampilkan</button>
+    <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
   </div>
   <div class="col-auto">
-    <a href="?tab=rincian&bulan={{ prev_bulan }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
-    <a href="?tab=rincian&bulan={{ next_bulan }}" class="btn btn-secondary">Bulan Berikutnya →</a>
+    <a href="?tab=rincian&bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+    <a href="?tab=rincian&bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
   </div>
 </form>
 
-<p>Sekarang melihat transaksi bulan: <strong>{{ bulan_nama }}</strong></p>
+<p>{% trans "Sekarang melihat transaksi bulan: " %}<strong>{{ bulan_nama }}</strong></p>
 
 <div class="container mt-5">
     
@@ -24,13 +25,13 @@
         <div class="fs-1 me-4">🚧</div>
         
         <div>
-            <h4 class="alert-heading fw-bold">Halaman Dalam Perbaikan</h4>
+            <h4 class="alert-heading fw-bold">{% trans "Halaman Dalam Perbaikan" %}</h4>
             <p class="mb-0">
-                Pengerjaan pada Halaman ini sedang ditunda.
+                {% trans "Pengerjaan pada Halaman ini sedang ditunda." %}
             </p>
             <hr>
             <p class="mb-0 px-1 small text-muted">
-                ⏳ Estimasi selesai: <strong>Tidak ditentukan</strong>
+                {% trans "⏳ Estimasi selesai:" %} <strong>{% trans "Tidak ditentukan" %}</strong>
             </p>
         </div>
     </div>

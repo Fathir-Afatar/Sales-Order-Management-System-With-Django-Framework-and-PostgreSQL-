@@ -1,10 +1,11 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 
 
 <div class="container mt-4">
-  <h3>📊 Laporan Gizi Produk</h3>
+  <h3>{% trans "📊 Laporan Gizi Produk" %}</h3>
 
   <div class="row">
     {% for p in produk_list %}

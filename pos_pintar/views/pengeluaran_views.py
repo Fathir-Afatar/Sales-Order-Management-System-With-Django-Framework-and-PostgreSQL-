@@ -5,6 +5,7 @@ import calendar
 from django.db.models import Sum
 from pos_pintar.services.pengeluaran_services import tambah_pengeluaran, pengeluaran_per_bulan, pengeluaran_bulan_kategori, hapus_pengeluaran, edit_pengeluaran
 from pos_pintar.models.master import ExpenseTransaction, ExpenseCategory, ExpenseAccount
+from django.utils.translation import gettext_lazy as _
 
 def pengeluaran_form(request, pk=None):
     if pk:
@@ -23,14 +24,14 @@ def pengeluaran_form(request, pk=None):
         try:
             if pk:  # ← kalau ada pk, berarti edit
                 edit_pengeluaran(pk, data)
-                messages.success(request, "Pengeluaran berhasil diupdate.")
+                messages.success(request, _("Pengeluaran berhasil diupdate."))
             else:   # ← kalau tidak ada pk, berarti tambah
                 tambah_pengeluaran(data)
-                messages.success(request, "Pengeluaran berhasil ditambahkan.")
+                messages.success(request, _("Pengeluaran berhasil ditambahkan."))
             return redirect("pengeluaran_list")
         
         except Exception as e:
-            messages.error(request, f"Gagal menyimpan: {e}")
+            messages.error(request, _("Gagal menyimpan: %(error)s") % {"error": e})
     kategori_list = ExpenseCategory.objects.select_related("account").all()
     return render(request, "pengeluaran/form.html", {"pengeluaran": pengeluaran, "kategori_list": kategori_list})
 
@@ -91,9 +92,9 @@ def pengeluaran_list(request):
 def pengeluaran_delete(request, pk):
     try:
         hapus_pengeluaran(pk)
-        messages.success(request, "Pengeluaran berhasil dihapus.")
+        messages.success(request, _("Pengeluaran berhasil dihapus."))
     except Exception as e:
-        messages.error(request, f"Gagal menghapis pengeluaran: {e}")
+        messages.error(request, ("Gagal menghapus pengeluaran: %(error)s") % {"error": e})
     return redirect("pengeluaran_list")
 
 # Daftar Akun
@@ -111,11 +112,11 @@ def add_account(request):
         description = request.POST.get("description")
 
         if not name: # validasi nama
-            messages.error(request, "Nama akun wajib diisi.")
+            messages.error(request, _("Nama akun wajib diisi."))
             return redirect("add_account")
         
         if ExpenseAccount.objects.filter(name=name).exists(): # Cek duplikat nama akun
-            messages.error(request, "Nama akun sudah digunakan.")
+            messages.error(request, _("Nama akun sudah digunakan."))
             return redirect("add_account")
         
         ExpenseAccount.objects.create( 
@@ -138,17 +139,17 @@ def add_category(request):
         name = request.POST.get("name")
 
         if not account_id or not name:
-            messages.error(request, "Akun dan nama kategori wajib diisi.")
+            messages.error(request, _("Akun dan nama kategori wajib diisi."))
             return redirect("add_category")
 
         account = get_object_or_404(ExpenseAccount, id=account_id)
 
         if ExpenseCategory.objects.filter(account=account, name=name).exists(): # Cek duplikat kategori dalam akun yang sama
-            messages.error(request, "Kategori dengan nama ini sudah ada di akun tersebut.")
+            messages.error(request, _("Kategori dengan nama ini sudah ada di akun tersebut."))
             return redirect("add_category")
         
         ExpenseCategory.objects.create(account=account, name=name)
-        messages.success(request, "kategori berhasil ditambahkan.")
+        messages.success(request, _("Kategori berhasil ditambahkan."))
         return redirect("account_detail", pk=account.id)
     accounts = ExpenseAccount.objects.all()
     return render(request, "pengeluaran/add_category.html", {"accounts": accounts})

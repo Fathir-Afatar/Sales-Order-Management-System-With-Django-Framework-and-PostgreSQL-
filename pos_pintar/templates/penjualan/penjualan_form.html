@@ -1,4 +1,5 @@
 {% extends "penjualan/penjualan_base.html" %}
+{% load i18n %}
 {% load humanize %}
 {% block content %}
 
@@ -26,32 +27,32 @@
 {% endif %}
 
 <div class="container mt-4">
-  <h2>Transaksi Penjualan</h2>
+  <h2>{% trans "Transaksi Penjualan" %}</h2>
 <form method="post" action="{% url 'simpan_penjualan' %}">
   {% csrf_token %}
 
   <!-- Produk -->
   <div class="row mb-3">
     <div class="col-md-6">
-      <label for="produk_id" class="form-label">Pilih Produk</label>
+      <label for="produk_id" class="form-label">{% trans "Pilih Produk" %}</label>
       <input list="produkList" name="produk_id" id="produk_id" class="form-control" placeholder="Cari produk...">
       <datalist id="produkList">
         {% for produk in daftar_produk %}
-          <option value="{{ produk.id_produk }} - {{ produk.nama_produk }}">{{ produk.nama_produk }} (Stok: {{ produk.stok }}, Harga: Rp{{ produk.harga_jual|floatformat:0|intcomma }})</option>
+          <option value="{{ produk.id_produk }} - {{ produk.nama_produk }}">{{ produk.nama_produk }} (Stok: {{ produk.stok }}, Harga: {{ pengaturan.simbol_mata_uang }} {{ produk.harga_jual|floatformat:0|intcomma }})</option>
         {% endfor %}
         {% for paket in daftar_paket %}
           <option value="PAKET-{{ paket.id_paket }} - {{ paket.nama_paket }}">
-            Paket: {{ paket.nama_paket }} (Harga: Rp{{ paket.harga_paket|floatformat:0|intcomma }})
+            Paket: {{ paket.nama_paket }} (Harga: {{ pengaturan.simbol_mata_uang }} {{ paket.harga_paket|floatformat:0|intcomma }})
           </option>
         {% endfor %}
       </datalist>
     </div>
     <div class="col-md-2">
-      <label for="jumlah" class="form-label">Jumlah</label>
+      <label for="jumlah" class="form-label">{% trans "Jumlah" %}</label>
       <input type="number" name="jumlah" id="jumlah" class="form-control" value="1" min="1">
     </div>
     <div class="col-md-4">
-      <label for="harga_manual" class="form-label">Harga Manual (Opsional)</label>
+      <label for="harga_manual" class="form-label">{% trans "Harga Manual (Opsional)" %}</label>
       <input type="number" name="harga_manual" id="harga_manual" class="form-control">
     </div>
   </div>
@@ -59,7 +60,7 @@
   <!-- Member & Ongkir -->
   <div class="row mb-3">
     <div class="col-md-6">
-      <label for="member_nama" class="form-label">Nama Member</label>
+      <label for="member_nama" class="form-label">{% trans "Nama Member" %}</label>
       <input type="text" name="member_nama" id="member_nama" class="form-control" value="{{ member_nama }}" list="member_list">
       <datalist id="member_list">
         {% for member in daftar_member %}
@@ -70,34 +71,34 @@
       </datalist>
     </div>
     <div class="col-md-6">
-      <label for="ongkir" class="form-label">Ongkos Kirim</label>
+      <label for="ongkir" class="form-label">{% trans "Ongkos Kirim" %}</label>
       <input type="number" name="ongkir" id="ongkir" class="form-control" value="{{ ongkir|default:0 }}">
     </div>
   </div>
   <div class="mb-3">
-    <label for="tanggal_transaksi" class="form-label">Tanggal Transaksi</label>
+    <label for="tanggal_transaksi" class="form-label">{% trans "Tanggal Transaksi" %}</label>
     <input type="date" name="tanggal_transaksi" id="tanggal_transaksi" class="form-control" value="{{ tanggal_transaksi }}">
   </div>
   <!-- Tombol Aksi -->
   <div class="d-flex gap-2 mt-3">
-    <button type="submit" name="action" value="tambah" class="btn btn-primary">🛒 Tambah ke Keranjang</button>
-    <button type="submit" name="action" value="reset" class="btn btn-warning">🔄 Reset</button>
-    <button type="submit" name="action" value="simpan" class="btn btn-success">💾 Simpan Transaksi</button>
+    <button type="submit" name="action" value="tambah" class="btn btn-primary">{% trans "🛒 Tambah ke Keranjang" %}</button>
+    <button type="submit" name="action" value="reset" class="btn btn-warning">{% trans "🔄 Reset" %}</button>
+    <button type="submit" name="action" value="simpan" class="btn btn-success">{% trans "💾 Simpan Transaksi" %}</button>
   </div>
 </form>
 
-  <h4>Keranjang
+  <h4>{% trans "Keranjang" %}
     <span class="badge bg-secondary fs-6">Jumlah Produk {{ jumlah_produk }}</span>
     <span class="badge bg-secondary fs-6">Total Jumlah Qty {{ total_produk }}</span>
   </h4>
   <table class="table table-bordered">
     <thead>
       <tr>
-        <th>Produk</th>
-        <th>Jumlah</th>
-        <th>Harga Satuan</th>
-        <th>Subtotal</th>
-        <th>Aksi</th>
+        <th>{% trans "Produk" %}</th>
+        <th>{% trans "Jumlah" %}</th>
+        <th>{% trans "Harga Satuan" %}</th>
+        <th>{% trans "Subtotal" %}</th>
+        <th>{% trans "Aksi" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -105,13 +106,13 @@
         <tr>
           <td>{{ item.nama_produk }}</td>
           <td>{{ item.jumlah }}</td>
-          <td>Rp{{ item.harga_satuan|floatformat:0|intcomma }}</td>
-          <td>Rp{{ item.subtotal|floatformat:0|intcomma }}</td>
+          <td>{{ pengaturan.simbol_mata_uang }} {{ item.harga_satuan|floatformat:0|intcomma }}</td>
+          <td>{{ pengaturan.simbol_mata_uang }} {{ item.subtotal|floatformat:0|intcomma }}</td>
           <td>
             <form method="post" action="{% url 'hapus_produk' %}">
               {% csrf_token %}
               <input type="hidden", name="produk_id" value="{{ item.produk_id }}">
-              <button type="submit" class="btn btn-danger btn-sm">🗑️ Hapus</button>
+              <button type="submit" class="btn btn-danger btn-sm">{% trans "🗑️ Hapus" %}</button>
             </form>
           </td>
         </tr>
@@ -119,18 +120,18 @@
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="3" class="text-end"><strong>Subtotal</strong></td>
-        <td><strong>Rp{{ total|floatformat:0|intcomma }}</strong></td>
+        <td colspan="3" class="text-end"><strong>{% trans "Subtotal" %}</strong></td>
+        <td><strong>{{ pengaturan.simbol_mata_uang }} {{ total|floatformat:0|intcomma }}</strong></td>
       </tr>
       <tr>
         <td colspan="3" class="text-end"><strong>Ongkir</strong></td>
-        <td><strong>Rp{{ ongkir|floatformat:0|intcomma }}</strong></td>
+        <td><strong>{{ pengaturan.simbol_mata_uang }} {{ ongkir|floatformat:0|intcomma }}</strong></td>
       </tr>
       <tr>
-        <td colspan="3" class="text-end"><strong>Total + Ongkir</strong></td>
+        <td colspan="3" class="text-end"><strong>{% trans "Total + Ongkir" %}</strong></td>
         <td>
           <strong>
-            Rp{{ total|add:ongkir|floatformat:0|intcomma }}
+            {{ pengaturan.simbol_mata_uang }} {{ total|add:ongkir|floatformat:0|intcomma }}
           </strong>
         </td>
       </tr>

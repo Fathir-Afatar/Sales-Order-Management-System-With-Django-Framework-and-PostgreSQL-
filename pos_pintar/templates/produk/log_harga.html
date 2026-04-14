@@ -1,5 +1,6 @@
 {% extends "produk/produk_base.html" %}
-{% block title %}Log Harga{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Log Harga" %}{% endblock %}
 {% block content %}
 {% load humanize %}
 
@@ -18,12 +19,12 @@
 <h2>Log Harga Bulan {{ bulan_nama }} {{ tahun }}</h2>
 
 <div class="mb-3">
-  <a href="?bulan={{ prev_month }}&tahun={{ prev_year }}" class="btn btn-secondary">← Bulan Sebelumnya</a>
-  <a href="?bulan={{ next_month }}&tahun={{ next_year }}" class="btn btn-secondary">Bulan Sesudahnya →</a>
+  <a href="?bulan={{ prev_month }}&tahun={{ prev_year }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+  <a href="?bulan={{ next_month }}&tahun={{ next_year }}" class="btn btn-secondary">{% trans "Bulan Sesudahnya →" %}</a>
 </div>
 
 <form method="get" class="filter-form">
-  <label for="bulan">Pilih Bulan:</label>
+  <label for="bulan">{% trans "Pilih Bulan:" %}</label>
   <select name="bulan" id="bulan">
     {% for num, name in bulan_list %}
       <option value="{{ num }}" {% if num == bulan %}selected{% endif %}>
@@ -31,9 +32,9 @@
       </option>
     {% endfor %}
   </select>
-  <label for="tahun">Tahun:</label>
+  <label for="tahun">{% trans "Tahun:" %}</label>
   <input type="number" name="tahun" value="{{ tahun }}">
-  <button type="submit" class="btn btn-primary">🔍 Cari</button>
+  <button type="submit" class="btn btn-primary">{% trans "🔍 Cari" %}</button>
 </form>
 
 <style>
@@ -77,21 +78,21 @@
 <table class="table table-striped">
   <thead>
     <tr>
-      <th>Nama Produk</th>
-      <th>Harga Beli</th>
-      <th>Harga Jual</th>
-      <th>Selisih</th>
-      <th>Margin %</th>
-      <th>Tanggal</th>
+      <th>{% trans "Nama Produk" %}</th>
+      <th>{% trans "Harga Beli" %}</th>
+      <th>{% trans "Harga Jual" %}</th>
+      <th>{% trans "Selisih" %}</th>
+      <th>{% trans "Margin %" %}</th>
+      <th>{% trans "Tanggal" %}</th>
     </tr>
   </thead>
   <tbody>
     {% for log in logs %}
     <tr class="{% if log.id == latest_log_id %}highlight-latest{% endif %}">
       <td>{{ log.produk.nama_produk }}</td>
-      <td>Rp {{ log.harga_beli|intcomma }}</td>
-      <td>Rp {{ log.harga_jual|intcomma }}</td>
-      <td>Rp {{ log.selisih|intcomma }}</td>
+      <td>{{ pengaturan.simbol_mata_uang }} {{ log.harga_beli|intcomma }}</td>
+      <td>{{ pengaturan.simbol_mata_uang }} {{ log.harga_jual|intcomma }}</td>
+      <td>{{ pengaturan.simbol_mata_uang }} {{ log.selisih|intcomma }}</td>
       <td>{{ log.margin_persen }} %</td>
       <td>
         {{ log.tanggal }}
@@ -101,7 +102,7 @@
       </td>
     </tr>
     {% empty %}
-    <tr><td colspan="4">Tidak ada perubahan harga pada tanggal ini.</td></tr>
+    <tr><td colspan="4">{% trans "Tidak ada perubahan harga pada tanggal ini." %}</td></tr>
     {% endfor %}
   </tbody>
 </table>

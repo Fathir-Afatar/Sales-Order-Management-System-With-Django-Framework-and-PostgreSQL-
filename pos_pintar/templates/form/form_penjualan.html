@@ -1,4 +1,5 @@
 {% extends "form/form_base.html" %}
+{% load i18n %}
 {% block content %}
 {% load humanize %}
 {% load static %}
@@ -19,9 +20,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 <script src="{% static 'js/form_form_penjualan.js' %}"></script>
 
-<h4>📝 Modul Form</h4>
+<h4>{% trans "📝 Modul Form" %}</h4>
 
-<h4>Pilih Transaksi Penjualan</h4>
+<h4>{% trans "Pilih Transaksi Penjualan" %}</h4>
 
 <form method="get" class="row g-2 mb-3">
   <!-- Input manual -->
@@ -33,7 +34,7 @@
   <!-- Dropdown transaksi terbaru -->
   <div class="col-auto">
     <select name="id_transaksi_dropdown" class="form-select">
-      <option value="">-- 50 Transaksi Terbaru --</option>
+      <option value="">{% trans "-- 50 Transaksi Terbaru --" %}</option>
       {% for t in transaksi_terbaru %}
         <option value="{{ t.id_transaksi }}"
           {% if query_id == t.id_transaksi|stringformat:"s" %}selected{% endif %}>
@@ -44,7 +45,7 @@
   </div>
 
   <div class="col-auto">
-    <button type="submit" class="btn btn-primary">🔍 Cari</button>
+    <button type="submit" class="btn btn-primary">{% trans "🔍 Cari" %}</button>
   </div>
 </form>
 
@@ -52,7 +53,13 @@
   {% csrf_token %}
   <table class="table table-bordered table-sm">
     <thead>
-      <tr><th>Pilih</th><th>ID</th>Nama<th></th><th>Tanggal</th><th>Total</th></tr>
+      <tr>
+        <th>{% trans "Pilih" %}</th>
+        <th>{% trans "ID" %}</th>
+        <th>{% trans "Nama" %}</th>
+        <th>{% trans "Tanggal" %}</th>
+        <th>{% trans "Total" %}</th>
+      </tr>
     </thead>
     <tbody>
       {% for p in penjualan_list %}
@@ -65,15 +72,15 @@
       </tr>
       {% empty %}
       <tr>
-        <td colspan="5" class="text-center">Belum ada pencarian</td>
+        <td colspan="5" class="text-center">{% trans "Belum ada pencarian" %}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
-  <button type="submit" name="add" value="1" class="btn btn-primary">➕ Tambah ke Pilihan</button>
-  <button type="submit" name="reset" value="1" class="btn btn-danger">🔄 Reset Pilihan</button>
-  <button type="submit" name="generate" value="default" class="btn btn-primary">🧾 Generate Flat Nota Gabungan(HPP)</button>
-  <button type="submit" name="generate" value="excel" class="btn btn-success">📊 Generate Flat Nota (Excel)</button>
+  <button type="submit" name="add" value="1" class="btn btn-primary">{% trans "➕ Tambah ke Pilihan" %}</button>
+  <button type="submit" name="reset" value="1" class="btn btn-danger">{% trans "🔄 Reset Pilihan" %}</button>
+  <button type="submit" name="generate" value="default" class="btn btn-primary">{% trans "🧾 Generate Flat Nota Gabungan(HPP)" %}</button>
+  <button type="submit" name="generate" value="excel" class="btn btn-success">{% trans "📊 Generate Flat Nota (Excel)" %}</button>
 </form>
 
 <!-- Table info session-->
@@ -82,10 +89,10 @@
 <table class="table table-sm table-bordered">
   <thead>
     <tr>
-      <th>ID</th>
-      <th>Nama</th>
-      <th>Tanggal</th>
-      <th>Total</th>
+      <th>{% trans "ID" %}</th>
+      <th>{% trans "Nama" %}</th>
+      <th>{% trans "Tanggal" %}</th>
+      <th>{% trans "Total" %}</th>
     </tr>
   </thead>
   <tbody>
@@ -105,7 +112,7 @@
 
 {% if mode == "default" and produk_rows %}
 <hr>
-<h4>Flat Nota Produk</h4>
+<h4>{% trans "Flat Nota Produk" %}</h4>
 <table class="table table-bordered table-sm" id="flatNotaProduk">
   <tbody>
     {% for row in produk_rows %}
@@ -126,7 +133,7 @@
 
 {% if hpp_rows %}
 <hr>
-<h4>Flat Nota HPP</h4>
+<h4>{% trans "Flat Nota HPP" %}</h4>
 <table class="table table-bordered table-sm" id="flatNotaHpp">
   <tbody>
     {% for row in hpp_rows %}
@@ -149,25 +156,25 @@
 
 {% if mode == "excel" and produk_rows.0.tanggal %}
 <hr>
-<h4>Flat Nota Format Excel</h4>
+<h4>{% trans "Flat Nota Format Excel" %}</h4>
 <table class="table table-bordered table-sm" id="flatNotaExcel">
   <thead>
     <tr>
-      <th>Tanggal</th>
-      <th>Bulan</th>
-      <th>No Anggota</th>
-      <th>Nama</th>
-      <th>Influencer</th>
-      <th>Ranting</th>
-      <th>Alamat</th>
-      <th>No HP</th>
-      <th>Status</th>
-      <th>Kelompok</th>
-      <th>Barang</th>
-      <th>HPP</th>
-      <th>Qty</th>
-      <th>Jumlah</th>
-      <th>Laba</th>
+      <th>{% trans "Tanggal" %}</th>
+      <th>{% trans "Bulan" %}</th>
+      <th>{% trans "No Anggota" %}</th>
+      <th>{% trans "Nama" %}</th>
+      <th>{% trans "Influencer" %}</th>
+      <th>{% trans "Ranting" %}</th>
+      <th>{% trans "Alamat" %}</th>
+      <th>{% trans "No HP" %}</th>
+      <th>{% trans "Status" %}</th>
+      <th>{% trans "Kelompok" %}</th>
+      <th>{% trans "Barang" %}</th>
+      <th>{% trans "HPP" %}</th>
+      <th>{% trans "Qty" %}</th>
+      <th>{% trans "Jumlah" %}</th>
+      <th>{% trans "Laba" %}</th>
     </tr>
   </thead>
   <tbody>
@@ -193,7 +200,7 @@
   </tbody>
 </table>
 
-<button class="btn btn-secondary" onclick="copyFlatNotaExcel()">📋 Copy Flat Nota Excel</button>
+<button class="btn btn-secondary" onclick="copyFlatNotaExcel()">{% trans "📋 Copy Flat Nota Excel" %}</button>
 {% endif %}
 
 {% endblock %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load humanize %}
 {% block content %}
 {% load static %}
@@ -14,13 +15,13 @@
   </a>
 </div>
 
-<h2 class="container mt-4">➕ Tambah Pembelian</h2>
+<h2 class="container mt-4">{% trans "➕ Tambah Pembelian" %}</h2>
 
 <form method="post" id="pembelianForm">
   {% csrf_token %}
 
   <!-- Input Supplier -->
-  <label for="supplier">Nama Supplier:</label>
+  <label for="supplier">{% trans "Nama Supplier:" %}</label>
   <input list="supplierList" name="supplier_id" class="form-control" required>
   <datalist id="supplierList">
     {% for s in supplier_list %}
@@ -33,7 +34,7 @@
     <div class="row mb-2 align-items-end">
       <!-- Kolom Produk -->
       <div class="col-5">
-        <label for="produkInput" class="form-label">Nama Produk:</label>
+        <label for="produkInput" class="form-label">{% trans "Nama Produk:" %}</label>
         <input list="produkList" id="produkInput" class="form-control" placeholder="Ketik nama produk">
         <datalist id="produkList">
           {% for p in produk_list %}
@@ -44,20 +45,20 @@
 
       <!-- Kolom Qty -->
       <div class="col-2">
-        <label for="qtyInput" class="form-label">Jumlah:</label>
+        <label for="qtyInput" class="form-label">{% trans "Jumlah:" %}</label>
         <input type="number" id="qtyInput" min="1" value="1" class="form-control">
       </div>
 
       <!-- Kolom Harga Beli -->
       <div class="col-3">
-        <label for="hargaInput" class="form-label">Harga Beli:</label>
+        <label for="hargaInput" class="form-label">{% trans "Harga Beli:" %}</label>
         <input type="number" id="hargaInput" min="0" step="0.01" class="form-control">
       </div>
 
       <!-- Kolom Tombol -->
       <div class="col-2">
         <label class="form-label d-block">&nbsp;</label>
-        <button type="button" class="btn btn-success w-100" onclick="tambahProduk()">🛒 Tambah</button>
+        <button type="button" class="btn btn-success w-100" onclick="tambahProduk()">{% trans "🛒 Tambah" %}</button>
       </div>
     </div>
   </div>
@@ -65,7 +66,13 @@
   <!-- Tabel Produk -->
   <table class="table table-bordered mt-3" id="produkTable">
     <thead class="table-light">
-      <tr><th>Kode</th><th>Nama</th><th>Jumlah</th><th>Harga Beli</th><th>Subtotal</th><th>Aksi</th></tr>
+      <tr>
+        <th>{% trans "Kode" %}</th>
+        <th>{% trans "Nama" %}</th>
+        <th>{% trans "Jumlah" %}</th>
+        <th>{% trans "Harga Beli" %}</th>
+        <th>{% trans "Subtotal" %}</th>
+        <th>{% trans "Aksi" %}</th></tr>
     </thead>
     <tbody></tbody>
   </table>
@@ -73,17 +80,17 @@
   <!-- Input Diskon -->
    <div class="row mt-3">
     <div class="col-4 offset-8">
-      <label for="diskonInput" class="form-label">Diskon (%)</label>
+      <label for="diskonInput" class="form-label">{% trans "Diskon (%)" %}</label>
       <input type="number" id="diskonInput" name="diskon_persen" min="0" max="100" value="0" class="form-control" oninput="updateTotal()">
     </div>
    </div>
 
   <!-- Alert untuk validasi -->
   <div id="alertBox" class="alert alert-danger d-none" role="alert">
-    Silakan tambahkan minimal satu produk sebelum menyimpan!
+    {% trans "Silakan tambahkan minimal satu produk sebelum menyimpan!" %}"
   </div>
 
-  <button type="submit" class="btn btn-primary">💾 Simpan Pembelian</button>
+  <button type="submit" class="btn btn-primary">{% trans "💾 Simpan Pembelian" %}</button>
 </form>
 
 <script src="{% static 'js/pembelian_form.js' %}"></script>

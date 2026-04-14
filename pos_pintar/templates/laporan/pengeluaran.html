@@ -1,4 +1,5 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 {% load static %}
@@ -6,7 +7,7 @@
 
 <link rel="stylesheet" href="{% static 'css/laporan_pembelian_pengeluaran.css' %}">
 
-<h2>💸 Laporan Pengeluaran</h2>
+<h2>{% trans "💸 Laporan Pengeluaran" %}</h2>
 
 <form method="get" class="filter-box">
     <label>Start Date:</label>
@@ -20,14 +21,14 @@
 
 <p>Periode: {{ periode_text }}</p>
 
-<h3>📈 Total Pengeluaran Harian</h3>
+<h3>{% trans "📈 Total Pengeluaran Harian" %}</h3>
 <div class="row">
   <div class="col-12 mb-4">
     {{ grafik_pengeluaran|safe }}
   </div>
 </div>
 
-<h3>📊 Total Pengeluaran Per Akun</h3>
+<h3>{% trans "📊 Total Pengeluaran Per Akun" %}</h3>
 <div class="row">
   <div class="col-12 mb-4">
     {{ grafik_per_akun|safe }}
@@ -35,7 +36,7 @@
 </div>
 
 
-<h4>Rincian Pengeluaran Per Akun</h4>
+<h4>{% trans "Rincian Pengeluaran Per Akun" %}</h4>
 <div class="row">
   {% for akun in per_akun %}
   <div class="col-12 col-md-6 mb-4">
@@ -58,14 +59,14 @@
         {% endfor %}
         <hr>
         <div class="row">
-          <div class="col-6"><strong>Total Pengeluaran</strong></div>
+          <div class="col-6"><strong>{% trans "Total Pengeluaran" %}</strong></div>
           <div class="col-6 text-end"><strong>Rp {{ akun.total_akun|floatformat:0|intcomma }}</strong></div>
         </div>
       </div>
     </div>
   </div>
   {% empty %}
-  <p class="text-muted">Tidak ada data pengeluaran per akun.</p>
+  <p class="text-muted">{% trans "Tidak ada data pengeluaran per akun." %}</p>
   {% endfor %}
 </div>
 
@@ -75,7 +76,13 @@
 <table class="table table-bordered text-center">
   <thead>
     <tr>
-      <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th>
+      <th>{% trans "Sen" %}</th>
+      <th>{% trans "Sel" %}</th>
+      <th>{% trans "Rab" %}</th>
+      <th>{% trans "Kam" %}</th>
+      <th>{% trans "Jum" %}</th>
+      <th>{% trans "Sab" %}</th>
+      <th>{% trans "Min" %}</th>
     </tr>
   </thead>
   <tbody>
@@ -123,11 +130,11 @@
 <table class="table table-striped">
   <thead>
     <tr>
-      <th>Akun</th>
-      <th>Deskripsi</th>
-      <th>Kategori</th>
-      <th>Catatan</th>
-      <th>Total</th>
+      <th>{% trans "Akun" %}</th>
+      <th>{% trans "Deskripsi" %}</th>
+      <th>{% trans "Kategori" %}</th>
+      <th>{% trans "Catatan" %}</th>
+      <th>{% trans "Total" %}</th>
     </tr>
   </thead>
   <tbody>
@@ -137,7 +144,7 @@
       <td>{{ p.category__account__description }}</td>
       <td>{{ p.category__name }}</td>
       <td>{{ p.note }}</td>
-      <td>Rp {{ p.total|floatformat:0|intcomma }}</td>
+      <td>{{ pengaturan.simbol_mata_uang }} {{ p.total|floatformat:0|intcomma }}</td>
     </tr>
     {% empty %}
     <tr><td colspan="3">Tidak ada data pengeluaran</td></tr>

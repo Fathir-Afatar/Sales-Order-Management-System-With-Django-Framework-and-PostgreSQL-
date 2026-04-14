@@ -1,4 +1,5 @@
 {% extends 'laporan/laporan_base.html' %}
+{% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
 {% load custom_filters %}
@@ -8,7 +9,7 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-<h3>📊 Dataset Member 2</h3>
+<h3>{% trans "📊 Dataset Member 2" %}</h3>
 
 <a href="{% url 'export_dataset_member_kategori_produk_excel' %}?year={{ year }}" class="btn btn-success mb-3">
   ⬇️ Export Excel
@@ -18,7 +19,7 @@
     <table class="table table-bordered table-striped table-sticky">
     <thead>
       <tr>
-        <th>Kode</th><th>Nama</th><th>Influencer</th><th>Tipe</th><th>Ranting</th>
+        <th>{% trans "Kode" %}</th><th>{% trans "Nama" %}</th><th>{% trans "Influencer" %}</th><th>{% trans "Tipe" %}</th><th>{% trans "Ranting" %}</th>
         {% for kat in kategori_list %}
           <th colspan="3">{{ kat }}</th>
         {% endfor %}
@@ -27,9 +28,9 @@
       <tr>
         <th></th><th></th><th></th><th></th><th></th>
         {% for kat in kategori_list %}
-          <th>Qty</th><th>Jumlah</th><th>Laba</th>
+          <th>{% trans "Qty" %}</th><th>{% trans "Jumlah" %}</th><th>{% trans "Laba" %}</th>
         {% endfor %}
-        <th>Qty</th><th>Jumlah</th><th>Laba</th>
+        <th>{% trans "Qty" %}</th><th>{% trans "Jumlah" %}</th><th>{% trans "Laba" %}</th>
       </tr>
     </thead>
     <tbody>

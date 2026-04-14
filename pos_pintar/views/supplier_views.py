@@ -6,6 +6,7 @@ import pandas as pd
 from django.db.models import ProtectedError
 import openpyxl # type: ignore
 from django.http import HttpResponse
+from django.utils.translation import gettext_lazy as _
 
 def supplier_list(request):
     keyword = request.GET.get("q", "")
@@ -34,10 +35,10 @@ def supplier_add(request):
         print("Data POST:", data)
         try:
             tambah_supplier(data)
-            messages.success(request, "Supplier berhasil ditambahkan.")
+            messages.success(request, _("Supplier berhasil ditambahkan."))
             return redirect("supplier_list")
         except Exception as e:
-            messages.error(request, f"Gagal tambah supplier: {e}")
+            messages.error(request, _("Gagal tambah supplier: %(error)s") % {"error": e})
     return render(request, "supplier/form.html", {"mode": "add"})
 
 def supplier_edit(request, pk):
@@ -51,10 +52,10 @@ def supplier_edit(request, pk):
         }
         try:
             edit_supplier(pk, data)
-            messages.success(request, "Supplier berhasil diperbarui.")
+            messages.success(request, _("Supplier berhasil diperbarui."))
             return redirect("supplier_list")
         except Exception as e:
-            messages.error(request, f"Gagal edit supplier: {e}")
+            messages.error(request, _("Gagal edit supplier: %(error)s") % {"error": e})
     return render(request, "supplier/form.html", {"mode": "edit", "supplier": supplier})
 
 def supplier_delete(request, pk):
@@ -70,14 +71,14 @@ def supplier_import(request):
     if request.method == "POST":
         file = request.FILES.get("file")
         if not file:
-            messages.error(request, "File tidak ditemukan.")
+            messages.error(request, _("File tidak ditemukan."))
             return redirect("supplier_import")
         
         try:
             df = pd.read_excel(file) if file.name.endswith(".xlsx") else pd.read_csv(file)
             required = {"Nama", "Alamat", "No HP", "Kode Supplier"}
             if not required.issubset(df.columns):
-                messages.error(request, "Format kolom salah.")
+                messages.error(request, _("Format kolom salah."))
                 return redirect("supplier_import")
             
             count = 0
@@ -94,10 +95,10 @@ def supplier_import(request):
                 except Exception as e:
                     print("[ERROR]", row["Nama Supplier"], e)
             
-            messages.success(request, f"{count} supplier berhasil diimport.")
+            messages.success(request, _("%(count)s supplier berhasil diimport.") % {"count": count})
             return redirect("supplier_list")
         except Exception as e:
-            messages.error(request, f"Gagal import: {e}")
+            messages.error(request, _("Gagal import: %(error)s") % {"error": e})
     return render(request, "supplier/import.html")
 
 def export_suppliers_excel(request):

@@ -11,13 +11,14 @@ from calendar import monthrange
 import calendar
 from pos_pintar.models.log import LogHargaBeliHargaJual
 from django.db.models import F, ExpressionWrapper, FloatField, IntegerField
+from django.utils.translation import gettext_lazy as _
 
 def produk_form(request, pk=None):
 
     produk = product_services.get_produk_by_id(pk) if pk else None
     
     if pk and not produk:
-        messages.error(request, "Produk tidak ditemukan")
+        messages.error(request, _("Produk tidak ditemukan"))
         return redirect("produk_list")
 
     if request.method == "POST":
@@ -34,7 +35,7 @@ def produk_form(request, pk=None):
                 "berat": product_services.safe_float(request.POST.get("berat")),
             }
         except ValueError as e:
-            messages.error(request, f"Pastikan semua angka valid. Detail: {e}")
+            messages.error(request, _("Pastikan semua angka valid. Detail: %(error)s") % {"error": e})
             return render(request, "produk/form.html", {"produk": produk})
         try:
             if pk:
@@ -45,15 +46,15 @@ def produk_form(request, pk=None):
                 messages.success(request, f"Produk '{data['nama_produk']}' berhasil ditambahkan.")
             return redirect("produk_list")
         except Exception as e:
-            messages.error(request, f"Gagal menyimpan produk: {e}")
+            messages.error(request, _("Gagal menyimpan produk: %(error)s") % {"error": e})
     return render(request, "produk/form.html", {"produk": produk})
 
 def produk_delete(request, pk):
     try:
         product_services.hapus_produk(pk)
-        messages.success(request, "Produk berhasil dihapus.")
+        messages.success(request, _("Produk berhasil dihapus."))
     except Exception as e:
-        messages.error(request, f"Gagal menghapus produk: {e}")
+        messages.error(request, _("Gagal menghapus produk: %(error)s") % {"error": e})
     return redirect("produk_list")
 
 def produk_import(request):
@@ -82,10 +83,10 @@ def produk_import(request):
                     count += 1
                 except Exception as e:
                     print("[ERROR] Gagal tambah produk:", row["Nama"], "-", e)
-            messages.success(request, f"{count} produk berhasil diimpor.")
+            messages.success(request, _("%(count)s produk berhasil diimport.") % {"count": count})
             return redirect("produk_list")
         except Exception as e:
-            messages.error(request, f"Gagal mengimpor: {e}")
+            messages.error(request, _("Gagal import: %(error)s") % {"error": e})
             return redirect("produk_import")
     return render(request, "produk/import.html")
 
@@ -184,7 +185,7 @@ def paket_form(request, id_paket=None):
                     qty=int(qty)
                 )
 
-        messages.success(request, "Paket berhasil disimpan.")
+        messages.success(request, _("Paket berhasil disimpan."))
         return redirect("paket_list")
 
     produk_list = Produk.objects.all()
