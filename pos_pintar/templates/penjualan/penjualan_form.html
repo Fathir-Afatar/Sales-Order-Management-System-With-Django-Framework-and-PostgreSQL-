@@ -90,6 +90,7 @@
   <h4>{% trans "Keranjang" %}
     <span class="badge bg-secondary fs-6">Jumlah Produk {{ jumlah_produk }}</span>
     <span class="badge bg-secondary fs-6">Total Jumlah Qty {{ total_produk }}</span>
+    <span class="badge bg-secondary fs-6">Total + Ongkir {{ total|add:ongkir|floatformat:0|intcomma }}</span>
   </h4>
   <table class="table table-bordered">
     <thead>
