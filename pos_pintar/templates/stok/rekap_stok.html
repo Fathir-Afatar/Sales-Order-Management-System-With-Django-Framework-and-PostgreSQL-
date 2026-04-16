@@ -44,8 +44,19 @@
     Rekap Perubahan Stok - Periode {{ tanggal_label }}
 </h5>
 
+
 {% if rekap %}
 
+    <div class="alert alert-info mt-2">
+        <div>
+            {% trans "Total Produk" %}: <strong>{{ jumlah_produk }}</strong> |
+            {% trans "Total Stok Awal" %}: <strong>{{ total_awal }}</strong> |
+            {% trans "Total Masuk" %}: <strong>{{ total_masuk }}</strong> |
+            {% trans "Total Keluar" %}: <strong>{{ total_keluar }}</strong> |
+            {% trans "Total Akhir" %}: <strong>{{ total_akhir }}</strong> |
+        </div>
+    </div>
+    
     <table class="table table-bordered table-striped align-middle table-sticky">
         <thead>
             <tr>

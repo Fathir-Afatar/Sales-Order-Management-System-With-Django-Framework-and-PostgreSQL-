@@ -38,6 +38,12 @@
 {% endif %}
 
 {% if ringkasan %}
+  <div class="alert alert-info mt-2">
+    <div>
+      {% trans "Total Product" %}: <strong>{{ jumlah_produk }}</strong> |
+      {% trans "Ending Stock" %}: <strong>{{ total_stok_akhir|intcomma }}</strong>
+    </div>
+  </div>
 
   <table class="table table-bordered table-striped table-sticky">
     <thead>
