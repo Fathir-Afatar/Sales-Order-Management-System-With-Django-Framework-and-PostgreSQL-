@@ -68,37 +68,39 @@ def supplier_delete(request, pk):
     return redirect("supplier_list")
 
 def supplier_import(request):
+    preview = None
     if request.method == "POST":
-        file = request.FILES.get("file")
-        if not file:
-            messages.error(request, _("File tidak ditemukan."))
-            return redirect("supplier_import")
-        
-        try:
+        action = request.POST.get("action")
+
+        if action == "preview" and request.FILES.get("file"):
+            file = request.FILES["file"]
             df = pd.read_excel(file) if file.name.endswith(".xlsx") else pd.read_csv(file)
-            required = {"Nama", "Alamat", "No HP", "Kode Supplier"}
+            df.columns = [col.strip().replace(" ", "_") for col in df.columns]
+            required = {"Nama", "Alamat", "No_HP", "Kode_Supplier"}
             if not required.issubset(df.columns):
                 messages.error(request, _("Format kolom salah."))
                 return redirect("supplier_import")
-            
+
+            preview = df.head(10).to_dict(orient="records")
+            request.session["supplier_preview"] = df.to_dict(orient="records")
+            return render(request, "supplier/import.html", {"preview": preview})
+
+        elif action == "import":
+            data_rows = request.session.get("supplier_preview", [])
             count = 0
-            for _, row in df.iterrows():
+            for row in data_rows:
                 data = {
                     "nama_supplier": row["Nama"],
                     "alamat": row["Alamat"],
-                    "no_hp": row["No HP"],
-                    "kode_supplier": row["Kode Supplier"]
+                    "no_hp": row["No_HP"],
+                    "kode_supplier": row["Kode_Supplier"]
                 }
-                try:
-                    tambah_supplier(data)
-                    count += 1
-                except Exception as e:
-                    print("[ERROR]", row["Nama Supplier"], e)
-            
+                tambah_supplier(data)
+                count += 1
+            request.session.pop("supplier_preview", None)
             messages.success(request, _("%(count)s supplier berhasil diimport.") % {"count": count})
             return redirect("supplier_list")
-        except Exception as e:
-            messages.error(request, _("Gagal import: %(error)s") % {"error": e})
+
     return render(request, "supplier/import.html")
 
 def export_suppliers_excel(request):

@@ -4,23 +4,64 @@
 <div class="container mt-4">
   <h2 class="mb-4">{% trans "📥 Import Produk dari Excel" %}</h2>
 
-  {% if messages %}
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      </div>
-    {% endfor %}
-  {% endif %}
-
   <form method="post" enctype="multipart/form-data" class="card p-4 shadow-sm">
     {% csrf_token %}
     <div class="mb-3">
       <label class="form-label">{% trans "Pilih File Excel (.xlsx atau .csv)" %}</label>
       <input type="file" name="file_excel" class="form-control" accept=".xlsx,.csv" required>
     </div>
-    <button type="submit" class="btn btn-primary"><i class="bi bi-upload"></i>{% trans "📥 Import" %}</button>
-    <a href="{% url 'produk_list' %}" class="btn btn-secondary">{% trans "🔙 Kembali" %}</a>
+    <button type="submit" name="action" value="preview" class="btn btn-info">👀 Preview</button>
+    <a href="{% url 'produk_list' %}" class="btn btn-secondary">🔙 Kembali</a>
   </form>
+
+  <div class="alert alert-info mt-3">
+    <strong>Syarat Kolom:</strong><br>
+    - Nama<br>
+    - Kode<br>
+    - Kategori<br>
+    - Merk<br>
+    - Harga Beli<br>
+    - Harga Jual<br>
+    - Stok<br>
+    - Berat
+  </div>
+
+  {% if preview %}
+    <h5 class="mt-4">Preview Isi File</h5>
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>Kode</th>
+          <th>Kategori</th>
+          <th>Merk</th>
+          <th>Harga Beli</th>
+          <th>Harga Jual</th>
+          <th>Stok</th>
+          <th>Berat</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in preview %}
+        <tr>
+          <td>{{ row.Nama }}</td>
+          <td>{{ row.Kode }}</td>
+          <td>{{ row.Kategori }}</td>
+          <td>{{ row.Merk }}</td>
+          <td>{{ row.Harga_Beli }}</td>
+          <td>{{ row.Harga_Jual }}</td>
+          <td>{{ row.Stok }}</td>
+          <td>{{ row.Berat }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" name="action" value="import" class="btn btn-success mt-3">📥 Lanjutkan Import</button>
+    </form>
+  {% endif %}
 </div>
+
 {% endblock %}

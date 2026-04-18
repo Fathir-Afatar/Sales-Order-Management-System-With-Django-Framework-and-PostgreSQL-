@@ -8,15 +8,86 @@
     <h2 class="mb-4">{% trans "Import Supplier dari Excel" %}</h2>
 
     <form method="post" enctype="multipart/form-data" class="row g-3">
-        {% csrf_token %}
-        <div class="cold-md-6">
-            <label class="form-label">{% trans "Pilih File (.xlsx atau .csv)" %}</label>
-            <input type="file" name="file" class="form-control" accept=".xlsx,.csv">
-        </div>
-        <div class="col-12">
-            <button type="submit" class="btn btn-success">{% trans "📥 Import" %}</button>
-            <a href="{% url 'supplier_list' %}" class="btn btn-secondary">{% trans "🔙 Kembali" %}</a>
-        </div>
+    {% csrf_token %}
+    <div class="col-md-6">
+        <label class="form-label">Pilih File (.xlsx atau .csv)</label>
+        <input type="file" name="file" class="form-control" accept=".xlsx,.csv">
+    </div>
+    <div class="col-12">
+        <button type="submit" name="action" value="preview" class="btn btn-info">👀 Preview</button>
+        <a href="{% url 'supplier_list' %}" class="btn btn-secondary">🔙 Kembali</a>
+    </div>
     </form>
 </div>
+
+<div class="alert alert-info mt-3">
+  <strong>Syarat Kolom:</strong><br>
+  - Kode_Supplier<br>
+  - Nama<br>
+  - Alamat<br>
+  - No_HP<br>
+  <em>Pastikan header kolom sesuai, terutama tanda (_) serta isi angka valid.</em>
+</div>
+
+<h5 class="mt-4">Contoh Format Excel</h5>
+<table class="table table-bordered table-striped">
+  <thead>
+    <tr>
+      <th>Kode_Supplier</th>
+      <th>Nama</th>
+      <th>Alamat</th>
+      <th>No_HP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2</td>
+      <td>Supplier A</td>
+      <td>Jalan A</td>
+      <td>1234</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Supplier B</td>
+      <td>Tempat B</td>
+      <td>567</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Supplier C</td>
+      <td>Tempat C</td>
+      <td>890</td>
+    </tr>
+  </tbody>
+</table>
+
+{% if preview %}
+  <h5 class="mt-4">Preview Isi File</h5>
+  <table class="table table-bordered table-striped">
+    <thead>
+      <tr>
+        <th>Kode Supplier</th>
+        <th>Nama</th>
+        <th>Alamat</th>
+        <th>No HP</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in preview %}
+      <tr>
+        <td>{{ row.Kode_Supplier }}</td>
+        <td>{{ row.Nama }}</td>
+        <td>{{ row.Alamat }}</td>
+        <td>{{ row.No_HP }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" name="action" value="import" class="btn btn-success mt-3">📥 Lanjutkan Import</button>
+  </form>
+{% endif %}
+
 {% endblock %}
