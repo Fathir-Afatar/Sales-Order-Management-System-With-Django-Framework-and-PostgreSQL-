@@ -16,6 +16,16 @@
 
 <div class="container mt-4">
   <h4>Preview Nota - Transaksi #{{ transaksi_id }}</h4>
+  {% if ringkasan %}
+  <div class="alert alert-primary fw-bold">
+    Ringkasan Pesanan:<br>
+    Jumlah Produk: {{ ringkasan.jumlah_produk }} | 
+    Total Qty: {{ ringkasan.total_qty }} |
+    Ongkir: {{ pengaturan.simbol_mata_uang }} {{ ringkasan.ongkir|floatformat:0|intcomma }} |
+    Voucher: {{ pengaturan.simbol_mata_uang }} {{ ringkasan.voucher|floatformat:0|intcomma }} |
+    Total Belanja: {{ pengaturan.simbol_mata_uang }} {{ ringkasan.total_belanja|floatformat:0|intcomma }} |
+  </div>
+  {% endif %}
 
   <!-- Nota Text -->
   <pre style="font-family: Courier New; background:#f8f9fa; padding:1rem; border:1px solid #dee2e6;">

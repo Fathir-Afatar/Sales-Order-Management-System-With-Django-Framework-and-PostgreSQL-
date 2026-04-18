@@ -423,12 +423,28 @@ def preview_nota_view(request, transaksi_id):
     print("DEBUG transaksi.nama_member:", transaksi.nama_member)
     print("DEBUG transaksi.ongkos_kirim:", transaksi.ongkos_kirim)
     flat_rows = generate_flat_rows(transaksi, detail)
+    # Ringkasan pesanan
+    jumlah_produk = detail.exclude(nama_produk__icontains="(isi paket)").count()
+    total_qty = sum(d.jumlah for d in detail if "(isi paket)" not in d.nama_produk.lower())
+    ongkir = float(transaksi.ongkos_kirim or 0)
+    voucher = float(transaksi.voucher or 0)
+    total_belanja = transaksi.total_harga + ongkir - voucher
+
+    ringkasan = {
+        "jumlah_produk": jumlah_produk,
+        "total_qty": total_qty,
+        "ongkir": ongkir,
+        "voucher": voucher,
+        "total_belanja": total_belanja,
+    }
+
     return render(request, "penjualan/preview_nota.html", {
         "nota_text": nota_text,
         "transaksi_id": transaksi.id_transaksi,
         "transaksi": transaksi,
         "flat_rows": flat_rows,
-        "pengaturan": pengaturan
+        "pengaturan": pengaturan,
+        "ringkasan": ringkasan,
     })
 
 def riwayat_penjualan_view(request):

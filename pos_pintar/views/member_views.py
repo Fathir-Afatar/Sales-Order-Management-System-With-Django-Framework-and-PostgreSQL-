@@ -114,39 +114,45 @@ def member_form(request, id_member=None):
     })
 
 def import_member(request):
+    preview = None
     if request.method == "POST":
-        file = request.FILES.get("file")
-        if not file:
-            messages.error(request, _("File tidak ditemukan."))
-            return redirect("import_member")
+        action = request.POST.get("action")
 
-        try:
+        if action == "preview" and request.FILES.get("file"):
+            file = request.FILES["file"]
             df = pd.read_excel(file) if file.name.endswith(".xlsx") else pd.read_csv(file)
-            required = {"Kode Member", "Nama", "Nomor HP", "Alamat", "Tipe", "Ranting"}
+            df.columns = [col.strip().replace(" ", "_") for col in df.columns]
+            required = {"Kode_Member", "Nama", "Nomor_HP", "Alamat", "Tipe", "Ranting"}
             if not required.issubset(df.columns):
                 messages.error(request, _("Format kolom salah."))
                 return redirect("import_member")
 
+            preview = df.head(10).to_dict(orient="records")
+            request.session["member_preview"] = df.to_dict(orient="records")
+            return render(request, "member/import.html", {"preview": preview})
+
+        elif action == "import":
+            data_rows = request.session.get("member_preview", [])
             count = 0
-            for _, row in df.iterrows():
+            for idx, row in enumerate(data_rows):
                 try:
                     Member.objects.create(
                         nama=row["Nama"],
-                        no_hp=row["Nomor HP"],
+                        no_hp=row["Nomor_HP"],
                         alamat=row["Alamat"],
                         tipe=row["Tipe"],
                         ranting=row["Ranting"],
-                        kode_member=row["Kode Member"] if pd.notna(row["Kode Member"]) else None,
-                        influencer=Member.objects.filter(kode_member=row["Influencer"]).first() if "Influencer" in df.columns else None
+                        kode_member=row["Kode_Member"] if pd.notna(row["Kode_Member"]) else None,
+                        influencer=Member.objects.filter(kode_member=row.get("Influencer")).first() if "Influencer" in row else None
                     )
                     count += 1
                 except Exception as e:
-                    print("[ERROR]", row["Nama"], e)
+                    print("[ERROR]", row.get("Nama"), e)
 
+            request.session.pop("member_preview", None)
             messages.success(request, _("%(count)s member berhasil diimport.") % {"count": count})
             return redirect("member_list")
-        except Exception as e:
-            messages.error(request, _("Gagal import: %(error)s") % {"error": e})
+
     return render(request, "member/import.html")
 
 def hapus_member(request, id_member):

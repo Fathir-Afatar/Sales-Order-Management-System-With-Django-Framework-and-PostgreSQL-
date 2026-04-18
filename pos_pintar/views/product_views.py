@@ -58,37 +58,49 @@ def produk_delete(request, pk):
     return redirect("produk_list")
 
 def produk_import(request):
-    if request.method == "POST" and request.FILES.get("file_excel"):
-        file = request.FILES["file_excel"]
-        try:
+    preview = None
+    if request.method == "POST":
+        action = request.POST.get("action")
+
+        if action == "preview" and request.FILES.get("file_excel"):
+            file = request.FILES["file_excel"]
             df = pd.read_excel(file) if file.name.endswith(".xlsx") else pd.read_csv(file)
-            required_columns = {"Nama", "Kode", "Kategori", "Merk", "Harga Beli", "Harga Jual", "Stok", "Berat"}
-            if not required_columns.issubset(df.columns):
-                messages.error(request, f"Kolom wajib: {', '.join(required_columns)}")
-                return redirect("produk_list")
+            df.columns = [col.strip().replace(" ", "_") for col in df.columns]
+            required = {"Nama", "Kode", "Kategori", "Merk", "Harga_Beli", "Harga_Jual", "Stok", "Berat"}
+            if not required.issubset(df.columns):
+                messages.error(request, _("Format kolom salah."))
+                return redirect("produk_import")
+
+            preview = df.head(10).to_dict(orient="records")
+            request.session["produk_preview"] = df.to_dict(orient="records")
+            return render(request, "produk/import.html", {"preview": preview})
+
+        elif action == "import":
+            data_rows = request.session.get("produk_preview", [])
             count = 0
-            for _, row in df.iterrows():
+            for idx, row in enumerate(data_rows):
                 try:
                     data = {
                         "nama_produk": row["Nama"],
                         "kode_produk": row["Kode"],
-                        "kategori_produk": row["Kategori"].strip(),
+                        "kategori_produk": str(row["Kategori"]).strip(),
                         "merk": row["Merk"],
-                        "harga_beli": product_services.bersihkan_angka(row["Harga Beli"]),
-                        "harga_jual": product_services.bersihkan_angka(row["Harga Jual"]),
+                        "harga_beli": product_services.bersihkan_angka(row["Harga_Beli"]),
+                        "harga_jual": product_services.bersihkan_angka(row["Harga_Jual"]),
                         "stok": int(row["Stok"]),
-                        "berat": float(row["Berat"]),                        
+                        "berat": float(row["Berat"]),
                     }
                     product_services.tambah_produk(data)
                     count += 1
                 except Exception as e:
-                    print("[ERROR] Gagal tambah produk:", row["Nama"], "-", e)
+                    print("[ERROR] Gagal tambah produk:", row.get("Nama"), "-", e)
+
+            request.session.pop("produk_preview", None)
             messages.success(request, _("%(count)s produk berhasil diimport.") % {"count": count})
             return redirect("produk_list")
-        except Exception as e:
-            messages.error(request, _("Gagal import: %(error)s") % {"error": e})
-            return redirect("produk_import")
+
     return render(request, "produk/import.html")
+
 
 def produk_list(request):
     kategori = request.GET.get("kategori", "").strip().lower()
