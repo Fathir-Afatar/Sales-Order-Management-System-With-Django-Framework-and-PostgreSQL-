@@ -726,7 +726,7 @@ msgstr "Member Dataset to Product Category"
 #: pos_pintar/templates/laporan/dataset_index.html:33
 #: pos_pintar/templates/laporan/laporan_base.html:46
 msgid "💸 Pengeluaran"
-msgstr "Expense"
+msgstr "💸 Expense"
 
 #: pos_pintar/templates/laporan/dataset_index.html:34
 msgid "Dataset Pengeluaran"
@@ -907,11 +907,11 @@ msgstr "📦 Stock"
 
 #: pos_pintar/templates/laporan/laporan_base.html:66
 msgid "🍎 Gizi"
-msgstr "🍎 GNutrition"
+msgstr "🍎 Nutrition"
 
 #: pos_pintar/templates/laporan/laporan_base.html:70
 msgid "♻️ Sampah"
-msgstr "Waste"
+msgstr "♻️ Waste"
 
 #: pos_pintar/templates/laporan/laporan_base.html:74
 msgid "🧱 Dataset"

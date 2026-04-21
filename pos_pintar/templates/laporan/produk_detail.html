@@ -56,6 +56,12 @@
   </table>
 
   <h4>{% trans "📑 Riwayat Transaksi" %}</h4>
+  <!--{% trans "Ringkasan Total" %}  -->
+  <div class="alert alert-info">
+    <strong>{% trans "Jumlah Transaksi:" %}</strong> {{ jumlah_transaksi|floatformat:0|intcomma }} |
+    <strong>{% trans "Total Transaksi:" %}</strong> {{ total_transaksi|floatformat:0|intcomma }}
+  </div>
+
   <table class="table table-striped">
     <thead>
       <tr>
