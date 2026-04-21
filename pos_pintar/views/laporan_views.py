@@ -1873,6 +1873,7 @@ def laporan_produk_detail(request, id_produk):
     # Hitung jumlah transaksi & total penjualan produk
     jumlah_transaksi = qs_transaksi.count()
     total_transaksi = transaksi_list.aggregate(total=Sum("subtotal"))["total"] or 0
+    total_qty = transaksi_list.aggregate(total=Sum("jumlah"))["total"] or 0
 
     # --- Line chart jumlah transaksi per hari ---
     transaksi_per_hari = (qs_transaksi
@@ -1924,6 +1925,7 @@ def laporan_produk_detail(request, id_produk):
         "transaksi_list": transaksi_list,
         "jumlah_transaksi": jumlah_transaksi,
         "total_transaksi": total_transaksi,
+        "total_qty": total_qty,
         "bulan_filter": bulan_filter,
     }
     return render(request, "laporan/produk_detail.html", context)
