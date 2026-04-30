@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from openpyxl.styles import Font, Alignment # type:ignore
 from openpyxl.utils import get_column_letter # type: ignore
 
-def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan): #
+def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan, jumlah=0, keterangan=None): #
     if stok_awal is None: stok_awal = 0
     if stok_akhir is None: stok_akhir = 0
     print(f"[LOG] {jenis_perubahan} | {produk_id} | {stok_awal} -> {stok_akhir}")
@@ -16,6 +16,8 @@ def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan): #
         tanggal=datetime.now(),
         stok_awal=stok_awal,
         stok_akhir=stok_akhir,
+        jumlah=jumlah,
+        keterangan=keterangan,
         jenis_perubahan=jenis_perubahan.strip().upper()
     )
 
@@ -25,7 +27,10 @@ def get_daftar_nama_barang(): #
 def proses_stok_harian(logs, bulan, tahun, saldo_awal_bulan=0):
     hari_ini = datetime.now().day
     stok_harian = {
-        i: {"awal": None, "akhir": None, "masuk": 0, "keluar": 0, "hari_ini": i == hari_ini}
+        i: {"awal": None, "akhir": None, 
+            "masuk": 0, "keluar": 0, "rusak": 0, "kantor": 0, "return": 0,
+            "void": 0,
+            "hari_ini": i == hari_ini}
         for i in range(1, monthrange(tahun, bulan)[1] + 1)
     }
 
@@ -41,17 +46,44 @@ def proses_stok_harian(logs, bulan, tahun, saldo_awal_bulan=0):
         if jenis == "AWAL":
             stok_harian[hari]["awal"] = stok_akhir
             stok_harian[hari]["akhir"] = stok_akhir
+
         elif jenis == "MASUK":
             if stok_awal is not None and stok_akhir is not None:
                 if stok_harian[hari]["awal"] is None:
-                    stok_harian[hari]["awal"] = stok_awal
+                    pass
                 stok_harian[hari]["masuk"] += stok_akhir - stok_awal
                 stok_harian[hari]["akhir"] = stok_akhir
+
         elif jenis == "KELUAR":
             if stok_awal is not None and stok_akhir is not None:
-                if stok_harian[hari]["awal"] is None:
-                    stok_harian[hari]["awal"] = stok_awal
                 stok_harian[hari]["keluar"] += stok_awal - stok_akhir
+                stok_harian[hari]["akhir"] = stok_akhir
+
+        elif jenis == "RUSAK":
+            if stok_awal is not None and stok_akhir is not None:
+                stok_harian[hari]["rusak"] += stok_awal - stok_akhir
+                stok_harian[hari]["akhir"] = stok_akhir
+        
+        elif jenis == "KANTOR":
+            if stok_awal is not None and stok_akhir is not None:
+                stok_harian[hari]["kantor"] += stok_awal - stok_akhir
+                stok_harian[hari]["akhir"] = stok_akhir
+        
+        elif jenis == "RETURN":
+            if stok_awal is not None and stok_akhir is not None:
+                stok_harian[hari]["return"] += stok_awal - stok_akhir
+                stok_harian[hari]["akhir"] = stok_akhir
+        
+        elif jenis== "VOID_PENJUALAN":
+                stok_harian[hari]["void"] += abs(stok_akhir - stok_awal)
+                stok_harian[hari]["akhir"] = stok_akhir
+
+        elif jenis== "VOID_PEMBELIAN":
+                stok_harian[hari]["void"] += abs(stok_awal - stok_akhir)
+                stok_harian[hari]["akhir"] = stok_akhir
+
+        elif jenis== "VOID_RETURN":
+                stok_harian[hari]["void"] += abs(stok_akhir - stok_awal)
                 stok_harian[hari]["akhir"] = stok_akhir
 
     return stok_harian
@@ -73,19 +105,33 @@ def bentuk_kartu_stok(stok_harian, bulan, tahun):
         awal = awal_val if (data["masuk"] or data["keluar"] or data["awal"] is not None) else "-"
         masuk = masuk_val if masuk_val != 0 else "-"
         keluar = keluar_val if keluar_val != 0 else "-"
+        rusak = data["rusak"] if data["rusak"] != 0 else "-"
+        kantor = data["kantor"] if data["kantor"] != 0 else "-"
+        return_supplier = data["return"] if data["return"] != 0 else "-"
         akhir = akhir_val if (data["masuk"] or data["keluar"] or data["akhir"] is not None) else "-"
+
+        void_val = data["void"]
+        void = void_val if void_val != 0 else "-"
 
         kartu.append({
             "tanggal": hari,
             "awal": awal,
             "masuk": masuk,
             "keluar": keluar,
+            "rusak": rusak,
+            "kantor": kantor,
+            "return_supplier": return_supplier,
+            "void": void,
             "akhir": akhir,
             "hari_ini": data["hari_ini"],
             # simpan nilai asli untuk perhitungan total
             "awal_val": awal_val,
             "masuk_val": masuk_val,
             "keluar_val": keluar_val,
+            "rusak_val": data["rusak"],
+            "kantor_val": data["kantor"],
+            "return_val": data["return"],
+            "void_val": void_val,
             "akhir_val": akhir_val,
         })
 
@@ -122,12 +168,20 @@ def generate_kartu_stok(produk_id, bulan, tahun):
 
     total_masuk = sum([row["masuk_val"] for row in kartu])
     total_keluar = sum([row["keluar_val"] for row in kartu])
+    total_rusak = sum([row["rusak_val"] for row in kartu])
+    total_kantor = sum([row["kantor_val"] for row in kartu])
+    total_return = sum([row["return_val"] for row in kartu])
     total_akhir = kartu[-1]["akhir_val"] if kartu else 0
+    total_void = sum([row["void_val"] for row in kartu])
 
     return {
         "kartu": kartu,
         "total_masuk": total_masuk,
         "total_keluar": total_keluar,
+        "total_rusak": total_rusak,
+        "total_kantor": total_kantor,
+        "total_return": total_return,
+        "total_void": total_void,
         "total_akhir": total_akhir,
         "bulan": bulan,
         "tahun": tahun
@@ -150,7 +204,7 @@ def get_stok_akhir_semua_produk(tanggal):
         stok_log = LogStok.objects.filter(
             produk_id=produk.id_produk,
             tanggal__lte=tanggal_obj
-        ).order_by("-tanggal", "id_log").last()
+        ).order_by("-tanggal", "-id_log").first()
         stok_akhir = stok_log.stok_akhir if stok_log else 0
 
         hasil.append({
@@ -183,7 +237,8 @@ def cek_log_harian(produk_id, tanggal):
     return LogStok.objects.filter(
         produk_id=produk_id,
         tanggal=tanggal
-    ).values("tanggal", "stok_awal", "stok_akhir", "jenis_perubahan")
+    ).select_related("transaksi").values(
+        "tanggal", "stok_awal", "stok_akhir", "jenis_perubahan", "transaksi__nama_member")
 
 def export_kartu_stok_excel(bulan, tahun):
     nama_bulan_map = {
@@ -211,12 +266,17 @@ def export_kartu_stok_excel(bulan, tahun):
         else:
             for produk in produk_list:
                 hasil = generate_kartu_stok(produk.id_produk, bulan, tahun)
-                df = pd.DataFrame(hasil["kartu"])[["tanggal", "awal", "masuk", "keluar", "akhir"]]
+                df = pd.DataFrame(hasil["kartu"])[[
+                    "tanggal", "awal", "masuk", "keluar","rusak","kantor","return_supplier", "void", "akhir"]]
                 df = df.rename(columns={
                     "tanggal": "Tanggal",
                     "awal": "Stok Awal",
                     "masuk": "Masuk",
                     "keluar": "Keluar",
+                    "rusak": "Rusak",
+                    "kantor": "Kantor",
+                    "return_supplier": "Return",
+                    "void": "Void",
                     "akhir": "Stok Akhir"
                 })
 
@@ -226,6 +286,10 @@ def export_kartu_stok_excel(bulan, tahun):
                     "Stok Awal": "-",
                     "Masuk": hasil["total_masuk"],
                     "Keluar": hasil["total_keluar"],
+                    "Rusak": hasil["total_rusak"],
+                    "Kantor": hasil["total_kantor"],
+                    "Return": hasil["total_return"],
+                    "Void": hasil["total_void"],
                     "Stok Akhir": hasil["total_akhir"],
                 }
                 df = pd.concat([df, pd.DataFrame([total_row])], ignore_index=True)
@@ -237,14 +301,14 @@ def export_kartu_stok_excel(bulan, tahun):
                 ws.sheet_state = "visible"  # pastikan sheet tidak hidden
 
                 # Judul
-                ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=5)
+                ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=9)
                 cell1 = ws.cell(row=1, column=1)
                 cell1.value = f"Kartu Stok {produk.nama_produk}"
                 cell1.font = Font(bold=True, size=14)
                 cell1.alignment = Alignment(horizontal="center")
 
                 # Bulan & Tahun
-                ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=5)
+                ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=8)
                 cell2 = ws.cell(row=2, column=1)
                 cell2.value = f"Bulan: {bulan_nama}, Tahun: {tahun}"
                 cell2.font = Font(size=12)
@@ -262,4 +326,65 @@ def export_kartu_stok_excel(bulan, tahun):
 
     return response
 
+def rollback_stok_penjualan(trx, alasan=""):
+    for detail in trx.detailpenjualan_set.all():
+        print("Rollback Void Penjualan:", detail.jumlah)
+        produk = detail.produk
+        if produk: # cek produk ada
+            stok_awal = produk.stok
+            qty_void = detail.jumlah
+            produk.stok += detail.jumlah
+            produk.save()
 
+            #catat log
+            LogStok.objects.create(
+                produk=produk,
+                tanggal=date.today(),
+                stok_awal=stok_awal,
+                stok_akhir=produk.stok,
+                jumlah=qty_void,
+                jenis_perubahan="VOID_PENJUALAN",
+                status="CONFIRMED",
+                keterangan=alasan or f"Void Penjualan #{trx.id_transaksi}"
+            )
+
+def rollback_stok_pembelian(trx, alasan=""):
+    for detail in trx.detailpembelian_set.all():
+        try:
+            produk = Produk.objects.get(kode_produk=detail.kode_produk)
+        except Produk.DoesNotExist:
+            continue  # kalau produk tidak ditemukan, skip
+        qty_void = detail.qty
+        stok_awal = produk.stok
+        produk.stok -= qty_void
+        produk.save()
+
+        LogStok.objects.create(
+            produk=produk,
+            tanggal=date.today(),
+            stok_awal=stok_awal,
+            stok_akhir=produk.stok,
+            jumlah=qty_void,
+            jenis_perubahan="VOID_PEMBELIAN",
+            status="CONFIRMED",
+            keterangan=alasan or f"Void Pembelian #{trx.id_pembelian}"
+        )
+
+def rollback_stok_return(log, alasan=""):
+    produk = log.produk
+    if produk:
+        qty_void = log.jumlah
+        stok_awal = produk.stok
+        produk.stok += qty_void
+        produk.save()
+
+        LogStok.objects.create(
+            produk=produk,
+            tanggal=date.today(),
+            stok_awal=stok_awal,
+            stok_akhir=produk.stok,
+            jumlah=qty_void,
+            jenis_perubahan="VOID_RETURN",
+            status="CONFIRMED",
+            keterangan=alasan or f"Void Return #{log.id_log}"
+        )

@@ -41,6 +41,18 @@
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'kartu_stok' %}active{% endif %}">
           {% trans "📇 Kartu Stok" %}
         </a>
+        <a href="{% url 'proses_stok_list' %}"
+           class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'proses_stok_list' %}active{% endif %}">
+          {% trans "📝 Proses Lain" %}
+        </a>
+        <a href="{% url 'void_list' %}"
+           class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'void_list' %}active{% endif %}">
+          {% trans "🕳️ Void" %}
+        </a>
+        <a href="{% url 'riwayat_stok' %}"
+           class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'riwayat_stok' %}active{% endif %}">
+          {% trans "📖 Riwayat Stok" %}
+        </a>     
       </div>
     </div>
 

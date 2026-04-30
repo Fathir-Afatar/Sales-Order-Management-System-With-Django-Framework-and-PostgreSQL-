@@ -349,6 +349,65 @@ def get_top10_barang(start_date=None, end_date=None):
 
     return list(qs)
 
+# top 10 barang rusak
+
+def get_top10_rusak(start_date=None, end_date=None):
+    qs = LogStok.objects.all()
+    if start_date and end_date:
+        qs = qs.filter(tanggal__range=(start_date, end_date))
+
+    # ambil log barang yang rusak
+    qs = qs.values("produk__nama_produk").annotate(
+        total_rusak=Sum(
+            Case(
+                When(jenis_perubahan__iexact="RUSAK", then=F("stok_awal") - F("stok_akhir")),
+                default=0,
+                output_field=IntegerField()
+            )
+        )
+    ).order_by("-total_rusak")[:10]
+
+    return list(qs)
+
+# top 10 barang return
+
+def get_top10_return(start_date=None, end_date=None):
+    qs = LogStok.objects.all()
+    if start_date and end_date:
+        qs = qs.filter(tanggal__range=(start_date, end_date))
+
+    # ambil barang return
+    qs = qs.values("produk__nama_produk").annotate(
+        total_return=Sum(
+            Case(
+                When(jenis_perubahan__iexact="RETURN", then=F("stok_awal") - F("stok_akhir")),
+                default=0,
+                output_field=IntegerField()
+            )
+        )
+    ).order_by("-total_return")[:10]
+
+    return list(qs)
+
+# top 10 barang dipakai kantor
+def get_top10_kantor(start_date=None, end_date=None):
+    qs = LogStok.objects.all()
+    if start_date and end_date:
+        qs = qs.filter(tanggal__range=(start_date, end_date))
+
+    # ambil log barang yang rusak
+    qs = qs.values("produk__nama_produk").annotate(
+        total_kantor=Sum(
+            Case(
+                When(jenis_perubahan__iexact="KANTOR", then=F("stok_awal") - F("stok_akhir")),
+                default=0,
+                output_field=IntegerField()
+            )
+        )
+    ).order_by("-total_kantor")[:10]
+
+    return list(qs)
+
 # perbandingan masuk vs keluar per produk
 def get_masuk_keluar_per_barang(produk_id, start_date=None, end_date=None):
     qs = LogStok.objects.filter(produk_id=produk_id)
@@ -421,20 +480,29 @@ def get_dataset_stok(year):
                 tanggal__month=bulan
             )
 
-            masuk, keluar = 0, 0
+            masuk, keluar, rusak, kantor, ret = 0, 0, 0, 0, 0
             for log in logs:
                 jenis = str(log.jenis_perubahan).strip().upper()
                 if jenis == "MASUK" and log.stok_awal is not None and log.stok_akhir is not None:
                     masuk += (log.stok_akhir - log.stok_awal)
                 elif jenis == "KELUAR" and log.stok_awal is not None and log.stok_akhir is not None:
                     keluar += (log.stok_awal - log.stok_akhir)
+                elif jenis == "RUSAK":
+                    rusak += (log.stok_awal - log.stok_akhir)
+                elif jenis == "KANTOR":
+                    rusak += (log.stok_awal - log.stok_akhir)
+                elif jenis == "RETURN":
+                    ret += (log.stok_awal - log.stok_akhir)
             
-            stok_akhir_bulan = stok_awal_bulan + masuk - keluar
+            stok_akhir_bulan = stok_awal_bulan + masuk - (keluar + rusak + kantor + ret)
 
             row["bulan"][bulan] = {
                 "awal": stok_awal_bulan,
                 "masuk": masuk,
                 "keluar": keluar,
+                "rusak": rusak,
+                "kantor": kantor,
+                "return": ret,
                 "akhir": stok_akhir_bulan
             }
             # update stok_awal untuk bulan berikutnya

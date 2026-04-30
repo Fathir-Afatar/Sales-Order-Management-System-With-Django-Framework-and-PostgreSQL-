@@ -91,10 +91,12 @@ def proses_penjualan(data):
 
                         LogStok.objects.create(
                             produk=produk,
+                            transaksi=transaksi,
                             tanggal=tanggal,
                             stok_awal=stok_awal,
                             stok_akhir=stok_akhir,
-                            jenis_perubahan="KELUAR"
+                            jenis_perubahan="KELUAR",
+                            keterangan="Penjualan"
                         )
                         koreksi_stok_berantai(produk, tanggal)
                         # tambahkan ke isi_list untuk nota
@@ -131,10 +133,12 @@ def proses_penjualan(data):
 
                     LogStok.objects.create(
                         produk=produk,
+                        transaksi=transaksi,
                         tanggal=tanggal,
                         stok_awal=stok_awal,
                         stok_akhir=stok_akhir,
-                        jenis_perubahan="KELUAR"
+                        jenis_perubahan="KELUAR",
+                        keterangan="Penjualan"
                     )
                     koreksi_stok_berantai(produk, tanggal)
 

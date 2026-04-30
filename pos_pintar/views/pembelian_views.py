@@ -5,7 +5,7 @@ from dateutil.relativedelta import relativedelta
 from pos_pintar.services import pembelian_services
 from pos_pintar.models import Produk, Supplier
 from pos_pintar.models import TransaksiPembelian, Produk, Supplier
-from django.db.models import Sum
+from django.db.models import Sum, Q
 from django.utils.translation import gettext_lazy as _
 
 def pembelian_form(request):
@@ -66,34 +66,6 @@ def pembelian_form(request):
         "supplier_list": supplier_list
     })
 
-def pembelian_konfirmasi(request):
-    if request.method == "POST":
-        supplier_id = request.POST.get("supplier_id")
-        produk_terpilih = []
-
-        for kode_produk in request.POST.getlist("kode_produk"):
-            qty = int(request.POST.get(f"qty_{kode_produk}", 0))
-            harga_beli = float(request.POST.get(f"harga_beli_{kode_produk}", 0))
-            if qty > 0 and harga_beli > 0:
-                produk_terpilih.append({
-                    "kode_produk": kode_produk,
-                    "qty": qty,
-                    "harga_beli": harga_beli
-                })
-
-        if not produk_terpilih:
-            messages.warning(request, _("Tidak ada produk yang dipilih."))
-            return redirect("pembelian_form")
-
-        supplier = Supplier.objects.filter(id_supplier=supplier_id).first()
-        total_harga = sum(p["qty"] * p["harga_beli"] for p in produk_terpilih)
-
-        return render(request, "pembelian/konfirmasi.html", {
-            "supplier": supplier,
-            "produk_terpilih": produk_terpilih,
-            "total_harga": total_harga
-        })
-    
 def pembelian_simpan(request):
     if request.method == "POST":
         supplier_id = request.POST.get("supplier_id")
@@ -144,9 +116,10 @@ def pembelian_list(request):
 
     histori = pembelian_services.get_histori_pembelian(bulan_str)
 
-    # Hitung jumlah transaksi dan total pembelian
-    jumlah_transaksi = histori.count()
-    total_pembelian = histori.aggregate(total=Sum("total_harga"))["total"] or 0
+    # Hitung jumlah transaksi dan total pembelian kecual VOID atau VOID_PEMBELIAN
+    histori_valid = histori.exclude(status="VOID")
+    jumlah_transaksi = histori_valid.count()
+    total_pembelian = histori_valid.aggregate(total=Sum("total_harga"))["total"] or 0
 
     context = {
         "pembelian_list": histori,
@@ -169,41 +142,6 @@ def bersihkan_rupiah(rp_string):
     except:
         return 0.0
 
-def pembelian_koreksi(request, pembelian_id):
-    pembelian = pembelian_services.get_pembelian_untuk_koreksi(pembelian_id)
-    if not pembelian["detail"]:
-        messages.warning(request, _("Detail transaksi tidak ditemukan."))
-        return redirect("pembelian_list")
-
-    if request.method == "POST":
-        hasil_koreksi = []
-        for item in pembelian["detail"]:
-            kode = item["kode_produk"]
-            qty = int(request.POST.get(f"qty_{kode}", 0))
-            harga = float(request.POST.get(f"harga_beli_{kode}", 0))
-            if qty > 0:
-                hasil_koreksi.append({
-                    "kode_produk": kode,
-                    "qty": qty,
-                    "harga_beli": harga
-                })
-
-        if not hasil_koreksi:
-            messages.warning(request, _("Semua jumlah produk nol. Koreksi tidak disimpan."))
-            return redirect("pembelian_koreksi", pembelian_id=pembelian_id)
-
-        try:
-            pembelian_services.update_pembelian(pembelian_id, hasil_koreksi)
-            messages.success(request, _("Koreksi berhasil disimpan."))
-            return redirect("pembelian_list")
-        except Exception as e:
-            messages.error(request, _("Gagal menyimpan koreksi: %(error)s") % {"error": e})
-
-    return render(request, "pembelian/koreksi.html", {
-        "pembelian_id": pembelian_id,
-        "header": pembelian["header"],
-        "detail": pembelian["detail"]
-    })
 
 def pembelian_detail(request, pembelian_id):
     pembelian = TransaksiPembelian.objects.select_related("supplier").filter(id_pembelian=pembelian_id).first()

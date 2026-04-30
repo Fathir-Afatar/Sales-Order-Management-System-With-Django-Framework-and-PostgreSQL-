@@ -23,7 +23,8 @@ def tambah_produk(data):
                 produk_id=produk.id_produk,
                 stok_awal=0,
                 stok_akhir=produk.stok,
-                jenis_perubahan= "AWAL"
+                jenis_perubahan= "AWAL",
+                keterangan="Baru"
             )
         return produk
     except Exception as e:

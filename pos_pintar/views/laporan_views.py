@@ -882,11 +882,84 @@ def laporan_stok_view(request):
 
     grafik_top10 = plot(fig_top10, output_type="div", include_plotlyjs="cdn", config=plotly_config)
 
+    # grafik top 10 rusak
+    top10_rusak = laporan_services.get_top10_rusak(start_date_obj, end_date_obj)
+    labels_rusak = [d["produk__nama_produk"] for d in top10_rusak]
+    data_rusak = [d["total_rusak"] for d in top10_rusak]
+
+    fig_rusak = go.Figure()
+    fig_rusak.add_trace(go.Bar(
+        x=labels_rusak, y=data_rusak,
+        name="Rusak",
+        marker=dict(color="darkslategrey"),
+        text=data_rusak,
+        textposition="outside"
+    ))
+    fig_rusak.update_layout(
+        title="Top 10 Produk Rusak",
+        margin=dict(l=40, r=40, t=100, b=40),
+        height=500,
+        xaxis_title="Produk",
+        yaxis_title="Jumlah",
+        yaxis=dict(tickformat=",")
+    )
+    grafik_rusak = plot(fig_rusak, output_type="div", include_plotlyjs="cdn", config=plotly_config)
+
+    # grafik top 10 kantor
+
+    top10_kantor = laporan_services.get_top10_kantor(start_date_obj, end_date_obj)
+    labels_kantor = [d["produk__nama_produk"] for d in top10_kantor]
+    data_kantor = [d["total_kantor"] for d in top10_kantor]
+
+    fig_kantor = go.Figure()
+    fig_kantor.add_trace(go.Bar(
+        x=labels_kantor, y=data_kantor,
+        name="Kantor",
+        marker=dict(color="olivedrab"),
+        text=data_kantor,
+        textposition="outside"
+    ))
+    fig_kantor.update_layout(
+        title="Top 10 Produk Kantor",
+        margin=dict(l=40, r=40, t=100, b=40),
+        height=500,
+        xaxis_title="Produk",
+        yaxis_title="Jumlah",
+        yaxis=dict(tickformat=",")
+    )
+    grafik_kantor = plot(fig_kantor, output_type="div", include_plotlyjs="cdn", config=plotly_config)
+
+    # grafik top 10 return
+    top10_return = laporan_services.get_top10_return(start_date_obj, end_date_obj)
+    labels_return = [d["produk__nama_produk"] for d in top10_return]
+    data_return = [d["total_return"] for d in top10_return]
+
+    fig_return = go.Figure()
+    fig_return.add_trace(go.Bar(
+        x=labels_return, y=data_return,
+        name="Return",
+        marker=dict(color="forestgreen"),
+        text=data_return,
+        textposition="outside"
+    ))
+    fig_return.update_layout(
+        title="Top 10 Produk Return",
+        margin=dict(l=40, r=40, t=100, b=40),
+        height=500,
+        xaxis_title="Produk",
+        yaxis_title="Jumlah",
+        yaxis=dict(tickformat=",")
+    )
+    grafik_return = plot(fig_return, output_type="div", include_plotlyjs="cdn", config=plotly_config)
+
     return render(
         request,
         "laporan/stok.html",
         {
             "grafik_top10": grafik_top10,
+            "grafik_rusak": grafik_rusak,
+            "grafik_kantor": grafik_kantor,
+            "grafik_return": grafik_return,
             "start_date": start_date,
             "end_date": end_date,
             "periode_text": periode_text,
@@ -918,15 +991,18 @@ def export_dataset_stok_excel(request):
 
     # Header bulan
     for _, label in months:
-        ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+3)
+        ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+6)
         ws.cell(row=1, column=col_index).value = label
 
         ws.cell(row=2, column=col_index).value = "Awal"
         ws.cell(row=2, column=col_index+1).value = "Masuk"
         ws.cell(row=2, column=col_index+2).value = "Keluar"
-        ws.cell(row=2, column=col_index+3).value = "Akhir"
+        ws.cell(row=2, column=col_index+3).value = "Rusak"
+        ws.cell(row=2, column=col_index+4).value = "Kantor"
+        ws.cell(row=2, column=col_index+5).value = "Return"
+        ws.cell(row=2, column=col_index+6).value = "Akhir"
 
-        col_index += 4
+        col_index += 7
 
     # === ISI DATASET ===
     row_index = 3
@@ -939,8 +1015,11 @@ def export_dataset_stok_excel(request):
             ws.cell(row=row_index, column=col_index).value = bulan_data["awal"]
             ws.cell(row=row_index, column=col_index+1).value = bulan_data["masuk"]
             ws.cell(row=row_index, column=col_index+2).value = bulan_data["keluar"]
-            ws.cell(row=row_index, column=col_index+3).value = bulan_data["akhir"]
-            col_index += 4
+            ws.cell(row=row_index, column=col_index+3).value = bulan_data["rusak"]
+            ws.cell(row=row_index, column=col_index+4).value = bulan_data["kantor"]
+            ws.cell(row=row_index, column=col_index+5).value = bulan_data["return"]         
+            ws.cell(row=row_index, column=col_index+6).value = bulan_data["akhir"]
+            col_index += 7
 
         row_index += 1
 

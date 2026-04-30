@@ -66,6 +66,8 @@
       <td>
         {% if trx.status == "SELESAI" %}
           <span class="badge bg-success">Selesai</span>
+        {% elif trx.status == "VOID" %}
+          <span class="badge bg-danger">Void</span>
         {% else %}
           <span class="badge bg-warning">Draft</span>
         {% endif %}
@@ -98,8 +100,12 @@
           <a href="{% url 'tandai_selesai' trx.pk %}?tanggal={{ tanggal|date:'Y-m-d' }}"
             class="btn btn-sm btn-success"
             onclick="return confirm('Yakin tandai transaksi ini selesai?')">{% trans "✅ Tandai Selesai" %}</a>
+        {% else %}
+          <!-- Jika status SELESAI atau VOID, tidak ada aksi -->
+          <span class="text-muted">{% trans "Tidak bisa diubah" %}</span>
         {% endif %}
       </td>
+
     </tr>
     {% empty %}
     <tr>

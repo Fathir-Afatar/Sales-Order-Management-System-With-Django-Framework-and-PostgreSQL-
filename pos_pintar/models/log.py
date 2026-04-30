@@ -1,5 +1,6 @@
 from django.db import models
 from .produk import Produk
+from .transaksi import TransaksiPenjualan
 
 class LogHargaBeliHargaJual(models.Model):
     produk = models.ForeignKey(Produk, on_delete=models.CASCADE, related_name="log_harga", null=True, blank=True)
@@ -29,12 +30,24 @@ class LogHargaBeliHargaJual(models.Model):
 
 
 class LogStok(models.Model):
+    JENIS_CHOICES = [
+        ("AWAL", "Stok Awal"),
+        ("MASUK", "Stok Masuk"),
+        ("RUSAK", "Barang Rusak"),
+        ("KANTOR", "Dipakai Kantor"),
+        ("RETURN", "Return ke Supplier"),
+    ]
     id_log = models.AutoField(primary_key=True)
     produk = models.ForeignKey('Produk', on_delete=models.SET_NULL, blank=True, null=True)
     tanggal = models.DateField(blank=True, null=True)
     stok_awal = models.IntegerField(blank=True, null=True)
     stok_akhir = models.IntegerField(blank=True, null=True)
-    jenis_perubahan = models.TextField(blank=True, null=True)
+    jenis_perubahan = models.CharField(max_length=20, choices=JENIS_CHOICES, default="AWAL")
+    jumlah = models.IntegerField(default=0)
+    keterangan = models.TextField(blank=True, null=True)
+    status = models.TextField(max_length=20, default="Confirmed")
+    transaksi = models.ForeignKey(TransaksiPenjualan, on_delete=models.SET_NULL, blank=True, null=True)
+
 
     class Meta:
         managed = True

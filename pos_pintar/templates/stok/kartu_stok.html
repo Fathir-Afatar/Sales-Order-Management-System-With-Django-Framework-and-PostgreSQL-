@@ -79,6 +79,17 @@
   </div>
 </form>
 
+<div class="alert alert-warning mt-3">
+  <strong>Perhitungan Rekap Stok:</strong><br>
+  - <em>Stok Awal</em> : jumlah stok sebelum periode.<br>
+  - <em>Masuk</em> : barang masuk dari pembelian atau pengganti return.<br>
+  - <em>Keluar</em> : barang keluar untuk penjualan.<br>
+  - <em>Rusak</em> : stok berkurang karena barang rusak.<br>
+  - <em>Kantor</em> : stok berkurang karena dipakai internal kantor.<br>
+  - <em>Return</em> : stok berkurang karena dikembalikan ke supplier.<br>
+  - <em>Stok Akhir</em> = Stok Awal + Masuk - (Keluar + Rusak + Kantor + Return).
+</div>
+
 {% if kartu %}
   <h5 class="mt-4 text-center mb-3">
     Kartu Stok 
@@ -94,6 +105,10 @@
         <th>{% trans "Stok Awal" %}</th>
         <th>{% trans "Masuk" %}</th>
         <th>{% trans "Keluar" %}</th>
+        <th>{% trans "Rusak" %}</th>
+        <th>{% trans "Kantor" %}</th>
+        <th>{% trans "Return" %}</th>
+        <th>{% trans "Void" %}</th>
         <th>{% trans "Stok Akhir" %}</th>
       </tr>
     </thead>
@@ -107,6 +122,10 @@
         <td>{{ row.awal|default:"-"|intcomma }}</td>
         <td>{{ row.masuk|default:"-"|intcomma }}</td>
         <td>{{ row.keluar|default:"-"|intcomma }}</td>
+        <td>{{ row.rusak|default:"-"|intcomma }}</td>
+        <td>{{ row.kantor|default:"-"|intcomma }}</td>
+        <td>{{ row.return_supplier|default:"-"|intcomma }}</td>
+        <td>{{ row.void_val|default:"-"|intcomma }}</td>
         <td>{{ row.akhir|default:"-"|intcomma }}</td>
       </tr>
       {% endfor %}
@@ -117,7 +136,12 @@
         <td>-</td>
         <td>{{ total_masuk|intcomma }}</td>
         <td>{{ total_keluar|intcomma }}</td>
+        <td>{{ total_rusak|intcomma }}</td>
+        <td>{{ total_kantor|intcomma }}</td>
+        <td>{{ total_return|intcomma }}</td>
+        <td>{{ total_void|intcomma }}</td>
         <td>{{ total_akhir|intcomma }}</td>
+
       </tr>
     </tfoot>
   </table>

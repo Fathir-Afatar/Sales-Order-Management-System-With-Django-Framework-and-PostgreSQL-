@@ -61,8 +61,12 @@
         <td>
           {% if t.status == "SELESAI" %}
             <span class="badge bg-success">Selesai</span>
-          {% else %}
+          {% elif t.status == "DRAFT" %}
             <span class="badge bg-warning text-dark">Draft</span>
+          {% elif t.status == "VOID" %}
+            <span class="badge bg-danger">Void</span>
+          {% else %}
+            <span class="badge bg-secondary">Unkown</span>
           {% endif %}
         </td>
 

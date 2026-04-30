@@ -17,7 +17,7 @@
       <tr>
         <th>{% trans "Nama Produk" %}</th>
         {% for num,label in months %}
-          <th colspan="4">{{ label }}</th>
+          <th colspan="7">{{ label }}</th>
         {% endfor %}
       </tr>
       <tr>
@@ -26,6 +26,9 @@
           <th>{% trans "Awal" %}</th>
           <th>{% trans "Masuk" %}</th>
           <th>{% trans "Keluar" %}</th>
+          <th>{% trans "Rusak" %}</th>
+          <th>{% trans "Kantor" %}</th>
+          <th>{% trans "Return" %}</th>
           <th>{% trans "Akhir" %}</th>
         {% endfor %}
       </tr>
@@ -39,6 +42,9 @@
             <td>{{ data.awal }}</td>
             <td>{{ data.masuk }}</td>
             <td>{{ data.keluar }}</td>
+            <td>{{ data.rusak }}</td>
+            <td>{{ data.kantor }}</td>
+            <td>{{ data.return }}</td>
             <td>{{ data.akhir }}</td>
           {% endwith %}
         {% endfor %}

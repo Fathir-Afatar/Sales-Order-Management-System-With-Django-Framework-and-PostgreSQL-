@@ -22,6 +22,7 @@ from pos_pintar import views
 from pos_pintar import auth_views
 from pos_pintar.views.ringkasan_views import ringkasan_view
 from pos_pintar.views.form_penjualan import form_penjualan
+from pos_pintar.views import stok_views
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -52,4 +53,6 @@ urlpatterns = [
     path('ml/', include('pos_pintar.urls.ml_urls')),
     path('tracking/', include('pos_pintar.urls.tracking_urls')),
     path('wrapped/', include('pos_pintar.urls.wrapped_urls')),
+    path("api/cari-produk/", stok_views.cari_produk_api, name="cari_produk_api"),
+    path("preview-transaksi/", stok_views.preview_transaksi_view, name="preview_transaksi"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

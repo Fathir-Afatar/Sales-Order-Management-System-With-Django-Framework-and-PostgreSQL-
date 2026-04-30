@@ -1,0 +1,120 @@
+{% extends "stok/stok_base.html" %}
+{% load i18n %}
+{% block content %}
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/stok.css' %}">
+
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="tab" value="rincian">
+        <div class="col-auto">
+            <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+        </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
+    </div>
+    <div class="col-auto">
+        <a href="?tab=rincian&bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+        <a href="?tab=rincian&bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
+        <a href="{% url 'void_form' %}" class="btn btn-success"></i>{% trans "➕ Buat Transaksi" %}</a>
+    </div>
+</form>
+
+<h3>Daftar Transaksi Void {{ bulan }}</h3>
+
+<h4>Penjualan ({{ count_penjualan }})</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Tanggal</th>
+            <th>Status</th>
+            <th>Keterangan</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for trx in penjualan_void %}
+        <tr>
+            <td>{{ trx.id_transaksi }}</td>
+            <td>{{ trx.tanggal|date:"j F Y" }}</td>
+            <td>{{ trx.status }}</td>
+            <th>{{ trx.alasan }}</th>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">Belum ada catatan stok.</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+</table>
+
+
+<h4>Pembelian ({{ count_pembelian }})</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Tanggal</th>
+            <th>Status</th>
+            <th>Keterangan</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for trx in pembelian_void %}
+        <tr>
+            <td>{{ trx.id_pembelian }}</td>
+            <td>{{ trx.tanggal|date:"j F Y" }}</td>
+            <td>{{ trx.status }}</td>
+            <td>{{ trx.alasan }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">Belum ada catatan stok.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+<h4>Return ({{ count_return }})</h4>
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Tanggal</th>
+            <th>Status</th>
+            <th>Keterangan</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for trx in return_void %}
+        <tr>
+            <td>{{ trx.id_log }}</td>
+            <td>{{ trx.tanggal|date:"j F Y" }}</td>
+            <td>{{ trx.status }}</td>
+            <td>{{ trx.keterangan }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">Belum ada catatan stok.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

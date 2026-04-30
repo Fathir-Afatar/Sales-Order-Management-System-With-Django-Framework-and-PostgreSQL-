@@ -12,7 +12,7 @@ import os
 from django.conf import settings
 from django.http import HttpResponse
 import io
-from django.db.models import F, ExpressionWrapper, DecimalField, Sum, Count
+from django.db.models import F, ExpressionWrapper, DecimalField, Sum, Count, Q
 from pos_pintar.services.penjualan_services import proses_penjualan, get_daftar_member
 from pos_pintar.services.product_services import semua_produk
 from pos_pintar.views.nota_views import format_nota_thermal
@@ -428,7 +428,7 @@ def preview_nota_view(request, transaksi_id):
     total_qty = sum(d.jumlah for d in detail if "(isi paket)" not in d.nama_produk.lower())
     ongkir = float(transaksi.ongkos_kirim or 0)
     voucher = float(transaksi.voucher or 0)
-    total_belanja = transaksi.total_harga + ongkir - voucher
+    total_belanja = transaksi.total_harga - voucher
 
     ringkasan = {
         "jumlah_produk": jumlah_produk,
@@ -476,9 +476,14 @@ def riwayat_penjualan_view(request):
         )
         .order_by("-id_transaksi"))
     
-    # Hitung jumlah transaksi & total penjualan
-    jumlah_transaksi = transaksi_list.count()
-    total_penjualan = transaksi_list.aggregate(total=Sum("total_final"))["total"] or 0
+    # Hitung jumlah transaksi & total penjualan selain dengan label Void or VOID_PENJUALAN
+
+    transaksi_valid = transaksi_list.filter(
+        Q(status="DRAFT") |
+        Q(status="SELESAI")
+    )
+    jumlah_transaksi = transaksi_valid.count()
+    total_penjualan = transaksi_valid.aggregate(total=Sum("total_final"))["total"] or 0
 
     context = {
         "transaksi_list": transaksi_list,
