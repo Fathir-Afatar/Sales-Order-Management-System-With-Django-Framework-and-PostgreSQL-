@@ -42,25 +42,33 @@
             </tr>
         </thead>
         <tbody>
-            {% for r in rekap %}
-            <tr>
-            <td>{{ r.status }}</td>
+          {% for r in rekap %}
+          <tr>
+            <td>
+              {% if r.status == "SELESAI" %}
+                <span class="badge bg-success">Selesai</span>
+              {% elif r.status == "VOID" %}
+                <span class="badge bg-danger">Void</span>
+              {% else %}
+                <span class="badge bg-warning">Draft</span>
+              {% endif %}
+            </td>
             <td>{{ r.jumlah }}</td>
             <td>{{ pengaturan.simbol_mata_uang }} {{ r.total|floatformat:0|intcomma }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-              <td colspan="3" class="text-center">{% trans "Tidak ada data" %}</td>
-            </tr>
-            {% endfor %}
-            
-            {% if rekap %}
-            <tr class="table-secondary fw-bold">
-              <td>Total</td>
-              <td>{{ total_jumlah }}</td>
-              <td>{{ pengaturan.simbol_mata_uang }} {{total_harga|floatformat:0|intcomma }}</td>
-            </tr>
-            {% endif %}
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-center">{% trans "Tidak ada data" %}</td>
+          </tr>
+          {% endfor %}
+          
+          {% if rekap %}
+          <tr class="table-secondary fw-bold">
+            <td>Total</td>
+            <td>{{ total_jumlah }}</td>
+            <td>{{ pengaturan.simbol_mata_uang }} {{ total_harga|floatformat:0|intcomma }}</td>
+          </tr>
+          {% endif %}
         </tbody>
         </table>
     </div>
@@ -154,6 +162,8 @@
     <td>
       {% if item.obj.status == "SELESAI" %}
         <span class="badge bg-success">{% trans "Selesai" %}</span>
+      {% elif item.obj.status == "VOID" %}
+        <span class="badge bg-danger">{% trans "Void" %}</span>
       {% else %}
         <span class="badge bg-warning">{% trans "Draft" %}</span>
       {% endif %}

@@ -1,19 +1,17 @@
 document.addEventListener("DOMContentLoaded", function () {
-  const ctx = document.getElementById("ringkasanChart");
+  const statusCtx = document.getElementById("statusChart");
+  if (statusCtx) {
+    const labels = JSON.parse(statusCtx.dataset.labels || "[]");
+    const values = JSON.parse(statusCtx.dataset.values || "[]");
 
-  if (ctx) {
-    const penjualan = parseInt(ctx.dataset.penjualan) || 0;
-    const pembelian = parseInt(ctx.dataset.pembelian) || 0;
-    const pengeluaran = parseInt(ctx.dataset.pengeluaran) || 0;
-
-    new Chart(ctx, {
+    new Chart(statusCtx, {
       type: "pie",
       data: {
-        labels: ["Penjualan", "Pembelian", "Pengeluaran"],
+        labels: labels,
         datasets: [{
-          label: "Ringkasan",
-          data: [penjualan, pembelian, pengeluaran],
-          backgroundColor: ["#4CAF50", "#2196F3", "#FF9800"]
+          label: "Status Transaksi",
+          data: values,
+          backgroundColor: ["#FFC107", "#4CAF50", "#F44336"] // Draft, Selesai, Void
         }]
       },
       options: {
@@ -24,6 +22,24 @@ document.addEventListener("DOMContentLoaded", function () {
             formatter: Math.round
           }
         }
+      }
+    });
+  }
+
+  const bayarCtx = document.getElementById("bayarChart");
+  if (bayarCtx) {
+    const labels = JSON.parse(bayarCtx.dataset.labels || "[]");
+    const values = JSON.parse(bayarCtx.dataset.values || "[]");
+
+    new Chart(bayarCtx, {
+      type: "pie",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Metode Bayar",
+          data: values,
+          backgroundColor: ["#8BC34A", "#2196F3", "#9E9E9E"] // Cash, Transfer, lainnya
+        }]
       }
     });
   }

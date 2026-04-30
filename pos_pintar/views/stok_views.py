@@ -1,13 +1,15 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.contrib import messages
 from datetime import datetime, date, timedelta
-from pos_pintar.services.stok_services import generate_kartu_stok, get_daftar_nama_barang, get_produk_id_by_nama, get_stok_akhir_semua_produk, cek_log_harian, export_kartu_stok_excel
+from dateutil.relativedelta import relativedelta
+from pos_pintar.services.stok_services import generate_kartu_stok, get_daftar_nama_barang, get_produk_id_by_nama, get_stok_akhir_semua_produk, cek_log_harian, export_kartu_stok_excel, catat_log_stok, rollback_stok_pembelian, rollback_stok_penjualan, rollback_stok_return
 from pos_pintar.models.produk import Produk
-from django.db.models import Sum, Min, Max, F
+from pos_pintar.models import TransaksiPembelian, TransaksiPenjualan, LogStok
+from django.db.models import Sum, Min, Max, F, Q, Subquery, OuterRef
 from pos_pintar.models.log import LogStok
 import openpyxl # type: ignore
 from openpyxl.styles import Font # type: ignore
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.utils.translation import gettext_lazy as _
 
 def kartu_stok_view(request):
@@ -24,7 +26,11 @@ def kartu_stok_view(request):
     kartu = []
     total_masuk = 0
     total_keluar = 0
+    total_rusak = 0
+    total_kantor = 0
+    total_return= 0
     total_akhir = 0
+    total_void = 0
     nama_barang = ""
     bulan = None
     tahun = None
@@ -63,7 +69,11 @@ def kartu_stok_view(request):
                         kartu = hasil["kartu"]
                         total_masuk = hasil["total_masuk"]
                         total_keluar = hasil["total_keluar"]
+                        total_rusak = hasil["total_rusak"]
+                        total_kantor = hasil["total_kantor"]
+                        total_return = hasil["total_return"]
                         total_akhir = hasil["total_akhir"]
+                        total_void = sum([row["void_val"] for row in kartu])
                     else:
                         messages.warning(request, _("Produk tidak ditemukan."))
 
@@ -75,6 +85,10 @@ def kartu_stok_view(request):
         "total_masuk": total_masuk,
         "total_keluar": total_keluar,
         "total_akhir": total_akhir,
+        "total_rusak": total_rusak,
+        "total_kantor": total_kantor,
+        "total_return": total_return,
+        "total_void": total_void,
         "nama_barang": nama_barang,
         "bulan": bulan,
         "tahun": tahun,
@@ -117,6 +131,8 @@ def audit_log_harian_view(request, produk_id):
     except ValueError:
         tanggal_obj = datetime.now()
     logs = cek_log_harian(produk_id, tanggal_obj.strftime("%Y-%m-%d"))
+    print(list(logs))
+
     try:
         produk = Produk.objects.get(id_produk=produk_id)
         nama_produk = produk.nama_produk
@@ -155,6 +171,10 @@ def rekap_stok_view(request):
     total_masuk = sum(item["masuk"] for item in hasil)
     total_keluar = sum(item["keluar"] for item in hasil)
     total_akhir = sum(item["stok_akhir"] for item in hasil)
+    total_rusak = sum(item["rusak"] for item in hasil)
+    total_kantor = sum(item["kantor"] for item in hasil)
+    total_return = sum(item["return_supplier"] for item in hasil)
+    total_void = sum(item["void_total"] for item in hasil)
 
     tanggal_label = f"{tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}"
 
@@ -168,12 +188,17 @@ def rekap_stok_view(request):
         "total_masuk": total_masuk,
         "total_keluar": total_keluar,
         "total_akhir": total_akhir,
+        "total_rusak": total_rusak,
+        "total_kantor": total_kantor,
+        "total_return": total_return,
+        "total_void": total_void,
     })
 
 def hitung_rekap_stok(produk, tanggal_awal, tanggal_akhir, mode="kumulatif"):
     logs = LogStok.objects.filter(
         produk=produk,
-        tanggal__range=[tanggal_awal, tanggal_akhir]
+        tanggal__gte=tanggal_awal,
+        tanggal__lte=tanggal_akhir
     ).order_by("tanggal", "id_log")
 
     # stok awal sebelum periode
@@ -182,11 +207,7 @@ def hitung_rekap_stok(produk, tanggal_awal, tanggal_akhir, mode="kumulatif"):
         tanggal__lt=tanggal_awal
     ).order_by("tanggal", "id_log").last()
 
-    if stok_awal_log:
-        stok_awal = stok_awal_log.stok_akhir
-    else:
-        #stok_awal_log = logs.first()
-        stok_awal = 0
+    stok_awal = stok_awal_log.stok_akhir if stok_awal_log else 0
 
     # transaksi dalam periode
     masuk = logs.filter(jenis_perubahan="MASUK") \
@@ -197,20 +218,47 @@ def hitung_rekap_stok(produk, tanggal_awal, tanggal_akhir, mode="kumulatif"):
                  .annotate(delta=F("stok_awal") - F("stok_akhir")) \
                  .aggregate(total=Sum("delta"))["total"] or 0
 
-    # stok akhir kumulatif
-    if mode == "kumulatif":
-        stok_akhir = stok_awal + masuk - keluar
-    else : # snapshot
-        stok_akhir_log = logs.last()
-        stok_akhir = stok_akhir_log.stok_akhir if stok_akhir_log else stok_awal
+    rusak = logs.filter(jenis_perubahan="RUSAK") \
+                .annotate(delta=F("stok_awal") - F("stok_akhir")) \
+                .aggregate(total=Sum("delta"))["total"] or 0
+    
+    kantor = logs.filter(jenis_perubahan="KANTOR") \
+                .annotate(delta=F("stok_awal") - F("stok_akhir")) \
+                .aggregate(total=Sum("delta"))["total"] or 0
+    
+    return_supplier = logs.filter(jenis_perubahan="RETURN") \
+                .annotate(delta=F("stok_awal") - F("stok_akhir")) \
+                .aggregate(total=Sum("delta"))["total"] or 0
+
+    void_penjualan = logs.filter(jenis_perubahan="VOID_PENJUALAN") \
+        .aggregate(total=Sum("jumlah"))["total"] or 0
+
+    void_pembelian = logs.filter(jenis_perubahan="VOID_PEMBELIAN") \
+        .aggregate(total=Sum("jumlah"))["total"] or 0
+
+    void_return = logs.filter(jenis_perubahan="VOID_RETURN") \
+        .aggregate(total=Sum("jumlah"))["total"] or 0
+
+    void_total = void_penjualan + void_pembelian + void_return
+
+    # stok akhir ambil dari log terakhir dalam rentang
+    if logs.exclude():
+        stok_akhir = logs.last().stok_akhir
+    else:
+        stok_akhir = stok_awal
 
     return {
         "nama": produk.nama_produk,
         "stok_awal": stok_awal,
         "masuk": masuk,
         "keluar": keluar,
-        "stok_akhir": stok_akhir
+        "rusak": rusak,
+        "kantor": kantor,
+        "return_supplier": return_supplier,
+        "void_total": void_total,
+        "stok_akhir": stok_akhir,
     }
+
 def export_rekap_excel(request):
     tanggal_awal = request.GET.get("tanggal_awal")
     tanggal_akhir = request.GET.get("tanggal_akhir")
@@ -228,7 +276,7 @@ def export_rekap_excel(request):
     
     judul = f"Rekap Perubahan Stok - Periode {tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}"
     ws.append([judul])
-    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=5)
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=9)
     ws["A1"].font = Font(bold=True, size=12)
 
     # hitung ringkasan total
@@ -237,28 +285,73 @@ def export_rekap_excel(request):
         logs = LogStok.objects.filter(produk=produk, tanggal__range=[tanggal_obj_awal, tanggal_obj_akhir])
         stok_awal = logs.aggregate(sa=Min("stok_awal"))["sa"] or 0
         stok_akhir = logs.aggregate(se=Max("stok_akhir"))["se"] or 0
+
         masuk = logs.filter(jenis_perubahan__iexact="MASUK").aggregate(
             total=Sum(F("stok_akhir") - F("stok_awal"))
         )["total"] or 0
+
         keluar = logs.filter(jenis_perubahan__iexact="KELUAR").aggregate(
             total=Sum(F("stok_awal") - F("stok_akhir"))
         )["total"] or 0
-        hasil.append({"nama": produk.nama_produk, "stok_awal": stok_awal, "masuk": masuk, "keluar": keluar, "stok_akhir": stok_akhir})
 
+        rusak = logs.filter(jenis_perubahan__iexact="RUSAK").aggregate(
+            total=Sum(F("stok_awal") - F("stok_akhir"))
+        )["total"] or 0
+
+        kantor = logs.filter(jenis_perubahan__iexact="KANTOR").aggregate(
+            total=Sum(F("stok_awal") - F("stok_akhir"))
+        )["total"] or 0
+
+        return_supplier = logs.filter(jenis_perubahan__iexact="RETURN").aggregate(
+            total=Sum(F("stok_awal") - F("stok_akhir"))
+        )["total"] or 0
+
+        void_penjualan = logs.filter(jenis_perubahan="VOID_PENJUALAN") \
+            .aggregate(total=Sum("jumlah"))["total"] or 0
+
+        void_pembelian = logs.filter(jenis_perubahan="VOID_PEMBELIAN") \
+            .aggregate(total=Sum("jumlah"))["total"] or 0
+
+        void_return = logs.filter(jenis_perubahan="VOID_RETURN") \
+            .aggregate(total=Sum("jumlah"))["total"] or 0
+
+        void_total = void_penjualan + void_pembelian + void_return
+
+        hasil.append({
+            "nama": produk.nama_produk, 
+            "stok_awal": stok_awal, 
+            "masuk": masuk, 
+            "keluar": keluar,
+            "rusak": rusak,
+            "kantor": kantor,
+            "return_supplier": return_supplier,
+            "void_total": void_total,
+            "stok_akhir": stok_akhir
+        })
+
+    # ringkasan total
     jumlah_produk = len(hasil)
     total_awal = sum(item["stok_awal"] for item in hasil)
     total_masuk = sum(item["masuk"] for item in hasil)
     total_keluar = sum(item["keluar"] for item in hasil)
+    total_rusak = sum(item["rusak"] for item in hasil)
+    total_kantor = sum(item["kantor"] for item in hasil)
+    total_return = sum(item["return_supplier"] for item in hasil)
+    total_void = sum(item["void_total"] for item in hasil)
     total_akhir = sum(item["stok_akhir"] for item in hasil)
 
     # tulis ringkasan di atas tabel
     ws.append([])
     ws.append([
         f"Total Product: {jumlah_produk}",
-        f"Initial Stock: {total_awal}",
-        f"Enter: {total_masuk}",
-        f"Exit: {total_keluar}",
-        f"Ending Stock: {total_akhir}"
+        f"Stok Awal: {total_awal}",
+        f"Masuk: {total_masuk}",
+        f"Keluar: {total_keluar}",
+        f"Rusak: {total_rusak}",
+        f"Kantor: {total_kantor}",
+        f"Return: {total_return}",
+        f"Void: {total_void}",
+        f"Stok Akhir: {total_akhir}"
     ])
     for cell in ws[3]:
         cell.font = Font(bold=True)
@@ -266,16 +359,280 @@ def export_rekap_excel(request):
     ws.append([])
 
     # tulis header tabel
-    ws.append(["Nama Produk", "Stok Awal", "Masuk", "Keluar", "Stok Akhir"])
+    ws.append(["Nama Produk", "Stok Awal", "Masuk", "Keluar","Rusak", "Kantor", "Return", "Void", "Stok Akhir"])
     for cell in ws[5]:
         cell.font = Font(bold=True)
 
     # isi tabel detail
     for item in hasil:
-        ws.append([item["nama"], item["stok_awal"], item["masuk"], item["keluar"], item["stok_akhir"]])
+        ws.append([
+            item["nama"], 
+            item["stok_awal"], 
+            item["masuk"], 
+            item["keluar"], 
+            item["rusak"],
+            item["kantor"],
+            item["return_supplier"],
+            item["void_total"],
+            item["stok_akhir"]])
 
     response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     filename = f"Rekap Perubahan Stok - Periode {tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
+
+def proses_stok_lain_list(request):
+    bulan_str = request.GET.get("bulan") # format "YYYY-MM"
+    tab = request.GET.get("tab", "transaksi")
+    subtab = request.GET.get("subtab", "")
+    # Default ke bulan berjalan jika tidak ada input
+    if not bulan_str:
+        today = date.today()
+        bulan_str = f"{today.year}-{today.month:02d}"
+
+    year, month = map(int, bulan_str.split("-"))
+    current_date = datetime(year, month, 1)
+
+    # Hitung bulan sebelumnya dan berikutnya
+    prev_date = current_date - relativedelta(months=1)
+    next_date = current_date + relativedelta(months=1)
+
+    # ambil semua log stok, urutkan terbaru
+    log_list = LogStok.objects.select_related("produk") \
+        .filter(
+            tanggal__year=year, 
+            tanggal__month=month
+        ).filter(
+            Q(jenis_perubahan="RETURN") |
+            Q(jenis_perubahan="RUSAK") |
+            Q(jenis_perubahan="KANTOR") |
+            (Q(jenis_perubahan="MASUK") & ~Q(keterangan__iexact="Pembelian"))
+        ).order_by("-tanggal", "-id_log")
+
+    # Ringkasan
+    total_produk = log_list.values("produk").distinct().count()
+    total_masuk = log_list.filter(jenis_perubahan="MASUK").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
+    total_kantor = log_list.filter(jenis_perubahan="KANTOR").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
+    total_rusak= log_list.filter(jenis_perubahan="RUSAK").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
+    total_return = log_list.filter(jenis_perubahan="RETURN").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
+
+    return render(request, "stok/proses_stok_lain_list.html", {
+        "log_list": log_list,
+        "bulan": bulan_str, # untuk set value di input type="month"
+        "tab": tab,
+        "subtab": subtab,
+        "prev_bulan": prev_date.strftime("%Y-%m"),
+        "next_bulan": next_date.strftime("%Y-%m"),
+        "total_produk": total_produk,
+        "total_masuk": total_masuk,
+        "total_kantor": total_kantor,
+        "total_rusak": total_rusak,
+        "total_return": total_return,
+    })
+
+def proses_stok_lain_form(request):
+    if request.method == "POST":
+        produk_id = request.POST.get("produk_id")
+        jumlah = int(request.POST.get("jumlah", 0))
+        jenis = request.POST.get("jenis")
+        keterangan = request.POST.get("keterangan", "")
+
+        # cari produk berdasarkan nama
+        produk = Produk.objects.filter(pk=produk_id).first()
+        if not produk:
+            messages.error(request, "Produk tidak ditemukan")
+            return redirect("proses_stok_lain")
+        
+        stok_awal = produk.stok or 0
+        
+        if jenis == "MASUK":
+            stok_akhir = stok_awal + jumlah
+        else: # RUSAK, KANTOR, RETURN
+            stok_akhir = stok_awal - jumlah
+
+        # update stok produk
+        produk.stok = stok_akhir
+        produk.save()
+
+        # catat log stok pakai fungsi
+        catat_log_stok(
+            produk_id=produk.id_produk,
+            stok_awal=stok_awal,
+            stok_akhir=stok_akhir,
+            jenis_perubahan=jenis,
+            jumlah=jumlah,
+            keterangan=keterangan
+        )
+        # bisa simpan keterangan/jumlah, bisa extend ke fungsi catat_log_stok
+        # atau langsung update log terakhir
+        messages.success(request, _("Catatan stok berhasil ditambahkan."))
+        return redirect("proses_stok_list")
+    
+    return render(request, "stok/proses_stok_lain_form.html")
+
+def cari_produk_api(request):
+    term = request.GET.get("term", "")
+    produk_list = Produk.objects.filter(nama_produk__icontains=term)[:10]
+    results = [{"id": p.id_produk, "label": p.nama_produk, "values": p.nama_produk} for p in produk_list]
+    return JsonResponse(results, safe=False)
+
+def void_list_view(request):
+    bulan_str = request.GET.get("bulan") # format "YYYY-MM"
+    tab = request.GET.get("tab", "transaksi")
+    subtab = request.GET.get("subtab", "")
+    # Default ke bulan berjalan jika tidak ada input
+    if not bulan_str:
+        today = date.today()
+        bulan_str = f"{today.year}-{today.month:02d}"
+
+    year, month = map(int, bulan_str.split("-"))
+    current_date = datetime(year, month, 1)
+
+    # Hitung bulan sebelumnya dan berikutnya
+    prev_date = current_date - relativedelta(months=1)
+    next_date = current_date + relativedelta(months=1)
+
+    penjualan_void = TransaksiPenjualan.objects.filter(
+        status="VOID",tanggal__year=year, tanggal__month=month
+        ).annotate(
+            alasan=Subquery(
+                LogStok.objects.filter(
+                    produk__in=OuterRef("detailpenjualan__produk"),
+                    jenis_perubahan="VOID_PENJUALAN",
+                    keterangan__isnull=False
+                ).values("keterangan")[:1]
+            )
+        ) 
+    pembelian_void = TransaksiPembelian.objects.filter(
+        status="VOID", tanggal__year=year, tanggal__month=month
+        ).annotate(
+            alasan=Subquery(
+                LogStok.objects.filter(
+                    produk__kode_produk=OuterRef("detailpembelian__kode_produk"),
+                    jenis_perubahan="VOID_PEMBELIAN",
+                    keterangan__isnull=False
+                ).values("keterangan")[:1]
+            )
+        )
+    return_void = LogStok.objects.filter(status="VOID", jenis_perubahan="RETURN", tanggal__year=year, tanggal__month=month)
+
+    # Hitung jumlah void
+    count_penjualan = penjualan_void.count()
+    count_pembelian = pembelian_void.count()
+    count_return = return_void.count()
+
+    context = {
+        "tab": tab,
+        "bulan": bulan_str,
+        "subtab": subtab,
+        "prev_bulan": prev_date.strftime("%Y-%m"),
+        "next_bulan": next_date.strftime("%Y-%m"),
+        "penjualan_void": penjualan_void,
+        "pembelian_void": pembelian_void,
+        "return_void": return_void,
+        "count_penjualan": count_penjualan,
+        "count_pembelian": count_pembelian,
+        "count_return": count_return,
+    }
+    return render(request, "stok/void_list.html", context)
+
+def void_form_view(request):
+    if request.method == "POST":
+        jenis = request.POST.get("jenis")
+        transaksi_id = request.POST.get("transaksi_id")
+        alasan = request.POST.get("alasan", "")
+
+        if jenis == "penjualan":
+            trx = TransaksiPenjualan.objects.get(id_transaksi=transaksi_id)
+            trx.status = "VOID"
+            trx.save()
+            rollback_stok_penjualan(trx, alasan)
+
+        elif jenis == "pembelian":
+            trx = TransaksiPembelian.objects.get(id_pembelian=transaksi_id)
+            trx.status = "VOID"
+            trx.save()
+            rollback_stok_pembelian(trx, alasan)
+
+        elif jenis == "return":
+            log = LogStok.objects.get(id_log=transaksi_id)
+            log.status = "VOID"
+            log.save()
+            rollback_stok_return(log, alasan)
+
+        messages.success(request, f"{jenis.title()} #{transaksi_id} berhasil di‑Void.")
+        return redirect("void_list")
+
+    return render(request, "stok/void_form.html")
+
+def preview_transaksi_view(request):
+    jenis = request.GET.get("jenis")
+    transaksi_id = int(request.GET.get("transaksi_id"))
+
+    context = {}
+    if jenis == "penjualan":
+        trx = TransaksiPenjualan.objects.get(id_transaksi=transaksi_id)
+        context["transaksi"] = trx
+        context["detail"] = trx.detailpenjualan_set.all()
+
+    elif jenis == "pembelian":
+        trx = TransaksiPembelian.objects.get(id_pembelian=transaksi_id)
+        context["transaksi"] = trx
+        context["detail"] = trx.detailpembelian_set.all()
+
+    elif jenis == "return":
+        log = LogStok.objects.get(id_log=transaksi_id)
+        context["log"] = log
+
+    return render(request, "stok/preview_void.html", context)
+
+
+def riwayat_stok_list(request):
+    filter_type = request.GET.get("filter")
+    bulan_str = request.GET.get("bulan") # format "YYYY-MM"
+    tab = request.GET.get("tab", "transaksi")
+    subtab = request.GET.get("subtab", "")
+    # Default ke bulan berjalan jika tidak ada input
+    if not bulan_str:
+        today = date.today()
+        bulan_str = f"{today.year}-{today.month:02d}"
+
+    year, month = map(int, bulan_str.split("-"))
+    current_date = datetime(year, month, 1)
+
+    # Hitung bulan sebelumnya dan berikutnya
+    prev_date = current_date - relativedelta(months=1)
+    next_date = current_date + relativedelta(months=1)
+
+    # ambil semua log stok, urutkan terbaru
+    log_list_riwayat = LogStok.objects.select_related("produk") \
+        .filter(
+            tanggal__year=year, 
+            tanggal__month=month
+        ).order_by("-tanggal", "-id_log")
+
+    logs = log_list_riwayat
+
+    if filter_type:
+        if filter_type == "VOID":
+            logs = log_list_riwayat.filter(jenis_perubahan__in=["VOID_PENJUALAN", "VOID_PEMBELIAN", "VOID_RETURN"])
+        else:
+            logs = log_list_riwayat.filter(jenis_perubahan=filter_type)
+
+    # Ringkasan
+    total_produk = log_list_riwayat.values("produk").distinct().count()
+    jumlah_perubahan = log_list_riwayat.values("id_log").distinct().count()
+
+    return render(request, "stok/riwayat_stok.html", {
+        "logs": logs,
+        "filter": filter_type,
+        "log_list_riwayat": log_list_riwayat,
+        "bulan": bulan_str, # untuk set value di input type="month"
+        "tab": tab,
+        "subtab": subtab,
+        "prev_bulan": prev_date.strftime("%Y-%m"),
+        "next_bulan": next_date.strftime("%Y-%m"),
+        "total_produk": total_produk,
+        "jumlah_perubahan": jumlah_perubahan,
+    })

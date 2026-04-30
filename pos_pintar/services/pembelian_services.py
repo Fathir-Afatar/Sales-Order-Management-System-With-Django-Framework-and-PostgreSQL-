@@ -29,7 +29,8 @@ def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nomina
                 subtotal=subtotal,
                 diskon_persen=diskon_persen,
                 nominal_diskon=nominal_diskon,
-                total_harga=total_akhir
+                total_harga=total_akhir,
+                status="SUKSES"
             )
             for item in daftar_barang:
                 total_item = item.get("subtotal", item["qty"] * item["harga_beli"])
@@ -51,7 +52,8 @@ def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nomina
                         produk_id=produk.id_produk,
                         stok_awal=stok_awal,
                         stok_akhir=stok_akhir,
-                        jenis_perubahan="MASUK"
+                        jenis_perubahan="MASUK",
+                        keterangan="Pembelian"
                     )
                     
             return pembelian.id_pembelian

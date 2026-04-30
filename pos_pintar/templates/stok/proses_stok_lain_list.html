@@ -1,0 +1,126 @@
+{% extends "stok/stok_base.html" %}
+{% load i18n %}
+{% block content %}
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/stok.css' %}">
+
+<div class="container">
+    {% if messages %}
+        {% for message in messages %}
+            {% if "penjualan" not in message.tags %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+</div>
+
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Kembali
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="tab" value="rincian">
+        <div class="col-auto">
+            <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
+        </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
+    </div>
+    <div class="col-auto">
+        <a href="?tab=rincian&bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+        <a href="?tab=rincian&bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
+        <a href="{% url 'proses_stok_lain' %}" class="btn btn-success"></i>{% trans "➕ Tambah Catatan" %}</a>
+    </div>
+</form>
+
+<h5 class="mt-4 text-center mb-3">
+    Catatan Proses Stok Lain
+</h5>
+
+<div class="alert alert-warning mt-3">
+  <strong>Keterangan: </strong><br>
+  Perhitungan pada halaman ini hanya Transaksi di luar Penjualan dan Pembelian antara lain:<br>
+  - <em>Rusak</em> : stok berkurang karena barang rusak.<br>
+  - <em>Kantor</em> : stok berkurang karena dipakai internal kantor.<br>
+  - <em>Return</em> : stok berkurang karena dikembalikan ke supplier.<br>
+  - <em>Masuk</em> : barang masuk dari pengganti return, bukan dari Pembelian<br>
+  Untuk Jenis Perubahan "MASUK" dan "KELUAR" bila tidak ada jumlah (0) artinya transaksi di luar halaman ini.
+</div>
+
+
+<div class="alert alert-info mt-2">
+    <div>
+        Total Produk: <strong>{{ total_produk }}</strong> |
+        Total Masuk: <strong>{{ total_masuk }}</strong> |
+        Total Kantor: <strong>{{ total_kantor }}</strong> |            
+        Total Rusak: <strong>{{ total_rusak }}</strong> |
+        Total Return: <strong>{{ total_return }}</strong> |
+    </div>
+</div>
+
+<div class="container mt-4">
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Tanggal</th>
+        <th>Produk</th>
+        <th>Jenis Perubahan</th>
+        <th>Jumlah</th>
+        <th>Stok Awal</th>
+        <th>Stok Akhir</th>
+        <th>Keterangan</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in log_list %}
+      <tr>
+        <td>{{ log.id_log }}</td>
+        <td>{{ log.tanggal }}</td>
+        <td>{{ log.produk.nama_produk }}</td>
+        <td>
+          {% if log.jenis_perubahan|upper == "MASUK" %}
+            <span class="badge bg-success"><i class="bi bi-box-arrow-in-down"></i> {% trans "Masuk" %}</span>
+          {% elif log.jenis_perubahan|upper == "KELUAR" %}
+            <span class="badge bg-danger"><i class="bi bi-box-arrow-up"></i> {% trans "Keluar" %}</span>
+          {% elif log.jenis_perubahan|upper == "RUSAK" %}
+            <span class="badge bg-dark"><i class="bi bi-x-circle"></i> {% trans "Rusak" %}</span>
+          {% elif log.jenis_perubahan|upper == "KANTOR" %}
+            <span class="badge bg-primary"><i class="bi bi-building"></i> {% trans "Kantor" %}</span>
+          {% elif log.jenis_perubahan|upper == "RETURN" %}
+            <span class="badge bg-warning text-dark"><i class="bi bi-arrow-repeat"></i> {% trans "Return" %}</span>
+          {% elif log.jenis_perubahan|upper == "VOID_PENJUALAN" %}
+            <span class="badge bg-info text-dark"><i class="bi bi-x-octagon"></i> {% trans "Void Penjualan" %}</span>
+          {% elif log.jenis_perubahan|upper == "VOID_PEMBELIAN" %}
+            <span class="badge bg-secondary text-dark "><i class="bi bi-x-octagon"></i> {% trans "Void Pembelian" %}</span>
+          {% elif log.jenis_perubahan|upper == "VOID_RETURN" %}
+            <span class="badge bg-light text-dark"><i class="bi bi-x-octagon"></i> {% trans "Void Return" %}</span>
+          {% else %}
+            <span class="badge bg-secondary">{{ log.jenis_perubahan }}</span>
+          {% endif %}
+        </td>
+        <td>{{ log.jumlah }}</td>
+        <td>{{ log.stok_awal }}</td>
+        <td>{{ log.stok_akhir }}</td>
+        <td>{{ log.keterangan }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7">Belum ada catatan stok.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

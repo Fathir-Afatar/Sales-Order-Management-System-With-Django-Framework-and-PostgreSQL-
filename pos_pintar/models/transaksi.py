@@ -12,6 +12,7 @@ class TransaksiPembelian(models.Model):
     diskon_persen = models.FloatField(blank=True, null=True)
     nominal_diskon = models.FloatField(blank=True, null=True)
     total_harga = models.FloatField(blank=True, null=True)
+    status = models.TextField(blank=True, null=True)
 
 
     class Meta:
