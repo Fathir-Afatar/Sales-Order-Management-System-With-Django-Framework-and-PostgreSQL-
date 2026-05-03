@@ -11,7 +11,7 @@ def update_status(transaksi, status, user=None):
 def get_tracking_for_kurir(target_date=None):
     if target_date is None:
         target_date = date.today()
-    return TrackingPesanan.objects.filter(transaksi__tanggal=target_date)
+    return TrackingPesanan.objects.filter(transaksi__tanggal=target_date, transaksi__status__in=["DRAFT", "SELESAI"])
 
 def get_tracking_for_pelanggan(kode_transaksi):
     try:

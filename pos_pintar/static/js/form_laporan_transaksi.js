@@ -2,6 +2,9 @@
 function parseDataset(canvas) {
   const labels = JSON.parse(canvas.dataset.labels || '[]');
   const values = JSON.parse(canvas.dataset.values || '[]');
+  console.log("initStatusChart running...");
+  console.log(">>> File chart.js versi terbaru loaded <<<");
+
   return { labels, values };
 }
 
@@ -30,6 +33,7 @@ function makePieChart(canvas, labels, values, backgroundColors) {
   });
 }
 
+
 // Chart Status
 (function initStatusChart() {
   const statusCanvas = document.getElementById('statusChart');
@@ -38,13 +42,23 @@ function makePieChart(canvas, labels, values, backgroundColors) {
   const { labels, values } = parseDataset(statusCanvas);
 
   const labelColorMap = {
-    'DRAFT': '#ffc107',   // amber
-    'SELESAI': '#198754'  // green
+    'DRAFT': '#ffc107',    // amber
+    'SELESAI': '#198754',  // green
+    'VOID': '#dc3545'      // red
   };
-  const backgroundColors = labels.map(label => labelColorMap[label] || '#6c757d'); // fallback grey
+
+  const backgroundColors = labels.map(label => {
+    const key = (label || '').toString().trim().toUpperCase();
+    return labelColorMap[key] || '#6c757d';
+  });
+
+  // Debug optional: cek isi label & warna
+  console.log("Labels:", labels);
+  console.log("Background Colors:", backgroundColors);
 
   makePieChart(statusCanvas, labels, values, backgroundColors);
 })();
+
 
 // Chart Metode Bayar
 (function initBayarChart() {

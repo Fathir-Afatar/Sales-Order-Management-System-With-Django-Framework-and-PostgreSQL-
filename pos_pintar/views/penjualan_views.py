@@ -12,7 +12,8 @@ import os
 from django.conf import settings
 from django.http import HttpResponse
 import io
-from django.db.models import F, ExpressionWrapper, DecimalField, Sum, Count, Q
+from django.db.models import F, ExpressionWrapper, DecimalField, Sum, Count, Q, Value
+from django.db.models.functions import Coalesce
 from pos_pintar.services.penjualan_services import proses_penjualan, get_daftar_member
 from pos_pintar.services.product_services import semua_produk
 from pos_pintar.views.nota_views import format_nota_thermal
@@ -469,7 +470,7 @@ def riwayat_penjualan_view(request):
         .filter(tanggal__year=year, tanggal__month=month)
         .annotate(
             total_final=ExpressionWrapper(
-                F("total_harga") - F("voucher"),
+                F("total_harga") - Coalesce(F("voucher"), Value(0, output_field=DecimalField())),
                 output_field=DecimalField()
             ),
             total_asli=F("total_harga")
@@ -485,6 +486,12 @@ def riwayat_penjualan_view(request):
     jumlah_transaksi = transaksi_valid.count()
     total_penjualan = transaksi_valid.aggregate(total=Sum("total_final"))["total"] or 0
 
+    # Hitung jumlah transaksi & total penjualan dengan label VOID atau VOID_PENJUALAN
+    histori_void = transaksi_list.filter(status="VOID")
+    jumlah_transaksi_void = histori_void.count()
+    total_transaksi_void = histori_void.aggregate(total=Sum("total_final"))["total"] or 0
+
+
     context = {
         "transaksi_list": transaksi_list,
         "bulan": bulan_str, # untuk set value di input type="month"
@@ -494,6 +501,8 @@ def riwayat_penjualan_view(request):
         "next_bulan": next_date.strftime("%Y-%m"),
         "jumlah_transaksi": jumlah_transaksi,
         "total_penjualan": total_penjualan,
+        "jumlah_transaksi_void": jumlah_transaksi_void,
+        "total_transaksi_void": total_transaksi_void,
     }
     return render(request, "penjualan/riwayat_penjualan.html", context)
 
