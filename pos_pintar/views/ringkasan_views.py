@@ -16,7 +16,7 @@ def ringkasan_view(request):
         tanggal = timezone.now().date()
 
     # filter pakai __date karena field DateTimeField
-    transaksi = TransaksiPenjualan.objects.filter(tanggal__date=tanggal)
+    transaksi = TransaksiPenjualan.objects.filter(tanggal__date=tanggal, status__in=["DRAFT", "SELESAI"])
 
     # ringkasan per pembeli
     pembeli_ringkasan = []
@@ -84,13 +84,12 @@ def ringkasan_view(request):
     jumlah_pembeli = len(pembeli_unik)
 
     barang_ringkasan = (
-        DetailPenjualan.objects.filter(transaksi__tanggal__date=tanggal)
+        DetailPenjualan.objects.filter(transaksi__tanggal__date=tanggal, transaksi__status__in=["DRAFT", "SELESAI"])
         .values("nama_produk")
         .annotate(total_qty=Sum("jumlah"),
                   total_nominal=Sum(ExpressionWrapper(F("jumlah") * F("harga_satuan"), output_field=DecimalField())))
         .order_by("nama_produk")
     )
-    jumlah_barang = barang_ringkasan.count()
 
     # total nominal penjualan dalam hari yang dipilih
 

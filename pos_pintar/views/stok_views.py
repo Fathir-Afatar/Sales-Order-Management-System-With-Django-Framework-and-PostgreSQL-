@@ -282,16 +282,20 @@ def export_rekap_excel(request):
     # hitung ringkasan total
     hasil = []
     for produk in produk_list:
-        logs = LogStok.objects.filter(produk=produk, tanggal__range=[tanggal_obj_awal, tanggal_obj_akhir])
-        stok_awal = logs.aggregate(sa=Min("stok_awal"))["sa"] or 0
-        stok_akhir = logs.aggregate(se=Max("stok_akhir"))["se"] or 0
+        logs = LogStok.objects.filter(produk=produk, tanggal__range=[tanggal_obj_awal, tanggal_obj_akhir]).order_by("tanggal", "id_log")
 
-        masuk = logs.filter(jenis_perubahan__iexact="MASUK").aggregate(
-            total=Sum(F("stok_akhir") - F("stok_awal"))
-        )["total"] or 0
+        first_log = logs.first()
+        stok_awal = first_log.stok_awal if first_log else 0
+
+        last_log = logs.last()
+        stok_akhir = last_log.stok_akhir if last_log else stok_awal
 
         keluar = logs.filter(jenis_perubahan__iexact="KELUAR").aggregate(
             total=Sum(F("stok_awal") - F("stok_akhir"))
+            )["total"] or 0
+
+        masuk = logs.filter(jenis_perubahan__iexact="MASUK").aggregate(
+            total=Sum(F("stok_akhir") - F("stok_awal"))
         )["total"] or 0
 
         rusak = logs.filter(jenis_perubahan__iexact="RUSAK").aggregate(
@@ -303,17 +307,16 @@ def export_rekap_excel(request):
         )["total"] or 0
 
         return_supplier = logs.filter(jenis_perubahan__iexact="RETURN").aggregate(
-            total=Sum(F("stok_awal") - F("stok_akhir"))
-        )["total"] or 0
+            total=Sum("jumlah"))["total"] or 0
 
-        void_penjualan = logs.filter(jenis_perubahan="VOID_PENJUALAN") \
-            .aggregate(total=Sum("jumlah"))["total"] or 0
+        void_penjualan = logs.filter(jenis_perubahan="VOID_PENJUALAN").aggregate(
+            total=Sum("jumlah"))["total"] or 0
 
-        void_pembelian = logs.filter(jenis_perubahan="VOID_PEMBELIAN") \
-            .aggregate(total=Sum("jumlah"))["total"] or 0
+        void_pembelian = logs.filter(jenis_perubahan="VOID_PEMBELIAN").aggregate(
+            total=Sum("jumlah"))["total"] or 0
 
-        void_return = logs.filter(jenis_perubahan="VOID_RETURN") \
-            .aggregate(total=Sum("jumlah"))["total"] or 0
+        void_return = logs.filter(jenis_perubahan="VOID_RETURN").aggregate(
+            total=Sum("jumlah"))["total"] or 0
 
         void_total = void_penjualan + void_pembelian + void_return
 

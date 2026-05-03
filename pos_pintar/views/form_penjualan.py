@@ -3,12 +3,13 @@ from pos_pintar.models.transaksi import TransaksiPenjualan, DetailPenjualan
 from pos_pintar.models.master import Member
 from .penjualan_views import generate_flat_rows
 from django.utils import timezone
-from django.db.models import Count, Sum, Case, When, F, ExpressionWrapper, DecimalField
+from django.db.models import Count, Sum, Case, When, F, ExpressionWrapper, DecimalField, FloatField
 from django.urls import reverse
 from datetime import timedelta
 import json
 from django.utils.translation import gettext_lazy as _
-from django.db.models import Case, When
+from django.db.models import Case, When, Value
+from django.db.models.functions import Coalesce
 
 def form_penjualan(request):
     query_id_manual = request.GET.get("id_transaksi_manual")
@@ -27,7 +28,7 @@ def form_penjualan(request):
     if query_id and str(query_id).isdigit():
         penjualan_list = TransaksiPenjualan.objects.filter(id_transaksi=int(query_id))
 
-    transaksi_terbaru = TransaksiPenjualan.objects.order_by('-id_transaksi')[:50] # ambil 50 transaksi terakhir
+    transaksi_terbaru = TransaksiPenjualan.objects.filter(status__in=["DRAFT", "SELESAI"]).order_by('-id_transaksi')[:50] # ambil 50 transaksi terakhir, selain status VOID
 
     selected_ids = request.session.get("selected_ids", [])
     selected_ids = [int(x) for x in selected_ids if str(x).isdigit()]
@@ -264,7 +265,7 @@ def laporan_transaksi(request):
              .values("status")
              .annotate(
                  jumlah=Count("id_transaksi"),
-                 total=Sum("total_final")
+                 total=Coalesce(Sum("total_final"), Value(0, output_field=DecimalField()))
              )
     )
     total_jumlah = sum(r["jumlah"] for r in rekap)
@@ -278,8 +279,8 @@ def laporan_transaksi(request):
         .values("metode_bayar")
         .annotate(
             jumlah=Count("id_transaksi"),
-            total=Sum("total_final"),
-            total_voucher=Sum("voucher")
+            total=Coalesce(Sum("total_final"), Value(0, output_field=DecimalField())),
+            total_voucher=Coalesce(Sum("voucher"), Value(0, output_field=FloatField()))
         )
     )
 

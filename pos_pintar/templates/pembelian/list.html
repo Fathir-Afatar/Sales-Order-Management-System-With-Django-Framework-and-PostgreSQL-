@@ -29,7 +29,10 @@
       </form>
     </div>
     <div class="alert alert-info mt-2">
-      {% trans "Jumlah Transaksi:" %}<strong>{{ jumlah_transaksi }}</strong> | {% trans "Total Pembelian:" %}<strong>{{ pengaturan.simbol_mata_uang }} {{ total_pembelian|floatformat:0|intcomma }}</strong>
+      {% trans "Jumlah Transaksi: " %}<strong>{{ jumlah_transaksi }}</strong> |
+      {% trans "Total Pembelian: " %}<strong>{{ pengaturan.simbol_mata_uang }} {{ total_pembelian|floatformat:0|intcomma }}</strong> || 
+      {% trans "Jumlah Transaksi Void: " %}<strong>{{ jumlah_transaksi_void }}</strong> |
+      {% trans "Total Pembelian Void: " %}<strong>{{ pengaturan.simbol_mata_uang }} {{ total_pembelian_void|floatformat:0|intcomma }}</strong> |
     </div>
     <table class="table table-bordered table-striped table-hover">
       <thead>

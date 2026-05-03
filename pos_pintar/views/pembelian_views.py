@@ -116,10 +116,16 @@ def pembelian_list(request):
 
     histori = pembelian_services.get_histori_pembelian(bulan_str)
 
-    # Hitung jumlah transaksi dan total pembelian kecual VOID atau VOID_PEMBELIAN
+    # Hitung jumlah transaksi dan total pembelian kecuali VOID atau VOID_PEMBELIAN
     histori_valid = histori.exclude(status="VOID")
     jumlah_transaksi = histori_valid.count()
     total_pembelian = histori_valid.aggregate(total=Sum("total_harga"))["total"] or 0
+
+    # Hitung jumlah transaksi khusus VOID atau VOID_PEMBELIAN
+    histori_void = histori.filter(status="VOID")
+    jumlah_transaksi_void = histori_void.count()
+    total_pembelian_void = histori_void.aggregate(total=Sum("total_harga"))["total"] or 0
+
 
     context = {
         "pembelian_list": histori,
@@ -131,6 +137,8 @@ def pembelian_list(request):
         "current_label": f"{MONTH_ID[current_date.month-1]} {current_date.year}",
         "jumlah_transaksi": jumlah_transaksi,
         "total_pembelian": total_pembelian,
+        "jumlah_transaksi_void": jumlah_transaksi_void,
+        "total_pembelian_void": total_pembelian_void,
     }
     return render(request, "pembelian/list.html", context)
 

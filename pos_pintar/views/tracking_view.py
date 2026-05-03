@@ -19,7 +19,9 @@ def dashboard_view(request):
     # filter data tracking berdasarkan bulan & tahun
     all_tracking = TrackingPesanan.objects.select_related("transaksi").filter(
         updated_at__year=year,
-        updated_at__month=month
+        updated_at__month=month,
+        transaksi__status__in=["DRAFT", "SELESAI"]
+
     )
 
     # Ringkasan jumlah per status
@@ -121,10 +123,10 @@ def pelanggan_list_view(request):
     yesterday = today - timedelta(days=1)
 
     # Transaksi hari ini
-    tracking_today = TrackingPesanan.objects.filter(transaksi__tanggal=today)
+    tracking_today = TrackingPesanan.objects.filter(transaksi__tanggal=today, transaksi__status__in=["DRAFT", "SELESAI"])
 
     # Transaksi kemarin
-    tracking_yesterday = TrackingPesanan.objects.filter(transaksi__tanggal=yesterday)
+    tracking_yesterday = TrackingPesanan.objects.filter(transaksi__tanggal=yesterday, transaksi__status__in=["DRAFT", "SELESAI"])
 
     context = {
         "tracking_today": tracking_today,
