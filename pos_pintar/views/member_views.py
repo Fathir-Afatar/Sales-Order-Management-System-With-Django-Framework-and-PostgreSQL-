@@ -45,7 +45,7 @@ def member_list(request):
     keyword = request.GET.get('q')
     influencer_id = request.GET.get('influencer_id')
 
-    members = Member.objects.select_related("influencer").all()
+    members = Member.objects.select_related("influencer").all().order_by("nama")
     if tipe:
         members = members.filter(tipe=tipe)
     if ranting:

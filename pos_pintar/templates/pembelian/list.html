@@ -47,7 +47,7 @@
       </thead>
       <tbody>
         {% for p in pembelian_list %}
-        <tr>
+        <tr class="{% if p.status == 'VOID' %}opacity-50{% endif %}">
           <td>{{ p.id_pembelian }}</td>
           <td>{{ p.tanggal }}</td>
           <td>{{ p.nama_supplier }}</td>

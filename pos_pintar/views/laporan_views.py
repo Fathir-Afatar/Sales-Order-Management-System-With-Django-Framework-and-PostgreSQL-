@@ -18,10 +18,10 @@ import openpyxl # type: ignore
 from openpyxl.styles import Font, Alignment # type: ignore
 from django.http import HttpResponse, HttpResponseBadRequest
 import plotly.graph_objects as go
-import plotly.express as px
 from plotly.offline import plot
 from plotly.subplots import make_subplots
 import plotly.express as px
+import plotly.io as pio
 import pandas as pd
 
 
@@ -55,6 +55,34 @@ def laporan_ringkasan_view(request):
 
     data = laporan_services.get_ringkasan(start_date, end_date)
 
+    # Grafik pie chart untuk transaksi (kecuali void)
+
+    fig_normal = px.pie(
+        names=["Penjualan", "Pembelian", "Pengeluaran"],
+        values=[data["total_penjualan"], data["total_pembelian"], data["total_pengeluaran"]],
+        title="Ringkasan Transaksi",
+        color=["Penjualan", "Pembelian", "Pengeluaran"],
+        color_discrete_map={
+            "Penjualan": "#4CAF50",
+            "Pembelian": "#2196F3",
+            "Pengeluaran": "#FF9800"
+        }
+    )
+    chart_normal = pio.to_html(fig_normal, full_html=False)
+
+    # Pie chart transaksi VOID
+    fig_void = px.pie(
+        names=["Penjualan VOID", "Pembelian VOID"],
+        values=[data["total_penjualan_void"], data["total_pembelian_void"]],
+        title="Transaksi Salah (VOID)",
+        color=["Penjualan VOID", "Pembelian VOID"],
+        color_discrete_map={
+            "Penjualan VOID": "red",
+            "Pembelian VOID": "purple"
+        }
+    )
+    chart_void = pio.to_html(fig_void, full_html=False)
+
     # Kalender bulanan
     year, month = start_date.year, start_date.month
     month_name = calendar.month_name[month]
@@ -72,6 +100,8 @@ def laporan_ringkasan_view(request):
         "start_date": start_date,
         "end_date": end_date,
         "today_label": today_label,
+        "chart_normal": chart_normal,
+        "chart_void": chart_void,
         "calendar": cal,
         "daily_data": daily_data,
         "year": year,
@@ -106,8 +136,7 @@ def laporan_penjualan_view(request):
         end_date = today
     periode_text = f"Periode {start_date.strftime('%d %b %Y')} - {end_date.strftime('%d %b %Y')}"
 
-
-    qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
+    qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date), status="SELESAI")
 
     # Ringkasan periode
     ringkasan_periode = laporan_services.get_penjualan_ringkasan_range(start_date, end_date)
@@ -433,7 +462,8 @@ def laporan_pembelian_view(request):
         start_date = today.replace(day=1).strftime("%Y-%m-%d")
         end_date = today.strftime("%Y-%m-%d")
 
-    data = laporan_services.get_pembelian_ringkasan(start_date, end_date)
+    data_real = laporan_services.get_pembelian_ringkasan(start_date, end_date)
+    data_void = laporan_services.get_pembelian_ringkasan_void(start_date, end_date)
     harian = laporan_services.get_pembelian_harian(start_date, end_date)
     mingguan = laporan_services.get_pembelian_mingguan(start_date, end_date)
 
@@ -448,12 +478,12 @@ def laporan_pembelian_view(request):
             if day != 0:
                 d = date(year, month, day)
                 # ambil total pembelian untuk 1 hari
-                ringkasan_harian = laporan_services.get_pembelian_ringkasan(
+                ringkasan_harian = laporan_services.get_pembelian_ringkasan_detail(
                     d.strftime("%Y-%m-%d"),
                     d.strftime("%Y-%m-%d")
                 )
                 # karena fungsi return list per supplier, kita jumlahkan totalnya
-                total_harian = sum(item["total"] for item in ringkasan_harian)
+                total_harian = sum(item["total"] or 0 for item in ringkasan_harian)
                 daily_data[day] = {
                     "total": total_harian,
                     "detail": ringkasan_harian}
@@ -536,7 +566,8 @@ def laporan_pembelian_view(request):
         request,
         "laporan/pembelian.html",
         {
-            "data": data,
+            "data_real": data_real,
+            "data_void": data_void,
             "today_label": today_label,
             "start_date": start_date,
             "end_date": end_date,
@@ -565,6 +596,7 @@ def laporan_pengeluaran_view(request):
     periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
     per_akun = laporan_services.get_pengeluaran_per_akun(start_date, end_date)
     per_akun_harian, _, _ = laporan_services.get_pengeluaran_harian_per_akun(start_date, end_date)
+    total_pengeluaran = laporan_services.get_pengeluaran_total(start_date, end_date)
 
     # Kalender bulanan
     year, month = start_date_obj.year, start_date_obj.month
@@ -678,6 +710,7 @@ def laporan_pengeluaran_view(request):
             "today_label": today_label,
             "calendar": cal,
             "daily_data": daily_data,
+            "total_pengeluaran": total_pengeluaran,
             "year": year,
             "month": month,
             "month_name": month_name,
@@ -1663,7 +1696,7 @@ def laporan_member_detail(request, id_member):
         kode_member=member,
         tanggal__date__gte=start_date,
         tanggal__date__lte=end_date
-    )
+    ).exclude(status="VOID")
 
     # Ambil detail transaksi
     transaksi_list = (DetailPenjualan.objects
@@ -1702,6 +1735,7 @@ def laporan_member_detail(request, id_member):
         transaksi__kode_member=member,
         transaksi__tanggal__date__gte=start_date,
         transaksi__tanggal__date__lte=end_date
+    ).exclude(transaksi__status="VOID"
     ).aggregate(total_qty=Sum("jumlah"))["total_qty"]
 
     # --- Line chart transaksi per hari ---
@@ -1782,7 +1816,7 @@ def laporan_produk_view(request):
     qs = DetailPenjualan.objects.filter(
         transaksi__tanggal__date__gte=start_date,
         transaksi__tanggal__date__lte=end_date
-    )
+    ).exclude(transaksi__status="VOID")
 
     ringkasan = laporan_services.get_ringkasan_produk(start_date, end_date)
     data_jual = laporan_services.get_linechart_jual(start_date, end_date)
@@ -1936,7 +1970,7 @@ def laporan_produk_detail(request, id_produk):
     prev_bulan = prev_month.strftime("%Y-%m")
     next_bulan = next_month.strftime("%Y-%m")
 
-    # Filter transaksi hanya bulan aktif
+    # Filter transaksi hanya bulan aktif dan selain void
     qs_transaksi = DetailPenjualan.objects.filter(
         produk=produk,
         transaksi__tanggal__date__gte=start_date,

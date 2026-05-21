@@ -20,6 +20,41 @@
     </form>
 </div>
 
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">{% trans "Jumlah Transaksi" %}</h6>
+        <p class="card-text h5">{{ data_real.frekuensi|floatformat:0|intcomma }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">{% trans "Total Transaksi" %}</h6>
+        <p class="card-text h5">{{ pengaturan.simbol_mata_uang }} {{ data_real.total|floatformat:0|intcomma }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">{% trans "Jumlah Transaksi Void" %}</h6>
+        <p class="card-text h5">{{ data_void.frekuensi|floatformat:0|intcomma }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">{% trans "Total Transaksi Void" %}</h6>
+        <p class="card-text h5">{{ pengaturan.simbol_mata_uang }} {{ data_void.total|floatformat:0|intcomma }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="row">
   <div class="col-12 mb-4">
     {{ grafik_harian|safe }}

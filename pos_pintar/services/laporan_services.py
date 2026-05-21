@@ -2,7 +2,7 @@ from pos_pintar.models.transaksi import DetailPenjualan, TransaksiPembelian, Tra
 from pos_pintar.models.master import Supplier, Member, ExpenseTransaction, ExpenseAccount, ExpenseCategory
 from pos_pintar.models.log import LogStok
 from pos_pintar.models.produk import Produk
-from django.db.models import Sum, Count, F, Case, When, IntegerField, ExpressionWrapper, FloatField
+from django.db.models import Sum, Count, F, Case, When, IntegerField, ExpressionWrapper, FloatField, Q
 from django.db.models.functions import TruncWeek, TruncMonth, TruncDate, TruncDay
 from datetime import datetime, date, timedelta
 import pandas as pd
@@ -13,43 +13,66 @@ def get_ringkasan(start_date=None, end_date=None):
     """
     Ringkasan keseluruhan: total penjualan, pembelian, pengeluaran
     """
-    total_penjualan = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date)).aggregate(Sum("total_harga"))["total_harga__sum"] or 0
-    total_pembelian = TransaksiPembelian.objects.filter(tanggal__range=(start_date, end_date)).aggregate(Sum("total_harga"))["total_harga__sum"] or 0
+    total_penjualan = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date)).exclude(status="VOID").aggregate(Sum("total_harga"))["total_harga__sum"] or 0
+    total_pembelian = TransaksiPembelian.objects.filter(tanggal__range=(start_date, end_date)).exclude(status="VOID").aggregate(Sum("total_harga"))["total_harga__sum"] or 0
     total_pengeluaran = ExpenseTransaction.objects.filter(date__range=(start_date, end_date)).aggregate(Sum("amount"))["amount__sum"] or 0
+
+    total_penjualan_void = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date), status="VOID").aggregate(Sum("total_harga"))["total_harga__sum"] or 0
+    total_pembelian_void = TransaksiPembelian.objects.filter(tanggal__range=(start_date, end_date), status="VOID").aggregate(Sum("total_harga"))["total_harga__sum"] or 0
 
     return {
         "total_penjualan": total_penjualan,
         "total_pembelian": total_pembelian,
         "total_pengeluaran": total_pengeluaran,
+        "total_penjualan_void": total_penjualan_void,
+        "total_pembelian_void": total_pembelian_void,
     }
 
 # ------- Penjualan
 
 def get_penjualan_ringkasan_range(start_date, end_date):
     qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
+    total_voucher = qs.aggregate(voucher=Sum("voucher"))["voucher"] or 0
+
+    qs_valid = qs.filter(
+        Q(status="DRAFT") |
+        Q(status="SELESAI"))
+
+    qs_void = qs.filter(tanggal__range=(start_date, end_date), status="VOID")
 
     # Total Penjualan dari detail
-    details = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date))
-    total_penjualan = details.aggregate(
+    details = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date), transaksi__status=("SELESAI"))
+    
+    # Total Penjualan hanya VOID
+    details_void = DetailPenjualan.objects.filter(transaksi__tanggal__range=(start_date, end_date), transaksi__status=("VOID"))
+    total_penjualan_void = details_void.aggregate(
         total=Sum(F("harga_satuan") * F("jumlah"))
     )["total"] or 0
+
+    total_penjualan = (details.aggregate(
+        total=Sum(F("harga_satuan") * F("jumlah"))
+    )["total"] or 0) - total_voucher
 
     # Total Laba: margin per produk + ongkos kirim
     total_laba_margin = details.aggregate(
         total=Sum((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"))
     )["total"] or 0
 
-    total_ongkos = qs.aggregate(
+    total_ongkos = qs_valid.aggregate(
         total=Sum("ongkos_kirim")
     )["total"] or 0
 
-    total_laba = total_laba_margin + total_ongkos
+    total_laba = total_laba_margin + total_ongkos - total_voucher
 
     return {
         "jumlah_hari": qs.values("tanggal").distinct().count(),
-        "jumlah_transaksi": qs.count(),
+        "jumlah_transaksi": qs_valid.count(),
+        "jumlah_void": qs_void.count(),
         "total_penjualan": total_penjualan,
+        "total_penjualan_void": total_penjualan_void,
         "total_laba": total_laba,
+        "total_ongkos": total_ongkos,
+        "total_voucher": total_voucher,
     }
 
 def get_penjualan_detail_per_member(start_date, end_date):
@@ -115,20 +138,62 @@ def get_pembelian_ringkasan(start_date=None, end_date=None):
     if start_date and end_date:
         start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
         end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
-        qs = TransaksiPembelian.objects.filter(tanggal__range=(start_date, end_date))
+        qs = TransaksiPembelian.objects.filter(tanggal__range=(start_date, end_date)
+                                               ).filter(Q(status="SUKSES") | Q(status="") | Q(status__isnull=True))
     else:
-        qs = TransaksiPembelian.objects.all()
+        qs = TransaksiPembelian.objects.filter(
+            Q(status="SUKSES") | Q(status="") | Q(status__isnull=True)
+        )
 
     qs = qs.values("supplier__nama_supplier").annotate(
         frekuensi=Count("id_pembelian"),
         total=Sum("total_harga")
     )
-    return list(qs)
+    return qs.aggregate(
+        frekuensi=Count("id_pembelian"),
+        total=Sum("total_harga")
+    )
+
+def get_pembelian_ringkasan_detail(start_date=None, end_date=None):
+    qs = TransaksiPembelian.objects.filter(
+        Q(status="SUKSES") | Q(status="") | Q(status__isnull=True)
+    )
+    if start_date and end_date:
+        qs = qs.filter(tanggal__range=(start_date, end_date))
+
+    return list(
+        qs.values("supplier__nama_supplier").annotate(
+            frekuensi=Count("id_pembelian"),
+            total=Sum("total_harga")
+        )
+    )
+
+
+def get_pembelian_ringkasan_void(start_date=None, end_date=None):
+    if start_date and end_date:
+        start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
+        end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
+        qs = TransaksiPembelian.objects.filter(
+            tanggal__range=(start_date, end_date),
+            status="VOID"
+        )
+    else:
+        qs = TransaksiPembelian.objects.filter(status="VOID")
+
+    qs = qs.values("supplier__nama_supplier").annotate(
+        frekuensi=Count("id_pembelian"),
+        total=Sum("total_harga")
+    )
+    return qs.aggregate(
+        frekuensi=Count("id_pembelian"),
+        total=Sum("total_harga")
+    )
 
 def get_pembelian_harian(start_date=None, end_date=None):
     qs = TransaksiPembelian.objects.filter(
         tanggal__range=(start_date, end_date)
-    ).values("tanggal").annotate(
+                        ).filter(Q(status="SUKSES") | Q(status="") | Q(status__isnull=True)
+                        ).values("tanggal").annotate(
         total=Sum("total_harga")
     ).order_by("tanggal")
     return list(qs)
@@ -153,6 +218,7 @@ def get_top_suplier_frekuensi(start_date=None, end_date=None):
 def get_pembelian_mingguan(start_date, end_date):
     qs = TransaksiPembelian.objects.filter(
         tanggal__range=[start_date, end_date]
+    ).filter(Q(status="SUKSES") | Q(status="") | Q(status__isnull=True)
     ).annotate(
         minggu=TruncWeek("tanggal")
     ).values("minggu").annotate(
@@ -196,6 +262,20 @@ def get_pengeluaran_ringkasan(start_date=None, end_date=None):
     ).annotate(total=Sum("amount"))
 
     return list(qs)
+
+
+def get_pengeluaran_total(start_date=None, end_date=None):
+    if start_date and end_date:
+        start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
+        end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
+        qs = ExpenseTransaction.objects.filter(date__range=(start_date, end_date))
+    else:
+        today = date.today()
+        start_date = today.replace(day=1)
+        end_date = today
+        qs = ExpenseTransaction.objects.filter(date__range=(start_date, end_date))
+
+    return qs.aggregate(total=Sum("amount"))["total"] or 0
 
 def get_pengeluaran_harian(start_date=None, end_date=None):
     if start_date and end_date:
@@ -900,8 +980,7 @@ def get_ringkasan_member_ranting(start_date, end_date):
 def get_ringkasan_produk(start_date, end_date):
     qs = DetailPenjualan.objects.filter(
         transaksi__tanggal__date__gte=start_date,
-        transaksi__tanggal__date__lte=end_date
-    )
+        transaksi__tanggal__date__lte=end_date)
     return {
         "total_qty": qs.aggregate(qty=Sum("jumlah"))["qty"] or 0,
         "total_beli": qs.aggregate(beli=Sum(F("jumlah") * F("produk__harga_beli")))["beli"] or 0,
