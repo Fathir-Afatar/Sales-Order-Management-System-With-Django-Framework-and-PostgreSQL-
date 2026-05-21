@@ -21,6 +21,10 @@
 
 <p>Periode: {{ periode_text }}</p>
 
+<div class="alert alert-info mt-2">
+  Total Pengeluaran Keseluruhan dalam Rentang: <strong>{{ pengaturan.simbol_mata_uang }} {{ total_pengeluaran|floatformat:0|intcomma }}</strong>
+</div>
+
 <h3>{% trans "📈 Total Pengeluaran Harian" %}</h3>
 <div class="row">
   <div class="col-12 mb-4">
