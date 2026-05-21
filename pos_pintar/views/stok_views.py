@@ -496,17 +496,11 @@ def void_list_view(request):
     prev_date = current_date - relativedelta(months=1)
     next_date = current_date + relativedelta(months=1)
 
-    penjualan_void = TransaksiPenjualan.objects.filter(
-        status="VOID",tanggal__year=year, tanggal__month=month
-        ).annotate(
-            alasan=Subquery(
-                LogStok.objects.filter(
-                    produk__in=OuterRef("detailpenjualan__produk"),
-                    jenis_perubahan="VOID_PENJUALAN",
-                    keterangan__isnull=False
-                ).values("keterangan")[:1]
-            )
-        ) 
+    penjualan_void = (TransaksiPenjualan.objects
+        .filter(status="VOID", tanggal__year=year, tanggal__month=month)
+        .values("id_transaksi", "tanggal", "status")
+    )
+
     pembelian_void = TransaksiPembelian.objects.filter(
         status="VOID", tanggal__year=year, tanggal__month=month
         ).annotate(
