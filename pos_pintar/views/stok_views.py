@@ -6,7 +6,6 @@ from pos_pintar.services.stok_services import generate_kartu_stok, get_daftar_na
 from pos_pintar.models.produk import Produk
 from pos_pintar.models import TransaksiPembelian, TransaksiPenjualan, LogStok
 from django.db.models import Sum, Min, Max, F, Q, Subquery, OuterRef
-from django.contrib.postgres.aggregates import ArrayAgg
 from pos_pintar.models.log import LogStok
 import openpyxl # type: ignore
 from openpyxl.styles import Font # type: ignore
@@ -497,14 +496,17 @@ def void_list_view(request):
     prev_date = current_date - relativedelta(months=1)
     next_date = current_date + relativedelta(months=1)
 
-    penjualan_void = (TransaksiPenjualan.objects
-                      .filter(status="VOID", tanggal__year=year, tanggal__month=month)
-                      .annotate(
-                        alasan=ArrayAgg(
-                            "logstok__keterangan",
-                            distinct=True
-                        )
-                      ))
+    penjualan_void = TransaksiPenjualan.objects.filter(
+        status="VOID",tanggal__year=year, tanggal__month=month
+        ).annotate(
+            alasan=Subquery(
+                LogStok.objects.filter(
+                    produk__in=OuterRef("detailpenjualan__produk"),
+                    jenis_perubahan="VOID_PENJUALAN",
+                    keterangan__isnull=False
+                ).values("keterangan")[:1]
+            )
+        ) 
     pembelian_void = TransaksiPembelian.objects.filter(
         status="VOID", tanggal__year=year, tanggal__month=month
         ).annotate(
