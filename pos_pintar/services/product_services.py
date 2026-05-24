@@ -46,7 +46,7 @@ def update_produk(id_produk, data):
         raise ValidationError("Produk tidak ditemukan")
 
 def semua_produk():
-    return Produk.objects.all()
+    return Produk.objects.all().order_by("nama_produk")
 
 def bersihkan_angka(nilai):
     try:
