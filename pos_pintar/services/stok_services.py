@@ -240,6 +240,17 @@ def cek_log_harian(produk_id, tanggal):
     ).select_related("transaksi").values(
         "tanggal", "stok_awal", "stok_akhir", "jenis_perubahan", "transaksi__nama_member")
 
+def cek_log_bulanan(produk_id, bulan_str):
+    # bulan_str format "YYY-MM"
+    tahun, bulan = map(int, bulan_str.split("-"))
+    return (LogStok.objects.filter(
+        produk_id=produk_id,
+        tanggal__year=tahun,
+        tanggal__month=bulan
+    ).select_related("transaksi").values(
+        "tanggal", "stok_awal", "stok_akhir", "jenis_perubahan", "transaksi__nama_member"))
+
+
 def export_kartu_stok_excel(bulan, tahun):
     nama_bulan_map = {
         1: "Januari", 2: "Februari", 3: "Maret", 4: "April",

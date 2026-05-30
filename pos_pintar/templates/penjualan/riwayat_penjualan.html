@@ -45,6 +45,7 @@
         <th>{% trans "ID" %}</th>
         <th>{% trans "Tanggal" %}</th>
         <th>{% trans "Nama" %}</th>
+        <th>{% trans "Tipe" %}</th>
         <th>{% trans "Subtotal" %}</th>
         <th>{% trans "Voucher" %}</th>
         <th>{% trans "Total Akhir" %}</th>
@@ -58,6 +59,7 @@
         <td>{{ t.id_transaksi }}</td>
         <td>{{ t.tanggal|date:"d M Y" }}</td>
         <td>{{ t.nama_member }}</td>
+        <td>{{ t.kode_member.tipe }}</td>
         <td>{{ pengaturan.simbol_mata_uang }} {{ t.total_asli|floatformat:0|intcomma }}</td>
         <td>{{ pengaturan.simbol_mata_uang }} {{ t.voucher|default:0|floatformat:0|intcomma }}</td>
         <td>{{ pengaturan.simbol_mata_uang }} {{ t.total_final|floatformat:0|intcomma }}</td>

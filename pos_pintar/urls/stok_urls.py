@@ -12,5 +12,6 @@ urlpatterns = [
     path('riwayat/', stok_views.riwayat_stok_list, name="riwayat_stok"),
     path("audit/<int:produk_id>/", stok_views.audit_log_harian_view, name="audit_log_harian"),
     path('export-rekap/', stok_views.export_rekap_excel, name="export_rekap_excel"),
+    path("audit_bulanan/<int:produk_id>/", stok_views.audit_log_bulanan_view, name="audit_log_bulanan"),
     path("api/cari-produk/", stok_views.cari_produk_api, name="cari_produk_api"),
 ]

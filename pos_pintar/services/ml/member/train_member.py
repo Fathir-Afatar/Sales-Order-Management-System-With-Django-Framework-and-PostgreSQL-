@@ -40,8 +40,15 @@ def train_member():
         print("Tidak ada data member dengan transaksi.")
         return None
     
+    if df['label'].nunique() < 2:
+        print("Training skipped: hanya ada satu kelas dalam data.")
+        return None
+    
     X = df[['days_since_last', 'avg_purchase_value', 'purchase_count', 'total_spent']]
     y = df['label']
+
+    print("Unique classes in y:", df['label'].unique())
+    print("Count per class:", df['label'].value_counts())
 
     model = LogisticRegression()
     model.fit(X, y)

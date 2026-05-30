@@ -51,7 +51,8 @@
         <th>{% trans "ID Produk" %}</th>
         <th>{% trans "Nama Produk" %}</th>
         <th>{% trans "Stok Akhir" %}</th>
-        <th>{% trans "Aksi" %}</th>
+        <th>{% trans "Aksi (Harian)" %}</th>
+        <th>{% trans "Aksi (Bulanan)" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -62,6 +63,9 @@
         <td>{{ item.stok|intcomma }}</td>
         <td>
           <a href="{% url 'audit_log_harian' item.id %}?tanggal={{ tanggal }}" class="btn btn-sm btn-outline-secondary">{% trans "Audit" %}</a>
+        </td>
+        <td>
+          <a href="{% url 'audit_log_bulanan' item.id %}?tanggal={{ tanggal }}" class="btn btn-sm btn-outline-dark">{% trans "Audit" %}</a>
         </td>
       </tr>
       {% endfor %}
