@@ -1,23 +1,196 @@
 {% extends "base.html" %}
 {% block content %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Tentang Aplikasi</title>
-    <link rel="stylesheet" href="{% static 'css/about.css' %}">
-</head>
 
-<body>
-    <div class="container">
-        <h2>ℹ️ Tentang Aplikasi</h2>
-        <h2>POS Pintar</h2>
-        <p><span class="version">Versi 6.0</span></p>
-        <p>Dibuat oleh: <strong>Fathir Afatar</strong></p>
-        <p>Catatan: POS Pintar adalah aplikasi dalam bentuk web untuk menjawab permasalahan sebelumnya.</p>
-        <div class="signature">~ Fathir Afatar</div>
+<link rel="stylesheet" href="{% static 'css/about.css' %}">
+
+<div class="container my-5">
+    <h2 class="text-center mb-4">ℹ️ Tentang Aplikasi</h2>
+    <h3 class="text-center">POS Pintar</h3>
+    <p class="text-center"><span class="version">Versi 7.0</span></p>
+    <p class="text-center">Dibuat oleh: <strong>Fathir Afatar</strong></p>
+    <p class="text-center">Catatan: POS Pintar adalah aplikasi web untuk menjawab permasalahan kantor.</p>
+    <div class="signature text-center">~ Fathir Afatar</div>
+
+    <!-- Progress bar -->
+    <div class="progress my-4">
+        <div class="progress-bar bg-success" role="progressbar" style="width: 100%">
+            Versi 7 dari 7
+        </div>
     </div>
-</body>
-</html>
+
+    <!-- Timeline -->
+    <div class="container my-5">
+        <h2 class="text-center mb-4">Perjalanan Proses Pengembangan</h2>
+
+    <div class="row mb-3">
+        <div class="col-md-3 text-end fw-bold">
+            <i class="fas fa-desktop text-primary"></i> Versi 1
+        </div>
+        <div class="col-md-9">
+        Tkinter + SQLite3 (Prototype awal)
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-3 text-end fw-bold">
+            <i class="fas fa-cogs text-secondary"></i> Versi 2
+        </div>
+        <div class="col-md-9">
+        Perbaikan Versi 1 dan Persiapan Migrasi Django + PostgreSQL
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-3 text-end fw-bold">
+            <i class="fas fa-cogs text-secondary"></i> Versi 3
+        </div>
+        <div class="col-md-9">
+        Migrasi Awal Django + PostgreSQL di VPS
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-3 text-end fw-bold">
+            <i class="fas fa-chart-line text-info"></i> Versi 4
+        </div>
+        <div class="col-md-9">
+        Register Domain, Perbaikan Laporan, Penjualan, Menggunakan Sub Tab
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-3 text-end fw-bold">
+            <i class="fas fa-chart-line text-info"></i> Versi 5
+        </div>
+        <div class="col-md-9">
+        Pembuatan Laporan, Form Transaksi, Ringkasan, Tracking
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-3 text-end fw-bold">
+            <i class="fas fa-check-circle text-success"></i> Versi 6
+        </div>
+        <div class="col-md-9">
+        Tambahan Gizi, Sampah, Dataset, Laporan dengan Grafik, Prediksi
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-3 text-end fw-bold">
+            <i class="fas fa-rocket text-danger"></i> Versi 7
+        </div>
+        <div class="col-md-9">
+        Perbaikan Stok, Transaksi Void, Prediksi
+        </div>
+    </div>
+    </div>
+
+    <div class="container my-5">
+    <h3 class="text-center mb-4">✨ Fitur Unggulan</h3>
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-bolt text-warning"></i> Fitur 1</h5>
+                    <p class="card-text">Login</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-database text-info"></i> Fitur 2</h5>
+                    <p class="card-text">Manajemen Transaksi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 3</h5>
+                    <p class="card-text">Manajemen Member</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 4</h5>
+                    <p class="card-text">Manajemen Supplier</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 5</h5>
+                    <p class="card-text">Manajemen Produk</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 6</h5>
+                    <p class="card-text">Import & Export</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 7</h5>
+                    <p class="card-text">Dataset</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 8</h5>
+                    <p class="card-text">Manajemen Stok</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 9</h5>
+                    <p class="card-text">Cetak Nota</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 10</h5>
+                    <p class="card-text">Ringkasan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

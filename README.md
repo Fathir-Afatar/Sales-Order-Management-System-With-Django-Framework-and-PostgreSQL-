@@ -15,6 +15,7 @@ Tidak hanya mencatat transaksi, POS Pintar juga menghadirkan **laporan interakti
 - **Import & Export**: Import excel pada Member, Supplier, Produk secara langsung dalam jumlah banyak, serta Export excel pada Stok, Member, Supplier, Produk dan Laporan untuk keperluan analisis.
 - **Dataset**: Laporan sudah ada Dataset untuk analisis mulai dari Penjualan, Supplier, Pengeluaran.
 - **Manajemen Stok**: Pencatatan pergerakan stok barang dilakukan secara otomatis.
+- **Manajemen Stok(2)**: Pencatatan pergerakan stok bila ada transaksi yang keliru atau salah, sehingga ada mekanisme di kembalikan
 - **Kalender Laporan**: Tampilan laporan harian dalam bentuk kalender, lengkap dengan hightligt "Hari Ini".
 - **Privasi & Transparansi**: Data pengguna dilindungi dengan masking nama dan log pelatihan model.
 - **Cetak Nota**: Didukung dengan Pos Bridge untuk cetak nota transaksi Penjualan secara langsung, tanpa proses manual.

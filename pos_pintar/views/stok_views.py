@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from datetime import datetime, date, timedelta
 from dateutil.relativedelta import relativedelta
-from pos_pintar.services.stok_services import generate_kartu_stok, get_daftar_nama_barang, get_produk_id_by_nama, get_stok_akhir_semua_produk, cek_log_harian, export_kartu_stok_excel, catat_log_stok, rollback_stok_pembelian, rollback_stok_penjualan, rollback_stok_return
+from pos_pintar.services.stok_services import generate_kartu_stok, get_daftar_nama_barang, get_produk_id_by_nama, get_stok_akhir_semua_produk, cek_log_harian, export_kartu_stok_excel, catat_log_stok, rollback_stok_pembelian, rollback_stok_penjualan, rollback_stok_return, cek_log_bulanan
 from pos_pintar.models.produk import Produk
 from pos_pintar.models import TransaksiPembelian, TransaksiPenjualan, LogStok
 from django.db.models import Sum, Min, Max, F, Q, Subquery, OuterRef
@@ -11,6 +11,7 @@ import openpyxl # type: ignore
 from openpyxl.styles import Font # type: ignore
 from django.http import HttpResponse, JsonResponse
 from django.utils.translation import gettext_lazy as _
+import calendar
 
 def kartu_stok_view(request):
     daftar_nama_barang = get_daftar_nama_barang()
@@ -151,6 +152,48 @@ def audit_log_harian_view(request, produk_id):
         "prev_date": prev_date,
         "next_date": next_date,
     })
+
+def audit_log_bulanan_view(request, produk_id):
+    # Ambil filter bulan (format YYYY-MM)
+    bulan_filter = request.GET.get("bulan")
+    if bulan_filter and "-" in bulan_filter:
+        tahun, bulan = map(int, bulan_filter.split("-"))
+    else:
+        today = date.today()
+        tahun, bulan = today.year, today.month
+        bulan_filter = f"{tahun}-{bulan:02d}"
+
+    logs = cek_log_bulanan(produk_id, bulan_filter)
+    print(list(logs))
+
+    try:
+        produk = Produk.objects.get(id_produk=produk_id)
+        nama_produk = produk.nama_produk
+    except Produk.DoesNotExist:
+        nama_produk = _("(Produk tidak ditemukan)")
+
+    # Range bulan aktif
+    start_date = date(tahun, bulan, 1)
+    last_day = calendar.monthrange(tahun, bulan)[1]
+    end_date = date(tahun, bulan, last_day)
+
+    # Navigasi bulan sebelumnya & berikutnya
+    prev_month = (start_date - timedelta(days=1)).replace(day=1)
+    next_month = (end_date + timedelta(days=1)).replace(day=1)
+    prev_bulan = prev_month.strftime("%Y-%m")
+    next_bulan = next_month.strftime("%Y-%m")
+
+    # ambil logs
+    return render(request, "stok/log_bulanan.html", {
+        "prev_bulan": prev_bulan,
+        "next_bulan": next_bulan,
+        "nama_produk": nama_produk,
+        "logs": logs,
+        "produk_id": produk_id,
+        "bulan": bulan_filter,
+
+    })
+
 
 def rekap_stok_view(request):
     tanggal_awal_str = request.GET.get("tanggal_awal") or datetime.now().strftime("%Y-%m-%d")
