@@ -1980,7 +1980,7 @@ def laporan_produk_detail(request, id_produk):
     # Ambil detail transaksi produk
     transaksi_list = (qs_transaksi
         .values("transaksi__tanggal", "jumlah", "harga_satuan")
-        .annotate(subtotal=F("harga_satuan") * F("jumlah"))
+        .annotate(total_jumlah=Sum("jumlah"), total_subtotal=Sum(F("harga_satuan") * F("jumlah")))
         .order_by("transaksi__tanggal"))
 
     # Hitung jumlah transaksi & total penjualan produk

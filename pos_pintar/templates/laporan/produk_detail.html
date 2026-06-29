@@ -76,9 +76,9 @@
       {% for d in transaksi_list %}
       <tr>
         <td>{{ d.transaksi__tanggal|date:"d M Y" }}</td>
-        <td>{{ d.jumlah }}</td>
+        <td>{{ d.total_jumlah }}</td>
         <td>{{ pengaturan.simbol_mata_uang }} {{ d.harga_satuan|floatformat:0|intcomma }}</td>
-        <td>{{ pengaturan.simbol_mata_uang }} {{ d.subtotal|floatformat:0|intcomma }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ d.total_subtotal|floatformat:0|intcomma }}</td>
       </tr>
       {% endfor %}
     </tbody>
