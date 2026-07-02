@@ -20,8 +20,9 @@ from pos_pintar.views.nota_views import format_nota_thermal
 from pos_pintar.models.produk import Paket
 from openpyxl import Workbook # type: ignore
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.decorators import login_required
 
-
+@login_required
 def penjualan_view(request):
     daftar_produk = semua_produk()
     daftar_paket = Paket.objects.all()
@@ -118,6 +119,7 @@ def penjualan_view(request):
         "harga_produk": {str(p.id_produk): p.harga_jual for p in daftar_produk},
     })
 
+@login_required
 def tambah_ke_keranjang_view(request):
     if request.method == "POST":
         action = request.POST.get("action")
@@ -222,7 +224,8 @@ def tambah_ke_keranjang_view(request):
         request.session.modified = True
         messages.success(request, f"{produk.nama_produk} ditambahkan ke keranjang.")
         return redirect("transaksi_penjualan")
-    
+
+@login_required
 def simpan_penjualan_view(request):
     if request.method == "POST":
         action = request.POST.get("action")
@@ -373,6 +376,7 @@ def simpan_penjualan_view(request):
             messages.error(request, _("Aksi tidak dikenali."))
             return redirect("transaksi_penjualan")
 
+@login_required
 def preview_nota_view(request, transaksi_id):
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
     detail = DetailPenjualan.objects.filter(transaksi=transaksi)
@@ -448,6 +452,7 @@ def preview_nota_view(request, transaksi_id):
         "ringkasan": ringkasan,
     })
 
+@login_required
 def riwayat_penjualan_view(request):
     bulan_str = request.GET.get("bulan") # format "YYYY-MM"
     tab = request.GET.get("tab", "transaksi")
@@ -506,6 +511,7 @@ def riwayat_penjualan_view(request):
     }
     return render(request, "penjualan/riwayat_penjualan.html", context)
 
+@login_required
 def hapus_produk_view(request):
     if request.method == "POST":
         produk_id = request.POST.get("produk_id")
@@ -516,6 +522,7 @@ def hapus_produk_view(request):
         messages.success(request, _("Produk dihapus dari keranjang."))
     return redirect("transaksi_penjualan")
 
+@login_required
 def reset_transaksi_view(request):
     request.session["keranjang"] = []
     request.session["member_nama"] = ""
@@ -527,6 +534,7 @@ def reset_transaksi_view(request):
     return redirect("transaksi_penjualan")
 
 # lanjut ke flat_nota_view
+@login_required
 def generate_flat_rows(transaksi, detail_list):
     rows = []
     hpp_rows = []
@@ -601,7 +609,7 @@ def generate_flat_rows(transaksi, detail_list):
         "hpp": hpp_only_rows
     }
 
-
+@login_required
 def download_nota_as_image(request, transaksi_id):
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
     detail = DetailPenjualan.objects.filter(transaksi=transaksi)
@@ -685,6 +693,7 @@ def download_nota_as_image(request, transaksi_id):
     response['Content-Disposition'] = f'attachment; filename="nota_{transaksi.id_transaksi}.png"'
     return response
 
+@login_required
 def transaksi_luar_list_view(request):
         # Ambil parameter bulan dari query string (?bulan=YYYY-MM)
     bulan = request.GET.get("bulan")
@@ -738,6 +747,7 @@ def transaksi_luar_list_view(request):
     }
     return render(request, "penjualan/transaksi_luar_list.html", context)
 
+@login_required
 def transaksi_luar_create_view(request):
     if request.method == "POST":
         member_nama = (request.POST.get("member_nama") or "").strip()

@@ -2,7 +2,9 @@ from django.shortcuts import render, get_object_or_404, redirect
 from pos_pintar.models.produk import Produk
 from pos_pintar.models.forms import ProdukGiziForm
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def gizi_view(request):
     # ambil semua produk untuk ditampilkan kandungan gizinya
     produk_list = Produk.objects.all()
@@ -10,6 +12,7 @@ def gizi_view(request):
 
     return render(request, "gizi/gizi.html", context)
 
+@login_required
 def edit_gizi(request, id_produk):
     produk = get_object_or_404(Produk, pk=id_produk)
     if request.method == "POST":

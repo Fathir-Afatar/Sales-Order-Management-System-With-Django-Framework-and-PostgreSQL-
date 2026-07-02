@@ -2,7 +2,9 @@ from django.shortcuts import render
 from pos_pintar.services import debug_services
 from pos_pintar.services import pengaturan_services
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def debug_view(request):
     log_list = debug_services.ambil_log_terakhir()
     status_db = debug_services.cek_status_database()

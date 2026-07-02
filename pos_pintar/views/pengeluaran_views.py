@@ -6,7 +6,9 @@ from django.db.models import Sum
 from pos_pintar.services.pengeluaran_services import tambah_pengeluaran, pengeluaran_per_bulan, pengeluaran_bulan_kategori, hapus_pengeluaran, edit_pengeluaran
 from pos_pintar.models.master import ExpenseTransaction, ExpenseCategory, ExpenseAccount
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def pengeluaran_form(request, pk=None):
     if pk:
         pengeluaran = get_object_or_404(ExpenseTransaction, pk=pk)
@@ -35,6 +37,7 @@ def pengeluaran_form(request, pk=None):
     kategori_list = ExpenseCategory.objects.select_related("account").all()
     return render(request, "pengeluaran/form.html", {"pengeluaran": pengeluaran, "kategori_list": kategori_list})
 
+@login_required
 def pengeluaran_list(request):
     bulan_str = request.GET.get("bulan")   # format YYYY-MM
     tahun_str = request.GET.get("tahun")
@@ -98,14 +101,14 @@ def pengeluaran_delete(request, pk):
     return redirect("pengeluaran_list")
 
 # Daftar Akun
-
+@login_required
 def account_list(request):
     accounts = ExpenseAccount.objects.annotate(total_amount=Sum('categories__transactions__amount')).order_by('name')
 
     return render(request, "pengeluaran/account_list.html", {"accounts": accounts})
 
 # Tambah Akun
-
+@login_required
 def add_account(request):
     if request.method == "POST":
         name = request.POST.get("name")
@@ -125,14 +128,14 @@ def add_account(request):
     return render(request, "pengeluaran/add_account.html")
 
 # Detail akun + kategori
-
+@login_required
 def account_detail(request, pk):
     account = get_object_or_404(ExpenseAccount, pk=pk)
     categories = account.categories.all()
     return render(request, "pengeluaran/account_detail.html", {"account": account, "categories": categories,})
 
 # Tambah Kategori
-
+@login_required
 def add_category(request):
     if request.method == "POST":
         account_id = request.POST.get("account_id")
@@ -154,6 +157,7 @@ def add_category(request):
     accounts = ExpenseAccount.objects.all()
     return render(request, "pengeluaran/add_category.html", {"accounts": accounts})
 
+@login_required
 def edit_account(request, id_account):
     account = ExpenseAccount.objects.filter(id=id_account).first()
     if not account:

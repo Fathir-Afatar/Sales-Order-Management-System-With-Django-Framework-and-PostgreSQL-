@@ -7,7 +7,9 @@ from pos_pintar.models import Produk, Supplier
 from pos_pintar.models import TransaksiPembelian, Produk, Supplier
 from django.db.models import Sum, Q
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def pembelian_form(request):
     produk_list = Produk.objects.all()
     supplier_list = Supplier.objects.all()
@@ -102,6 +104,7 @@ def pembelian_simpan(request):
 
 MONTH_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]
 
+@login_required
 def pembelian_list(request):
     bulan_str = request.GET.get("bulan")
     if not bulan_str:
@@ -150,7 +153,7 @@ def bersihkan_rupiah(rp_string):
     except:
         return 0.0
 
-
+@login_required
 def pembelian_detail(request, pembelian_id):
     pembelian = TransaksiPembelian.objects.select_related("supplier").filter(id_pembelian=pembelian_id).first()
     detail = pembelian_services.get_detail_pembelian(pembelian_id)
@@ -168,6 +171,7 @@ def pembelian_detail(request, pembelian_id):
         "total_harga": total_harga
     })
 
+@login_required
 def pembelian_flat_nota(request, pembelian_id):
     pembelian = TransaksiPembelian.objects.get(id_pembelian=pembelian_id)
     rows = pembelian_services.generate_flat_nota_pembelian(pembelian_id)

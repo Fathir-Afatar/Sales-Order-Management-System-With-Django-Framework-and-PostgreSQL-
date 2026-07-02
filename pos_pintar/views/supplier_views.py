@@ -7,7 +7,9 @@ from django.db.models import ProtectedError
 import openpyxl # type: ignore
 from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def supplier_list(request):
     keyword = request.GET.get("q", "")
     if keyword:
@@ -23,6 +25,7 @@ def supplier_list(request):
         "jumlah_supplier": jumlah_supplier,
         })
 
+@login_required
 def supplier_add(request):
     if request.method == "POST":
         data = {
@@ -41,6 +44,7 @@ def supplier_add(request):
             messages.error(request, _("Gagal tambah supplier: %(error)s") % {"error": e})
     return render(request, "supplier/form.html", {"mode": "add"})
 
+@login_required
 def supplier_edit(request, pk):
     supplier = get_object_or_404(Supplier, pk=pk)
     if request.method == "POST":
@@ -67,6 +71,7 @@ def supplier_delete(request, pk):
         messages.error(request, "Supplier tidak bisa dihapus karena masih dipakai di produk/pembelian.")
     return redirect("supplier_list")
 
+@login_required
 def supplier_import(request):
     preview = None
     if request.method == "POST":
