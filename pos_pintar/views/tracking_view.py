@@ -99,7 +99,7 @@ def kurir_list_view(request):
 
     return render(request, "tracking/kurir_list.html", context)
 
-@login_required
+
 def tracking_kurir_update(request, transaksi_id):
     if request.method == "POST":
         new_status = request.POST.get("status")
