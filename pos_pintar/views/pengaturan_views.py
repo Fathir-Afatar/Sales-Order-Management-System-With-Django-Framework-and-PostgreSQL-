@@ -5,7 +5,9 @@ from pos_pintar.services.pengaturan_services import ambil_format_nota, simpan_fo
 from django.utils.translation import gettext_lazy as _
 from django.utils import translation
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def pengaturan_view(request):
     nota_config = ambil_format_nota()
     printer_list = get_usb_printer_list()

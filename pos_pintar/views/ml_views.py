@@ -7,7 +7,9 @@ from datetime import date
 from pos_pintar.models import Produk, DetailPenjualan, TransaksiPenjualan, Member
 from pos_pintar.models.master import TrainingLog
 from pos_pintar.services.ml.pembelian.train_pembelian import prediksi_restock
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def prediksi_stok_semua(request):
     hasil_prediksi = []
     today = timezone.now()
@@ -87,6 +89,7 @@ def prediksi_stok_semua(request):
     }
     return render(request, 'ml/stok.html', context)
 
+@login_required
 def prediksi_penjualan(request):
     today = timezone.now()
     month = int(request.GET.get("month", today.month))
@@ -168,6 +171,7 @@ def prediksi_penjualan(request):
 
     return render(request, 'ml/penjualan.html', context)
 
+@login_required
 def prediksi_pembelian(request):
     today = timezone.now()
     month = int(request.GET.get("month", today.month))
@@ -235,7 +239,7 @@ def prediksi_pembelian(request):
     }
     return render(request, 'ml/pembelian.html', context)
 
-
+@login_required
 def prediksi_member(request):
     today = timezone.now()
     month = int(request.GET.get("month", today.month))
@@ -318,7 +322,7 @@ def prediksi_member(request):
     }
     return render(request, 'ml/member.html', context)
 
-
+@login_required
 def training_logs(request):
     today = timezone.now()
     month = int(request.GET.get("month", today.month))

@@ -10,7 +10,9 @@ import json
 from django.utils.translation import gettext_lazy as _
 from django.db.models import Case, When, Value
 from django.db.models.functions import Coalesce
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def form_penjualan(request):
     query_id_manual = request.GET.get("id_transaksi_manual")
     query_id_dropdown = request.GET.get("id_transaksi_dropdown")
@@ -151,6 +153,7 @@ def form_penjualan(request):
         "mode": mode,
     })
 
+@login_required
 def status_transaksi(request):
     tanggal_str = request.GET.get("tanggal")
     status_filter = request.GET.get("status")
@@ -217,6 +220,7 @@ def tandai_selesai(request, pk):
         return redirect(f"{reverse('status_transaksi')}?tanggal={tanggal}")
     return redirect("status_transaksi")
 
+@login_required
 def laporan_transaksi(request):
     # ambil parameter tanggal atau bulan
     tanggal_str = request.GET.get("tanggal")

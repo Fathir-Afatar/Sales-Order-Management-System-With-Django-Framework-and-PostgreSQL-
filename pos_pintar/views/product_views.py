@@ -12,7 +12,9 @@ import calendar
 from pos_pintar.models.log import LogHargaBeliHargaJual
 from django.db.models import F, ExpressionWrapper, FloatField, IntegerField
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def produk_form(request, pk=None):
 
     produk = product_services.get_produk_by_id(pk) if pk else None
@@ -57,6 +59,7 @@ def produk_delete(request, pk):
         messages.error(request, _("Gagal menghapus produk: %(error)s") % {"error": e})
     return redirect("produk_list")
 
+@login_required
 def produk_import(request):
     preview = None
     if request.method == "POST":
@@ -101,7 +104,7 @@ def produk_import(request):
 
     return render(request, "produk/import.html")
 
-
+@login_required
 def produk_list(request):
     kategori = request.GET.get("kategori", "").strip().lower()
     keyword = request.GET.get("nama", "").strip().lower()
@@ -139,6 +142,7 @@ def produk_list(request):
         "total_berat": total_berat,
     })
 
+
 def export_products_excel(request):
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -169,6 +173,7 @@ def export_products_excel(request):
     wb.save(response)
     return response
 
+@login_required
 def paket_form(request, id_paket=None):
     if id_paket:
         paket = get_object_or_404(Paket, pk=id_paket)
@@ -203,6 +208,7 @@ def paket_form(request, id_paket=None):
     produk_list = Produk.objects.all()
     return render(request, "produk/paket_form.html", {"paket": paket, "produk_list": produk_list})
 
+@login_required
 def paket_list(request):
     paket_list = Paket.objects.all()
     return render(request, "produk/paket_list.html", {"paket_list": paket_list})
@@ -213,6 +219,7 @@ def hapus_paket(request, id_paket):
     messages.success(request, f"Paket {paket.nama_paket} berhasil dihapus.")
     return redirect("paket_list")
 
+@login_required
 def log_harga_view(request):
     today = now().date()
     bulan = int(request.GET.get("bulan") or today.month)
@@ -246,6 +253,7 @@ def log_harga_view(request):
         "bulan_nama": bulan_nama,
     })
 
+@login_required
 def kartu_harga_view(request):
     today = now().date()
     bulan = int(request.GET.get("bulan") or today.month)

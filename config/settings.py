@@ -94,6 +94,15 @@ print("DB_PASSWORD:", os.getenv("DB_PASSWORD"))
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 DEBUG = os.getenv("DEBUG") == "True"
+
+if not DEBUG:
+    SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT") == "True"
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv("SECURE_HSTS_INCLUDE_SUBDOMAINS") == "True"
+    SECURE_HSTS_PRELOAD = os.getenv("SECURE_HSTS_PRELOAD") == "True"
+    SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE") == "True"
+    CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE") == "True"
+
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1").split(",")
 
 DATABASES = {
@@ -188,9 +197,6 @@ LOGGING = {
         "level": "DEBUG",   # tampilkan semua log sampai DEBUG
     },
 }
-SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT") == "True"
-SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
-SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv("SECURE_HSTS_INCLUDE_SUBDOMAINS") == "True"
-SECURE_HSTS_PRELOAD = os.getenv("SECURE_HSTS_PRELOAD") == "True"
-SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE") == "True"
-CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE") == "True"
+
+#Login required
+LOGIN_URL = '/login/'

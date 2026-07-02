@@ -4,7 +4,9 @@ from django.db.models import Sum, F, ExpressionWrapper, DecimalField
 from datetime import timedelta
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def ringkasan_view(request):
     tanggal_str = request.GET.get("tanggal")
     if tanggal_str:

@@ -12,7 +12,9 @@ from openpyxl.styles import Font # type: ignore
 from django.http import HttpResponse, JsonResponse
 from django.utils.translation import gettext_lazy as _
 import calendar
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def kartu_stok_view(request):
     daftar_nama_barang = get_daftar_nama_barang()
     tahun_sekarang = date.today().year
@@ -96,6 +98,7 @@ def kartu_stok_view(request):
         "bulan_nama": bulan_nama
     })
 
+@login_required
 def ringkasan_stok_view(request):
     tanggal = request.GET.get("tanggal") or datetime.now().strftime("%Y-%m-%d")
     if "/"  in tanggal:
@@ -125,6 +128,7 @@ def ringkasan_stok_view(request):
         "total_stok_akhir": total_stok_akhir,
     })
 
+@login_required
 def audit_log_harian_view(request, produk_id):
     tanggal_str = request.GET.get("tanggal") or datetime.now().strftime("%Y-%m-%d")
     try:
@@ -153,6 +157,7 @@ def audit_log_harian_view(request, produk_id):
         "next_date": next_date,
     })
 
+@login_required
 def audit_log_bulanan_view(request, produk_id):
     # Ambil filter bulan (format YYYY-MM)
     bulan_filter = request.GET.get("bulan")
@@ -194,7 +199,7 @@ def audit_log_bulanan_view(request, produk_id):
 
     })
 
-
+@login_required
 def rekap_stok_view(request):
     tanggal_awal_str = request.GET.get("tanggal_awal") or datetime.now().strftime("%Y-%m-%d")
     tanggal_akhir_str = request.GET.get("tanggal_akhir") or datetime.now().strftime("%Y-%m-%d")
@@ -237,6 +242,7 @@ def rekap_stok_view(request):
         "total_void": total_void,
     })
 
+@login_required
 def hitung_rekap_stok(produk, tanggal_awal, tanggal_akhir, mode="kumulatif"):
     logs = LogStok.objects.filter(
         produk=produk,
@@ -428,6 +434,7 @@ def export_rekap_excel(request):
     wb.save(response)
     return response
 
+@login_required
 def proses_stok_lain_list(request):
     bulan_str = request.GET.get("bulan") # format "YYYY-MM"
     tab = request.GET.get("tab", "transaksi")
@@ -477,6 +484,7 @@ def proses_stok_lain_list(request):
         "total_return": total_return,
     })
 
+@login_required
 def proses_stok_lain_form(request):
     if request.method == "POST":
         produk_id = request.POST.get("produk_id")
@@ -523,6 +531,7 @@ def cari_produk_api(request):
     results = [{"id": p.id_produk, "label": p.nama_produk, "values": p.nama_produk} for p in produk_list]
     return JsonResponse(results, safe=False)
 
+@login_required
 def void_list_view(request):
     bulan_str = request.GET.get("bulan") # format "YYYY-MM"
     tab = request.GET.get("tab", "transaksi")
@@ -577,6 +586,7 @@ def void_list_view(request):
     }
     return render(request, "stok/void_list.html", context)
 
+@login_required
 def void_form_view(request):
     if request.method == "POST":
         jenis = request.POST.get("jenis")
@@ -606,6 +616,7 @@ def void_form_view(request):
 
     return render(request, "stok/void_form.html")
 
+@login_required
 def preview_transaksi_view(request):
     jenis = request.GET.get("jenis")
     transaksi_id = int(request.GET.get("transaksi_id"))
@@ -627,7 +638,7 @@ def preview_transaksi_view(request):
 
     return render(request, "stok/preview_void.html", context)
 
-
+@login_required
 def riwayat_stok_list(request):
     filter_type = request.GET.get("filter")
     bulan_str = request.GET.get("bulan") # format "YYYY-MM"

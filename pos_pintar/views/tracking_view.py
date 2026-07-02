@@ -8,6 +8,7 @@ import calendar
 from datetime import timedelta, datetime, date
 from django.urls import reverse
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 
 # -- Dashboard (Admin) --
 @login_required
@@ -118,6 +119,7 @@ def tracking_kurir_update(request, transaksi_id):
         return redirect(f"{reverse('kurir_list')}?date={current_date}")
 
 # -- Pelanggan --
+@login_required
 def pelanggan_list_view(request):
     today = date.today()
     yesterday = today - timedelta(days=1)

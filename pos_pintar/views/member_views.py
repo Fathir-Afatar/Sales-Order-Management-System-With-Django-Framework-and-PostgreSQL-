@@ -8,6 +8,7 @@ from django.contrib import messages
 import openpyxl # type: ignore
 from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.decorators import login_required
 
 def tambah_member(request):
     if request.method == "POST":
@@ -39,6 +40,7 @@ def tambah_member(request):
         messages.success(request, _("Member berhasil ditambahkan"))
         return redirect("member_list")
 
+@login_required
 def member_list(request):
     tipe = request.GET.get('tipe')
     ranting = request.GET.get('ranting')
@@ -73,6 +75,7 @@ def member_list(request):
 
     return render(request, 'member/list.html', context)
 
+@login_required
 def member_form(request, id_member=None):
     tipe_values, ranting_values = member_filter()
     member_list = Member.objects.all()
@@ -113,6 +116,7 @@ def member_form(request, id_member=None):
         'member_list': member_list
     })
 
+@login_required
 def import_member(request):
     preview = None
     if request.method == "POST":
@@ -189,10 +193,12 @@ def export_member_excel_modul_member(request):
     return response
 
 # Untuk kelurahan, CyberMap
+@login_required
 def list_kelurahan_member(request):
     members = Member.objects.select_related("kelurahan").all()
     return render(request, "member/list_kelurahan.html", {"members": members})
 
+@login_required
 def add_kelurahan(request):
     if request.method == "POST":
         nama = request.POST.get("nama")
@@ -203,11 +209,12 @@ def add_kelurahan(request):
         return redirect("list_kelurahan")
     return render(request, "member/tambah_kelurahan.html")
 
-
+@login_required
 def list_kelurahan(request):
     kelurahans = Kelurahan.objects.all()
     return render(request, "member/daftar_kelurahan.html", {"kelurahans": kelurahans})
 
+@login_required
 def edit_kelurahan_member(request, id_member):
     member = get_object_or_404(Member, pk=id_member)
     if request.method == "POST":
@@ -218,6 +225,7 @@ def edit_kelurahan_member(request, id_member):
         return redirect("list_kelurahan_member")
     return render(request, "member/edit_kelurahan.html", {"member": member, "kelurahans": Kelurahan.objects.all()})
 
+@login_required
 def import_kelurahan(request):
     if request.method == "POST" and request.FILES["file"]:
         df = pd.read_excel(request.FILES["file"])
@@ -233,6 +241,7 @@ def import_kelurahan(request):
         return redirect("list_kelurahan")
     return render(request, "member/kelurahan_import.html")
 
+@login_required
 def edit_kelurahan(request, id_kelurahan):
     kelurahan = get_object_or_404(Kelurahan, pk=id_kelurahan)
     if request.method == "POST":

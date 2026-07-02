@@ -23,8 +23,9 @@ from plotly.subplots import make_subplots
 import plotly.express as px
 import plotly.io as pio
 import pandas as pd
+from django.contrib.auth.decorators import login_required
 
-
+@login_required
 def laporan_base_view(request):
     # bisa langsung render laporan_base.html kosong,
     # nanti konten section diisi sesuai navigasi sidebar
@@ -33,6 +34,7 @@ def laporan_base_view(request):
 # -------------------------------
 # Ringkasan
 # -------------------------------
+@login_required
 def laporan_ringkasan_view(request):
     start_date_str = request.GET.get("start_date")
     end_date_str = request.GET.get("end_date")
@@ -110,11 +112,10 @@ def laporan_ringkasan_view(request):
     }
     return render(request, "laporan/ringkasan.html", context)
 
-
-
 # -------------------------------
 # Penjualan
 # -------------------------------
+@login_required
 def laporan_penjualan_view(request):
     bulan = request.GET.get("bulan")
     start_date_str = request.GET.get("start_date")
@@ -432,6 +433,7 @@ def laporan_produk_detail_view(request):
 # -------------------------------
 # Pembelian
 # -------------------------------
+@login_required
 def laporan_pembelian_view(request):
     # Ambil parameter (bisa None)
     start_date_str = request.GET.get("start_date")
@@ -585,6 +587,7 @@ def laporan_pembelian_view(request):
 # -------------------------------
 # Pengeluaran
 # -------------------------------
+@login_required
 def laporan_pengeluaran_view(request):
     start_date = request.GET.get("start_date")
     end_date = request.GET.get("end_date")
@@ -723,6 +726,7 @@ def laporan_pengeluaran_view(request):
         }
     )
 
+@login_required
 def dataset_pengeluaran(request):
     year = int(request.GET.get("year", timezone.now().year))
     dataset, months = laporan_services.get_dataset_pengeluaran(year)
@@ -834,6 +838,7 @@ def laporan_pengeluaran_export(request):
 # -------------------------------
 # Stok
 # -------------------------------
+@login_required
 def laporan_stok_view(request):
     # Ambil parameter tanggal
     start_date_str = request.GET.get("start_date")
@@ -999,6 +1004,7 @@ def laporan_stok_view(request):
         }
     )
 
+@login_required
 def dataset_stok(request):
     year = int(request.GET.get("year", timezone.now().year))
     dataset, months = laporan_services.get_dataset_stok(year)
@@ -1069,6 +1075,7 @@ def export_dataset_stok_excel(request):
 # -------------------------------
 # Gizi
 # -------------------------------
+@login_required
 def laporan_gizi_view(request):
     ringkasan = laporan_services.get_gizi_ringkasan()
     produk_list = laporan_services.get_gizi_per_produk()
@@ -1079,6 +1086,7 @@ def laporan_gizi_view(request):
 # -------------------------------
 # Sampah
 # -------------------------------
+@login_required
 def laporan_sampah_view(request):
     start_date_str = request.GET.get("start_date")
     end_date_str = request.GET.get("end_date")
@@ -1244,6 +1252,7 @@ def export_transaksi_excel(request, start_date, end_date):
     return response
 
 # Member
+@login_required
 def laporan_member_view(request):
     bulan_str = request.GET.get("bulan")
     if bulan_str and "-" in bulan_str:
@@ -1327,6 +1336,7 @@ def laporan_member_view(request):
         "next_bulan": next_bulan,
     })
 
+@login_required
 def laporan_member_table(request):
     bulan_str = request.GET.get("bulan")
     tahun_str = request.GET.get("tahun")
@@ -1426,6 +1436,7 @@ def laporan_member_table(request):
         "tipe_choices": tipe_choices,
     })
 
+@login_required
 def dataset_member(request):
     year = int(request.GET.get("year", timezone.now().year))
     dataset, months = laporan_services.get_dataset_member(year)
@@ -1509,6 +1520,7 @@ def export_dataset_member_excel(request):
     wb.save(response)
     return response
 
+@login_required
 def dataset_member_kategori_produk(request):
     year = int(request.GET.get("year", timezone.now().year))
     dataset, kategori_list = laporan_services.get_dataset_member_kategori_produk(year)
@@ -1668,6 +1680,7 @@ def export_member_excel(data, bulan_str, tahun_str, start_date, end_date):
 
     return response
 
+@login_required
 def laporan_member_detail(request, id_member):
     member = Member.objects.get(pk=id_member)
 
@@ -1793,6 +1806,7 @@ def laporan_member_detail(request, id_member):
     }
     return render(request, "laporan/member_detail.html", context)
 
+@login_required
 def laporan_produk_view(request):
     bulan_str = request.GET.get("bulan")
     if bulan_str and "-" in bulan_str:
@@ -1869,6 +1883,7 @@ def laporan_produk_view(request):
         "next_bulan": next_bulan,
     })
 
+@login_required
 def laporan_produk_table(request):
     bulan_str = request.GET.get("bulan")
     tahun_str = request.GET.get("tahun")
@@ -1947,6 +1962,7 @@ def laporan_produk_table(request):
         "next_bulan": next_bulan,
     })
 
+@login_required
 def laporan_produk_detail(request, id_produk):
     produk = get_object_or_404(Produk, pk=id_produk)
 
@@ -2043,6 +2059,7 @@ def laporan_produk_detail(request, id_produk):
     }
     return render(request, "laporan/produk_detail.html", context)
 
+@login_required
 def dataset_produk_kategori(request):
     year = int(request.GET.get("year", timezone.now().year))
     dataset, months = laporan_services.get_dataset_produk_kategori(year)
@@ -2052,7 +2069,7 @@ def dataset_produk_kategori(request):
         "year": year,
     })
 
-
+@login_required
 def dataset_produk_nama(request):
     year = int(request.GET.get("year", timezone.now().year))
     dataset, months = laporan_services.get_dataset_produk_nama(year)
@@ -2183,6 +2200,7 @@ def export_dataset_produk_nama_excel(request):
     wb.save(response)
     return response
 
+@login_required
 def laporan_supplier_view(request):
     bulan_str = request.GET.get("bulan")
     if bulan_str and "-" in bulan_str:
@@ -2247,6 +2265,7 @@ def laporan_supplier_view(request):
         "next_bulan": next_bulan,
     })
 
+@login_required
 def laporan_supplier_table(request):
     bulan_str = request.GET.get("bulan")
     tahun_str = request.GET.get("tahun")
@@ -2336,6 +2355,7 @@ def laporan_supplier_table(request):
         "next_bulan": next_bulan,
     })
 
+@login_required
 def laporan_supplier_detail(request, id_supplier):
     supplier = get_object_or_404(Supplier, pk=id_supplier)
 
@@ -2432,6 +2452,7 @@ def laporan_supplier_detail(request, id_supplier):
     }
     return render(request, "laporan/supplier_detail.html", context)
 
+@login_required
 def dataset_supplier(request):
     year = int(request.GET.get("year", timezone.now().year))
     dataset, months = laporan_services.get_dataset_supplier(year)
@@ -2502,6 +2523,7 @@ def export_dataset_supplier_excel(request):
     wb.save(response)
     return response
 
+@login_required
 def dataset_index(request):
     return render(request, "laporan/dataset_index.html")
 
@@ -2556,6 +2578,7 @@ def cybermap_data(request):
         "transaksi": data
     })
 
+@login_required
 def cybermap_view(request):
     bulan_filter = request.GET.get("bulan")
     if bulan_filter and "-" in bulan_filter:
@@ -2585,6 +2608,7 @@ def cybermap_view(request):
     }
     return render(request, "laporan/cybermap.html", context)
 
+@login_required
 def barchart_dashboard(request):
     context = {
         'produk_penjualan': laporan_services.top5_produk_penjualan(),

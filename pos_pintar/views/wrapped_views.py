@@ -1,7 +1,9 @@
 from django.shortcuts import render
 from pos_pintar.services.wrapped_services import WrappedReports, REPORT_REGISTRY
 from datetime import datetime, date, timedelta
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def wrapped_report(request):
     
     start_date = request.GET.get("start_date")
