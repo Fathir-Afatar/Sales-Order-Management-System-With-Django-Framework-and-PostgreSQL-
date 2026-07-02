@@ -242,7 +242,6 @@ def rekap_stok_view(request):
         "total_void": total_void,
     })
 
-@login_required
 def hitung_rekap_stok(produk, tanggal_awal, tanggal_akhir, mode="kumulatif"):
     logs = LogStok.objects.filter(
         produk=produk,
