@@ -9,7 +9,7 @@
     <tr><th>Alamat</th><td>{{ member.alamat }}</td></tr>
     <tr><th>Tipe</th><td>{{ member.tipe }}</td></tr>
     <tr><th>Ranting</th><td>{{ member.ranting }}</td></tr>
-    <tr><th>Influencer</th><td>{{ suppliers.influencer }}</td></tr>
+    <tr><th>Influencer</th><td>{{ member.influencer.nama|default:"-" }}</td></tr>
   </table>
   <a href="{% url 'member_list' %}" class="btn btn-secondary">← Kembali</a>
 </div>
