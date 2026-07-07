@@ -50,6 +50,7 @@
             <td>
                 <a href="{% url 'supplier_edit' s.id_supplier %}" class="btn btn-sm btn-warning">{% trans "✏️ Edit" %}</a>
                 <a href="{% url 'supplier_delete' s.id_supplier %}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">{% trans "🗑️ Hapus" %}</a>
+                <a href="{% url 'supplier_detail' s.id_supplier %}" class="btn btn-sm btn-info">{% trans "📋 Detail" %}</a>
             </td>
         </tr>
         {% endfor %}

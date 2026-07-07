@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+{% load humanize %}
+<div class="container">
+  <h2>Detail Produk {{ produk.nama_produk }}</h2>
+  <table class="table table-bordered">
+    <tr><th>Kode Produk</th><td>{{ produk.kode_produk }}</td></tr>
+    <tr><th>Nama Produk</th><td>{{ produk.nama_produk }}</td></tr>
+    <tr><th>Kategori</th><td>{{ produk.kategori_produk }}</td></tr>
+    <tr><th>Merk</th><td>{{ produk.merk }}</td></tr>
+    <tr><th>Harga Beli</th><td>{{ produk.harga_beli|floatformat:0|intcomma }}</td></tr>
+    <tr><th>Harga Jual</th><td>{{ produk.harga_jual|floatformat:0|intcomma }}</td></tr>
+    <tr><th>Selisih</th><td>{{ produk.selisih|floatformat:0|intcomma }}</td></tr>
+    <tr><th>Margin(%)</th><td>{{ produk.margin|floatformat:2 }}%</td></tr>  
+    <tr><th>Stok</th><td>{{ produk.stok }}</td></tr>
+    <tr><th>Berat</th><td>{{ produk.berat|floatformat:0|intcomma }}</td></tr>
+  </table>
+  <a href="{% url 'produk_list' %}" class="btn btn-secondary">← Kembali</a>
+</div>
+{% endblock %}

@@ -133,3 +133,8 @@ def export_suppliers_excel(request):
     response['Content-Disposition'] = 'attachment; filname=suppliers.xlsx'
     wb.save(response)
     return response
+
+@login_required
+def supplier_detail(request, pk):
+    suppliers = get_object_or_404(Supplier, pk=pk)
+    return render(request, "supplier/detail.html", {"suppliers": suppliers})

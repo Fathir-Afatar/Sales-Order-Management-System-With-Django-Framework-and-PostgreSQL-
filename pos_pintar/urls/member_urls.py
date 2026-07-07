@@ -10,6 +10,7 @@ urlpatterns = [
     path('export/member/', member_views.export_member_excel_modul_member, name='export_member_excel_modul_member'),
     path('member/kelurahan/', member_views.list_kelurahan_member, name='list_kelurahan_member'),
     path('member/<int:id_member>/kelurahan/edit/', member_views.edit_kelurahan_member, name="edit_kelurahan_member"),
+    path('member/<int:pk>/', member_views.member_detail, name="member_detail"),
     path('kelurahan/', member_views.list_kelurahan, name="list_kelurahan"),
     path("kelurahan/add/", member_views.add_kelurahan, name="add_kelurahan"),
     path('kelurahan/import/', member_views.import_kelurahan, name="import_kelurahan"),
