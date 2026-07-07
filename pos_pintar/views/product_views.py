@@ -317,3 +317,9 @@ def kartu_harga_view(request):
         ][i-1]) for i in range(1, 13)],
         "today": today,
     })
+
+@login_required
+def produk_detail(request, pk):
+    produk = get_object_or_404(Produk, pk=pk)
+
+    return render(request, "produk/detail.html", {"produk": produk})

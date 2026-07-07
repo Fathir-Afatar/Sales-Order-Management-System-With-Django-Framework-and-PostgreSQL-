@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from openpyxl.styles import Font, Alignment # type:ignore
 from openpyxl.utils import get_column_letter # type: ignore
 
-def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan, jumlah=0, keterangan=None): #
+def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan, jumlah=0, keterangan=None, transaksi=None, pembelian=None, penuh=0, kosong=0, mode=None): #
     if stok_awal is None: stok_awal = 0
     if stok_akhir is None: stok_akhir = 0
     print(f"[LOG] {jenis_perubahan} | {produk_id} | {stok_awal} -> {stok_akhir}")
@@ -18,7 +18,9 @@ def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan, jumlah=0, 
         stok_akhir=stok_akhir,
         jumlah=jumlah,
         keterangan=keterangan,
-        jenis_perubahan=jenis_perubahan.strip().upper()
+        jenis_perubahan=jenis_perubahan.strip().upper(),
+        transaksi=transaksi,
+        pembelian=pembelian,
     )
 
 def get_daftar_nama_barang(): #
@@ -237,8 +239,8 @@ def cek_log_harian(produk_id, tanggal):
     return LogStok.objects.filter(
         produk_id=produk_id,
         tanggal=tanggal
-    ).select_related("transaksi").values(
-        "tanggal", "stok_awal", "stok_akhir", "jenis_perubahan", "transaksi__nama_member")
+    ).select_related("transaksi", "pembelian__supplier").values(
+        "tanggal", "stok_awal", "stok_akhir", "jenis_perubahan", "transaksi__nama_member", "pembelian__supplier__nama_supplier")
 
 def cek_log_bulanan(produk_id, bulan_str):
     # bulan_str format "YYY-MM"
@@ -247,8 +249,8 @@ def cek_log_bulanan(produk_id, bulan_str):
         produk_id=produk_id,
         tanggal__year=tahun,
         tanggal__month=bulan
-    ).select_related("transaksi").values(
-        "tanggal", "stok_awal", "stok_akhir", "jenis_perubahan", "transaksi__nama_member"))
+    ).select_related("transaksi", "pembelian__supplier").values(
+        "tanggal", "stok_awal", "stok_akhir", "jenis_perubahan", "transaksi__nama_member", "pembelian__supplier__nama_supplier"))
 
 
 def export_kartu_stok_excel(bulan, tahun):

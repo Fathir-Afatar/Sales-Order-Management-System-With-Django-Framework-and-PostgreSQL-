@@ -258,3 +258,8 @@ def delete_kelurahan(request, id_kelurahan):
     kelurahan.delete()
     messages.success(request, _("Kelurahan berhasil dihapus."))
     return redirect("list_kelurahan")
+
+@login_required
+def member_detail(request, pk):
+    member = get_object_or_404(Member, pk=pk)
+    return render(request, "member/detail.html", {"member": member})

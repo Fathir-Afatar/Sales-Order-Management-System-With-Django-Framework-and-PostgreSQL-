@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2>Detail Member {{ member.nama }}</h2>
+  <table class="table table-bordered">
+    <tr><th>Kode Member</th><td>{{ member.kode_member }}</td></tr>
+    <tr><th>Nama Member</th><td>{{ member.nama }}</td></tr>
+    <tr><th>No HP</th><td>{{ member.no_hp }}</td></tr>
+    <tr><th>Alamat</th><td>{{ member.alamat }}</td></tr>
+    <tr><th>Tipe</th><td>{{ member.tipe }}</td></tr>
+    <tr><th>Ranting</th><td>{{ member.ranting }}</td></tr>
+    <tr><th>Influencer</th><td>{{ suppliers.influencer }}</td></tr>
+  </table>
+  <a href="{% url 'member_list' %}" class="btn btn-secondary">← Kembali</a>
+</div>
+{% endblock %}

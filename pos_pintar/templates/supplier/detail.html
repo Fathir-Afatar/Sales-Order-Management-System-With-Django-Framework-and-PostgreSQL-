@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2>Detail Supplier {{ suppliers.nama_supplier }}</h2>
+  <table class="table table-bordered">
+    <tr><th>Kode Supplier</th><td>{{ suppliers.kode_supplier }}</td></tr>
+    <tr><th>Nama Supplier</th><td>{{ suppliers.nama_supplier }}</td></tr>
+    <tr><th>Alamat</th><td>{{ suppliers.alamat }}</td></tr>
+    <tr><th>No HP</th><td>{{ suppliers.no_hp }}</td></tr>
+  </table>
+  <a href="{% url 'supplier_list' %}" class="btn btn-secondary">← Kembali</a>
+</div>
+{% endblock %}

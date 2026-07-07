@@ -58,7 +58,15 @@
       {% for log in logs %}
       <tr {% if forloop.last %}class="table-warning"{% endif %}>
         <td>{{ log.tanggal|date:"d F Y" }}</td>
-        <td>{{ log.transaksi__nama_member|default:"-" }}</td>
+        <td>
+          {% if log.jenis_perubahan|upper == "KELUAR" %}
+            {{ log.transaksi__nama_member|default:"-" }}
+          {% elif log.jenis_perubahan|upper == "MASUK" %}
+            {{ log.pembelian__supplier__nama_supplier|default:"-" }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
         <td>{{ log.stok_awal|intcomma }}</td>
         <td>{{ log.stok_akhir|intcomma }}</td>
         <td>
