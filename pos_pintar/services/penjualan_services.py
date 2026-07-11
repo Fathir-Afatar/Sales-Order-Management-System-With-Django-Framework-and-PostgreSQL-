@@ -96,6 +96,7 @@ def proses_penjualan(data):
                             stok_awal=stok_awal,
                             stok_akhir=stok_akhir,
                             jenis_perubahan="KELUAR",
+                            jumlah=item["jumlah"],
                             keterangan="Penjualan"
                         )
                         koreksi_stok_berantai(produk, tanggal)
@@ -138,6 +139,7 @@ def proses_penjualan(data):
                         stok_awal=stok_awal,
                         stok_akhir=stok_akhir,
                         jenis_perubahan="KELUAR",
+                        jumlah=item["jumlah"],
                         keterangan="Penjualan"
                     )
                     koreksi_stok_berantai(produk, tanggal)

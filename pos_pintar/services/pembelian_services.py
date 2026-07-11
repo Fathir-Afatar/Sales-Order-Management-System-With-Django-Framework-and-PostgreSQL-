@@ -53,6 +53,7 @@ def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nomina
                         stok_awal=stok_awal,
                         stok_akhir=stok_akhir,
                         jenis_perubahan="MASUK",
+                        jumlah=item["qty"],
                         keterangan="Pembelian",
                         pembelian=pembelian
                     )
