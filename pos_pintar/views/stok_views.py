@@ -670,6 +670,11 @@ def riwayat_stok_list(request):
         else:
             logs = log_list_riwayat.filter(jenis_perubahan=filter_type)
 
+    #Fallback jumlah kalau kosong
+    for log in logs:
+        if not log.jumlah or log.jumlah == 0:
+            log.jumla = abs((log.stok_akhir or 0) - (log.stok_awal or 0))
+
     # Ringkasan
     total_produk = log_list_riwayat.values("produk").distinct().count()
     jumlah_perubahan = log_list_riwayat.values("id_log").distinct().count()
