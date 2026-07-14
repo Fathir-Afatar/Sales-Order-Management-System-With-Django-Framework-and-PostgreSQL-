@@ -692,7 +692,7 @@ def get_top10_member_sampah(start_date=None, end_date=None):
 # Member
 def get_ringkasan_member(start_date=None, end_date=None):
 
-    qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date)).exclude(status="VOID")
+    qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
 
     # Ringkasan per Status
     status_summary = qs.values("kode_member__tipe") \
@@ -710,7 +710,6 @@ def get_ringkasan_member(start_date=None, end_date=None):
 def get_linechart_tipe(start_date, end_date):
     qs = (TransaksiPenjualan.objects
           .filter(tanggal__range=(start_date, end_date))
-          .exclude(status="VOID")
           .annotate(tgl=TruncDate("tanggal"))
           .values("tgl", "kode_member__tipe")
           .annotate(jumlah_transaksi=Sum("total_harga"))
@@ -720,7 +719,6 @@ def get_linechart_tipe(start_date, end_date):
 def get_linechart_ranting(start_date, end_date):
     qs = (TransaksiPenjualan.objects
           .filter(tanggal__range=(start_date, end_date))
-          .exclude(status="VOID")
           .annotate(tgl=TruncDate("tanggal"))
           .values("tgl", "kode_member__ranting")
           .annotate(jumlah_transaksi=Sum("total_harga"))
@@ -730,7 +728,6 @@ def get_linechart_ranting(start_date, end_date):
 def get_detail_member(start_date, end_date):
     qs = (DetailPenjualan.objects
           .filter(transaksi__tanggal__range=(start_date, end_date))
-          .exclude(transaksi__status="VOID")
           .annotate(
               laba=ExpressionWrapper(
                   (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
@@ -815,7 +812,7 @@ def get_dataset_member(year):
                 transaksi__kode_member=m,
                 transaksi__tanggal__year=year,
                 transaksi__tanggal__month=bulan
-            ).exclude(transaksi__status="VOID").aggregate(
+            ).aggregate(
                 qty=Sum("jumlah"),
                 belanja=Sum(F("harga_satuan") * F("jumlah")),
                 kontribusi=Sum((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah")) + Sum("transaksi__ongkos_kirim")
@@ -871,7 +868,7 @@ def get_dataset_member_kategori_produk(year):
                 transaksi__kode_member=m,
                 transaksi__tanggal__year=year,
                 produk__kategori_produk=kat
-            ).exclude(transaksi__status="VOID").aggregate(
+            ).aggregate(
                 qty=Sum("jumlah"),
                 belanja=Sum(F("harga_satuan") * F("jumlah")),
                 kontribusi=Sum((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"))
@@ -899,7 +896,6 @@ def get_detail_member_tahunan(tahun):
 
     qs = (DetailPenjualan.objects
           .filter(transaksi__tanggal__range=(start_date, end_date))
-          .exclude(transaksi__status="VOID")
           .annotate(
               bln=TruncMonth("transaksi__tanggal"),
               laba=ExpressionWrapper(
@@ -940,7 +936,6 @@ def get_detail_member_tahunan(tahun):
 def get_ringkasan_member_tipe(start_date, end_date):
     qs = (DetailPenjualan.objects
           .filter(transaksi__tanggal__range=(start_date, end_date))
-          .exclude(transaksi__status="VOID")
           .annotate(
               laba=ExpressionWrapper(
                   (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
@@ -958,7 +953,6 @@ def get_ringkasan_member_tipe(start_date, end_date):
 def get_ringkasan_member_ranting(start_date, end_date):
     qs = (DetailPenjualan.objects
           .filter(transaksi__tanggal__range=(start_date, end_date))
-          .exclude(transaksi__status="VOID")
           .annotate(
               laba=ExpressionWrapper(
                   (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
@@ -986,7 +980,7 @@ def get_ringkasan_member_ranting(start_date, end_date):
 def get_ringkasan_produk(start_date, end_date):
     qs = DetailPenjualan.objects.filter(
         transaksi__tanggal__date__gte=start_date,
-        transaksi__tanggal__date__lte=end_date).exclude(transaksi__status="VOID")
+        transaksi__tanggal__date__lte=end_date)
     return {
         "total_qty": qs.aggregate(qty=Sum("jumlah"))["qty"] or 0,
         "total_beli": qs.aggregate(beli=Sum(F("jumlah") * F("produk__harga_beli")))["beli"] or 0,
@@ -999,7 +993,7 @@ def get_ringkasan_produk(start_date, end_date):
 def get_linechart_jual(start_date, end_date):
     qs = (DetailPenjualan.objects
           .filter(transaksi__tanggal__date__gte=start_date,
-                  transaksi__tanggal__date__lte=end_date).exclude(transaksi__status="VOID")
+                  transaksi__tanggal__date__lte=end_date)
           .values("transaksi__tanggal__date")
           .annotate(total=Sum(F("jumlah") * F("harga_satuan")))
           .order_by("transaksi__tanggal__date"))
@@ -1008,7 +1002,7 @@ def get_linechart_jual(start_date, end_date):
 def get_linechart_qty(start_date, end_date):
     qs = (DetailPenjualan.objects
           .filter(transaksi__tanggal__date__gte=start_date,
-                  transaksi__tanggal__date__lte=end_date).exclude(transaksi__status="VOID")
+                  transaksi__tanggal__date__lte=end_date)
           .values("transaksi__tanggal__date")
           .annotate(total=Sum("jumlah"))
           .order_by("transaksi__tanggal__date"))
@@ -1019,7 +1013,7 @@ def get_linechart_qty(start_date, end_date):
 def get_detail_produk(start_date, end_date):
     qs = (Produk.objects
         .filter(detailpenjualan__transaksi__tanggal__date__gte=start_date,
-                detailpenjualan__transaksi__tanggal__date__lte=end_date).exclude(detailpenjualan__transaksi__status="VOID")
+                detailpenjualan__transaksi__tanggal__date__lte=end_date)
         .annotate(
             qty=Sum("detailpenjualan__jumlah"),
             total_beli=Sum(F("detailpenjualan__jumlah") * F("harga_beli")),
@@ -1047,7 +1041,6 @@ def get_detail_produk(start_date, end_date):
 def get_detail_produk_tahunan(tahun):
     qs = (Produk.objects
         .filter(detailpenjualan__transaksi__tanggal__year=tahun)
-        .exclude(detailpenjualan__transaksi__status="VOID")
         .annotate(
             qty=Sum("detailpenjualan__jumlah"),
             total_beli=Sum(F("detailpenjualan__jumlah") * F("harga_beli")),
@@ -1074,7 +1067,7 @@ def get_detail_produk_tahunan(tahun):
 def get_ringkasan_produk_kategori(start_date, end_date):
     qs = (DetailPenjualan.objects
         .filter(transaksi__tanggal__date__gte=start_date,
-                transaksi__tanggal__date__lte=end_date).exclude(transaksi__status="VOID")
+                transaksi__tanggal__date__lte=end_date)
         .values("produk__kategori_produk")  # grouping by merk (kategori)
         .annotate(
             total_qty=Sum("jumlah"),
@@ -1124,7 +1117,7 @@ def get_dataset_produk_kategori(year):
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
                     tanggal__month=bulan
-                ).exclude(status="VOID")
+                )
                 val = qs.aggregate(ongkir=Sum("ongkos_kirim"))["ongkir"] or 0
                 bulan_data = {"qty": 0, "jumlah": val, "laba": 0}
                 row["grand"]["jumlah"] += val
@@ -1133,7 +1126,7 @@ def get_dataset_produk_kategori(year):
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
                     tanggal__month=bulan
-                ).exclude(status="VOID")
+                )
                 val = qs.aggregate(voucher=Sum("voucher"))["voucher"] or 0
                 bulan_data = {"qty": 0, "jumlah": val, "laba": 0}
                 row["grand"]["jumlah"] += val
@@ -1143,7 +1136,7 @@ def get_dataset_produk_kategori(year):
                     transaksi__tanggal__year=year,
                     transaksi__tanggal__month=bulan,
                     produk__kategori_produk=kat
-                ).exclude(transaksi__status="VOID")
+                )
                 qty_val = qs.aggregate(qty=Sum("jumlah"))["qty"] or 0
                 jumlah_val = qs.aggregate(
                     jumlah=Sum(ExpressionWrapper(F("harga_satuan") * F("jumlah"), output_field=FloatField()))
@@ -1194,7 +1187,7 @@ def get_dataset_produk_nama(year):
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
                     tanggal__month=bulan
-                ).exclude(status="VOID")
+                )
                 val = qs.aggregate(ongkir=Sum("ongkos_kirim"))["ongkir"] or 0
                 bulan_data = {"qty": 0, "jumlah": val, "laba": 0}
                 row["grand"]["jumlah"] += val
@@ -1203,7 +1196,7 @@ def get_dataset_produk_nama(year):
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
                     tanggal__month=bulan
-                ).exclude(status="VOID")
+                )
                 val = qs.aggregate(voucher=Sum("voucher"))["voucher"] or 0
                 bulan_data = {"qty": 0, "jumlah":val, "laba": 0}
                 row["grand"]["jumlah"] += val
@@ -1213,7 +1206,7 @@ def get_dataset_produk_nama(year):
                     transaksi__tanggal__year=year,
                     transaksi__tanggal__month=bulan,
                     produk__nama_produk=nama
-                ).exclude(transaksi__status="VOID")
+                )
 
                 qty_val = qs.aggregate(qty=Sum("jumlah"))["qty"] or 0
                 jumlah_val = qs.aggregate(
@@ -1248,7 +1241,7 @@ def get_ringkasan_supplier(start_date, end_date):
     qs_transaksi = TransaksiPembelian.objects.filter(
         tanggal__gte=start_date,
         tanggal__lte=end_date
-    ).exclude(status="VOID")
+    )
 
     jumlah_supplier = qs_transaksi.values("supplier").distinct().count()
     jumlah_transaksi = qs_transaksi.count()
@@ -1285,15 +1278,13 @@ def get_linechart_supplier_qty(start_date, end_date):
         .order_by("hari"))
     return list(qs)
 
-
 def get_detail_supplier(start_date, end_date):
     qs = (Supplier.objects
         .filter(transaksipembelian__tanggal__gte=start_date,
                 transaksipembelian__tanggal__lte=end_date)
-        .filter(Q(transaksipembelian__status="VOID"))
         .annotate(
             qty_terbeli=Sum("transaksipembelian__detailpembelian__qty"),
-            total_pembelian=Sum("transaksipembelian__subtotal"),
+            total_pembelian=Sum("transaksipembelian__detailpembelian__total"),
             total_transaksi=Count("transaksipembelian__id_pembelian", distinct=True),
             jumlah_produk=Count("transaksipembelian__detailpembelian__nama_produk", distinct=True)
         )
@@ -1310,7 +1301,6 @@ def get_detail_supplier(start_date, end_date):
         }
         for s in qs
     ]
-
 
 def get_dataset_supplier(year):
     months = [
@@ -1335,7 +1325,7 @@ def get_dataset_supplier(year):
                 pembelian__supplier=sup,
                 pembelian__tanggal__year=year,
                 pembelian__tanggal__month=bulan
-            ).exclude(pembelian__status="VOID").aggregate(
+            ).aggregate(
                 qty=Sum("qty"),
                 jumlah=Sum("total")
             )
