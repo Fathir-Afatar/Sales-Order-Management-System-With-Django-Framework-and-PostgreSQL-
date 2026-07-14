@@ -1223,7 +1223,7 @@ def export_transaksi_excel(request, start_date, end_date):
     end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
 
     # Query transaksi sesuai periode
-    qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date)).exclude(status="VOID")
+    qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
 
     # Buat workbook
     wb = openpyxl.Workbook()
@@ -2321,7 +2321,7 @@ def laporan_supplier_table(request):
     total_transaksi_keseluruhan = TransaksiPembelian.objects.filter(
         tanggal__gte=start_date,
         tanggal__lte=end_date
-    ).exclude(status="VOID").count()
+    ).count()
 
     total_produk_keseluruhan = (
         DetailPembelian.objects
