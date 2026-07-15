@@ -1,6 +1,6 @@
 # laporan_views.py
 from django.shortcuts import render, get_object_or_404
-from django.db.models import Sum, F, Count
+from django.db.models import Sum, F, Count, Q
 from django.db.models.functions import TruncDate, TruncDay
 from django.utils import timezone
 from django.utils.timezone import now
@@ -1708,8 +1708,9 @@ def laporan_member_detail(request, id_member):
     qs_transaksi = TransaksiPenjualan.objects.filter(
         kode_member=member,
         tanggal__date__gte=start_date,
-        tanggal__date__lte=end_date
-    ).exclude(status="VOID")
+        tanggal__date__lte=end_date,
+        status="SELESAI"
+    )
 
     # Ambil detail transaksi
     transaksi_list = (DetailPenjualan.objects
@@ -1829,8 +1830,9 @@ def laporan_produk_view(request):
     # --- Ringkasan bulanan ---
     qs = DetailPenjualan.objects.filter(
         transaksi__tanggal__date__gte=start_date,
-        transaksi__tanggal__date__lte=end_date
-    ).exclude(transaksi__status="VOID")
+        transaksi__tanggal__date__lte=end_date,
+        transaksi__status="SELESAI"
+    )
 
     ringkasan = laporan_services.get_ringkasan_produk(start_date, end_date)
     data_jual = laporan_services.get_linechart_jual(start_date, end_date)
@@ -1990,7 +1992,8 @@ def laporan_produk_detail(request, id_produk):
     qs_transaksi = DetailPenjualan.objects.filter(
         produk=produk,
         transaksi__tanggal__date__gte=start_date,
-        transaksi__tanggal__date__lte=end_date
+        transaksi__tanggal__date__lte=end_date,
+        transaksi__status="SELESAI"
     )
 
     # Ambil detail transaksi produk
@@ -2321,7 +2324,7 @@ def laporan_supplier_table(request):
     total_transaksi_keseluruhan = TransaksiPembelian.objects.filter(
         tanggal__gte=start_date,
         tanggal__lte=end_date
-    ).count()
+    ).filter(Q(status="SUKSES") | Q(status__isnull=True) | Q(status="")).exclude(status="VOID").count()
 
     total_produk_keseluruhan = (
         DetailPembelian.objects
@@ -2329,6 +2332,10 @@ def laporan_supplier_table(request):
             pembelian__tanggal__gte=start_date,
             pembelian__tanggal__lte=end_date
         )
+        .filter(Q(pembelian__status="SUKSES") | Q(pembelian__status__isnull=True) | Q(pembelian__status=""))
+        .exclude(pembelian__status="VOID")
+        .exclude(nama_produk__isnull=True)
+        .exclude(nama_produk="")
         .values("nama_produk")
         .distinct()
         .count()
@@ -2384,7 +2391,7 @@ def laporan_supplier_detail(request, id_supplier):
         pembelian__supplier=supplier,
         pembelian__tanggal__gte=start_date,
         pembelian__tanggal__lte=end_date
-    )
+    ).filter(Q(pembelian__status="SUKSES") | Q(pembelian__status__isnull=True) | Q(pembelian__status="")).exclude(pembelian__status="VOID")
 
     # Ambil detail transaksi supplier
     transaksi_list = (qs_transaksi
@@ -2393,9 +2400,9 @@ def laporan_supplier_detail(request, id_supplier):
         .order_by("pembelian__tanggal"))
 
     # Hitung jumlah transaksi, total pembelian supplier, dan total qty
-    jumlah_transaksi = qs_transaksi.count()
+    jumlah_transaksi = qs_transaksi.values("pembelian_id").distinct().count()
     total_transaksi = transaksi_list.aggregate(total=Sum("total"))["total"] or 0
-    total_qty = DetailPembelian.objects.filter(pembelian__supplier=supplier, pembelian__tanggal__range=[start_date, end_date]).aggregate(total_qty=Sum("qty"))["total_qty"]
+    total_qty = qs_transaksi.aggregate(total_qty=Sum("qty"))["total_qty"] or 0
 
     # --- Line chart total pembelian per hari ---
     transaksi_per_hari = (qs_transaksi
