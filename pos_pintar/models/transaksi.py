@@ -59,6 +59,7 @@ class DetailPenjualan(models.Model):
     nama_produk = models.TextField()
     jumlah = models.IntegerField()
     harga_satuan = models.FloatField() 
+    harga_beli = models.FloatField(blank=True, null=True)
     diskon = models.FloatField(blank=True, null=True)
     subtotal = models.FloatField()
     satuan = models.TextField(blank=True, null=True)

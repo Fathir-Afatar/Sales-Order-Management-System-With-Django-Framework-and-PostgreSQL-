@@ -3,7 +3,7 @@ from pos_pintar.models.master import Supplier, Member, ExpenseTransaction, Expen
 from pos_pintar.models.log import LogStok
 from pos_pintar.models.produk import Produk
 from django.db.models import Sum, Count, F, Case, When, IntegerField, ExpressionWrapper, FloatField, Q
-from django.db.models.functions import TruncWeek, TruncMonth, TruncDate, TruncDay
+from django.db.models.functions import TruncWeek, TruncMonth, TruncDate, TruncDay, Coalesce
 from datetime import datetime, date, timedelta
 import pandas as pd
 
@@ -815,7 +815,7 @@ def get_dataset_member(year):
             ).aggregate(
                 qty=Sum("jumlah"),
                 belanja=Sum(F("harga_satuan") * F("jumlah")),
-                kontribusi=Sum((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah")) + Sum("transaksi__ongkos_kirim")
+                kontribusi=Sum((F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))) * F("jumlah")) + Sum("transaksi__ongkos_kirim")
             )
 
             qs_luar = TransaksiLuarPenjualan.objects.filter(
@@ -871,7 +871,7 @@ def get_dataset_member_kategori_produk(year):
             ).aggregate(
                 qty=Sum("jumlah"),
                 belanja=Sum(F("harga_satuan") * F("jumlah")),
-                kontribusi=Sum((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"))
+                kontribusi=Sum((F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))) * F("jumlah")) + Sum("transaksi__ongkos_kirim")
             )
 
             kat_data = {
@@ -899,7 +899,7 @@ def get_detail_member_tahunan(tahun):
           .annotate(
               bln=TruncMonth("transaksi__tanggal"),
               laba=ExpressionWrapper(
-                  (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
+                  (F("harga_satuan") * F("jumlah")) - (Coalesce(F("harga_beli"), F("produk__harga_beli")) * F("jumlah")),
                   output_field=FloatField()
               )
           )
@@ -938,7 +938,7 @@ def get_ringkasan_member_tipe(start_date, end_date):
           .filter(transaksi__tanggal__range=(start_date, end_date))
           .annotate(
               laba=ExpressionWrapper(
-                  (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
+                  (F("harga_satuan") * F("jumlah")) - (Coalesce(F("harga_beli"), F("produk__harga_beli")) * F("jumlah")),
                   output_field=FloatField()
               )
           )
@@ -955,10 +955,9 @@ def get_ringkasan_member_ranting(start_date, end_date):
           .filter(transaksi__tanggal__range=(start_date, end_date))
           .annotate(
               laba=ExpressionWrapper(
-                  (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
+                  (F("harga_satuan") * F("jumlah")) - (Coalesce(F("harga_beli"), F("produk__harga_beli")) * F("jumlah")),
                   output_field=FloatField()
-              )
-          )
+              ))
           .values("transaksi__kode_member__ranting")
           .annotate(
               total_belanja=Sum(F("harga_satuan") * F("jumlah")),
@@ -986,8 +985,8 @@ def get_ringkasan_produk(start_date, end_date):
         "total_beli": qs.aggregate(beli=Sum(F("jumlah") * F("produk__harga_beli")))["beli"] or 0,
         "total_jual": qs.aggregate(jual=Sum(F("jumlah") * F("harga_satuan")))["jual"] or 0,
         "total_laba": qs.aggregate(
-            laba=Sum(F("jumlah") * (F("harga_satuan") - F("produk__harga_beli")))
-        )["laba"] or 0,
+            laba=Sum(F("jumlah") * (F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli")))
+        )["laba"] or 0),
     }
 
 def get_linechart_jual(start_date, end_date):
@@ -1016,11 +1015,11 @@ def get_detail_produk(start_date, end_date):
                 detailpenjualan__transaksi__tanggal__date__lte=end_date)
         .annotate(
             qty=Sum("detailpenjualan__jumlah"),
-            total_beli=Sum(F("detailpenjualan__jumlah") * F("harga_beli")),
+            total_beli=Sum(F("detailpenjualan__jumlah") * Coalesce(F("detailpenjualan__harga_beli"), F("harga_beli"))),
             total_jual=Sum(F("detailpenjualan__jumlah") * F("detailpenjualan__harga_satuan")),
             total_laba=Sum(
                 F("detailpenjualan__jumlah") *
-                (F("detailpenjualan__harga_satuan") - F("harga_beli"))
+                (F("detailpenjualan__harga_satuan") - Coalesce(F("detailpenjualan__harga_beli"), F("harga_beli")))
             )
         )
         .order_by("-qty"))
@@ -1047,7 +1046,7 @@ def get_detail_produk_tahunan(tahun):
             total_jual=Sum(F("detailpenjualan__jumlah") * F("detailpenjualan__harga_satuan")),
             total_laba=Sum(
                 F("detailpenjualan__jumlah") *
-                (F("detailpenjualan__harga_satuan") - F("harga_beli"))
+                (F("detailpenjualan__harga_satuan") - Coalesce(F("detail_penjualan__harga_beli"), F("harga_beli")))
             )
         )
         .order_by("-qty"))
@@ -1073,7 +1072,7 @@ def get_ringkasan_produk_kategori(start_date, end_date):
             total_qty=Sum("jumlah"),
             total_beli=Sum(F("jumlah") * F("produk__harga_beli")),
             total_jual=Sum(F("jumlah") * F("harga_satuan")),
-            total_laba=Sum(F("jumlah") * (F("harga_satuan") - F("produk__harga_beli")))
+            total_laba=Sum(F("jumlah") * (F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))))
         )
         .order_by("-total_qty"))
     
@@ -1142,7 +1141,7 @@ def get_dataset_produk_kategori(year):
                     jumlah=Sum(ExpressionWrapper(F("harga_satuan") * F("jumlah"), output_field=FloatField()))
                 )["jumlah"] or 0
                 laba_val = qs.aggregate(
-                    laba=Sum(ExpressionWrapper((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"), output_field=FloatField()))
+                    laba=Sum(ExpressionWrapper((F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))) * F("jumlah"), output_field=FloatField()))
                 )["laba"] or 0
 
                 bulan_data = {"qty": qty_val, "jumlah": jumlah_val, "laba": laba_val}
@@ -1213,7 +1212,7 @@ def get_dataset_produk_nama(year):
                     jumlah=Sum(ExpressionWrapper(F("harga_satuan") * F("jumlah"), output_field=FloatField()))
                 )["jumlah"] or 0
                 laba_val = qs.aggregate(
-                    laba=Sum(ExpressionWrapper((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"), output_field=FloatField()))
+                    laba=Sum(ExpressionWrapper((F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))) * F("jumlah"), output_field=FloatField()))
                 )["laba"] or 0
 
                 bulan_data = {

@@ -63,6 +63,7 @@ def proses_penjualan(data):
                         nama_produk = f"Paket: {paket.nama_paket}",
                         jumlah= item["jumlah"],
                         harga_satuan= item["harga_satuan"],
+                        harga_beli=produk.harga_beli,
                         subtotal=item["subtotal"],
                     )
                     isi_list = []
@@ -86,6 +87,7 @@ def proses_penjualan(data):
                             nama_produk=f"{produk.nama_produk} (isi paket)",
                             jumlah=qty,
                             harga_satuan=produk.harga_jual,
+                            harga_beli=produk.harga_beli,
                             subtotal=qty * produk.harga_jual
                         )
 
