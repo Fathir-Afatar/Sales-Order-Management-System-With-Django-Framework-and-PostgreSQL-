@@ -811,7 +811,8 @@ def get_dataset_member(year):
             qs = DetailPenjualan.objects.filter(
                 transaksi__kode_member=m,
                 transaksi__tanggal__year=year,
-                transaksi__tanggal__month=bulan
+                transaksi__tanggal__month=bulan,
+                transaksi__status="SELESAI"
             ).aggregate(
                 qty=Sum("jumlah"),
                 belanja=Sum(F("harga_satuan") * F("jumlah")),
@@ -867,7 +868,8 @@ def get_dataset_member_kategori_produk(year):
             qs = DetailPenjualan.objects.filter(
                 transaksi__kode_member=m,
                 transaksi__tanggal__year=year,
-                produk__kategori_produk=kat
+                produk__kategori_produk=kat,
+                transaksi__status="SELESAI"
             ).aggregate(
                 qty=Sum("jumlah"),
                 belanja=Sum(F("harga_satuan") * F("jumlah")),
@@ -1115,7 +1117,8 @@ def get_dataset_produk_kategori(year):
             if kat == "Ongkir":
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
-                    tanggal__month=bulan
+                    tanggal__month=bulan,
+                    status="SELESAI"
                 )
                 val = qs.aggregate(ongkir=Sum("ongkos_kirim"))["ongkir"] or 0
                 bulan_data = {"qty": 0, "jumlah": val, "laba": 0}
@@ -1124,7 +1127,8 @@ def get_dataset_produk_kategori(year):
             elif kat == "Voucher":
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
-                    tanggal__month=bulan
+                    tanggal__month=bulan,
+                    status="SELESAI"
                 )
                 val = qs.aggregate(voucher=Sum("voucher"))["voucher"] or 0
                 bulan_data = {"qty": 0, "jumlah": val, "laba": 0}
@@ -1134,7 +1138,8 @@ def get_dataset_produk_kategori(year):
                 qs = DetailPenjualan.objects.filter(
                     transaksi__tanggal__year=year,
                     transaksi__tanggal__month=bulan,
-                    produk__kategori_produk=kat
+                    produk__kategori_produk=kat,
+                    transaksi__status="SELESAI"
                 )
                 qty_val = qs.aggregate(qty=Sum("jumlah"))["qty"] or 0
                 jumlah_val = qs.aggregate(
@@ -1185,7 +1190,8 @@ def get_dataset_produk_nama(year):
             if nama == "Ongkir":
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
-                    tanggal__month=bulan
+                    tanggal__month=bulan,
+                    status="SELESAI"
                 )
                 val = qs.aggregate(ongkir=Sum("ongkos_kirim"))["ongkir"] or 0
                 bulan_data = {"qty": 0, "jumlah": val, "laba": 0}
@@ -1194,7 +1200,8 @@ def get_dataset_produk_nama(year):
             elif nama == "Voucher":
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
-                    tanggal__month=bulan
+                    tanggal__month=bulan,
+                    status="SELESAI"
                 )
                 val = qs.aggregate(voucher=Sum("voucher"))["voucher"] or 0
                 bulan_data = {"qty": 0, "jumlah":val, "laba": 0}
@@ -1204,7 +1211,8 @@ def get_dataset_produk_nama(year):
                 qs = DetailPenjualan.objects.filter(
                     transaksi__tanggal__year=year,
                     transaksi__tanggal__month=bulan,
-                    produk__nama_produk=nama
+                    produk__nama_produk=nama,
+                    transaksi__status="SELESAI"
                 )
 
                 qty_val = qs.aggregate(qty=Sum("jumlah"))["qty"] or 0
@@ -1324,6 +1332,8 @@ def get_dataset_supplier(year):
                 pembelian__supplier=sup,
                 pembelian__tanggal__year=year,
                 pembelian__tanggal__month=bulan
+            ).filter(Q(pembelian__status="SUKSES") | Q(pembelian__status__isnull=True)
+            ).exclude(pembelian__status="VOID"
             ).aggregate(
                 qty=Sum("qty"),
                 jumlah=Sum("total")
