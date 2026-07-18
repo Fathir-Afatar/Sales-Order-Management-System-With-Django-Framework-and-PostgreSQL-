@@ -7,7 +7,41 @@
 
 <h3>{% trans "📊 Dataset Pergerakan Stok" %}</h3>
 
-<a href="{% url 'export_dataset_stok_excel' %}?year={{ year }}" class="btn btn-success mb-3">
+<form method="get" class="row g-3 mb-3">
+  <div class="col-auto">
+    <label for="nama_produk">Produk:</label>
+    <select name="nama_produk" id="nama_produk" class="form-control">
+      <option value="">-- Semua Produk --</option>
+      {% for nama in produk_list %}
+        <option value="{{ nama }}" {% if nama_produk == nama %}selected{% endif %}>{{ nama }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <label for="year">Tahun:</label>
+    <select name="year" id="year" class="form-control">
+      {% for th in pilihan_tahun %}
+        <option value="{{ th }}" {% if year == th %}selected{% endif %}>{{ th }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <label for="month">Bulan:</label>
+    <input type="month" name="month" class="form-control" value="{{ month }}">
+  </div>
+
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
+  </div>
+  <div class="col-auto">
+    <a href="{{ request.path }}" class="btn btn-secondary">{% trans "🔄 Reset" %}</a>
+  </div>
+</form>
+
+{% if dataset %}
+<a href="{% url 'export_dataset_stok_excel' %}?nama_produk={{ nama_produk }}&year={{ year }}&month={{ month }}" class="btn btn-success mb-3">
 ⬇️ Export Excel
 </a>
 
@@ -53,4 +87,9 @@
     </tbody>
   </table>
 </div>
+
+{% else %}
+<p class="text-muted">{% trans "Silakan pilih filter untuk menampilkan dataset." %}</p>
+{% endif %}
+
 {% endblock %}

@@ -10,9 +10,6 @@
     <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
   </div>
   <div class="col-auto">
-    <input type="number" name="tahun" class="form-control" placeholder="Tahun" value="{{ tahun }}" min="2000" max="2100">
-  </div>
-  <div class="col-auto">
     <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
     <a href="{% url 'export_member_excel' %}?bulan={{ bulan }}&tahun={{ tahun }}" class="btn btn-success">⬇️ Export Excel</a>
   </div>

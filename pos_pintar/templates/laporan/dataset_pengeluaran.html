@@ -7,37 +7,89 @@
 
 <h3>{% trans "📊 Dataset Pengeluaran" %}</h3>
 
-<a href="{% url 'export_dataset_pengeluaran_excel' %}?year={{ year }}" class="btn btn-success mb-3">
-⬇️ Export Excel
+<form method="get" class="row g-3 mb-3">
+  <div class="col-auto">
+    <label for="account">Akun:</label>
+    <select name="account" id="account" class="form-control">
+      <option value="">-- Semua Akun --</option>
+      {% for acc in account_list %}
+        <option value="{{ acc.name }}" {% if account == acc.name %}selected{% endif %}>
+          {{ acc.name }} - {{ acc.description }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <label for="category">Kategori:</label>
+    <select name="category" id="category" class="form-control">
+      <option value="">-- Semua Kategori --</option>
+      {% for cat in category_list %}
+        <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <label for="year">Tahun:</label>
+    <select name="year" id="year" class="form-control">
+      {% for th in pilihan_tahun %}
+        <option value="{{ th }}" {% if year == th %}selected{% endif %}>{{ th }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <label class="form-label">{% trans "Bulan" %}</label>
+    <input type="month" name="month" class="form-control" value="{{ month }}">
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
+  </div>
+  <div class="col-auto">
+    <a href="{{ request.path }}" class="btn btn-secondary">{% trans "🔄 Reset" %}</a>
+  </div>
+</form>
+
+{% if dataset %}
+<a href="{% url 'export_dataset_pengeluaran_excel' %}?account={{ account }}&category={{ category }}&year={{ year }}&month={{ month }}" class="btn btn-success mb-3">
+  ⬇️ Export Excel
 </a>
 
 <div class="table-responsive">
-    <table class="table table-bordered table-sm">
-        <thead>
-        <tr>
-            <th>{% trans "Akun" %}</th><th>{% trans "Deskripsi" %}</th><th>{% trans "Kategori" %}</th>
-            {% for num,label in months %}
-            <th>{{ label }}</th>
-            {% endfor %}
-            <th>Grand Total</th>
-        </tr>
-        </thead>
-        <tbody>
-        {% for row in dataset %}
-        <tr>
-            <td>{{ row.akun }}</td>
-            <td>{{ row.deskripsi }}</td>
-            <td>{{ row.kategori }}</td>
-            {% for num,label in months %}
-            {% with data=row.bulan|get_item:num %}
-                <td>{{ data.amount|floatformat:0|intcomma }}</td>
-            {% endwith %}
-            {% endfor %}
-            <td>{{ row.grand.amount|floatformat:0|intcomma }}</td>
-        </tr>
+  <table class="table table-bordered table-sm">
+    <thead>
+      <tr>
+        <th>{% trans "Akun" %}</th>
+        <th>{% trans "Deskripsi" %}</th>
+        <th>{% trans "Kategori" %}</th>
+        {% for num,label in months %}
+          <th>{{ label }}</th>
         {% endfor %}
-        </tbody>
-    </table>
-    </div>
+        <th>Grand Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in dataset %}
+      <tr>
+        <td>{{ row.akun }}</td>
+        <td>{{ row.deskripsi }}</td>
+        <td>{{ row.kategori }}</td>
+        {% for num,label in months %}
+          {% with data=row.bulan|get_item:num %}
+            <td>{{ data.amount|floatformat:0|intcomma }}</td>
+          {% endwith %}
+        {% endfor %}
+        <td>{{ row.grand.amount|floatformat:0|intcomma }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+
+{% else %}
+<p class="text-muted">{% trans "Silakan pilih filter untuk menampilkan dataset." %}</p>
+{% endif %}
 
 {% endblock %}

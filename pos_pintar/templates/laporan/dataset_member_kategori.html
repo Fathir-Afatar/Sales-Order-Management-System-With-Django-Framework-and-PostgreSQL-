@@ -11,9 +11,49 @@
 
 <h3>{% trans "📊 Dataset Member 2" %}</h3>
 
-<a href="{% url 'export_dataset_member_kategori_produk_excel' %}?year={{ year }}" class="btn btn-success mb-3">
-  ⬇️ Export Excel
+<form method="get" class="row g-3 mb-3">
+  <div class="col-auto">
+    <label class="form-label">{% trans "Tipe Member" %}</label>
+    <select name="tipe" class="form-select">
+      <option value="">{% trans "Semua" %}</option>
+      {% for t in tipe_list %}
+        <option value="{{ t }}" {% if t == tipe %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <label class="form-label">{% trans "Ranting" %}</label>
+    <select name="ranting" class="form-select">
+      <option value="">{% trans "Semua" %}</option>
+      {% for r in ranting_list %}
+        <option value="{{ r }}" {% if r == ranting %}selected{% endif %}>{{ r }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <label class="form-label">{% trans "Tahun" %}</label>
+    <select name="year" class="form-select">
+      {% for th in pilihan_tahun %}
+        <option value="{{ th }}" {% if th|stringformat:"s" == year|stringformat:"s" %}selected{% endif %}>{{ th }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
+  </div>
+  <div class="col-auto">
+    <a href="{{ request.path }}" class="btn btn-secondary">{% trans "🔄 Reset" %}</a>
+  </div>
+</form>
+
+{% if dataset %}
+<a href="{% url 'export_dataset_member_kategori_produk_excel' %}?tipe={{ tipe }}&ranting={{ ranting }}&year={{ year }}" class="btn btn-success mb-3">
+⬇️ Export Excel
 </a>
+
 
 <div style="overflow-x: auto;">
     <table class="table table-bordered table-striped table-sticky">
@@ -56,5 +96,9 @@
     </tbody>
   </table>
 </div>
+
+{% else %}
+<p class="text-muted">{% trans "Silakan pilih filter untuk menampilkan dataset." %}</p>
+{% endif %}
 
 {% endblock %}

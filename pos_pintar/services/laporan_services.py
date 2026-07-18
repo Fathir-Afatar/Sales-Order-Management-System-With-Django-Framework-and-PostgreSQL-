@@ -359,17 +359,24 @@ def get_pengeluaran_harian_per_akun(start_date=None, end_date=None):
 
     return list(qs), start_date, end_date
 
-def get_dataset_pengeluaran(year):
+def get_dataset_pengeluaran(year=None, month=None, account=None, category=None):
     months = [
         (1, "Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
         (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
     ]
 
     accounts = ExpenseAccount.objects.all()
+    if account:
+        accounts = accounts.filter(name=account)
+
     dataset = []
 
     for acc in accounts:
-        for cat in acc.categories.all():
+        categories = acc.categories.all()
+        if category:
+            categories = categories.filter(name=category)
+
+        for cat in categories:
             row = {
                 "akun": acc.name,
                 "deskripsi": acc.description,
@@ -378,18 +385,24 @@ def get_dataset_pengeluaran(year):
                 "grand": {"amount": 0}
             }
 
-            for bulan, label in months:
+            bulan_range = [month] if month else range(1, 13)
+
+            for b in bulan_range:
                 qs = ExpenseTransaction.objects.filter(
                     category=cat,
                     date__year=year,
-                    date__month=bulan
+                    date__month=b
                 ).aggregate(total=Sum("amount"))
 
                 amount = qs["total"] or 0
-                row["bulan"][bulan] = {"amount": amount}
+                row["bulan"][b] = {"amount": amount}
                 row["grand"]["amount"] += amount
             
             dataset.append(row)
+    
+    if month:
+        months = [m for m in months if m[0] == month]
+
     return dataset, months
 
 # Stok
@@ -515,16 +528,18 @@ def get_masuk_keluar_per_barang(produk_id, start_date=None, end_date=None):
         )
     )
     return data
-
-def get_dataset_stok(year):
+def get_dataset_stok(year=None, month=None, nama_produk=None):
     months = [
         (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
         (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
     ]
 
     produk_list = Produk.objects.exclude(nama_produk__isnull=True).exclude(nama_produk__exact="")
+    if nama_produk:
+        produk_list = produk_list.filter(nama_produk=nama_produk)
 
     dataset = []
+    bulan_range = [month] if month else range(1, 13)
 
     for p in produk_list:
         row = {
@@ -532,7 +547,7 @@ def get_dataset_stok(year):
             "bulan": {}
         }
 
-        # Ambil stok akhir bulan Desember tahun sebelumnya
+        # stok akhir Desember tahun sebelumnya
         prev_year = year - 1
         saldo_awal = 0
         prev_logs = LogStok.objects.filter(
@@ -541,23 +556,22 @@ def get_dataset_stok(year):
             tanggal__month=12
         )
 
-        masuk_prev, keluar_prev = 0,0
+        masuk_prev, keluar_prev = 0, 0
         for log in prev_logs:
             jenis = str(log.jenis_perubahan).strip().upper()
             if jenis == "MASUK" and log.stok_awal is not None and log.stok_akhir is not None:
                 masuk_prev += (log.stok_akhir - log.stok_awal)
             elif jenis == "KELUAR" and log.stok_awal is not None and log.stok_akhir is not None:
                 keluar_prev += (log.stok_awal - log.stok_akhir)
-        
-        saldo_awal = masuk_prev - keluar_prev # stok akhir Desember
 
+        saldo_awal = masuk_prev - keluar_prev
         stok_awal_bulan = saldo_awal
-        
-        for bulan, label in months:
+
+        for b in bulan_range:
             logs = LogStok.objects.filter(
                 produk=p,
                 tanggal__year=year,
-                tanggal__month=bulan
+                tanggal__month=b
             )
 
             masuk, keluar, rusak, kantor, ret = 0, 0, 0, 0, 0
@@ -570,13 +584,13 @@ def get_dataset_stok(year):
                 elif jenis == "RUSAK":
                     rusak += (log.stok_awal - log.stok_akhir)
                 elif jenis == "KANTOR":
-                    rusak += (log.stok_awal - log.stok_akhir)
+                    kantor += (log.stok_awal - log.stok_akhir)
                 elif jenis == "RETURN":
                     ret += (log.stok_awal - log.stok_akhir)
-            
+
             stok_akhir_bulan = stok_awal_bulan + masuk - (keluar + rusak + kantor + ret)
 
-            row["bulan"][bulan] = {
+            row["bulan"][b] = {
                 "awal": stok_awal_bulan,
                 "masuk": masuk,
                 "keluar": keluar,
@@ -585,12 +599,16 @@ def get_dataset_stok(year):
                 "return": ret,
                 "akhir": stok_akhir_bulan
             }
-            # update stok_awal untuk bulan berikutnya
             stok_awal_bulan = stok_akhir_bulan
 
         dataset.append(row)
 
-    return dataset, months
+    # filter months kalau bulan dipilih
+    if month:
+        months = [m for m in months if m[0] == month]
+
+    return dataset, months, list(produk_list.values_list("nama_produk", flat=True))
+
 
 # Gizi
 def get_gizi_ringkasan():
@@ -790,14 +808,20 @@ def get_detail_member(start_date, end_date):
             })
     return data
 
-def get_dataset_member(year):
+def get_dataset_member(year=None, month=None, tipe=None, ranting=None):
     months = [
         (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
         (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
     ]
 
     members = Member.objects.all()
+    if tipe:
+        members = members.filter(tipe=tipe)
+    if ranting:
+        members = members.filter(ranting=ranting)
+
     dataset = []
+    bulan_range = [month] if month else range(1, 13)
 
     for m in members:
         row = {
@@ -810,11 +834,11 @@ def get_dataset_member(year):
             "grand": {"qty": 0, "belanja": 0, "kontribusi": 0, "luar": 0}
         }
 
-        for bulan in range(1, 13):
+        for b in bulan_range:
             qs = DetailPenjualan.objects.filter(
                 transaksi__kode_member=m,
                 transaksi__tanggal__year=year,
-                transaksi__tanggal__month=bulan,
+                transaksi__tanggal__month=b,
                 transaksi__status="SELESAI"
             ).aggregate(
                 qty=Sum("jumlah"),
@@ -825,10 +849,8 @@ def get_dataset_member(year):
             qs_luar = TransaksiLuarPenjualan.objects.filter(
                 member=m,
                 tanggal__year=year,
-                tanggal__month=bulan
-            ).aggregate(
-                luar=Sum("nominal")
-            )
+                tanggal__month=b
+            ).aggregate(luar=Sum("nominal"))
 
             bulan_data = {
                 "qty": qs["qty"] or 0,
@@ -836,16 +858,21 @@ def get_dataset_member(year):
                 "kontribusi": qs["kontribusi"] or 0,
                 "luar": qs_luar["luar"] or 0
             }
-            row["bulan"][bulan] = bulan_data
+            row["bulan"][b] = bulan_data
 
             for k in row["grand"]:
                 row["grand"][k] += bulan_data[k]
 
         dataset.append(row)
 
+    # filter months keluar dari loop
+    if month:
+        months = [m for m in months if m[0] == month]
+
     return dataset, months
 
-def get_dataset_member_kategori_produk(year):
+
+def get_dataset_member_kategori_produk(year, tipe=None, ranting=None):
     # Ambil semua kategori produk
     kategori_list = (Produk.objects.exclude(kategori_produk__isnull=True)
                      .exclude(kategori_produk__exact="")
@@ -856,6 +883,12 @@ def get_dataset_member_kategori_produk(year):
     members = Member.objects.all()
     dataset = []
 
+    if tipe:
+        members = members.filter(tipe=tipe)
+    if ranting:
+        members = members.filter(ranting=ranting)
+
+    dataset = []
     for m in members:
         row = {
             "kode_member": m.kode_member,
@@ -1023,6 +1056,75 @@ def get_linechart_qty(start_date, end_date):
 
 # Produk
 
+def get_detail_produk(tahun=None, bulan=None):
+    qs = Produk.objects.all()
+
+    # filter tahun penuh
+    if tahun:
+        qs = qs.filter(detailpenjualan__transaksi__tanggal__year=tahun)
+
+    # filter bulan spesifik (override tahun)
+    if bulan:
+        qs = qs.filter(detailpenjualan__transaksi__tanggal__month=bulan)
+
+    qs = (qs.filter(
+            Q(detailpenjualan__transaksi__status="SELESAI") |
+            Q(detailpenjualan__transaksi__status__isnull=True) |
+            Q(detailpenjualan__transaksi__status="")
+        )
+        .exclude(detailpenjualan__transaksi__status="VOID")
+        .annotate(
+            qty=Sum("detailpenjualan__jumlah"),
+            total_beli=Sum(
+                F("detailpenjualan__jumlah") *
+                Coalesce(F("detailpenjualan__harga_beli"), F("harga_beli"))
+            ),
+            total_jual=Sum(F("detailpenjualan__jumlah") * F("detailpenjualan__harga_satuan")),
+            total_laba=Sum(
+                F("detailpenjualan__jumlah") *
+                (F("detailpenjualan__harga_satuan") -
+                 Coalesce(F("detailpenjualan__harga_beli"), F("harga_beli")))
+            )
+        )
+        .order_by("-qty"))
+
+    return [
+        {
+            "id_produk": p.id_produk,
+            "nama_produk": p.nama_produk,
+            "qty": p.qty or 0,
+            "total_beli": p.total_beli or 0,
+            "total_jual": p.total_jual or 0,
+            "total_laba": p.total_laba or 0,
+        }
+        for p in qs
+    ]
+
+def get_ringkasan_produk_kategori(start_date, end_date):
+    qs = (DetailPenjualan.objects
+        .filter(transaksi__tanggal__date__gte=start_date,
+                transaksi__tanggal__date__lte=end_date,
+                transaksi__status="SELESAI")
+        .values("produk__kategori_produk")  # grouping by merk (kategori)
+        .annotate(
+            total_qty=Sum("jumlah"),
+            total_beli=Sum(F("jumlah") * F("produk__harga_beli")),
+            total_jual=Sum(F("jumlah") * F("harga_satuan")),
+            total_laba=Sum(F("jumlah") * (F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))))
+        )
+        .order_by("-total_qty"))
+    
+    return [
+        {
+            "kategori": r["produk__kategori_produk"] or "Tanpa Merk",
+            "total_qty": r["total_qty"] or 0,
+            "total_beli": r["total_beli"] or 0,
+            "total_jual": r["total_jual"] or 0,
+            "total_laba": r["total_laba"] or 0,
+        }
+        for r in qs
+    ]
+
 def get_detail_produk(start_date, end_date):
     qs = (Produk.objects
         .filter(detailpenjualan__transaksi__tanggal__date__gte=start_date,
@@ -1079,31 +1181,7 @@ def get_detail_produk_tahunan(tahun):
         for p in qs
     ]
 
-def get_ringkasan_produk_kategori(start_date, end_date):
-    qs = (DetailPenjualan.objects
-        .filter(transaksi__tanggal__date__gte=start_date,
-                transaksi__tanggal__date__lte=end_date,
-                transaksi__status="SELESAI")
-        .values("produk__kategori_produk")  # grouping by merk (kategori)
-        .annotate(
-            total_qty=Sum("jumlah"),
-            total_beli=Sum(F("jumlah") * F("produk__harga_beli")),
-            total_jual=Sum(F("jumlah") * F("harga_satuan")),
-            total_laba=Sum(F("jumlah") * (F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))))
-        )
-        .order_by("-total_qty"))
-    
-    return [
-        {
-            "kategori": r["produk__kategori_produk"] or "Tanpa Merk",
-            "total_qty": r["total_qty"] or 0,
-            "total_beli": r["total_beli"] or 0,
-            "total_jual": r["total_jual"] or 0,
-            "total_laba": r["total_laba"] or 0,
-        }
-        for r in qs
-    ]
-def get_dataset_produk_kategori(year):
+def get_dataset_produk_kategori(year=None, month=None, kategori=None):
     months = [
         (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
         (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
@@ -1121,6 +1199,8 @@ def get_dataset_produk_kategori(year):
 
     dataset = []
 
+    bulan_range = [month] if month else range(1, 13)
+
     for kat in kategori_list:
         row = {
             "kategori": kat,
@@ -1128,11 +1208,11 @@ def get_dataset_produk_kategori(year):
             "grand": {"qty": 0, "jumlah": 0, "laba": 0}
         }
 
-        for bulan, label in months:
+        for b in bulan_range:
             if kat == "Ongkir":
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
-                    tanggal__month=bulan,
+                    tanggal__month=b,
                     status="SELESAI"
                 )
                 val = qs.aggregate(ongkir=Sum("ongkos_kirim"))["ongkir"] or 0
@@ -1142,7 +1222,7 @@ def get_dataset_produk_kategori(year):
             elif kat == "Voucher":
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
-                    tanggal__month=bulan,
+                    tanggal__month=b,
                     status="SELESAI"
                 )
                 val = qs.aggregate(voucher=Sum("voucher"))["voucher"] or 0
@@ -1152,7 +1232,7 @@ def get_dataset_produk_kategori(year):
             else:
                 qs = DetailPenjualan.objects.filter(
                     transaksi__tanggal__year=year,
-                    transaksi__tanggal__month=bulan,
+                    transaksi__tanggal__month=b,
                     produk__kategori_produk=kat,
                     transaksi__status="SELESAI"
                 )
@@ -1169,14 +1249,19 @@ def get_dataset_produk_kategori(year):
                 row["grand"]["jumlah"] += jumlah_val
                 row["grand"]["laba"] += laba_val
 
-            row["bulan"][bulan] = bulan_data
+            row["bulan"][b] = bulan_data
 
         dataset.append(row)
+    
+    if kategori:
+        dataset = [d for d in dataset if d["kategori"] == kategori]
+    
+    if month:
+        months = [m for m in months if m[0] == month]
 
-    return dataset, months
+    return dataset, months, kategori_list
 
-
-def get_dataset_produk_nama(year):
+def get_dataset_produk_nama(year=None, month=None, nama_produk=None):
     months = [
         (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
         (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
@@ -1193,6 +1278,7 @@ def get_dataset_produk_nama(year):
     produk_list += ["Ongkir", "Voucher"]
 
     dataset = []
+    bulan_range = [month] if month else range(1, 13)
 
     for nama in produk_list:
         row = {
@@ -1201,11 +1287,11 @@ def get_dataset_produk_nama(year):
             "grand": {"qty": 0, "jumlah": 0, "laba": 0}
         }
 
-        for bulan, label in months:
+        for b in bulan_range:
             if nama == "Ongkir":
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
-                    tanggal__month=bulan,
+                    tanggal__month=b,
                     status="SELESAI"
                 )
                 val = qs.aggregate(ongkir=Sum("ongkos_kirim"))["ongkir"] or 0
@@ -1215,7 +1301,7 @@ def get_dataset_produk_nama(year):
             elif nama == "Voucher":
                 qs = TransaksiPenjualan.objects.filter(
                     tanggal__year=year,
-                    tanggal__month=bulan,
+                    tanggal__month=b,
                     status="SELESAI"
                 )
                 val = qs.aggregate(voucher=Sum("voucher"))["voucher"] or 0
@@ -1225,7 +1311,7 @@ def get_dataset_produk_nama(year):
             else:
                 qs = DetailPenjualan.objects.filter(
                     transaksi__tanggal__year=year,
-                    transaksi__tanggal__month=bulan,
+                    transaksi__tanggal__month=b,
                     produk__nama_produk=nama,
                     transaksi__status="SELESAI"
                 )
@@ -1243,18 +1329,26 @@ def get_dataset_produk_nama(year):
                     "jumlah": jumlah_val,
                     "laba": laba_val
                 }
-                row["bulan"][bulan] = bulan_data
+                row["bulan"][b] = bulan_data
 
                 # update grand total
                 row["grand"]["qty"] += qty_val
                 row["grand"]["jumlah"] += jumlah_val
                 row["grand"]["laba"] += laba_val
             
-            row["bulan"][bulan] = bulan_data
+            row["bulan"][b] = bulan_data
 
         dataset.append(row)
+    
+    # filter nama produk kalau dipilih
+    if nama_produk:
+        dataset = [d for d in dataset if d["nama_produk"] == nama_produk]
+    
+    # filter months kalau bulan dipilih
+    if month:
+        months = [m for m in months if m[0] == month]
 
-    return dataset, months
+    return dataset, months, produk_list
 
 
 # Supplier
@@ -1351,13 +1445,16 @@ def get_detail_supplier(start_date, end_date):
 
     return data
 
-def get_dataset_supplier(year):
+def get_dataset_supplier(year=None, month=None, supplier=None):
     months = [
         (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
         (7,"Juli"),(8,"Agustus"),(9,"September"),(10,"Oktober"),(11,"November"),(12,"Desember")
     ]
 
     suppliers = Supplier.objects.all()
+    if supplier:
+        suppliers = suppliers.filter(nama_supplier=supplier)
+
     dataset = []
 
     for sup in suppliers:
@@ -1369,11 +1466,13 @@ def get_dataset_supplier(year):
             "grand": {"qty": 0, "jumlah": 0}
         }
 
-        for bulan, label in months:
+        bulan_range = [month] if month else range(1, 13)
+
+        for b in bulan_range:
             qs = DetailPembelian.objects.filter(
                 pembelian__supplier=sup,
                 pembelian__tanggal__year=year,
-                pembelian__tanggal__month=bulan
+                pembelian__tanggal__month=b
             ).filter(Q(pembelian__status="SUKSES") | Q(pembelian__status__isnull=True)
             ).exclude(pembelian__status="VOID"
             ).aggregate(
@@ -1385,13 +1484,16 @@ def get_dataset_supplier(year):
                 "qty": qs["qty"] or 0,
                 "jumlah": qs["jumlah"] or 0
             }
-            row["bulan"][bulan] = bulan_data
+            row["bulan"][b] = bulan_data
 
             # update grand total
             row["grand"]["qty"] += bulan_data["qty"]
             row["grand"]["jumlah"] += bulan_data["jumlah"]
 
         dataset.append(row)
+    
+    if month:
+        months = [m for m in months if m[0] == month]
 
     return dataset, months
 

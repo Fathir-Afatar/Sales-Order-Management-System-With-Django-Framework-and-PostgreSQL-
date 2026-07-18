@@ -9,6 +9,7 @@ from pos_pintar.services import laporan_services
 from datetime import datetime, date, timedelta, time
 from pos_pintar.models.master import Kelurahan
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, Produk, DetailPembelian, Supplier, TransaksiPembelian
+from pos_pintar.models.master import Supplier, Member, ExpenseTransaction, ExpenseAccount, ExpenseCategory
 from pos_pintar.models.transaksi import TransaksiLuarPenjualan
 import json
 from decimal import Decimal
@@ -728,21 +729,62 @@ def laporan_pengeluaran_view(request):
 
 @login_required
 def dataset_pengeluaran(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_pengeluaran(year)
+    account = request.GET.get("account")
+    category = request.GET.get("category")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+
+    if month_str:
+        if "-" in month_str:
+            year_int, month_int = map(int, month_str.split("-"))
+        else:
+            month_int = int(month_str)
+
+    dataset, months = [], []
+    if account or category or year_str or month_str:
+        dataset, months = laporan_services.get_dataset_pengeluaran(
+            year=year_int,
+            month=month_int,
+            account=account,
+            category=category)
+        
     return render(request, "laporan/dataset_pengeluaran.html", {
         "dataset": dataset,
         "months": months,
-        "year": year,
+        "year": year_int,
+        "month": month_str,
+        "account": account,
+        "category": category,
+        "account_list": ExpenseAccount.objects.all(),
+        "category_list": ExpenseCategory.objects.values_list("name", flat=True).distinct(),
+        "pilihan_tahun": range(timezone.now().year-3, timezone.now().year+4)
     })
 
 def export_dataset_pengeluaran_excel(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_pengeluaran(year)
+    account = request.GET.get("account")
+    category = request.GET.get("category")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+    if month_str and "-" in month_str:
+        year_int, month_int = map(int, month_str.split("-"))
+    elif month_str:
+        month_int = int(month_str)
+        
+    dataset, months = laporan_services.get_dataset_pengeluaran(
+        year=year_int,
+        month=month_int,
+        account=account,
+        category=category)
 
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = f"Dataset Pengeluaran {year}"
+    ws.title = f"Dataset Pengeluaran {year_int if year_int else ''}"
 
     # Header identitas
     headers_top = ["Akun", "Deskripsi", "Kategori"]
@@ -783,7 +825,7 @@ def export_dataset_pengeluaran_excel(request):
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    filename = f"dataset_pengeluaran_{year}.xlsx"
+    filename = f"dataset_pengeluaran_{year_int if year_int else ''}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
@@ -1006,21 +1048,59 @@ def laporan_stok_view(request):
 
 @login_required
 def dataset_stok(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_stok(year)
+    nama_produk = request.GET.get("nama_produk")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+    if month_str and "-" in month_str:
+        year_int, month_int = map(int, month_str.split("-"))
+    elif month_str:
+        month_int = int(month_str)
+
+    dataset, months, produk_list = laporan_services.get_dataset_stok(
+        year=year_int,
+        month=month_int,
+        nama_produk=nama_produk
+    )
+
+    if not (nama_produk or month_str or year_str):
+        dataset = []
+        months = []
+
     return render(request, "laporan/dataset_stok.html", {
         "dataset": dataset,
         "months": months,
-        "year": year,
+        "year": year_int,
+        "month": month_str,
+        "nama_produk": nama_produk,
+        "produk_list": produk_list,
+        "pilihan_tahun": range(timezone.now().year-3, timezone.now().year+4)
     })
 
+
 def export_dataset_stok_excel(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_stok(year)
+    nama_produk = request.GET.get("nama_produk")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+    if month_str and "-" in month_str:
+        year_int, month_int = map(int, month_str.split("-"))
+    elif month_str:
+        month_int = int(month_str)
+
+    dataset, months, produk_list = laporan_services.get_dataset_stok(
+        year=year_int,
+        month=month_int,
+        nama_produk=nama_produk
+    )
 
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = f"Dataset Stok {year}"
+    ws.title = f"Dataset Stok {year_int}"
 
     # Header identitas
     ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=1)
@@ -1066,7 +1146,7 @@ def export_dataset_stok_excel(request):
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    filename = f"dataset_stok_{year}.xlsx"
+    filename = f"dataset_stok_{year_int}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
@@ -1438,57 +1518,101 @@ def laporan_member_table(request):
 
 @login_required
 def dataset_member(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_member(year)
+    tipe = request.GET.get("tipe")
+    ranting = request.GET.get("ranting")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+
+    if month_str and "-" in month_str:
+        year_int, month_int = map(int, month_str.split("-"))
+
+    # ambil distinc tipe & ranting dari database
+    tipe_list = Member.objects.values_list("tipe", flat=True).distinct()
+    ranting_list = Member.objects.values_list("ranting", flat=True).distinct()
+
+    dataset, months = [], []
+    if tipe or ranting or year_str or month_str:
+        dataset, months = laporan_services.get_dataset_member(
+            year=year_int,
+            month=month_int,
+            tipe=tipe,
+            ranting=ranting)
+        
     return render(request, "laporan/dataset_member.html", {
         "dataset": dataset,
         "months": months,
-        "year":year
+        "year":year_int,
+        "tipe": tipe,
+        "ranting": ranting,
+        "month": month_int,
+        "tipe_list": tipe_list,
+        "ranting_list": ranting_list,
+        "pilihan_tahun": range(timezone.now().year-3, timezone.now().year+4)
     })
 
-
 def export_dataset_member_excel(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_member(year)
+    tipe = request.GET.get("tipe")
+    ranting = request.GET.get("ranting")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
 
+    # parsing
+    year_int = int(year_str) if year_str else None
+    month_int = None
+    if month_str:
+        if "-" in month_str: # format YYY-MM
+            year_int, month_int = map(int, month_str.split("-"))
+        else:   # format angka bulan saja
+            month_int = int(month_str)
+
+    # --- hanya isi dataset kalau user memang pilih filter ---
+    dataset, months = [], []
+    if tipe or ranting or year_str or month_str:
+        dataset, months = laporan_services.get_dataset_member(
+            year=year_int,
+            month=month_int,
+            tipe=tipe,
+            ranting=ranting
+        )
+    else:
+        dataset, months = [], []
+
+    # workbook tetap dibuat, tapi kalau dataset kosong → file kosong
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = f"Dataset Member {year}"
+    ws.title = f"Dataset Member {year_int if year_int else ''}"
 
-    # Header
+    # header identitas
     headers_top = ["Kode", "Nama", "Influencer", "Tipe", "Ranting"]
     for i, h in enumerate(headers_top, start=1):
         ws.merge_cells(start_row=1, start_column=i, end_row=2, end_column=i)
         ws.cell(row=1, column=i).value = h
 
+    # header bulan sesuai filter
     col_index = len(headers_top) + 1
-
-    # Header bulan
     for _, label in months:
-        # merge 4 kolom untuk bulan
         ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+3)
         ws.cell(row=1, column=col_index).value = label
-
-        # Sub header
         ws.cell(row=2, column=col_index).value = "Qty"
         ws.cell(row=2, column=col_index+1).value = "Belanja"
         ws.cell(row=2, column=col_index+2).value = "Kontribusi"
         ws.cell(row=2, column=col_index+3).value = "Luar"
-
         col_index += 4
-    
-    # Grand total
+
+    # grand total
     ws.merge_cells(start_row=1, start_column=col_index, end_row=1, end_column=col_index+3)
     ws.cell(row=1, column=col_index).value = "Grand Total"
     ws.cell(row=2, column=col_index).value = "Qty"
-    ws.cell(row=2, column=col_index).value = "Belanja"
-    ws.cell(row=2, column=col_index).value = "Kontribusi"
-    ws.cell(row=2, column=col_index).value = "Luar"
+    ws.cell(row=2, column=col_index+1).value = "Belanja"
+    ws.cell(row=2, column=col_index+2).value = "Kontribusi"
+    ws.cell(row=2, column=col_index+3).value = "Luar"
 
-    # Isi dataset
+    # isi dataset kalau ada
     row_index = 3
     for row in dataset:
-        # identitas member
         ws.cell(row=row_index, column=1).value = row["kode_member"]
         ws.cell(row=row_index, column=2).value = row["nama"]
         ws.cell(row=row_index, column=3).value = row["influencer"]
@@ -1503,7 +1627,7 @@ def export_dataset_member_excel(request):
             ws.cell(row=row_index, column=col_index+2).value = bulan_data["kontribusi"]
             ws.cell(row=row_index, column=col_index+3).value = bulan_data["luar"]
             col_index += 4
-        #grand total
+
         ws.cell(row=row_index, column=col_index).value = row["grand"]["qty"]
         ws.cell(row=row_index, column=col_index+1).value = row["grand"]["belanja"]
         ws.cell(row=row_index, column=col_index+2).value = row["grand"]["kontribusi"]
@@ -1511,28 +1635,52 @@ def export_dataset_member_excel(request):
 
         row_index += 1
 
-    # Response
+    # response
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    filename = f"dataset_member_{year}.xlsx"
+    filename = f"dataset_member_{year_int if year_int else 'filtered'}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
 
+
+
 @login_required
 def dataset_member_kategori_produk(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, kategori_list = laporan_services.get_dataset_member_kategori_produk(year)
+    tipe = request.GET.get("tipe")
+    ranting = request.GET.get("ranting")
+    year_str = request.GET.get("year")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+
+    dataset, kategori_list = [], []
+    if tipe or ranting or year_str:
+        dataset, kategori_list = laporan_services.get_dataset_member_kategori_produk(
+            year=year_int,
+            tipe=tipe,
+            ranting=ranting)
+        
     return render(request, "laporan/dataset_member_kategori.html", {
         "dataset": dataset,
         "kategori_list": kategori_list,
-        "year": year,
+        "year": year_int,
+        "tipe": tipe,
+        "ranting": ranting,
+        "tipe_list": Member.objects.values_list("tipe", flat=True).distinct(),
+        "ranting_list": Member.objects.values_list("ranting", flat=True).distinct(),
+        "pilihan_tahun": range(timezone.now().year-3, timezone.now().year+4)
     })
 
 def export_dataset_member_kategori_produk_excel(request):
+    tipe = request.GET.get("tipe")
+    ranting = request.GET.get("ranting")
     year = int(request.GET.get("year", timezone.now().year))
-    dataset, kategori_list = laporan_services.get_dataset_member_kategori_produk(year)
+
+    dataset, kategori_list = laporan_services.get_dataset_member_kategori_produk(
+        year=year,
+        tipe=tipe,
+        ranting=ranting)
 
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -1964,6 +2112,7 @@ def laporan_produk_table(request):
         "next_bulan": next_bulan,
     })
 
+
 @login_required
 def laporan_produk_detail(request, id_produk):
     produk = get_object_or_404(Produk, pk=id_produk)
@@ -2064,32 +2213,60 @@ def laporan_produk_detail(request, id_produk):
 
 @login_required
 def dataset_produk_kategori(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_produk_kategori(year)
+    kategori = request.GET.get("kategori")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+    
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+    if month_str and "-" in month_str:
+        year_int, month_int = map(int, month_str.split("-"))
+    elif month_str:
+        month_int = int(month_str)
+
+    dataset, months, kategori_list = laporan_services.get_dataset_produk_kategori(
+        year=year_int,
+        month=month_int,
+        kategori=kategori)
+
+    if not (kategori or month_str or year_str):
+        dataset = []
+        months = []
+
     return render(request, "laporan/dataset_produk_kategori.html", {
         "dataset": dataset,
+        "year": year_int,
         "months": months,
-        "year": year,
+        "month": month_str,
+        "kategori": kategori,
+        "kategori_list": kategori_list,
+        "pilihan_tahun": range(timezone.now().year-3, timezone.now().year+4)
     })
-
-@login_required
-def dataset_produk_nama(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_produk_nama(year)
-    return render(request, "laporan/dataset_produk_nama.html", {
-        "dataset": dataset,
-        "months": months,
-        "year": year,
-    })
-
 
 def export_dataset_produk_kategori_excel(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_produk_kategori(year)
+    kategori = request.GET.get("kategori")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+    if month_str and "-" in month_str:
+        year_int, month_int = map(int, month_str.split("-"))
+    elif month_str:
+        month_int = int(month_str)
+
+    dataset, months, kategori_list = laporan_services.get_dataset_produk_kategori(
+        year=year_int,
+        month=month_int,
+        kategori=kategori)
+    
+    if not (kategori or month_str or year_str):
+        dataset = []
+        months = []
 
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = f"Dataset Produk Kategori {year}"
+    ws.title = f"Dataset Produk Kategori {year_int}"
 
     # Header identitas
     ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=1)
@@ -2134,22 +2311,68 @@ def export_dataset_produk_kategori_excel(request):
 
         row_index += 1
 
-    # Response
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    filename = f"dataset_produk_kategori_{year}.xlsx"
+    filename = f"dataset_produk_kategori_{year_int}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
 
+
+@login_required
+def dataset_produk_nama(request):
+    nama_produk = request.GET.get("nama_produk")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+    if month_str and "-" in month_str:
+        year_int, month_int = map(int, month_str.split("-"))
+    elif month_str:
+        month_int = int(month_str)
+
+    dataset, months, produk_list = laporan_services.get_dataset_produk_nama(
+        year=year_int,
+        month=month_int,
+        nama_produk=nama_produk)
+    
+    if not (nama_produk or month_str or year_str):
+        dataset = []
+        months = []
+
+
+    return render(request, "laporan/dataset_produk_nama.html", {
+        "dataset": dataset,
+        "months": months,
+        "year": year_int,
+        "month": month_str,
+        "nama_produk": nama_produk,
+        "produk_list": produk_list,
+        "pilihan_tahun": range(timezone.now().year-3, timezone.now().year+4)
+    })
+
 def export_dataset_produk_nama_excel(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_produk_nama(year)
+    nama_produk = request.GET.get("nama_produk")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+    if month_str and "-" in month_str:
+        year_int, month_int = map(int, month_str.split("-"))
+    elif month_str:
+        month_int = int(month_str)
+
+    dataset, months, produk_list = laporan_services.get_dataset_produk_nama(
+        year=year_int,
+        month=month_int,
+        nama_produk=nama_produk)
 
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = f"Dataset Produk Nama {year}"
+    ws.title = f"Dataset Produk Nama {year_int}"
 
     # Header identitas
     ws.merge_cells(start_row=1, start_column=1, end_row=2, end_column=1)
@@ -2198,7 +2421,7 @@ def export_dataset_produk_nama_excel(request):
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    filename = f"dataset_produk_nama_{year}.xlsx"
+    filename = f"dataset_produk_nama_{year_int}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
@@ -2461,22 +2684,55 @@ def laporan_supplier_detail(request, id_supplier):
 
 @login_required
 def dataset_supplier(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_supplier(year)
+    supplier = request.GET.get("supplier")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+    if month_str and "-" in month_str:
+        year_int, month_int = map(int, month_str.split("-"))
+    elif month_str:
+        month_int = int(month_str)
+
+    dataset, months = [], []
+    if supplier or year_str or month_str:
+        dataset, months = laporan_services.get_dataset_supplier(
+            year=year_int,
+            month=month_int,
+            supplier=supplier)
+        
     return render(request, "laporan/dataset_supplier.html", {
         "dataset": dataset,
         "months": months,
-        "year": year,
+        "month": month_str,
+        "year": year_int,
+        "supplier": supplier,
+        "supplier_list": Supplier.objects.values_list("nama_supplier", flat=True).distinct(),
+        "pilihan_tahun": range(timezone.now().year-3, timezone.now().year+4)
     })
 
-
 def export_dataset_supplier_excel(request):
-    year = int(request.GET.get("year", timezone.now().year))
-    dataset, months = laporan_services.get_dataset_supplier(year)
+    supplier = request.GET.get("supplier")
+    year_str = request.GET.get("year")
+    month_str = request.GET.get("month")
+
+    year_int = int(year_str) if year_str else timezone.now().year
+    month_int = None
+    if month_str and "-" in month_str:
+        year_int, month_int = map(int, month_str.split("-"))
+    elif month_str:
+        month_int = int(month_str)
+    
+    if supplier or year_str or month_str:
+        dataset, months = laporan_services.get_dataset_supplier(
+            year=year_int,
+            month=month_int,
+            supplier=supplier)
 
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws.title = f"Dataset Supplier {year}"
+    ws.title = f"Dataset Supplier {year_int}"
 
     # Header identitas
     headers_top = ["Nama Supplier", "Alamat", "No HP"]
@@ -2525,7 +2781,7 @@ def export_dataset_supplier_excel(request):
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    filename = f"dataset_supplier_{year}.xlsx"
+    filename = f"dataset_supplier_{year_int}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
