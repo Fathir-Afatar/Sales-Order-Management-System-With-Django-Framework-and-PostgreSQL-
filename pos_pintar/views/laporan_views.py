@@ -1562,7 +1562,7 @@ def export_dataset_member_excel(request):
     # parsing
     year_int = int(year_str) if year_str else None
     month_int = None
-    if month_str:
+    if month_str and month_str.lower() != "none":
         if "-" in month_str: # format YYY-MM
             year_int, month_int = map(int, month_str.split("-"))
         else:   # format angka bulan saja
