@@ -55,7 +55,7 @@ def get_penjualan_ringkasan_range(start_date, end_date):
 
     # Total Laba: margin per produk + ongkos kirim
     total_laba_margin = details.aggregate(
-        total=Sum((F("harga_satuan") - F("produk__harga_beli")) * F("jumlah"))
+        total=Sum((F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))) * F("jumlah"))
     )["total"] or 0
 
     total_ongkos = qs_valid.aggregate(
@@ -91,8 +91,8 @@ def get_penjualan_produk_range(start_date, end_date):
         jumlah = sum([i.jumlah for i in items])
         pendapatan = sum([i.subtotal for i in items])
         laba = sum([
-            (i.harga_satuan - (i.produk.harga_beli if i.produk else 0)) * i.jumlah
-            for i in items
+            (i.harga_satuan - (i.harga_beli)) * i.jumlah
+            for i in qs
         ])
         hasil.append({
             "produk__nama_produk": nama,
@@ -110,7 +110,7 @@ def get_penjualan_member_range(start_date, end_date):
         member_trans = qs.filter(kode_member_id=member_obj.id_member)
         total_belanja = sum([t.total_harga for t in member_trans])
         details = DetailPenjualan.objects.filter(transaksi__in=member_trans)
-        kontribusi = sum([(d.harga_satuan - (d.produk.harga_beli if d.produk else 0)) * d.jumlah for d in details])
+        kontribusi = sum([(d.harga_satuan - (d.harga_beli if d.produk else 0)) * d.jumlah for d in details])
         frekuensi = member_trans.count()
         print("DEBUG service hasil length:", len(hasil))
         print("DEBUG member:", member_obj.kode_member, "transaksi count:", member_trans.count())
@@ -751,7 +751,7 @@ def get_detail_member(start_date, end_date):
           .filter(transaksi__tanggal__range=(start_date, end_date), transaksi__status="SELESAI")
           .annotate(
               laba=ExpressionWrapper(
-                  (F("harga_satuan") * F("jumlah")) - (F("produk__harga_beli") * F("jumlah")),
+                  (F("harga_satuan") * F("jumlah")) - Coalesce(F("harga_beli"), (F("produk__harga_beli")) * F("jumlah")),
                   output_field=FloatField()
               )
           )

@@ -12,13 +12,13 @@ class WrappedReports:
     def _filter_penjualan(self):
         qs = TransaksiPenjualan.objects.all()
         if self.start_date and self.end_date:
-            qs = qs.filter(tanggal__range=[self.start_date, self.end_date])
+            qs = qs.filter(tanggal__range=[self.start_date, self.end_date], status="SELESAI")
         return qs
     
     def _filter_detail_penjualan(self):
         qs = DetailPenjualan.objects.select_related("produk")
         if self.start_date and self.end_date:
-            qs = qs.filter(transaksi__tanggal__range=[self.start_date, self.end_date])
+            qs = qs.filter(transaksi__tanggal__range=[self.start_date, self.end_date], transaksi__status="SELESAI")
         return qs
     
     # 1. Secara umum
@@ -61,11 +61,20 @@ class WrappedReports:
     
     # 8. Top 5 produk margin tertinggi
     def top5_produk_margin(self):
-        return Produk.objects.annotate(margin=F("harga_jual")-F("harga_belia")).order_by("-margin")[:5]
-    
+        qs =  Produk.objects.annotate(margin_value=F("harga_jual")-F("harga_beli")).order_by("-margin_value")[:5]
+
+        return [
+            {"nama_produk" : p.nama_produk,
+            "margin_value" : p.margin_value}
+            for p in qs
+        ]
+
     # 9. Top 5 produk stok habis
     def top5_produk_stok(self):
-        return Produk.objects.order_by("harga_jual")[:5] 
+        qs = (DetailPenjualan.objects.filter(transaksi__status="SELESAI").values("produk__nama_produk").annotate(total_qty=Sum("jumlah")).order_by("-total_qty")[:5])
+        return [
+            {"nama_produk": row["produk__nama_produk"], "total_qty": row["total_qty"]} for row in qs
+        ]
     
     # 10. Top spender
     def top_spender(self):
@@ -86,25 +95,16 @@ class WrappedReports:
     # 14. Metode bayar per ranting
     def metode_bayar_per_ranting(self):
         return self._filter_penjualan().values("kode_member__ranting", "metode_bayar").annotate(total=Count("id_transaksi"))
-    
-    # 15. Top dari supplier (harga beli)
-    def top_supplier(self):
-        return DetailPembelian.objects.values("pembelian__supplier__nama_supplier").annotate(total=Sum("total")).order_by("-total")[:5]
-    
-    # 16. Ongkir vs Voucher
-    def ongkir_vs_voucher(self):
-        qs = self._filter_penjualan()
-        return qs.aggregate(total_ongkir=Sum("ongkos_kirim"), total_voucher=Sum("voucher"))
-    
-    # 17. Penggunaan voucher per ranting
+      
+    # 15. Penggunaan voucher per ranting
     def voucher_per_ranting(self):
         return self._filter_penjualan().values("kode_member__ranting").annotate(total_voucher=Sum("voucher"))
     
-    # 18. Penggunaan ongkir per ranting
+    # 16. Penggunaan ongkir per ranting
     def ongkir_per_ranting(self):
         return self._filter_penjualan().values("kode_member__ranting").annotate(total_ongkir=Sum("ongkos_kirim"))
     
-    # 19. Member dengan penggunaan voucher paling banyak
+    # 17. Member dengan penggunaan voucher paling banyak
     def top_member_voucher(self):
         return self._filter_penjualan() \
             .annotate(
@@ -125,19 +125,17 @@ REPORT_REGISTRY = {
     "rata_rata_belanja": WrappedReports.rata_rata_belanja,
     "belanja_per_tipe_member": WrappedReports.belanja_per_tipe_member,
     "belanja_per_ranting": WrappedReports.belanja_per_ranting,
-    "top5_produk_qty": WrappedReports.top5_produk_qty,
+    "top5_produk_qty_terbanyak": WrappedReports.top5_produk_qty,
     "top5_produk_nilai": WrappedReports.top5_produk_nilai,
     "metode_bayar": WrappedReports.metode_bayar,
     "transaksi_tertinggi_per_hari": WrappedReports.transaksi_tertinggi_per_hari,
     "top5_produk_margin": WrappedReports.top5_produk_margin,
-    "top5_produk_stok": WrappedReports.top5_produk_stok,
+    "top5_produk_stok_terjual": WrappedReports.top5_produk_stok,
     "top_spender": WrappedReports.top_spender,
     "produk_favorit_per_tipe": WrappedReports.produk_favorit_per_tipe,
     "produk_favorit_per_ranting": WrappedReports.produk_favorit_per_ranting,
     "metode_bayar_per_tipe": WrappedReports.metode_bayar_per_tipe,
     "metode_bayar_per_ranting": WrappedReports.metode_bayar_per_ranting,
-    "top_supplier": WrappedReports.top_supplier,
-    "ongkir_vs_voucher": WrappedReports.ongkir_vs_voucher,
     "voucher_per_ranting": WrappedReports.voucher_per_ranting,
     "ongkir_per_ranting": WrappedReports.ongkir_per_ranting,
     "top_member_voucher": WrappedReports.top_member_voucher,
