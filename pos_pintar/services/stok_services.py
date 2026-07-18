@@ -240,7 +240,7 @@ def cek_log_harian(produk_id, tanggal):
         produk_id=produk_id,
         tanggal=tanggal
     ).select_related("transaksi", "pembelian__supplier").values(
-        "tanggal", "stok_awal", "stok_akhir", "jenis_perubahan", "transaksi__nama_member", "pembelian__supplier__nama_supplier")
+        "tanggal", "stok_awal", "stok_akhir", "jumlah", "jenis_perubahan", "transaksi__nama_member", "pembelian__supplier__nama_supplier")
 
 def cek_log_bulanan(produk_id, bulan_str):
     # bulan_str format "YYY-MM"
@@ -250,7 +250,7 @@ def cek_log_bulanan(produk_id, bulan_str):
         tanggal__year=tahun,
         tanggal__month=bulan
     ).select_related("transaksi", "pembelian__supplier").values(
-        "tanggal", "stok_awal", "stok_akhir", "jenis_perubahan", "transaksi__nama_member", "pembelian__supplier__nama_supplier"))
+        "tanggal", "stok_awal", "stok_akhir", "jumlah", "jenis_perubahan", "transaksi__nama_member", "pembelian__supplier__nama_supplier"))
 
 
 def export_kartu_stok_excel(bulan, tahun):

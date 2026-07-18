@@ -135,7 +135,7 @@ def audit_log_harian_view(request, produk_id):
         tanggal_obj = datetime.strptime(tanggal_str.strip(), "%Y-%m-%d")
     except ValueError:
         tanggal_obj = datetime.now()
-    logs = cek_log_harian(produk_id, tanggal_obj.strftime("%Y-%m-%d"))
+    logs = cek_log_harian(produk_id, tanggal_obj.strftime("%Y-%m-%d")).order_by("-tanggal", "-id_log")
     print(list(logs))
 
     try:
@@ -168,7 +168,7 @@ def audit_log_bulanan_view(request, produk_id):
         tahun, bulan = today.year, today.month
         bulan_filter = f"{tahun}-{bulan:02d}"
 
-    logs = cek_log_bulanan(produk_id, bulan_filter)
+    logs = cek_log_bulanan(produk_id, bulan_filter).order_by("-tanggal", "-id_log")
     print(list(logs))
 
     try:
