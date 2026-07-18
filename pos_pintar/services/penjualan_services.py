@@ -126,6 +126,7 @@ def proses_penjualan(data):
                         nama_produk=produk.nama_produk,
                         jumlah=item["jumlah"],
                         harga_satuan=item["harga_satuan"],
+                        harga_beli=produk.harga_beli,
                         subtotal=item["subtotal"]
                     )
 

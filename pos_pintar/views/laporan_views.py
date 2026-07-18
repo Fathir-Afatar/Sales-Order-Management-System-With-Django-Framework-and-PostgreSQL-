@@ -400,36 +400,6 @@ def laporan_penjualan_view(request):
     }
     return render(request, "laporan/penjualan.html", context)
 
-def laporan_produk_detail_view(request):
-    produk_nama = request.GET.get("produk")
-    start_date_str = request.GET.get("start_date")
-    end_date_str = request.GET.get("end_date")
-
-    start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date() if start_date_str else None
-    end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date() if end_date_str else None
-
-    data = {}
-    if produk_nama and start_date and end_date:
-        qs = DetailPenjualan.objects.filter(
-            transaksi__tanggal__range=(start_date, end_date),
-            produk__nama_produk=produk_nama
-        )
-
-        pendapatan = qs.aggregate(Sum("subtotal"))["subtotal__sum"] or 0
-        laba = sum([
-            (d.harga_satuan - (d.produk.harga_beli if d.produk else 0)) * d.jumlah
-            for d in qs
-        ])
-        total_unit = qs.aggregate(Sum("jumlah"))["jumlah__sum"] or 0
-
-        data = {
-            "produk": produk_nama,
-            "pendapatan": pendapatan,
-            "laba": laba,
-            "unit": total_unit,
-        }
-
-    return JsonResponse(data)
 
 # -------------------------------
 # Pembelian

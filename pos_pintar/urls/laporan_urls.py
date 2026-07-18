@@ -25,7 +25,6 @@ urlpatterns = [
     path("laporan/stok/", laporan_views.laporan_stok_view, name="laporan_stok"),
     path("laporan/gizi/", laporan_views.laporan_gizi_view, name="laporan_gizi"),
     path("laporan/sampah/", laporan_views.laporan_sampah_view, name="laporan_sampah"),
-    path("produk-detail/", laporan_views.laporan_produk_detail_view, name="laporan_produk_detail"),
     path("laporan/member/export/excel/", laporan_views.export_member_excel_view, name="export_member_excel"),
     path("lapiran/dataset/", laporan_views.dataset_index, name="dataset_index"),
     path("laporan/dataset-member/", laporan_views.dataset_member, name="dataset_member"),
