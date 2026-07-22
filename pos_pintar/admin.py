@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Produk, Kategori, TransaksiPenjualan, TransaksiPembelian, DetailPenjualan, DetailPembelian, Member, Supplier, Pengeluaran, LogStok, LogHargaBeliHargaJual, User
+from .models import Produk, Kategori, TransaksiPenjualan, TransaksiPembelian, DetailPenjualan, DetailPembelian, Member, Supplier, Pengeluaran, LogStok, LogHargaBeliHargaJual
 from .models.produk import Paket, PaketItem
 # Register your models here.
 
@@ -70,11 +70,11 @@ class LogHargaAdmin(admin.ModelAdmin):
     search_fields = ('kode_produk',)
     date_hierarchy = 'tanggal'
 
-@admin.register(User)
-class UserAdmin(admin.ModelAdmin):
-    list_display = ('username', 'role', 'nama')
-    search_fields = ('username', 'nama')
-    list_filter = ('role',)
+#@admin.register(User)
+#class UserAdmin(admin.ModelAdmin):
+#    list_display = ('username', 'role', 'nama')
+#    search_fields = ('username', 'nama')
+#    list_filter = ('role',)
 
 # Inline untuk menambahkan produk ke dalam paket
 class PaketItemInline(admin.TabularInline):
