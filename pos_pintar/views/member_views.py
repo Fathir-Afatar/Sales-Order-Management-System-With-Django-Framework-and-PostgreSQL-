@@ -1,8 +1,7 @@
 import pandas as pd
 from pos_pintar.models.master import Member, Kelurahan
-from django.db import models
 from django.shortcuts import render, get_object_or_404, redirect
-from pos_pintar.services.member_services import member_filter
+from pos_pintar.services import member_services
 from django.db.models import Q
 from django.contrib import messages
 import openpyxl # type: ignore
@@ -77,7 +76,7 @@ def member_list(request):
 
 @login_required
 def member_form(request, id_member=None):
-    tipe_values, ranting_values = member_filter()
+    tipe_values, ranting_values = member_services.member_filter()
     member_list = Member.objects.all()
 
     if id_member:

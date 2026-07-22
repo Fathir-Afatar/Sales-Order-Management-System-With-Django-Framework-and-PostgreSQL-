@@ -3,7 +3,7 @@ from django.contrib import messages
 from datetime import date, timedelta
 import calendar
 from django.db.models import Sum
-from pos_pintar.services.pengeluaran_services import tambah_pengeluaran, pengeluaran_per_bulan, pengeluaran_bulan_kategori, hapus_pengeluaran, edit_pengeluaran
+from pos_pintar.services import pengeluaran_services
 from pos_pintar.models.master import ExpenseTransaction, ExpenseCategory, ExpenseAccount
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.decorators import login_required
@@ -22,13 +22,12 @@ def pengeluaran_form(request, pk=None):
             "nominal": request.POST.get("nominal"),
             "keterangan": request.POST.get("keterangan"),
         }
-        print("Data POST:", data)
         try:
             if pk:  # ← kalau ada pk, berarti edit
-                edit_pengeluaran(pk, data)
+                pengeluaran_services.edit_pengeluaran(pk, data)
                 messages.success(request, _("Pengeluaran berhasil diupdate."))
             else:   # ← kalau tidak ada pk, berarti tambah
-                tambah_pengeluaran(data)
+                pengeluaran_services.tambah_pengeluaran(data)
                 messages.success(request, _("Pengeluaran berhasil ditambahkan."))
             return redirect("pengeluaran_list")
         
@@ -68,9 +67,9 @@ def pengeluaran_list(request):
 
     # --- Ambil data pengeluaran sesuai filter ---
     if selected_category_id:
-        data = pengeluaran_bulan_kategori(start_date, end_date, selected_category_id)
+        data = pengeluaran_services.pengeluaran_bulan_kategori(start_date, end_date, selected_category_id)
     else:
-        data = pengeluaran_per_bulan(start_date, end_date)
+        data = pengeluaran_services.pengeluaran_per_bulan(start_date, end_date)
     
     # Hitung jumlah transaksi & total pengeluaran
     jumlah_transaksi = data.count()
@@ -78,7 +77,6 @@ def pengeluaran_list(request):
 
     kategori_list = ExpenseCategory.objects.select_related("account").all()
 
-    print("Jumlah pengeluaran:", len(data))
     return render(request, "pengeluaran/list.html", {
         "pengeluaran": data,
         "bulan": bulan_str,
@@ -94,7 +92,7 @@ def pengeluaran_list(request):
 
 def pengeluaran_delete(request, pk):
     try:
-        hapus_pengeluaran(pk)
+        pengeluaran_services.hapus_pengeluaran(pk)
         messages.success(request, _("Pengeluaran berhasil dihapus."))
     except Exception as e:
         messages.error(request, ("Gagal menghapus pengeluaran: %(error)s") % {"error": e})

@@ -6,7 +6,7 @@ import openpyxl # type: ignore
 from pos_pintar.models.produk import Produk, PaketItem, Paket
 from django.http import HttpResponse
 from django.utils.timezone import now
-from datetime import datetime, date
+from datetime import date
 from calendar import monthrange
 import calendar
 from pos_pintar.models.log import LogHargaBeliHargaJual
@@ -259,8 +259,6 @@ def kartu_harga_view(request):
     bulan = int(request.GET.get("bulan") or today.month)
     tahun = int(request.GET.get("tahun") or today.year)
     produk_id = request.GET.get("produk_id")
-    print("GET params:", request.GET)
-    print("produk_id raw:", request.GET.get("produk_id"))
 
     produk_list = Produk.objects.all().order_by("nama_produk")
 

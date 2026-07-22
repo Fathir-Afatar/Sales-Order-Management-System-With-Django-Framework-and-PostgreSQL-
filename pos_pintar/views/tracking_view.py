@@ -1,9 +1,9 @@
 from django.shortcuts import render, redirect , get_object_or_404
 from django.contrib.auth.decorators import login_required 
 from pos_pintar.services import tracking_services
-from pos_pintar.models.transaksi import TransaksiPenjualan, TrackingPesanan
+from pos_pintar.models.transaksi import TrackingPesanan
 from django.utils import timezone 
-from django.db.models import Q, Count, Sum
+from django.db.models import Count, Sum
 import calendar
 from datetime import timedelta, datetime, date
 from django.urls import reverse

@@ -1,7 +1,6 @@
 # wrapped_services.py
 from django.db.models import Sum, Count, Max, F, Value, TextField
-from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, Produk, TransaksiPembelian, DetailPembelian
-from datetime import date, timedelta, datetime
+from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Produk
 from django.db.models.functions import Coalesce
 
 class WrappedReports:

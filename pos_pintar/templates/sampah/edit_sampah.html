@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load i18n %}
 {% block content %}
+
 <div class="container mt-4">
   <h2>Edit Sampah untuk {{ produk.nama_produk }}</h2>
 
@@ -26,4 +27,5 @@
     <a href="{% url 'sampah' %}" class="btn btn-secondary">{% trans "🔙 Batal" %}</a>
   </form>
 </div>
+
 {% endblock %}

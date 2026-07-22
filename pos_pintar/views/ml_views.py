@@ -1,12 +1,12 @@
 from django.shortcuts import render
 import joblib
 import pandas as pd
-from django.db.models import Sum, F, Q
+from django.db.models import Sum, F
 from django.utils import timezone
 from datetime import date
 from pos_pintar.models import Produk, DetailPenjualan, TransaksiPenjualan, Member
 from pos_pintar.models.master import TrainingLog
-from pos_pintar.services.ml.pembelian.train_pembelian import prediksi_restock
+from pos_pintar.services.ml.pembelian import train_pembelian
 from django.contrib.auth.decorators import login_required
 
 @login_required
@@ -210,7 +210,7 @@ def prediksi_pembelian(request):
     
     # Contoh restock untuk produk id = 1
 
-    restock_info = prediksi_restock(lead_time=3)
+    restock_info = train_pembelian.prediksi_restock(lead_time=3)
 
     # Hitung bulan sebelumnya & berikutnya
     prev_month, prev_year = (month - 1, year) if month > 1 else (12, year - 1)

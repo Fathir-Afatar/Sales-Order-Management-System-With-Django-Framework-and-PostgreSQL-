@@ -1,6 +1,6 @@
 from pos_pintar.models import Produk
 from django.core.exceptions import ValidationError
-from pos_pintar.services.stok_services import catat_log_stok
+from pos_pintar.services import stok_services
 
 def tambah_produk(data):
     # cek duplikasi kode_produk
@@ -19,7 +19,7 @@ def tambah_produk(data):
             berat = data["berat"]
         )
         if produk.stok and produk.stok > 0:
-            catat_log_stok(
+            stok_services.catat_log_stok(
                 produk_id=produk.id_produk,
                 stok_awal=0,
                 stok_akhir=produk.stok,
@@ -54,7 +54,6 @@ def bersihkan_angka(nilai):
         nilai_bersih = str(nilai).replace("Rp", "").replace(",", "").strip()
         return float(nilai_bersih)
     except Exception as e:
-        print("[ERROR] Gagal parsing angka:", nilai, e)
         return None
 
 def get_produk_by_id(id_produk):

@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from pos_pintar.models.pengaturan import PengaturanUmum
-from pos_pintar.services.pengaturan_services import ambil_format_nota, simpan_format_nota, get_usb_printer_list, simpan_printer_default, test_cetak_usb, cetak_nota_perayaan
+from pos_pintar.services import pengaturan_services
 from django.utils.translation import gettext_lazy as _
 from django.utils import translation
 from django.conf import settings
@@ -9,8 +9,8 @@ from django.contrib.auth.decorators import login_required
 
 @login_required
 def pengaturan_view(request):
-    nota_config = ambil_format_nota()
-    printer_list = get_usb_printer_list()
+    nota_config = pengaturan_services.ambil_format_nota()
+    printer_list = pengaturan_services.get_usb_printer_list()
     pengaturan_umum, created = PengaturanUmum.objects.get_or_create(
         id=1,
         defaults={
@@ -32,7 +32,7 @@ def pengaturan_view(request):
                 "margin_kanan": 5,
                 "lebar_kertas": "58mm"
             }
-            simpan_format_nota(data)
+            pengaturan_services.simpan_format_nota(data)
             messages.success(request, "Format nota berhasil disimpan.")
         elif "preview_nota" in request.POST:
             header = request.POST.get("header", "").strip()
@@ -52,7 +52,7 @@ def pengaturan_view(request):
         elif "simpan_printer" in request.POST:
             if printer_id:
                 vendor, product = printer_id.split(":")
-                simpan_printer_default(vendor, product)
+                pengaturan_services.simpan_printer_default(vendor, product)
                 messages.success(request, "Printer default berhasil disimpan.")
             else:
                 messages.error(request, "Pilih printer terlebih dahulu.")
@@ -61,7 +61,7 @@ def pengaturan_view(request):
                 vendor, product = printer_id.split(":")
                 vendor_id = int(vendor, 16)
                 product_id = int(product, 16)
-                success = test_cetak_usb(vendor_id, product_id)
+                success = pengaturan_services.test_cetak_usb(vendor_id, product_id)
                 if success:
                     messages.success(request, "Tes cetak berhasil.")
                 else:
@@ -103,6 +103,6 @@ def pengaturan_view(request):
 
 def cetak_nota_perayaan_view(request):
     if request.method == "POST":
-        cetak_nota_perayaan()
+        pengaturan_services.cetak_nota_perayaan()
         messages.success(request, "Nota perayaan berhasil dicetak.")
     return redirect("pengaturan")

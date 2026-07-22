@@ -12,11 +12,11 @@ import os
 from django.conf import settings
 from django.http import HttpResponse
 import io
-from django.db.models import F, ExpressionWrapper, DecimalField, Sum, Count, Q, Value
+from django.db.models import F, ExpressionWrapper, DecimalField, Sum, Q, Value
 from django.db.models.functions import Coalesce
-from pos_pintar.services.penjualan_services import proses_penjualan, get_daftar_member
-from pos_pintar.services.product_services import semua_produk
-from pos_pintar.views.nota_views import format_nota_thermal
+from pos_pintar.services import penjualan_services
+from pos_pintar.services import product_services
+from pos_pintar.views import nota_views
 from pos_pintar.models.produk import Paket
 from openpyxl import Workbook # type: ignore
 from django.utils.translation import gettext_lazy as _
@@ -24,9 +24,9 @@ from django.contrib.auth.decorators import login_required
 
 @login_required
 def penjualan_view(request):
-    daftar_produk = semua_produk()
+    daftar_produk = product_services.semua_produk()
     daftar_paket = Paket.objects.all()
-    daftar_member = get_daftar_member()
+    daftar_member = penjualan_services.get_daftar_member()
     keranjang = request.session.get("keranjang", [])
     
     if request.method == "POST":
@@ -65,8 +65,6 @@ def penjualan_view(request):
                     "is_paket": True,
                     "isi_paket": isi_list   # <-- tambahkan ini
                 })
-                print(f"[DEBUG] isi_list len: {len(isi_list)} {isi_list}")
-                print(f"[DEBUG] paket items count: {paket.items.count()}")
                 request.session["keranjang"] = keranjang
 
         else: # produk biasa
@@ -89,10 +87,6 @@ def penjualan_view(request):
 
         return redirect("transaksi_penjualan")
     
-    print("[DEBUG] POST data:", request.POST)
-    print("[DEBUG] Keranjang setelah tambah:", keranjang)
-    print("[DEBUG] Flag:", request.POST.get("debug_flag"))
-
     total = sum(item["subtotal"] for item in keranjang)
     ongkir = request.session.get("ongkir", 0)
 
@@ -102,8 +96,6 @@ def penjualan_view(request):
 
     tanggal_transaksi = request.session.get("tanggal_transaksi", "")
     member_nama = request.session.get("member_nama", "")
-    print("[DEBUG] session member:", request.session.get("member_nama"))
-    print("[DEBUG] session tanggal:", request.session.get("tanggal_transaksi"))
 
     return render(request, "penjualan/penjualan_form.html", {
         "daftar_produk": daftar_produk,
@@ -122,7 +114,6 @@ def penjualan_view(request):
 def tambah_ke_keranjang_view(request):
     if request.method == "POST":
         action = request.POST.get("action")
-        print("DEBUG action:", action)
 
         if action == "reset":
             request.session["keranjang"] = []
@@ -227,7 +218,6 @@ def tambah_ke_keranjang_view(request):
 def simpan_penjualan_view(request):
     if request.method == "POST":
         action = request.POST.get("action")
-        print("DEBUG action:", action)
 
         # RESET TRANSAKSI
         if action == "reset":
@@ -352,7 +342,7 @@ def simpan_penjualan_view(request):
             nama_member = member.nama if member else "Tanpa Member"
 
             try:
-                transaksi_id = proses_penjualan({
+                transaksi_id = penjualan_services.proses_penjualan({
                     "member_id": member_id,
                     "nama_member": nama_member,
                     "daftar_barang": keranjang,
@@ -409,10 +399,8 @@ def preview_nota_view(request, transaksi_id):
             data["is_paket"] = False
 
         items.append(data)
-        print("[DEBUG] Items after build:", items)
 
-
-    nota_text = format_nota_thermal(
+    nota_text = nota_views.format_nota_thermal(
         transaksi_id=transaksi.id_transaksi,
         pembeli=transaksi.nama_member,
         items=items,
@@ -423,8 +411,7 @@ def preview_nota_view(request, transaksi_id):
         pengaturan=pengaturan,
         voucher=transaksi.voucher
     )
-    print("DEBUG transaksi.nama_member:", transaksi.nama_member)
-    print("DEBUG transaksi.ongkos_kirim:", transaksi.ongkos_kirim)
+
     flat_rows = generate_flat_rows(transaksi, detail)
     # Ringkasan pesanan
     jumlah_produk = detail.exclude(nama_produk__icontains="(isi paket)").count()
@@ -640,7 +627,7 @@ def download_nota_as_image(request, transaksi_id):
             data["is_paket"] = False
         items.append(data)
 
-    nota_text = format_nota_thermal(
+    nota_text = nota_views.format_nota_thermal(
         transaksi_id=transaksi.id_transaksi,
         pembeli=transaksi.nama_member,
         items=items,

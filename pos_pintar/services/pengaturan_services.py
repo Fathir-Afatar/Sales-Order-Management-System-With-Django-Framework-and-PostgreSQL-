@@ -4,7 +4,7 @@ import usb
 import usb.backend.libusb1
 from pos_pintar.models.transaksi import TransaksiPenjualan
 from local_escpos.printer import Usb
-from pos_pintar.services.debug_services import log_cetak_berhasil, log_cetak_gagal, log_info
+from pos_pintar.services import debug_services
 
 def simpan_format_nota(data):
     nota = FormatNota.objects.first()
@@ -38,7 +38,7 @@ def test_cetak_usb(vendor_id, product_id, text="Tes cetak berhasil."):
         printer.text("Printer ini siap digunakan.\n")
         printer.cut()
         printer.close()
-        log_info(f"Tes berhasil ke printer ({vendor_id}, {product_id})")
+        debug_services.log_info(f"Tes berhasil ke printer ({vendor_id}, {product_id})")
         return True
     except Exception as e:
         print("[ERROR] Tes cetak gagal:", e)
@@ -92,7 +92,6 @@ def format_nota_thermal(transaksi,transaksi_id, pembeli, items, total, status="D
     lines.append("=" * LEBAR_BARIS)
     return "\n".join(lines)
 
-
 def cetak_nota_thermal(transaksi_id):
     try:
         transaksi = TransaksiPenjualan.objects.get(id=transaksi_id)
@@ -114,16 +113,15 @@ def cetak_nota_thermal(transaksi_id):
             tanggal=transaksi.tanggal,
             pengaturan=FormatNota.objects.first()
             )
-        print("DEBUG nota_str:\n", nota_str)
         printer = ambil_printer_default()
         p = Usb(int(printer.vendor_id, 16), int(printer.product_id, 16), backend=usb.backend.libusb1.get_backend(), close_port_after_job=True)
         p.open()
         p.text(nota_str)
         p.cut()
         p.close()
-        log_cetak_berhasil(transaksi_id)
+        debug_services.log_cetak_berhasil(transaksi_id)
     except Exception as e:
-        log_cetak_gagal(transaksi_id, str(e))
+        debug_services.log_cetak_gagal(transaksi_id, str(e))
 
 def simpan_printer_default(vendor, product):
     printer = PengaturanPrinter.objects.first()

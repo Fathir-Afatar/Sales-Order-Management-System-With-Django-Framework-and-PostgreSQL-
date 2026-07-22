@@ -1,6 +1,12 @@
 from django.db import models
 
 class FormatNota(models.Model):
+    """
+    Defines the visual layout and text templates for receipt printing.
+
+    Stores customization parameters for point-of-sale (POS) invoices, 
+    including header/footer text, font metrics, page margins, and paper width.
+    """
     header = models.TextField(default="Pos Pintar")
     footer = models.TextField(default="Terimakasih")
     font_size = models.IntegerField(default=12)
@@ -10,6 +16,12 @@ class FormatNota(models.Model):
     id = models.BigAutoField(primary_key=True)
 
 class PengaturanPrinter(models.Model):
+    """
+    Stores hardware connection configurations for POS thermal printers.
+
+    Captures peripheral communication modes (USB or Bluetooth) and hardware identities 
+    such as Vendor ID and Product ID to facilitate direct device printing.
+    """
     mode = models.CharField(max_length=20, default="USB") # USB /Bluetooth
     vendor_id = models.CharField(max_length=10)
     product_id = models.CharField(max_length=10)
@@ -17,6 +29,12 @@ class PengaturanPrinter(models.Model):
     id = models.BigAutoField(primary_key=True)
 
 class PengaturanUmum(models.Model):
+    """
+    Manages global application preferences and localization settings.
+
+    Controls core user interface behavior, including system language, currency formats, 
+    monetary symbol displays, and default web font configurations.
+    """
     bahasa = models.CharField(
         max_length=10,
         choices=[('id', 'Indonesia'), ('en', "English")],

@@ -9,9 +9,8 @@ from pos_pintar.services import laporan_services
 from datetime import datetime, date, timedelta, time
 from pos_pintar.models.master import Kelurahan
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Member, Produk, DetailPembelian, Supplier, TransaksiPembelian
-from pos_pintar.models.master import Supplier, Member, ExpenseTransaction, ExpenseAccount, ExpenseCategory
+from pos_pintar.models.master import Supplier, Member, ExpenseAccount, ExpenseCategory
 from pos_pintar.models.transaksi import TransaksiLuarPenjualan
-import json
 from decimal import Decimal
 import calendar
 from django.http import JsonResponse
@@ -1446,13 +1445,8 @@ def laporan_member_table(request):
         transaksi_luar_member[member_id][tipe] = total
     
     # gabungkan ke data member
-    print("DEBUG qs:", list(qs))
-
     for m in data:
         m_id = m.get("id_member")
-        print("DEBUG data keys:", m.keys())
-        print("DEBUG id_member:", m_id)
-        print("DEBUG transaksi luar:", transaksi_luar_member.get(m_id))
 
         for tipe_key, tipe_label in tipe_choices.items():
             m[f"total_{tipe_key}"] = transaksi_luar_member.get(m_id, {}).get(tipe_key, 0)
@@ -1614,8 +1608,6 @@ def export_dataset_member_excel(request):
     wb.save(response)
     return response
 
-
-
 @login_required
 def dataset_member_kategori_produk(request):
     tipe = request.GET.get("tipe")
@@ -1715,7 +1707,6 @@ def export_dataset_member_kategori_produk_excel(request):
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
-
 
 def export_member_excel_view(request):
     raw_bulan = request.GET.get("bulan")  # bisa "2025-12" atau "12"
@@ -2082,7 +2073,6 @@ def laporan_produk_table(request):
         "next_bulan": next_bulan,
     })
 
-
 @login_required
 def laporan_produk_detail(request, id_produk):
     produk = get_object_or_404(Produk, pk=id_produk)
@@ -2288,7 +2278,6 @@ def export_dataset_produk_kategori_excel(request):
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
-
 
 @login_required
 def dataset_produk_nama(request):
