@@ -15,7 +15,6 @@ def generate_produk_penjualan():
         period_length=5000
     )
 
-
 def generate_produk_kategori():
     df = laporan_services.top5_produk_kategori()
     bcr.bar_chart_race(

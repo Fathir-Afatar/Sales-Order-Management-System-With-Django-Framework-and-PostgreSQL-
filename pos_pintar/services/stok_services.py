@@ -8,9 +8,30 @@ from openpyxl.styles import Font, Alignment # type:ignore
 from openpyxl.utils import get_column_letter # type: ignore
 
 def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan, jumlah=0, keterangan=None, transaksi=None, pembelian=None, penuh=0, kosong=0, mode=None): #
+    """
+    Record and create a history log for any product stock movements.
+
+    This service function tracks changes in product inventory by saving snapshot 
+    values of stock before and after a specific transaction or manual adjustment.
+
+    Args:
+        produk_id (int): The primary key ID of the related Product.
+        stok_awal (int): The initial stock quantity before change.
+        stok_akhir (int): The final stock quantity after change.
+        jenis_perubahan (str): Type of stock movement (e.g., 'MASUK', 'RUSAK').
+        jumlah (int, optional): The amount of stock being changed. Defaults to 0.
+        keterangan (str, optional): Additional remarks or notes. Defaults to None.
+        transaksi (TransaksiPenjualan, optional): Reference to a Sales Transaction object. Defaults to None.
+        pembelian (TransaksiPembelian, optional): Reference to a Purchase Transaction object. Defaults to None.
+        penuh (int, optional): Placeholder for full packaging stock logic. Defaults to 0.
+        kosong (int, optional): Placeholder for empty packaging stock logic. Defaults to 0.
+        mode (str, optional): Execution mode or flag. Defaults to None.
+
+    Returns:
+        None
+    """
     if stok_awal is None: stok_awal = 0
     if stok_akhir is None: stok_akhir = 0
-    print(f"[LOG] {jenis_perubahan} | {produk_id} | {stok_awal} -> {stok_akhir}")
     LogStok.objects.create(
         produk_id=produk_id,
         tanggal=datetime.now(),
@@ -89,7 +110,6 @@ def proses_stok_harian(logs, bulan, tahun, saldo_awal_bulan=0):
                 stok_harian[hari]["akhir"] = stok_akhir
 
     return stok_harian
-
 
 def bentuk_kartu_stok(stok_harian, bulan, tahun):
     kartu = []
@@ -341,7 +361,6 @@ def export_kartu_stok_excel(bulan, tahun):
 
 def rollback_stok_penjualan(trx, alasan=""):
     for detail in trx.detailpenjualan_set.all():
-        print("Rollback Void Penjualan:", detail.jumlah)
         produk = detail.produk
         if produk: # cek produk ada
             stok_awal = produk.stok

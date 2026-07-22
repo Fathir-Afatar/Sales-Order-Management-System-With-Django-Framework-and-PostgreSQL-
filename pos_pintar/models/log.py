@@ -3,6 +3,12 @@ from .produk import Produk
 from .transaksi import TransaksiPenjualan, TransaksiPembelian
 
 class LogHargaBeliHargaJual(models.Model):
+    """
+    Database model representing the historical changes about product prices.
+
+    This table tracks every price movement, including purchasing price and also selling price, storing snapshot of price
+    after the changes while linking to product on Produk Class.
+    """
     produk = models.ForeignKey(Produk, on_delete=models.CASCADE, related_name="log_harga", null=True, blank=True)
     harga_beli = models.IntegerField(blank=True, null=True)
     harga_jual = models.IntegerField(blank=True, null=True)
@@ -30,6 +36,21 @@ class LogHargaBeliHargaJual(models.Model):
 
 
 class LogStok(models.Model):
+    """
+    Database model representing the historical audit trail of product stock changes.
+
+    This table tracks every inventory transaction type defined in JENIS_CHOICES,
+    storing snapshots of stock levels before and after adjustments, while linking
+    them to specific sales or purchase orders if applicable.
+
+    Attributes:
+        JENIS_CHOICES (list): Available stock change categories:
+            - 'AWAL': Initial Stock
+            - 'MASUK': Inbound Stock
+            - 'RUSAK': Damaged Goods
+            - 'KANTOR': Internal Office Usage
+            - 'RETURN': Return to Supplier
+    """
     JENIS_CHOICES = [
         ("AWAL", "Stok Awal"),
         ("MASUK", "Stok Masuk"),

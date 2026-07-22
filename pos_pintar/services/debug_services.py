@@ -2,7 +2,6 @@ from pos_pintar.models.sistem import LogSistem
 from django.utils import timezone
 from django.db import connection
 
-
 def simpan_log(level, pesan, sumber=None):
     LogSistem.objects.create(
         waktu=timezone.now(),
@@ -51,7 +50,6 @@ def cek_status_database():
             "status": "ERROR",
             "error": str(e)
         }
-
 
 def log_transaksi_berhasil(transaksi_id):
     log_info(f"Transasksi #{transaksi_id} berhasil disimpan")
@@ -109,7 +107,6 @@ def cek_status_printer():
             "status": "TIDAK TERDETEKSI",
             "error": str(e)
         }
-
 
 # cara panggil log_fungsi(nama_fungsi)
 # from app.core.debug_core import log_fungsi

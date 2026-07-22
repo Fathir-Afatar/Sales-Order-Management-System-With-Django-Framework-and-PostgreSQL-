@@ -2,10 +2,10 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from datetime import datetime, date, timedelta
 from dateutil.relativedelta import relativedelta
-from pos_pintar.services.stok_services import generate_kartu_stok, get_daftar_nama_barang, get_produk_id_by_nama, get_stok_akhir_semua_produk, cek_log_harian, export_kartu_stok_excel, catat_log_stok, rollback_stok_pembelian, rollback_stok_penjualan, rollback_stok_return, cek_log_bulanan
+from pos_pintar.services import stok_services
 from pos_pintar.models.produk import Produk
 from pos_pintar.models import TransaksiPembelian, TransaksiPenjualan, LogStok
-from django.db.models import Sum, Min, Max, F, Q, Subquery, OuterRef
+from django.db.models import Sum, F, Q, Subquery, OuterRef
 from pos_pintar.models.log import LogStok
 import openpyxl # type: ignore
 from openpyxl.styles import Font # type: ignore
@@ -16,7 +16,7 @@ from django.contrib.auth.decorators import login_required
 
 @login_required
 def kartu_stok_view(request):
-    daftar_nama_barang = get_daftar_nama_barang()
+    daftar_nama_barang = stok_services.get_daftar_nama_barang()
     tahun_sekarang = date.today().year
     daftar_tahun = list(range(tahun_sekarang - 3, tahun_sekarang + 4)) # fleksibel
     nama_bulan_map = {
@@ -59,16 +59,16 @@ def kartu_stok_view(request):
                 messages.warning(request, _("Format bulan/tahun tidak valid."))
 
             if is_export and bulan and tahun:
-                return export_kartu_stok_excel(bulan, tahun)
+                return stok_services.export_kartu_stok_excel(bulan, tahun)
 
             if is_tampilkan and bulan and tahun:
                 nama_barang = request.POST.get("nama_barang")
                 if not nama_barang:
                     messages.warning(request, _("Barang harus dipilih untuk menampilkan kartu stok."))
                 else:
-                    produk_id = get_produk_id_by_nama(nama_barang)
+                    produk_id = stok_services.get_produk_id_by_nama(nama_barang)
                     if produk_id:
-                        hasil = generate_kartu_stok(produk_id, bulan, tahun)
+                        hasil = stok_services.generate_kartu_stok(produk_id, bulan, tahun)
                         kartu = hasil["kartu"]
                         total_masuk = hasil["total_masuk"]
                         total_keluar = hasil["total_keluar"]
@@ -114,7 +114,7 @@ def ringkasan_stok_view(request):
             tanggal_obj = datetime.now()
     tanggal_label = tanggal_obj.strftime("%d %B %Y")
 
-    ringkasan = get_stok_akhir_semua_produk(tanggal)
+    ringkasan = stok_services.get_stok_akhir_semua_produk(tanggal)
 
     # Hitung overview
     jumlah_produk = len(ringkasan)
@@ -135,8 +135,7 @@ def audit_log_harian_view(request, produk_id):
         tanggal_obj = datetime.strptime(tanggal_str.strip(), "%Y-%m-%d")
     except ValueError:
         tanggal_obj = datetime.now()
-    logs = cek_log_harian(produk_id, tanggal_obj.strftime("%Y-%m-%d")).order_by("-tanggal", "-id_log")
-    print(list(logs))
+    logs = stok_services.cek_log_harian(produk_id, tanggal_obj.strftime("%Y-%m-%d")).order_by("-tanggal", "-id_log")
 
     try:
         produk = Produk.objects.get(id_produk=produk_id)
@@ -168,8 +167,7 @@ def audit_log_bulanan_view(request, produk_id):
         tahun, bulan = today.year, today.month
         bulan_filter = f"{tahun}-{bulan:02d}"
 
-    logs = cek_log_bulanan(produk_id, bulan_filter).order_by("-tanggal", "-id_log")
-    print(list(logs))
+    logs = stok_services.cek_log_bulanan(produk_id, bulan_filter).order_by("-tanggal", "-id_log")
 
     try:
         produk = Produk.objects.get(id_produk=produk_id)
@@ -485,6 +483,20 @@ def proses_stok_lain_list(request):
 
 @login_required
 def proses_stok_lain_form(request):
+    """
+    Handle other stock adjustment forms (Inbound, Damaged, Office Use, Returns).
+
+    - GET: Renders the manual stock adjustment form page.
+    - POST: Validates the product, calculates the new stock balance based on 
+      the adjustment type, updates the database, and triggers the stock logging service.
+
+    Args:
+        request (HttpRequest): The standard Django HTTP request object.
+
+    Returns:
+        HttpResponse: Renders 'stok/proses_stok_lain_form.html' on GET, 
+        or redirects to 'proses_stok_list' / 'proses_stok_lain' on POST.
+    """
     if request.method == "POST":
         produk_id = request.POST.get("produk_id")
         jumlah = int(request.POST.get("jumlah", 0))
@@ -509,7 +521,7 @@ def proses_stok_lain_form(request):
         produk.save()
 
         # catat log stok pakai fungsi
-        catat_log_stok(
+        stok_services.catat_log_stok(
             produk_id=produk.id_produk,
             stok_awal=stok_awal,
             stok_akhir=stok_akhir,
@@ -596,19 +608,19 @@ def void_form_view(request):
             trx = TransaksiPenjualan.objects.get(id_transaksi=transaksi_id)
             trx.status = "VOID"
             trx.save()
-            rollback_stok_penjualan(trx, alasan)
+            stok_services.rollback_stok_penjualan(trx, alasan)
 
         elif jenis == "pembelian":
             trx = TransaksiPembelian.objects.get(id_pembelian=transaksi_id)
             trx.status = "VOID"
             trx.save()
-            rollback_stok_pembelian(trx, alasan)
+            stok_services.rollback_stok_pembelian(trx, alasan)
 
         elif jenis == "return":
             log = LogStok.objects.get(id_log=transaksi_id)
             log.status = "VOID"
             log.save()
-            rollback_stok_return(log, alasan)
+            stok_services.rollback_stok_return(log, alasan)
 
         messages.success(request, f"{jenis.title()} #{transaksi_id} berhasil di‑Void.")
         return redirect("void_list")

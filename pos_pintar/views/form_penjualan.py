@@ -1,6 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from pos_pintar.models.transaksi import TransaksiPenjualan, DetailPenjualan
-from pos_pintar.models.master import Member
 from .penjualan_views import generate_flat_rows
 from django.utils import timezone
 from django.db.models import Count, Sum, Case, When, F, ExpressionWrapper, DecimalField, FloatField
@@ -250,7 +249,6 @@ def laporan_transaksi(request):
 
     laporan = []
     for trx in qs:
-        print(trx.id_transaksi, trx.tanggal, trx.tanggal_aksi)
         selisih_hari = None
         
         if trx.tanggal and trx.tanggal_aksi:

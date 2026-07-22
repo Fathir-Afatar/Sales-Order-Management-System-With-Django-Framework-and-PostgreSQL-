@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
+
 <div class="container">
   <h2>Detail Supplier {{ suppliers.nama_supplier }}</h2>
   <table class="table table-bordered">
@@ -10,4 +11,5 @@
   </table>
   <a href="{% url 'supplier_list' %}" class="btn btn-secondary">← Kembali</a>
 </div>
+
 {% endblock %}

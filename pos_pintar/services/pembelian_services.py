@@ -2,7 +2,7 @@ from datetime import datetime
 from django.db import transaction
 from django.core.exceptions import ValidationError
 from pos_pintar.models import TransaksiPembelian, DetailPembelian, Produk, Supplier
-from pos_pintar.services.stok_services import catat_log_stok
+from pos_pintar.services import stok_services
 
 def validasi_keranjang(daftar_barang):
     return bool(daftar_barang) and all(("qty" in item and "harga_beli" in item and item["qty"] > 0 and item["harga_beli"] > 0) for item in daftar_barang)
@@ -48,7 +48,7 @@ def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nomina
                     stok_akhir = stok_awal + item["qty"]
                     produk.stok = stok_akhir
                     produk.save()
-                    catat_log_stok(
+                    stok_services.catat_log_stok(
                         produk_id=produk.id_produk,
                         stok_awal=stok_awal,
                         stok_akhir=stok_akhir,

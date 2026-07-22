@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from pos_pintar.models.master import Supplier
-from pos_pintar.services.supplier_services import tambah_supplier, edit_supplier
+from pos_pintar.services import supplier_services
 import pandas as pd
 from django.db.models import ProtectedError
 import openpyxl # type: ignore
@@ -35,9 +35,8 @@ def supplier_add(request):
             "no_hp": request.POST.get("no_hp")
 
         }
-        print("Data POST:", data)
         try:
-            tambah_supplier(data)
+            supplier_services.tambah_supplier(data)
             messages.success(request, _("Supplier berhasil ditambahkan."))
             return redirect("supplier_list")
         except Exception as e:
@@ -55,7 +54,7 @@ def supplier_edit(request, pk):
             "kode_supplier": request.POST.get("kode_supplier")
         }
         try:
-            edit_supplier(pk, data)
+            supplier_services.edit_supplier(pk, data)
             messages.success(request, _("Supplier berhasil diperbarui."))
             return redirect("supplier_list")
         except Exception as e:
@@ -100,7 +99,7 @@ def supplier_import(request):
                     "no_hp": row["No_HP"],
                     "kode_supplier": row["Kode_Supplier"]
                 }
-                tambah_supplier(data)
+                supplier_services.tambah_supplier(data)
                 count += 1
             request.session.pop("supplier_preview", None)
             messages.success(request, _("%(count)s supplier berhasil diimport.") % {"count": count})

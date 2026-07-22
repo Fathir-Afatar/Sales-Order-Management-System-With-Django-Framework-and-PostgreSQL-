@@ -1,5 +1,5 @@
 from pos_pintar.models.transaksi import DetailPenjualan, TransaksiPembelian, TransaksiPenjualan, DetailPembelian, TransaksiLuarPenjualan
-from pos_pintar.models.master import Supplier, Member, ExpenseTransaction, ExpenseAccount, ExpenseCategory
+from pos_pintar.models.master import Supplier, Member, ExpenseTransaction, ExpenseAccount
 from pos_pintar.models.log import LogStok
 from pos_pintar.models.produk import Produk
 from django.db.models import Sum, Count, F, Case, When, IntegerField, ExpressionWrapper, FloatField, Q
@@ -112,8 +112,6 @@ def get_penjualan_member_range(start_date, end_date):
         details = DetailPenjualan.objects.filter(transaksi__in=member_trans)
         kontribusi = sum([(d.harga_satuan - (d.harga_beli if d.produk else 0)) * d.jumlah for d in details])
         frekuensi = member_trans.count()
-        print("DEBUG service hasil length:", len(hasil))
-        print("DEBUG member:", member_obj.kode_member, "transaksi count:", member_trans.count())
         hasil.append({
             "member__kode": member_obj.kode_member,   # charfield kode unik
             "member__nama": member_obj.nama,
@@ -127,9 +125,6 @@ def get_penjualan_member_range(start_date, end_date):
             "kontribusi": kontribusi,
             "frekuensi": frekuensi,
         })
-        print("DEBUG service hasil length:", len(hasil))
-
-
     return hasil
 
 # ----- Pembelian
@@ -168,7 +163,6 @@ def get_pembelian_ringkasan_detail(start_date=None, end_date=None):
         )
     )
 
-
 def get_pembelian_ringkasan_void(start_date=None, end_date=None):
     if start_date and end_date:
         start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
@@ -196,8 +190,8 @@ def get_pembelian_harian(start_date=None, end_date=None):
                         ).values("tanggal").annotate(
         total=Sum("total_harga")
     ).order_by("tanggal")
-    return list(qs)
 
+    return list(qs)
 
 def get_top_supplier_total(start_date=None, end_date=None):
     qs = TransaksiPembelian.objects.filter(
@@ -205,6 +199,7 @@ def get_top_supplier_total(start_date=None, end_date=None):
     ).values("supplier__nama_supplier").annotate(
         total=Sum("total_harga")
     ).order_by("-total")[:10]
+
     return list(qs)
 
 def get_top_suplier_frekuensi(start_date=None, end_date=None):
@@ -213,6 +208,7 @@ def get_top_suplier_frekuensi(start_date=None, end_date=None):
     ).values("supplier__nama_supplier").annotate(
         frekuensi=Count("id_pembelian")
     ).order_by("-frekuensi")[:10]
+
     return list(qs)
 
 def get_pembelian_mingguan(start_date, end_date):
@@ -225,7 +221,6 @@ def get_pembelian_mingguan(start_date, end_date):
         total=Sum("total_harga")
     ).order_by("minggu")
 
-    # hasil: [{'minggu': datetime(...), 'total': ...}, ...]
     return qs
 
 def get_pembelian_bulanan(start_date, end_date):
@@ -237,9 +232,7 @@ def get_pembelian_bulanan(start_date, end_date):
         total=Sum("total")
     ).order_by("bulan")
 
-    # hasil: [{'bulan': datetime(...), 'total': ...}, ...]
     return qs
-
 
 # ----- Pengeluaran
 
@@ -262,7 +255,6 @@ def get_pengeluaran_ringkasan(start_date=None, end_date=None):
     ).annotate(total=Sum("amount"))
 
     return list(qs)
-
 
 def get_pengeluaran_total(start_date=None, end_date=None):
     if start_date and end_date:
@@ -319,7 +311,7 @@ def get_pengeluaran_per_akun(start_date=None, end_date=None):
         .values(
             "category__account__id",
             "category__account__name",
-            "category__account__description",   # ✅ deskripsi akun
+            "category__account__description",
             "category__name"
         ).annotate(total=Sum("amount")) \
         .order_by("category__account__name", "category__name")
@@ -507,10 +499,6 @@ def get_masuk_keluar_per_barang(produk_id, start_date=None, end_date=None):
 
     if start_date and end_date:
         qs = qs.filter(tanggal__range=(start_date, end_date))
-    print("Jumlah log stok untuk produk:", qs.count())
-    print("Jenis perubahan unik:", qs.values_list("jenis_perubahan", flat=True).distinct())
-    print(qs.count())
-
     data = qs.aggregate(
         total_masuk=Sum(
             Case(
@@ -528,6 +516,7 @@ def get_masuk_keluar_per_barang(produk_id, start_date=None, end_date=None):
         )
     )
     return data
+
 def get_dataset_stok(year=None, month=None, nama_produk=None):
     months = [
         (1,"Januari"),(2,"Februari"),(3,"Maret"),(4,"April"),(5,"Mei"),(6,"Juni"),
@@ -609,7 +598,6 @@ def get_dataset_stok(year=None, month=None, nama_produk=None):
 
     return dataset, months, list(produk_list.values_list("nama_produk", flat=True))
 
-
 # Gizi
 def get_gizi_ringkasan():
     qs = Produk.objects.filter(is_aktif=True)
@@ -664,7 +652,6 @@ def get_ringkasan_sampah_per_jenis(start_date=None, end_date=None):
 
     return [{"jenis_sampah": k, "total_volume": v} for k, v in ringkasan.items()]
 
-
 def get_top10_produk_sampah(start_date=None, end_date=None):
     qs = DetailPenjualan.objects.select_related("produk", "transaksi")
 
@@ -688,7 +675,6 @@ def get_top10_produk_sampah(start_date=None, end_date=None):
 
     hasil = sorted(hasil, key=lambda x: x["volume_sampah"], reverse=True)
     return hasil[:10]
-
 
 def get_top10_member_sampah(start_date=None, end_date=None):
     qs = DetailPenjualan.objects.select_related("produk", "transaksi")
@@ -871,7 +857,6 @@ def get_dataset_member(year=None, month=None, tipe=None, ranting=None):
 
     return dataset, months
 
-
 def get_dataset_member_kategori_produk(year, tipe=None, ranting=None):
     # Ambil semua kategori produk
     kategori_list = (Produk.objects.exclude(kategori_produk__isnull=True)
@@ -926,7 +911,6 @@ def get_dataset_member_kategori_produk(year, tipe=None, ranting=None):
         dataset.append(row)
 
     return dataset, list(kategori_list)
-
 
 def get_detail_member_tahunan(tahun):
     start_date = date(tahun, 1, 1)
@@ -1349,7 +1333,6 @@ def get_dataset_produk_nama(year=None, month=None, nama_produk=None):
         months = [m for m in months if m[0] == month]
 
     return dataset, months, produk_list
-
 
 # Supplier
 

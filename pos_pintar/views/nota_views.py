@@ -90,7 +90,6 @@ def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ong
     for line in header_lines:
         lines.append(line.center(LEBAR_BARIS))
     lines.append("="* LEBAR_BARIS)
-    print("DEBUG header raw:", repr(pengaturan.header))
     # Info Transaksi
     lines.append(f"Transaksi : #{transaksi_id}")
     lines.append(f"Tanggal   : {tanggal_str}")

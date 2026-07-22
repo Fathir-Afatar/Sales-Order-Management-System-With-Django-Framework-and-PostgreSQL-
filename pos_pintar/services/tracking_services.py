@@ -1,5 +1,5 @@
 from pos_pintar.models.transaksi import TrackingPesanan
-from datetime import date, timedelta
+from datetime import date
 
 def update_status(transaksi, status, user=None):
     tracking, _ = TrackingPesanan.objects.get_or_create(transaksi=transaksi)

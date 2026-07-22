@@ -3,7 +3,7 @@ from django.utils import timezone
 from django.db import transaction
 from pos_pintar.models import Produk, Member, TransaksiPenjualan, DetailPenjualan, LogStok
 from pos_pintar.models.produk import Paket
-from pos_pintar.services.stok_services import koreksi_stok_berantai
+from pos_pintar.services import stok_services
 
 # ── Hitung Total Penjualan ──
 def hitung_total_penjualan(daftar_barang):
@@ -36,9 +36,6 @@ def proses_penjualan(data):
             status = data.get("status", "DRAFT")
 
             total = hitung_total_penjualan(daftar_barang) + ongkos_kirim
-            print("DEBUG member_id:", member_id)
-            print("DEBUG member_obj:", member_obj)
-            print("DEBUG nama_member:", nama_member)
             transaksi = TransaksiPenjualan.objects.create(
                 tanggal = tanggal,
                 kode_member = member_obj,
@@ -51,7 +48,6 @@ def proses_penjualan(data):
                 status=status
             )
             items_for_nota = []
-            print("DATA member_id:", data.get("member_id"))
             # lopp daftar barang
             for item in daftar_barang:
                 if item.get("is_paket"): # jika nanti item adalah paket
@@ -101,7 +97,7 @@ def proses_penjualan(data):
                             jumlah=item["jumlah"],
                             keterangan="Penjualan"
                         )
-                        koreksi_stok_berantai(produk, tanggal)
+                        stok_services.koreksi_stok_berantai(produk, tanggal)
                         # tambahkan ke isi_list untuk nota
                         
                         isi_list.append({"nama_produk": produk.nama_produk, "jumlah": qty})
@@ -145,7 +141,7 @@ def proses_penjualan(data):
                         jumlah=item["jumlah"],
                         keterangan="Penjualan"
                     )
-                    koreksi_stok_berantai(produk, tanggal)
+                    stok_services.koreksi_stok_berantai(produk, tanggal)
 
             return transaksi.id_transaksi
     except Exception as e:
