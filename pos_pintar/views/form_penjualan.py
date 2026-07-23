@@ -67,7 +67,7 @@ def form_penjualan(request):
 
                         for d in detail_list:
                             if d.produk:
-                                hpp = int(d.jumlah * d.produk.harga_beli)
+                                hpp = int(d.jumlah * ( d.harga_beli if d.harga_beli is not None else d.produk.harga_beli))
                                 kelompok = d.produk.kategori_produk
                                 barang = d.nama_produk
                             elif d.paket:
