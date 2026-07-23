@@ -528,10 +528,10 @@ def generate_flat_rows(transaksi, detail_list):
         
         if item.produk:
             nama_produk = item.produk.nama_produk
-            harga_beli = item.produk.harga_beli
+            harga_beli = item.harga_beli if item.harga_beli is not None else item.produk.harga_beli
         else:
             nama_produk = item.nama_produk
-            harga_beli = item.harga_satuan
+            harga_beli = item.harga_beli if item.harga_beli is not None else item.harga_satuan
 
         gabungan = f"{nama_member} {item.jumlah} {nama_produk}"
         subtotal = int(item.subtotal)
