@@ -4,6 +4,41 @@ from pos_pintar.models import TransaksiPenjualan, DetailPenjualan, Produk
 from django.db.models.functions import Coalesce
 
 class WrappedReports:
+    """
+    WrappedReports provides a collection of reporting methods
+    for sales transactions and product details.
+
+    This class supports filtering by date range (start_date, end_date)
+    and exposes multiple methods to calculate totals, top products,
+    spending patterns, and payment methods. It is designed to be
+    registered in REPORT_REGISTRY for dynamic report execution.
+
+    Args:
+        start_date (date, optional): Start date for filtering transactions.
+        end_date (date, optional): End date for filtering transactions.
+
+    Methods:
+        total_transaksi(): Count total completed transactions.
+        total_qty(): Sum of product quantities sold.
+        total_belanja(): Sum of total sales amount.
+        rata_rata_belanja(): Average spending per transaction.
+        belanja_per_tipe_member(): Spending grouped by member type.
+        belanja_per_ranting(): Spending grouped by branch (ranting).
+        top5_produk_qty(): Top 5 products by quantity sold.
+        top5_produk_nilai(): Top 5 products by sales value.
+        metode_bayar(): Count transactions by payment method.
+        transaksi_tertinggi_per_hari(): Highest transaction value in a day.
+        top5_produk_margin(): Top 5 products by margin value.
+        top5_produk_stok(): Top 5 products with highest sales quantity.
+        top_spender(): Top 5 members by spending.
+        produk_favorit_per_tipe(): Favorite products grouped by member type.
+        produk_favorit_per_ranting(): Favorite products grouped by branch.
+        metode_bayar_per_tipe(): Payment methods grouped by member type.
+        metode_bayar_per_ranting(): Payment methods grouped by branch.
+        voucher_per_ranting(): Voucher usage grouped by branch.
+        ongkir_per_ranting(): Shipping cost usage grouped by branch.
+        top_member_voucher(): Top 5 members by voucher usage.
+    """
     def __init__(self, start_date=None, end_date=None):
         self.start_date = start_date
         self.end_date = end_date
@@ -139,3 +174,10 @@ REPORT_REGISTRY = {
     "ongkir_per_ranting": WrappedReports.ongkir_per_ranting,
     "top_member_voucher": WrappedReports.top_member_voucher,
 }
+"""
+REPORT_REGISTRY maps report names to WrappedReports methods.
+
+This dictionary allows dynamic lookup and execution of reporting
+functions by string key. For example, calling REPORT_REGISTRY["total_transaksi"]
+will execute WrappedReports.total_transaksi.
+"""

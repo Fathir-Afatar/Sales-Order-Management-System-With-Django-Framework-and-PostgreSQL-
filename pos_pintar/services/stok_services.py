@@ -44,10 +44,41 @@ def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan, jumlah=0, 
         pembelian=pembelian,
     )
 
-def get_daftar_nama_barang(): #
+def get_daftar_nama_barang():
+    """
+    Retrieve a list of product names.
+
+    This function queries Produk objects ordered by name and returns
+    a flat list of product names.
+
+    Returns:
+        list[str]: List of product names ordered alphabetically.
+    """
     return list(Produk.objects.order_by("nama_produk").values_list("nama_produk", flat=True))
 
 def proses_stok_harian(logs, bulan, tahun, saldo_awal_bulan=0):
+    """
+    Process daily stock changes for a given month.
+
+    This function builds a dictionary of stock movements per day,
+    including initial balance, incoming, outgoing, damaged, office use,
+    returns, and void transactions. It uses transaction logs to update
+    daily stock values.
+
+    Args:
+        logs (iterable): List of tuples containing (tanggal, stok_awal,
+            stok_akhir, jenis_perubahan).
+        bulan (int): Month number (1-12).
+        tahun (int): Year number.
+        saldo_awal_bulan (int, optional): Initial stock balance at the
+            start of the month. Defaults to 0.
+    
+    Returns:
+        dict: Dictionary keyed by day number, each containing:
+            - "awal", "akhir", "masuk", "keluar", "rusak",
+                "kantor", "return", "void", "hari_ini"
+                plus raw values for calculations.
+    """
     hari_ini = datetime.now().day
     stok_harian = {
         i: {"awal": None, "akhir": None, 
@@ -112,6 +143,27 @@ def proses_stok_harian(logs, bulan, tahun, saldo_awal_bulan=0):
     return stok_harian
 
 def bentuk_kartu_stok(stok_harian, bulan, tahun):
+    """
+    Generate a stock card (kartu stok) from daily stock data.
+
+    Thus function converts the processed daily stock dictionary into
+    a list of rows suitable for reporting. Each row contains both 
+    display values (with "-" for empty) and rwa values for totals.
+
+    Args:
+        stok_harian (dict): Dictionary of daily stock movements from
+            proses_stok_harian.
+        bulan (int): Month number (1-12).
+        tahun (int): Year number.
+    
+    Returns:
+        list[dict]: List of dictionaries representing stock card rows,
+        each containg:
+            - "tanggal","awal", "masuk", "keluar", "rusak",
+                "kantor", "return_supplier", "void", "akhir", 
+                "hari_ini"
+                plus *_val fields for raw numeric values.   
+    """
     kartu = []
     saldo_sebelumnya = None
     for hari in range(1, monthrange(tahun, bulan)[1] + 1):
@@ -161,6 +213,27 @@ def bentuk_kartu_stok(stok_harian, bulan, tahun):
     return kartu
 
 def generate_kartu_stok(produk_id, bulan, tahun):
+    """
+    Generate a monthly stock card for a product.
+
+    This function retrieves stock logs for the given product and month,
+    calculates daily stock movements, and compiles totals for reporting.
+    It includes totals for incoming, outgoing, damaged, office use,
+    returns, void transactions, and ending balance.
+
+    Args:
+        produk_id (int): Product ID.
+        bulan (int): Month number (1-12).
+        tahun (int): Year number.
+    
+    Returns:
+        dict: Dictionary containing:
+            - "kartu": List of daily stock card rows.
+            - "total_masuk", "total_keluar", "total_rusak",
+              "total_kantor", "total_return", "total_void",
+              "total_akhir" (int): Monthly totals.
+            - "bulan", "tahun" (int): Period reference.
+    """
     tanggal_awal = date(tahun, bulan, 1)
 
     # cari stok akhir bulan sebelumnya
@@ -210,10 +283,36 @@ def generate_kartu_stok(produk_id, bulan, tahun):
     }
 
 def get_produk_id_by_nama(nama_produk):
+    """
+    Retrieve product ID by product name.
+
+    Args:
+        nama_produk (str): Product name.
+    
+    Returns:
+        int or None: Product ID if found, otherwise None.
+    """
     produk = Produk.objects.filter(nama_produk=nama_produk).first()
     return produk.id_produk if produk else None
 
 def get_stok_akhir_semua_produk(tanggal):
+    """
+    Retrieve ending stock for all products up to a given date.
+
+    This function checks the latest stock log for each product
+    up to the specified date and returns the ending stock.
+
+    Args:
+        tanggal (str or date): Date string in "YYYY-MM-DD" format
+            or a date object.
+    
+    Returns:
+        list[dict]: List of dictionaries containing:
+            - "id" (int): Product ID.
+            - "nama" (str): Product name.
+            - "stok" (int): Ending stock.
+        Empty list if date format is invalid.
+    """
     try:
         tanggal_obj = datetime.strptime(str(tanggal).strip(), "%Y-%m-%d").date()
     except ValueError as e:
@@ -237,6 +336,21 @@ def get_stok_akhir_semua_produk(tanggal):
     return hasil
 
 def koreksi_stok_berantai(produk, tanggal_mulai):
+    """
+    Correct sequential stock logs after a given date.
+
+    This function recalculates stock balances for all logs
+    after the specified date, ensuring consistency in stock
+    movements. It adjusts stok_awal and stok_akhir based on
+    previous balances.
+
+    Args:
+        produk (Produk): Product object.
+        tanggal_mulai (date): Starting date for correction.
+    
+    Returns:
+        None
+    """
     logs = LogStok.objects.filter(produk=produk, tanggal__gt=tanggal_mulai).order_by("tanggal")
     stok_sebelumnya = LogStok.objects.filter(produk=produk, tanggal__lte=tanggal_mulai).order_by("-tanggal").first()
     stok_awal = stok_sebelumnya.stok_akhir if stok_sebelumnya else produk.stok
@@ -255,6 +369,17 @@ def koreksi_stok_berantai(produk, tanggal_mulai):
         stok_awal = log.stok_akhir
 
 def cek_log_harian(produk_id, tanggal):
+    """
+    Retrieve daily stock logs for a product.
+
+    Args:
+        produk_id (int): Product ID.
+        tanggal (str): Date string in "YYYY-MM-DD" format.
+    
+    Returns:
+        QuerySet: Stock log entries for the given product and date,
+        including related transaction and supplier information.
+    """
     tanggal = datetime.strptime(tanggal.strip(), "%Y-%m-%d").date()
     return LogStok.objects.filter(
         produk_id=produk_id,
@@ -263,6 +388,17 @@ def cek_log_harian(produk_id, tanggal):
         "tanggal", "stok_awal", "stok_akhir", "jumlah", "jenis_perubahan", "transaksi__nama_member", "pembelian__supplier__nama_supplier")
 
 def cek_log_bulanan(produk_id, bulan_str):
+    """
+    Retrieve monthly stock logs for a product.
+
+    Args:
+        produk_id (int): Product ID.
+        bulan_str (str): Month string in "YYYY-MM" format.
+    
+    Returns:
+        QuerySet: Stock log entries for the given product and month,
+        including related transaction and supplier information.
+    """
     # bulan_str format "YYY-MM"
     tahun, bulan = map(int, bulan_str.split("-"))
     return (LogStok.objects.filter(
@@ -274,6 +410,21 @@ def cek_log_bulanan(produk_id, bulan_str):
 
 
 def export_kartu_stok_excel(bulan, tahun):
+    """
+    Export monthly stock card data to Excel.
+
+    Thus function generates an Excel workbook containing stock card
+    sheets for each product. Each sheet includes daily stock movements,
+    totals for the month, and formatted headers. If no products exist,
+    a dummy sheet is created.
+
+    Args:
+        bulan (int): Month number (1-12).
+        tahun (int): Year number.
+    
+    Returns:
+        HttpResponse: Excel file response containing stock and data.
+    """
     nama_bulan_map = {
         1: "Januari", 2: "Februari", 3: "Maret", 4: "April",
         5: "Mei", 6: "Juni", 7: "Juli", 8: "Agustus",
@@ -360,6 +511,20 @@ def export_kartu_stok_excel(bulan, tahun):
     return response
 
 def rollback_stok_penjualan(trx, alasan=""):
+    """
+    Roll back stock changes for a voided sales transaction.
+
+    This function restores product stok by adding back quantities
+    from the given sales transaction details. It also logs the
+    void action in LogStock.
+
+    Args:
+        trx (TransaksiPenjualan): Sales transaction object.
+        alasan (str, optional): Reason for rollback. Defaults to "".
+    
+    Returns:
+        None
+    """
     for detail in trx.detailpenjualan_set.all():
         produk = detail.produk
         if produk: # cek produk ada
@@ -381,6 +546,20 @@ def rollback_stok_penjualan(trx, alasan=""):
             )
 
 def rollback_stok_pembelian(trx, alasan=""):
+    """
+    Roll back stock changes for a voided purchase transaction.
+
+    This function reduces product stok by subtracing quantities
+    from the given purchase transaction details. It also logs the
+    void action in LogStock.
+
+    Args:
+        trx (TransaksiPembelian): Purchase transaction object.
+        alasan (str, optional): Reason for rollback. Defaults to "".
+    
+    Returns:
+        None
+    """
     for detail in trx.detailpembelian_set.all():
         try:
             produk = Produk.objects.get(kode_produk=detail.kode_produk)
@@ -403,6 +582,19 @@ def rollback_stok_pembelian(trx, alasan=""):
         )
 
 def rollback_stok_return(log, alasan=""):
+    """
+    Roll back stock changes for a voided return transaction.
+
+    This function restore product stok by adding back quantities
+    from the given return log. It also logs the void action in LogStock.
+
+    Args:
+        log (LogStok): Stock log entry representing the return.
+        alasan (str, optional): Reason for rollback. Defaults to "".
+    
+    Returns:
+        None
+    """
     produk = log.produk
     if produk:
         qty_void = log.jumlah

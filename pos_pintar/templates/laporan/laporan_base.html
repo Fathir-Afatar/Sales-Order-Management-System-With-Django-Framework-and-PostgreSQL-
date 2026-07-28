@@ -62,7 +62,7 @@
                   class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'laporan_stok' %}active{% endif %}">
                    {% trans "📦 Stok" %}
                 </a>
-                <a href="{% url 'laporan_gizi' %}" 
+                <!--<a href="{% url 'laporan_gizi' %}" 
                   class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'laporan_gizi' %}active{% endif %}">
                    {% trans "🍎 Gizi" %}
                 </a>
@@ -70,18 +70,19 @@
                   class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'laporan_sampah' %}active{% endif %}">
                   {% trans "♻️ Sampah" %}
                 </a>
+                -->
                 <a href="{% url 'dataset_index' %}" 
                   class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'dataset_index' %}active{% endif %}">
                   {% trans "🧱 Dataset" %}
                 </a>
-                <a href="{% url 'cybermap_view' %}" 
+                <!-- <a href="{% url 'cybermap_view' %}" 
                   class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'cybermap_view' %}active{% endif %}">
                   {% trans "🌍 CyberMap" %}
                 </a>
                 <a href="{% url 'barchart_dashboard' %}" 
                   class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'barchart_dashboard' %}active{% endif %}">
                   {% trans "💠 Barchart Racing" %}
-                </a>
+                </a>-->
             </div>
          </div>
 

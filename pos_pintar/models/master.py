@@ -21,7 +21,7 @@ class Member(models.Model):
     """
     Represents a registered customer or comunity member.
 
-    Tracks personal profile data, geographic location, and membership type.
+    Tracks personal profile data, address, and membership type.
     Includes a self-referencing relationship to support referral or influencer-based marketing hierarchies.
     """
     id_member = models.AutoField(primary_key=True)
@@ -49,10 +49,7 @@ class Member(models.Model):
 
 class Kelurahan(models.Model):
     """
-    Represents a geo location, especially the sub-district that linked to Member addres. Highly suggested,
-    do not store the pin point location, it is for 3D mapping. But it got suspended for now
-
-    This model store about latitude and longitude of Member's Addres.
+    Deprecated: This model is no longer used.
     """
     nama = models.CharField(max_length=200, unique=True)
     latitude = models.FloatField()
@@ -69,10 +66,7 @@ class Kelurahan(models.Model):
 
 class Pengeluaran(models.Model):
     """
-    Records general operational expenditures and costs.
-
-    Stores independent expense entries, including the date, amount, 
-    purpose, and general categorization for basic financial tracking.
+    Deprecated: This model is no longer used.
     """
     id_pengeluaran = models.AutoField(primary_key=True)
     tanggal = models.DateField(blank=True, null=True)

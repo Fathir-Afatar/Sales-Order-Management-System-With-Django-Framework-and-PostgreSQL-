@@ -3,6 +3,9 @@ from pos_pintar.models.master import Member
 from django.db import models
 
 def update_member(id_member, nama, no_hp, alamat, tipe, ranting, kode_member, influencer_id=None):
+    """
+    Deprecated: This function is no longer used.
+    """
     if not id_member or not nama or not kode_member:
         raise ValueError("ID, Nama, dan Kode Member wajib diisi")
     member = Member.objects.get(pk=id_member)
@@ -19,15 +22,24 @@ def update_member(id_member, nama, no_hp, alamat, tipe, ranting, kode_member, in
     member.save()
 
 def hapus_member(id_member):
+    """
+    Deprecated: This function is no longer used.
+    """
     Member.objects.get(pk=id_member).delete()
 
 
 def semua_member():
+    """
+    Deprecated: This function is no longer used.
+    """
     return list(Member.objects.values(
         'id_member', 'nama', 'no_hp', 'alamat', 'tipe', 'ranting', 'kode_member', 'influencer_id'
     ))
 
 def ambil_by_kode_member(kode_member):
+    """
+    Deprecated: This function is no longer used.
+    """
     try:
         member = Member.objects.get(kode_member=kode_member)
         return {
@@ -42,10 +54,16 @@ def ambil_by_kode_member(kode_member):
         return None
     
 def cari_member(keyword):
+    """
+    Deprecated: This function is no longer used.
+    """
     hasil = Member.objects.filter(
         models.Q(nama__icontains=keyword) | models.Q(no_hp__icontains=keyword)
     ).values('id_member', 'nama', 'no_hp', 'alamat', 'tipe', 'ranting', 'kode_member', 'influencer_id')
     return list(hasil)
 
 def semua_member_dropdown():
+    """
+    Deprecated: This function is no longer used.
+    """
     return [f"{m.id_member} - {m.nama}" for m in Member.objects.all()]

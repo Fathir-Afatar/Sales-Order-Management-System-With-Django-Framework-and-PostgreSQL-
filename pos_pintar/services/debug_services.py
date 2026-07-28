@@ -3,6 +3,21 @@ from django.utils import timezone
 from django.db import connection
 
 def simpan_log(level, pesan, sumber=None):
+    """
+    Save a system log entry.
+
+    This function creates a new record in LogSistem with the given level,
+    message, and optional source. It automatically sets the current timestamp.
+
+    Args:
+        level (str): The severity level of the log (e.g, "INFO", "ERROR", "DEBUG").
+        pesan (str): The log message to store.
+        sumber (str, optional): The source of the log entry (e.g, module name).
+            Defaults to None.
+    
+    Returns:
+        None
+    """
     LogSistem.objects.create(
         waktu=timezone.now(),
         level = level,
@@ -11,18 +26,65 @@ def simpan_log(level, pesan, sumber=None):
     )
 
 def log_info(pesan, sumber=None):
+    """
+    Convenience wrapper to log an INFO message.
+
+    Args:
+        pesan (str): The log message.
+        sumber (str, optional): Source of the log entry. Defaults to None.
+
+    Returns:
+        None
+    """
     simpan_log("INFO", pesan, sumber)
 
 def log_error(pesan, sumber=None):
+    """
+    Convenience wrapper to log an ERROR message.
+
+    Args:
+        pesan (str): The log message.
+        sumber (str, optional): Source of the log entry. Defaults to None.
+
+    Returns:
+        None
+    """
     simpan_log("ERROR", pesan, sumber)
 
 def log_debug(pesan, sumber=None):
+    """
+    Convenience wrapper to log an DEBUG message.
+
+    Args:
+        pesan (str): The log message.
+        sumber (str, optional): Source of the log entry. Defaults to None.
+
+    Returns:
+        None
+    """
     simpan_log("DEBUG", pesan, sumber)
 
-def ambil_log_terakhir(jumlah=50):
-    return LogSistem.objects.order_by('-waktu')[:jumlah]
-
 def cek_status_database():
+    """
+    Check database connection and status.
+
+    This function attemps to connect to the database and retrieve all tables
+    from the public schema. If successful, it logs and INFO message and returns
+    metadata about the database connection. If an error occurs, it logs the
+    failure and returns an error dictionary.
+
+    Returns:
+        dict: A dictionary containing:
+            - "status" (str): "OK" if connection suceeded, "ERROR" otherwise.
+            - "jumlah_tabel" (int, optional): Number of tables found (if OK).
+            - "engine" (str, optional): Database engine name.
+            - "nama_database" (str, optional): Database name.
+            - "user" (str, optional): Database user.
+            - "host" (str, optional): Database host.
+            - "port" (str, optional): Database port.
+            - "error" (str, optional): Error message if status os "ERROR".
+ 
+    """
     try:
         with connection.cursor() as cursor:
             # PostgreSQL: ambil semua tabel dari schema publik
@@ -51,21 +113,43 @@ def cek_status_database():
             "error": str(e)
         }
 
+def ambil_log_terakhir(jumlah=50):
+    """
+    Deprecated: This function is no longer used.
+    """
+    return LogSistem.objects.order_by('-waktu')[:jumlah]
+
+
 def log_transaksi_berhasil(transaksi_id):
+    """
+    Deprecated: This function is no longer used.
+    """
     log_info(f"Transasksi #{transaksi_id} berhasil disimpan")
 
 def log_transaksi_gagal(transaksi_id, error):
+    """
+    Deprecated: This function is no longer used.
+    """
     log_error(f"Transaksi #{transaksi_id} gagal: {error}")
 
 def log_cetak_berhasil(transaksi_id):
+    """
+    Deprecated: This function is no longer used.
+    """
     log_info(f"Nota transaksi #{transaksi_id} berhasil dicetak ke printer")
 
 def log_cetak_gagal(transaksi_id, error):
+    """
+    Deprecated: This function is no longer used.
+    """
     log_error(f"Cetak nota transaksi #{transaksi_id} gagal: {error}")
 
 # catatan, tambah log di fungsi penting di semua Modul
 
 def log_fungsi(nama_fungsi):
+    """
+    Deprecated: This function is no longer used.
+    """
     from functools import wraps
     def decorator(func):
         @wraps(func)
@@ -76,6 +160,9 @@ def log_fungsi(nama_fungsi):
     return decorator
 
 def cek_status_printer():
+    """
+    Deprecated: This function is no longer used.
+    """
     from pos_pintar.services.pengaturan_services import ambil_printer_default
     import usb.core
     import usb.backend.libusb1
