@@ -102,6 +102,9 @@ def pengaturan_view(request):
     })
 
 def cetak_nota_perayaan_view(request):
+    """
+    Deprecated: This function is no longer used.
+    """
     if request.method == "POST":
         pengaturan_services.cetak_nota_perayaan()
         messages.success(request, "Nota perayaan berhasil dicetak.")

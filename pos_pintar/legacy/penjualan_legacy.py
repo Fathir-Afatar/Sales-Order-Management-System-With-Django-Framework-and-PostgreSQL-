@@ -16,6 +16,9 @@ from pos_pintar.services.penjualan_services import get_daftar_member
 from pos_pintar.services.product_services import semua_produk
 
 def get_nama_pembeli(member_id): #
+    """
+    Deprecated: This function is no longer used.
+    """
     if not member_id:
         return "Tanpa Member"
     member = Member.objects.filter(pk=member_id).first()
@@ -23,10 +26,16 @@ def get_nama_pembeli(member_id): #
 
 # ── Cek Produk Stok Rendah ──
 def cek_stok_minimum(threshold): #
+    """
+    Deprecated: This function is no longer used.
+    """
     return Produk.objects.filter(stok__lte=threshold).values("id", "nama_produk", "stok")
 
 # ── Simpan Nota Penjualan ke CSV ──
 def simpan_nota_penjualan_csv(transaksi_id, daftar_barang, total, path="nota.csv"): #
+    """
+    Deprecated: This function is no longer used.
+    """
     try:
         with open(path, 'w', newline='', encoding='utf-8') as file:
             writer = csv.writer(file)
@@ -41,6 +50,9 @@ def simpan_nota_penjualan_csv(transaksi_id, daftar_barang, total, path="nota.csv
         raise e
 
 def simpan_detail_penjualan(transaksi, item_list): #
+    """
+    Deprecated: This function is no longer used.
+    """
     try:
         with transaction.atomic():
             for item in item_list:
@@ -80,6 +92,9 @@ def simpan_detail_penjualan(transaksi, item_list): #
 
 
 def cetak_nota_view(request, transaksi_id):
+    """
+    Deprecated: This function is no longer used.
+    """
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
     detail = DetailPenjualan.objects.filter(transaksi=transaksi)
     pengaturan = FormatNota.objects.first()
@@ -114,8 +129,10 @@ def cetak_nota_view(request, transaksi_id):
 
     return redirect("preview_nota", transaksi_id=transaksi_id)
 
-
 def penjualan_tabs_view(request):
+    """
+    Deprecated: This function is no longer used.
+    """
     tab = request.GET.get("tab", "transaksi") # default ke transaksi
     bulan_str = request.GET.get("bulan")     # format YYYY-MM
     transaksi_list = TransaksiPenjualan.objects.order_by("-tanggal")

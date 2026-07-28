@@ -9,11 +9,17 @@ from django.shortcuts import render, redirect
 from django.utils.translation import gettext_lazy as _
 from pos_pintar.services import pembelian_services
 
-def ambil_supplier_nama(supplier_id): #
+def ambil_supplier_nama(supplier_id):
+    """
+    Deprecated: This function is no longer used.
+    """
     supplier = Supplier.objects.filter(id_supplier=supplier_id).first()
     return supplier.nama_supplier if supplier else "-"
 
-def get_produk_nama(kode_produk): #
+def get_produk_nama(kode_produk):
+    """
+    Deprecated: This function is no longer used.
+    """
     print("CARI:", kode_produk)
     if not kode_produk:
         return "-"
@@ -21,8 +27,10 @@ def get_produk_nama(kode_produk): #
     print("HASIL:", produk)
     return produk.nama_produk if produk else "-"
 
-
-def hapus_pembelian(pembelian_id): #
+def hapus_pembelian(pembelian_id):
+    """
+    Deprecated: This function is no longer used.
+    """
     try:
         with transaction.atomic():
             detail = DetailPembelian.objects.filter(pembelian_id=pembelian_id)
@@ -37,8 +45,10 @@ def hapus_pembelian(pembelian_id): #
     except Exception as e:
         raise ValidationError(f"Gagal menghapus pembelian: {e}")
 
-
 def pembelian_konfirmasi(request):
+    """
+    Deprecated: This function is no longer used.
+    """
     if request.method == "POST":
         supplier_id = request.POST.get("supplier_id")
         produk_terpilih = []
@@ -66,8 +76,10 @@ def pembelian_konfirmasi(request):
             "total_harga": total_harga
         })
 
-
 def pembelian_koreksi(request, pembelian_id):
+    """
+    Deprecated: This function is no longer used.
+    """
     pembelian = pembelian_services.get_pembelian_untuk_koreksi(pembelian_id)
     if not pembelian["detail"]:
         messages.warning(request, _("Detail transaksi tidak ditemukan."))

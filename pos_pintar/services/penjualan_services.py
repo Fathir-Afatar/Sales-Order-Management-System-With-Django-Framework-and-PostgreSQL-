@@ -5,8 +5,25 @@ from pos_pintar.models import Produk, Member, TransaksiPenjualan, DetailPenjuala
 from pos_pintar.models.produk import Paket
 from pos_pintar.services import stok_services
 
-# ── Hitung Total Penjualan ──
 def hitung_total_penjualan(daftar_barang):
+    """
+    Calculate total sales amount from a list of items.
+
+    This function iterates through the provided items and sums their
+    subtotals. If an item in marked as a package (`is_paket`), it retrieves
+    the package price from the Paket model and multiplies by quantity.
+    Otherwise, it uses the item's unit price.
+
+    Args:
+        daftar_barang (list[dict]): List of item dictionaries with keys:
+            - "is_paket" (bool): Flag indicating if the item is a package.
+            - "produk_id" (int): Product or package ID.
+            - "harga_satuan" (float): Unit price of the product.
+            - "jumlah" (qty): Quantity purchased.
+
+    Returns:
+        float: Total sales amount.
+    """
     total = 0
     for item in daftar_barang:
         if item.get("is_paket"): # flag kalau item adalah paket
@@ -18,6 +35,39 @@ def hitung_total_penjualan(daftar_barang):
 
 # ── Proses Penjualan ──
 def proses_penjualan(data):
+    """
+    Procrss a sales transaction and update stock.
+
+    This function creates a TransaksiPenjualan records, adds DetailPenjualan
+    entries for each item, adjusts stock levels, and logs stock changes.
+    It supports both individual products and package items. If stock is
+    insufficient, it raise a ValueError. The operation is wrapped in a
+    database transaction for atomicity.
+
+    Args:
+        data (dict): Dictionary containing transaction details:
+            - "tanggal_transaksi" (date, optional): Transaction date.
+            - "daftar_barang" (list[dict]): List of items with keys:
+                * "is_paket" (bool)
+                * "produk_id" (int)
+                * "jumlah" (int)
+                * "harga_satuan" (float)
+                * "subtotal" (float)
+            - "member_id" (int, optional): ID of the member.
+            - "nama_member" (str, optional): Fallback member name.
+            - "ongkos_kirim" (float, optional). Shipping cost.
+            - "voucher" (float, optional): Voucher discount.
+            - "metode_bayar" (str, optional): Payment method.
+            - "catatan" (str, optional): Notes.
+            - "status" (str, optional): Transaction status. Defaults to "DRAFT".
+    
+    Returns:
+        int: ID of the created TransasiPenjualan record.
+    
+    Raises:
+        ValueError: If stock is insufficient for any product.
+        Exception: Any other error during transaction creation.
+    """
     try:
         with transaction.atomic():
             tanggal = data.get("tanggal_transaksi") or timezone.now().date()
@@ -149,4 +199,7 @@ def proses_penjualan(data):
         raise e
 
 def get_daftar_member():
+    """
+    Deprecated: This function is no longer used.
+    """
     return Member.objects.all().order_by("nama")

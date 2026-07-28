@@ -3,6 +3,9 @@ from django.conf import settings
 import bar_chart_race as bcr
 from pos_pintar.services import laporan_services
 
+# This is delayed project, for now, because, to render barchart, it is required a GPU server.
+# So when try this at VPS, it cause crash on VPS.
+
 def generate_produk_penjualan():
     df = laporan_services.top5_produk_penjualan()
     bcr.bar_chart_race(
