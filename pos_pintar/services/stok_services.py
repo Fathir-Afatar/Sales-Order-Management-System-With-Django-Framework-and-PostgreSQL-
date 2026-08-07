@@ -463,8 +463,7 @@ def export_kartu_stok_excel(bulan, tahun):
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    response["Content-Disposition"] = f'attachment; filename="kartu_stok_{
-        bulan_nama}_{tahun}.xlsx"'
+    response["Content-Disposition"] = f'attachment; filename="kartu_stok_{bulan_nama}_{tahun}.xlsx"'
 
     produk_list = Produk.objects.order_by("nama_produk")
 
