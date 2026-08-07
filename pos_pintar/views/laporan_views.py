@@ -132,8 +132,7 @@ def laporan_penjualan_view(request):
     else:
         start_date = today.replace(day=1)
         end_date = today
-    periode_text = f"Periode {start_date.strftime('%d %b %Y')} - {
-        end_date.strftime('%d %b %Y')}"
+    periode_text = f"Periode {start_date.strftime('%d %b %Y')} - {end_date.strftime('%d %b %Y')}"
 
     qs = TransaksiPenjualan.objects.filter(tanggal__range=(
         start_date, end_date), status="SELESAI")
@@ -299,8 +298,7 @@ def laporan_pengeluaran_view(request):
     data = laporan_services.get_pengeluaran_ringkasan(start_date, end_date)
     harian, start_date_obj, end_date_obj = laporan_services.get_pengeluaran_harian(
         start_date, end_date)
-    periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {
-        end_date_obj.strftime('%d %B %Y')}"
+    periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
     per_akun = laporan_services.get_pengeluaran_per_akun(start_date, end_date)
     per_akun_harian, _, _ = laporan_services.get_pengeluaran_harian_per_akun(
         start_date, end_date)
@@ -367,8 +365,7 @@ def laporan_pengeluaran_export(request):
         start_date, end_date)
 
     # Judul periode
-    judul = f"📈 Total Pengeluaran Periode {start_date_obj.strftime('%d %B %Y')} - {
-        end_date_obj.strftime('%d %B %Y')}"
+    judul = f"📈 Total Pengeluaran Periode {start_date_obj.strftime('%d %B %Y')} - {end_date_obj.strftime('%d %B %Y')}"
 
     return laporan_excel_helper.helper_export_pengeluaran_excel(
         judul, data, start_date_obj, end_date_obj)
@@ -576,8 +573,7 @@ def laporan_member_table(request):
         m_id = m.get("id_member")
 
         for tipe_key, tipe_label in tipe_choices.items():
-            m[f"total_{tipe_key}"] = transaksi_luar_member.get(m_id, {}).get(
-                tipe_key, 0)
+            m[f"total_{tipe_key}"] = transaksi_luar_member.get(m_id, {}).get(tipe_key, 0)
     # Hitung total ringkasan
 
     total_tipe_belanja = sum(r["total_belanja"] or 0 for r in ringkasan_tipe)
@@ -722,8 +718,7 @@ def laporan_member_detail(request, id_member):
     transaksi_luar_list = [
         {
             "transaksi__tanggal": row["tanggal"],
-            "produk__nama_produk": f"Transaksi Luar = {
-                tipe_choices.get(row['tipe_transaksi'], row['tipe_transaksi'])}",
+            "produk__nama_produk": f"Transaksi Luar = {tipe_choices.get(row['tipe_transaksi'], row['tipe_transaksi'])}",
             "jumlah": 1,
             "harga_satuan": Decimal(row["nominal"] or 0),
             "subtotal": Decimal(row["nominal"] or 0),
@@ -1185,8 +1180,7 @@ def laporan_stok_view(request):
     start_date = start_date_obj.strftime("%Y-%m-%d")
     end_date = end_date_obj.strftime("%Y-%m-%d")
 
-    periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d \
-        {end_date_obj.strftime('%d %B %Y')}"
+    periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
     # --- Top 10 Barang ---
     top10 = laporan_services.get_top10_barang(start_date_obj, end_date_obj)
 

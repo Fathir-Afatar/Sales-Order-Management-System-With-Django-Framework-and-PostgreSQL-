@@ -149,10 +149,8 @@ def prediksi_penjualan(request):
         pred_penjualan_bulan = model_penjualan.predict(hari_bulan).sum()
         pred_laba_bulan = model_laba.predict(hari_bulan).sum()
 
-        prediksi_minggu = f"Penjualan: Rp {
-            pred_penjualan_minggu:,.0f}, Laba: Rp{pred_laba_minggu:,.0f}"
-        prediksi_bulan = f"Penjualan: Rp {
-            pred_penjualan_bulan:,.0f}, Laba: Rp {pred_laba_bulan:,.0f}"
+        prediksi_minggu = f"Penjualan: Rp {pred_penjualan_minggu:,.0f}, Laba: Rp{pred_laba_minggu:,.0f}"
+        prediksi_bulan = f"Penjualan: Rp {pred_penjualan_bulan:,.0f}, Laba: Rp {pred_laba_bulan:,.0f}"
 
     # Hitung bulan sebelumnya & berikutnya
     prev_month, prev_year = (month - 1, year) if month > 1 else (12, year - 1)

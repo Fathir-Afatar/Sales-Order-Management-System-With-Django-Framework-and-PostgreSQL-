@@ -318,8 +318,7 @@ def rekap_stok_view(request):
     total_return = sum(item["return_supplier"] for item in hasil)
     total_void = sum(item["void_total"] for item in hasil)
 
-    tanggal_label = f"{tanggal_obj_awal.strftime('%d %B %Y')} - {
-        tanggal_obj_akhir.strftime('%d %B %Y')}"
+    tanggal_label = f"{tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}"
 
     return render(request, "stok/rekap_stok.html", {
         "tanggal_awal": tanggal_awal_str,
@@ -455,9 +454,7 @@ def export_rekap_excel(request):
     ws = wb.active
     ws.title = "Rekap Stok"
     
-    judul = f"Rekap Perubahan Stok - Periode {
-        tanggal_obj_awal.strftime('%d %B %Y')} - {
-            tanggal_obj_akhir.strftime('%d %B %Y')}"
+    judul = f"Rekap Perubahan Stok - Periode {tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}"
     ws.append([judul])
     ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=9)
     ws["A1"].font = Font(bold=True, size=12)
@@ -566,9 +563,7 @@ def export_rekap_excel(request):
 
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    filename = f"Rekap Perubahan Stok - Periode {
-        tanggal_obj_awal.strftime('%d %B %Y')} - {
-            tanggal_obj_akhir.strftime('%d %B %Y')}.xlsx"
+    filename = f"Rekap Perubahan Stok - Periode {tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
