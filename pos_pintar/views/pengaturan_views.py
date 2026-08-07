@@ -1,14 +1,46 @@
+
+# Django
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from pos_pintar.models.pengaturan import PengaturanUmum
-from pos_pintar.services import pengaturan_services
 from django.utils.translation import gettext_lazy as _
 from django.utils import translation
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 
+# Local application
+from pos_pintar.models.pengaturan import PengaturanUmum
+from pos_pintar.services import pengaturan_services
+
 @login_required
 def pengaturan_view(request):
+    """
+    Render the settings panel view.
+
+    This view manages application settings including:
+        - Receipt format (header, footer, font size, paper width).
+        - USB printer configuration (default printer, test printing).
+        - General settings (language, currency, font).
+    
+    Suppored POST actions:
+        - "simpan_nota": Save receipt format configuration.
+        - "preview_nota" : Generate a preview of receipt layout.
+        - "simpan_printer": Save default USB printer.
+        - "test_printer": Perform a test print on selected printer.
+        - "simpan_umum": Save general settings (language, currency, font).
+    
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET or POST parameters.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'pengaturan/pengaturan_panel.html'
+        with context including:
+        - nota_config: Current receipt format configuration.
+        - printer_list: Available USB printers.
+        - preview_nota: Preview text for receipt.
+        - font_size: Selected font size.
+        - pengaturan: General settings object.
+    """
     nota_config = pengaturan_services.ambil_format_nota()
     printer_list = pengaturan_services.get_usb_printer_list()
     pengaturan_umum, created = PengaturanUmum.objects.get_or_create(

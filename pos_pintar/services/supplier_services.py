@@ -1,3 +1,4 @@
+# Local application
 from pos_pintar.models.master import Supplier
 
 def tambah_supplier(data):

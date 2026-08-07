@@ -1,7 +1,10 @@
 from datetime import datetime
+
 from django.db import transaction
 from django.core.exceptions import ValidationError
-from pos_pintar.models import TransaksiPembelian, DetailPembelian, Produk, Supplier
+
+from pos_pintar.models import (TransaksiPembelian, DetailPembelian, 
+                               Produk, Supplier)
 from pos_pintar.services import stok_services
 
 def validasi_keranjang(daftar_barang):
@@ -19,13 +22,15 @@ def validasi_keranjang(daftar_barang):
     'harga_beli' keys, and both values are strictly greater than zero (> 0).
 
     Args:
-        daftar_barang (list[dict]): A list of dictionaries, where each dict represents 
-            a cart item containing keys like 'qty', 'harga_beli'.
+        daftar_barang (list[dict]): A list of dictionaries, where each 
+        dict represents a cart item containing keys like 'qty', 'harga_beli'.
 
     Returns:
         bool: True if the cart is non-empty and all items are valid, False otherwise.
     """
-    return bool(daftar_barang) and all(("qty" in item and "harga_beli" in item and item["qty"] > 0 and item["harga_beli"] > 0) for item in daftar_barang)
+    return bool(daftar_barang) and all(
+        ("qty" in item and "harga_beli" in item and item["qty"] > 0 and item[
+            "harga_beli"] > 0) for item in daftar_barang)
 
 def hitung_total_keranjang(daftar_barang):
     """
@@ -37,55 +42,68 @@ def hitung_total_keranjang(daftar_barang):
     - 'harga_beli' means 'purchase_price' (cost price from supplier)
 
     Technical Details:
-    Iterates through the cart items and sums up their cost. It uses the pre-calculated 
-    'subtotal' if available; otherwise, it falls back to calculating (qty * harga_beli).
+    Iterates through the cart items and sums up their cost. It uses the 
+    pre-calculated 'subtotal' if available; otherwise, it falls back to 
+    calculating (qty * harga_beli).
 
     Args:
-        daftar_barang (list[dict]): A list of dictionaries, where each dict represents 
-            a cart item containing keys like 'qty', 'harga_beli', and optionally 'subtotal'.
+        daftar_barang (list[dict]): A list of dictionaries, where each 
+        dict represents a cart item containing keys like 'qty', 
+        'harga_beli', and optionally 'subtotal'.
 
     Returns:
         float/int: The accumulated total price of the cart.
     """
-    return sum(item.get("subtotal", item["qty"] * item["harga_beli"]) for item in daftar_barang)
+    return sum(item.get("subtotal", item["qty"] * item[
+        "harga_beli"]) for item in daftar_barang)
 
-def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, nominal_diskon, total_akhir, nama_supplier=None):
+def tambah_pembelian(supplier_id, daftar_barang, subtotal, diskon_persen, 
+                     nominal_diskon, total_akhir, nama_supplier=None):
     """
     Process and save a new supply purchase transaction.
 
     Translation:
     - 'nama_supplier' means 'supplier_name' (name of supplier)
-    - 'tambah_pembelian' means 'add_purchase' (restocking transaction from supplier)
-    - 'nominal_diskon' means 'discount_amount' (flat monetary value of discount)
+    - 'tambah_pembelian' means 'add_purchase' (restocking transaction 
+        from supplier)
+    - 'nominal_diskon' means 'discount_amount' (flat monetary value 
+        of discount)
     - 'total_akhir' means 'final_total' (grand total after discount)
-    - 'TransaksiPembelian' / 'DetailPembelian' means 'PurchaseTransaction' / 'PurchaseDetail'
+    - 'TransaksiPembelian' / 'DetailPembelian' means 'PurchaseTransaction' 
+        / 'PurchaseDetail'
     - 'catat_log_stok' means 'record_stock_log'
     - 'MASUK' means 'INCOMING' (stock movement direction)
 
     Technical Details:
-    This function wraps database operations in a Django atomic transaction block. It performs 
+    This function wraps database operations in a Django atomic 
+        transaction block. It performs 
     the following steps sequentially:
     1. Validates the cart structure using `validasi_keranjang`.
     2. Fetches the supplier and determines their final recorded name.
     3. Creates a parent `TransaksiPembelian` record.
-    4. Iterates through items to create `DetailPembelian` entries, increments the physical product 
-       stock (`Produk.stok`), and logs the inventory movement via `stok_services`.
+    4. Iterates through items to create `DetailPembelian` entries, 
+        increments the physical product stock (`Produk.stok`), and logs 
+        the inventory movement via `stok_services`.
 
     Args:
         supplier_id (int): The unique ID of the target Supplier.
-        daftar_barang (list[dict]): List of items being purchased. Each item must contain 
-            'kode_produk', 'nama_produk', 'qty', and 'harga_beli'.
+        daftar_barang (list[dict]): List of items being purchased.
+          Each item must contain  'kode_produk', 'nama_produk', 'qty', 
+          and 'harga_beli'.
         subtotal (Decimal/float): Total price before discounts.
         diskon_persen (float): Discount rate percentage (e.g., 10 for 10%).
         nominal_diskon (Decimal/float): Total price deducted by the discount.
         total_akhir (Decimal/float): Final grand total to be paid.
-        nama_supplier (str, optional): Override name for the supplier. Defaults to None.
+        nama_supplier (str, optional): Override name for the supplier. 
+        Defaults to None.
 
     Returns:
-        int: The unique identifier (`id_pembelian`) of the newly created purchase record.
+        int: The unique identifier (`id_pembelian`) of the newly created 
+        purchase record.
 
     Raises:
-        ValidationError: If the cart validation fails, or if any database operation fails 
+        ValidationError: If the cart validation fails, or if any database 
+        operation fails 
             during execution (triggering a full rollback).
     """
     if not validasi_keranjang(daftar_barang):
@@ -149,16 +167,21 @@ def get_histori_pembelian(bulan_str=None):
 
     Technical Details:
     Optimizes the database query using Django's `select_related('supplier')` 
-    to prevent N+1 query issues. Orders results by purchase ID in descending order. 
-    If a valid `bulan_str` is provided, it extracts the year and month to filter the results.
+    to prevent N+1 query issues. Orders results by purchase ID in 
+    descending order. 
+    If a valid `bulan_str` is provided, it extracts the year and month 
+    to filter the results.
 
     Args:
-        bulan_str (str, optional): A string date formatted as "YYYY-MM". Defaults to None.
+        bulan_str (str, optional): A string date formatted as "YYYY-MM". 
+        Defaults to None.
 
     Returns:
-        QuerySet[TransaksiPembelian]: A Django QuerySet containing purchase records.
+        QuerySet[TransaksiPembelian]: A Django QuerySet containing 
+        purchase records.
     """
-    qs = TransaksiPembelian.objects.select_related("supplier").order_by("-id_pembelian")
+    qs = TransaksiPembelian.objects.select_related(
+        "supplier").order_by("-id_pembelian")
 
     if bulan_str:
         try:
@@ -178,15 +201,17 @@ def get_detail_pembelian(pembelian_id):
     - 'detail_raw' means 'raw_details' (unformatted database records)
 
     Technical Details:
-    Queries the `DetailPembelian` model filtered by the given purchase ID, then 
-    iterates and serializes the database objects into a clean list of dictionaries.
+    Queries the `DetailPembelian` model filtered by the given 
+    purchase ID, then iterates and serializes the database objects into 
+    a clean list of dictionaries.
 
     Args:
-        pembelian_id (int): The unique ID of the target purchase transaction.
+        pembelian_id (int): The unique ID of the target purchase 
+        transaction.
 
     Returns:
-        list[dict]: A list of serialized dictionaries, each containing keys: 
-            'kode_produk', 'nama_produk', 'qty', and 'harga_beli'.
+        list[dict]: A list of serialized dictionaries, each containing 
+        keys:  'kode_produk', 'nama_produk', 'qty', and 'harga_beli'.
     """
     detail_raw = DetailPembelian.objects.filter(pembelian=pembelian_id)
     detail = []
@@ -210,18 +235,21 @@ def update_pembelian(pembelian_id, hasil_koreksi):
     - 'total_baru' means 'new_total'
 
     Technical Details:
-    Executes within a Django `transaction.atomic()` block to ensure database integrity. 
-    It deletes all existing `DetailPembelian` records linked to the ID, recalculates 
-    the total price using `hitung_total_keranjang`, recreates the corrected item details, 
+    Executes within a Django `transaction.atomic()` block to ensure 
+    database integrity. It deletes all existing `DetailPembelian` records 
+    linked to the ID, recalculates the total price using 
+    `hitung_total_keranjang`, recreates the corrected item details, 
     and updates the grand total in the `TransaksiPembelian` table.
 
     Args:
-        pembelian_id (int): The unique ID of the purchase transaction to update.
-        hasil_koreksi (list[dict]): A list of corrected items, where each dict must 
-            contain 'kode_produk', 'qty', and 'harga_beli'.
+        pembelian_id (int): The unique ID of the purchase transaction 
+        to update. 
+        hasil_koreksi (list[dict]): A list of corrected items, where 
+        each dict must contain 'kode_produk', 'qty', and 'harga_beli'.
 
     Raises:
-        ValidationError: If any exception occurs during the database atomic operation.
+        ValidationError: If any exception occurs during the database 
+        atomic operation.
     """
     try:
         with transaction.atomic():
@@ -235,20 +263,23 @@ def update_pembelian(pembelian_id, hasil_koreksi):
                     harga_beli=item["harga_beli"],
                     total=item["qty"] * item["harga_beli"]
                 )
-            TransaksiPembelian.objects.filter(id_pembelian=pembelian_id).update(total_harga=total_baru)
+            TransaksiPembelian.objects.filter(
+                id_pembelian=pembelian_id).update(total_harga=total_baru)
     except Exception as e:
         raise ValidationError(f"Gagal update pembelian: {e}")
 
 def get_pembelian_untuk_koreksi(pembelian_id):
     """
-    Fetch both header and item details of a purchase for correction purposes.
+    Fetch both header and item details of a purchase for correction 
+    purposes.
 
     Translation:
     - 'get_pembelian_untuk_koreksi' means 'get_purchase_for_correction'
     - 'header' means 'transaction_header' (the main transaction record)
 
     Technical Details:
-    Fetches the main transaction data (`header`) using `select_related` and aggregates 
+    Fetches the main transaction data (`header`) using `select_related` 
+    and aggregates 
     it with the formatted item list retrieved from `get_detail_pembelian`.
 
     Args:
@@ -259,13 +290,15 @@ def get_pembelian_untuk_koreksi(pembelian_id):
             - 'header' (TransaksiPembelian or None): The main purchase record.
             - 'detail' (list[dict]): The list of purchase item details.
     """
-    header = TransaksiPembelian.objects.select_related("supplier").filter(id_pembelian=pembelian_id).first()
+    header = TransaksiPembelian.objects.select_related(
+        "supplier").filter(id_pembelian=pembelian_id).first()
     detail = get_detail_pembelian(pembelian_id)
     return {"header": header, "detail": list(detail)}
 
 def generate_flat_nota_pembelian(pembelian_id):
     """
-    Generate a flattened row structure for printing or displaying a purchase receipt.
+    Generate a flattened row structure for printing or displaying a 
+    purchase receipt.
 
     Translation:
     - 'generate_flat_nota_pembelian' means 'generate_flat_purchase_receipt'
@@ -273,19 +306,24 @@ def generate_flat_nota_pembelian(pembelian_id):
     - 'baris barang' means 'item row'
 
     Technical Details:
-    Transforms the transaction and its details into a flat table structure with 4 columns (`col1` to `col4`). 
-    It merges the quantity and product name into `col1`. The final item row appends the grand subtotal 
-    to `col4`. If a discount exists, a dedicated discount summary row is appended to the bottom.
+    Transforms the transaction and its details into a flat table 
+    structure with 4 columns (`col1` to `col4`). 
+    It merges the quantity and product name into `col1`. The final item 
+    row appends the grand subtotal 
+    to `col4`. If a discount exists, a dedicated discount summary row is 
+    appended to the bottom.
 
     Args:
         pembelian_id (int): The unique ID of the target purchase transaction.
 
     Returns:
-        list[dict]: A list of row dictionaries mapping keys 'col1', 'col2', 'col3', and 'col4' 
-            to their respective receipt string or numeric values.
+        list[dict]: A list of row dictionaries mapping keys 'col1', 
+        'col2', 'col3', and 'col4' to their respective receipt string 
+        or numeric values.
     """
     pembelian = TransaksiPembelian.objects.get(id_pembelian=pembelian_id)
-    detail_list = DetailPembelian.objects.filter(pembelian=pembelian).select_related()
+    detail_list = DetailPembelian.objects.filter(
+        pembelian=pembelian).select_related()
 
     rows = []
     # baris barang: qty + nama digabung di kolom pertama

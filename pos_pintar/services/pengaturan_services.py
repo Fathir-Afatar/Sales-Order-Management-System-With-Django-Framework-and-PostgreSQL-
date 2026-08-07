@@ -6,6 +6,19 @@ from pos_pintar.models.transaksi import TransaksiPenjualan
 from local_escpos.printer import Usb
 from pos_pintar.services import debug_services
 
+"""
+pengaturan_services.py
+-------------------
+Service layer for the configuration.
+
+Notes:
+- This function only works for nota (receipt) function, since this project
+    running on VPS (Production), so you need a bridging to connect between your thermal
+    printer to this WEB Appilication.
+- This function for printer, only works while on Development.
+"""
+
+
 def simpan_format_nota(data):
     """
     Save or update receipt format configuration.
@@ -55,7 +68,8 @@ def get_usb_printer_list():
     """
     backend = usb.backend.libusb1.get_backend()
     devices = usb.core.find(find_all=True, backend=backend)
-    return [f"{hex(d.idVendor)[2:]}:{hex(d.idProduct)[2:]}" for d in devices if d.idVendor and d.idProduct]
+    return [f"{hex(d.idVendor)[2:]}:{hex(
+        d.idProduct)[2:]}" for d in devices if d.idVendor and d.idProduct]
 
 def ambil_printer_default():
     """
@@ -74,7 +88,8 @@ def test_cetak_usb(vendor_id, product_id, text="Tes cetak berhasil."):
         printer.text("Printer ini siap digunakan.\n")
         printer.cut()
         printer.close()
-        debug_services.log_info(f"Tes berhasil ke printer ({vendor_id}, {product_id})")
+        debug_services.log_info(
+            f"Tes berhasil ke printer ({vendor_id}, {product_id})")
         return True
     except Exception as e:
         print("[ERROR] Tes cetak gagal:", e)
@@ -94,7 +109,8 @@ def format_item_thermal(nama, harga, qty, subtotal, max_width=LEBAR_BARIS):
         harga (int) : Unit price of the product.
         qty (int): Quantity purchased.
         subtotal (int): Subtotal for the item.
-        max_width (int, optional): Maximum line width. Defaults to LEBAR_BARIS.
+        max_width (int, optional): Maximum line width. Defaults to 
+        LEBAR_BARIS.
     
     Returns:
         str: Formatted string representing the item line.
@@ -105,7 +121,8 @@ def format_item_thermal(nama, harga, qty, subtotal, max_width=LEBAR_BARIS):
     lines.append(f"{qty} x {harga:,.0f}")
     return "\n".join(lines)                               
 
-def format_nota_thermal(transaksi,transaksi_id, pembeli, items, total, status="DRAFT", ongkir=0, tanggal = None):
+def format_nota_thermal(transaksi,transaksi_id, pembeli, items, total, 
+                        status="DRAFT", ongkir=0, tanggal = None):
     """
     Generate a formatted thermal receipt string.
 
@@ -114,7 +131,8 @@ def format_nota_thermal(transaksi,transaksi_id, pembeli, items, total, status="D
     and total price. It outputs a string for thermal printer.
 
     Args:
-        transaksi (TransaksiPenjualan): Transaction object containing metadata.
+        transaksi (TransaksiPenjualan): Transaction object containing 
+        metadata.
         transaksi_id (int): Transaction identifier.
         pembeli (str): Buyer name.
         items (ist[dict]): List of item dictionaries with keys:
@@ -195,7 +213,9 @@ def cetak_nota_thermal(transaksi_id):
             pengaturan=FormatNota.objects.first()
             )
         printer = ambil_printer_default()
-        p = Usb(int(printer.vendor_id, 16), int(printer.product_id, 16), backend=usb.backend.libusb1.get_backend(), close_port_after_job=True)
+        p = Usb(int(printer.vendor_id, 16), int(printer.product_id, 16), 
+                backend=usb.backend.libusb1.get_backend(), 
+                close_port_after_job=True)
         p.open()
         p.text(nota_str)
         p.cut()
@@ -251,7 +271,9 @@ django sudah lahir.
 
     try:
         printer = ambil_printer_default()
-        p = Usb(int(printer.vendor_id, 16), int(printer.product_id, 16), backend=usb.backend.libusb1.get_backend(), close_port_after_job=True)
+        p = Usb(int(printer.vendor_id, 16), int(printer.product_id, 16), 
+                backend=usb.backend.libusb1.get_backend(), 
+                close_port_after_job=True)
         p.open()
         p.text(nota_perayaan + "\n")
         p.cut()

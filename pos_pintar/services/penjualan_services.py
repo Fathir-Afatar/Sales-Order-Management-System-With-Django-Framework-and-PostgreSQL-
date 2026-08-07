@@ -1,7 +1,10 @@
-import csv
+# Django
 from django.utils import timezone
 from django.db import transaction
-from pos_pintar.models import Produk, Member, TransaksiPenjualan, DetailPenjualan, LogStok
+
+# Local application
+from pos_pintar.models import (Produk, Member, TransaksiPenjualan, 
+                               DetailPenjualan, LogStok)
 from pos_pintar.models.produk import Paket
 from pos_pintar.services import stok_services
 
@@ -109,7 +112,7 @@ def proses_penjualan(data):
                         nama_produk = f"Paket: {paket.nama_paket}",
                         jumlah= item["jumlah"],
                         harga_satuan= item["harga_satuan"],
-                        harga_beli=produk.harga_beli,
+                        harga_beli=paket.total_harga_beli,
                         subtotal=item["subtotal"],
                     )
                     isi_list = []
@@ -120,7 +123,8 @@ def proses_penjualan(data):
                         qty = paket_item.qty * item["jumlah"]
 
                         if produk.stok < qty:
-                            raise ValueError(f"Stok produk {produk.nama_produk} tidak cukup.")
+                            raise ValueError(
+                                f"Stok produk {produk.nama_produk} tidak cukup.")
                         stok_awal = produk.stok
                         produk.stok -= qty
                         produk.save()
@@ -150,7 +154,8 @@ def proses_penjualan(data):
                         stok_services.koreksi_stok_berantai(produk, tanggal)
                         # tambahkan ke isi_list untuk nota
                         
-                        isi_list.append({"nama_produk": produk.nama_produk, "jumlah": qty})
+                        isi_list.append(
+                            {"nama_produk": produk.nama_produk, "jumlah": qty})
                     # simpan baris paket + isi paket untuk nota
                     items_for_nota.append({
                         "is_paket": True,
@@ -164,7 +169,8 @@ def proses_penjualan(data):
                 else: # produk biasa
                     produk = Produk.objects.get(pk=item["produk_id"])
                     if produk.stok < item["jumlah"]:
-                        raise ValueError(f"Stok produk {produk.nama_produk} tidak cukup.")
+                        raise ValueError(
+                            f"Stok produk {produk.nama_produk} tidak cukup.")
 
                     DetailPenjualan.objects.create(
                         transaksi=transaksi,

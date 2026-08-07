@@ -1,4 +1,12 @@
-
+/**
+ * Update product price when the "produkInput" field changes.
+ *
+ * This event handler retrieves the selected product option from the datalist
+ * and updates the hidden price input and display field accordingly.
+ *
+ * @event input
+ * @listens HTMLInputElement#input
+ */
 document.getElementById('produkInput').addEventListener('input', function() {
   const val = this.value;
   const opt = document.querySelector(`#produkList option[value="${val}"]`);
@@ -12,7 +20,15 @@ document.getElementById('produkInput').addEventListener('input', function() {
   }
 });
 
-
+/**
+ * Add a selected product to the purchase table.
+ *
+ * This function retrieves product code, name, quantity, and price
+ * from the input fields and appends a new row to the purchase table.
+ * It also calculates the subtotal and updates the total summary.
+ *
+ * @returns {void} No return value; updates the DOM directly.
+ */
 function tambahProduk() {
   const produkVal = document.getElementById('produkInput').value;
   const qty = parseInt(document.getElementById('qtyInput').value) || 0;
@@ -60,6 +76,14 @@ function tambahProduk() {
   document.getElementById('hargaInput').value = '';
 }
 
+/**
+ * Recalculate and update the purchase table totals.
+ *
+ * This function sums all product subtotals, applies a discount percentage
+ * if provided, and updates the table footer with subtotal, discount, and final total.
+ *
+ * @returns {void} No return value; updates the DOM directly.
+ */
 function updateTotal() {
   const subtotals = document.querySelectorAll('#produkTable tbody .subtotal');
   let subtotal= 0;
@@ -94,12 +118,29 @@ function updateTotal() {
   `;
 }
 
+/**
+ * Remove a product row from the purchase table.
+ *
+ * This function deletes the selected row and recalculates the totals.
+ *
+ * @param {HTMLButtonElement} button - The delete button inside the row.
+ * @returns {void} No return value; updates the DOM directly.
+ */
 function hapusProduk(button) {
   const row = button.closest('tr');
   row.remove();
   updateTotal();
 }
 
+/**
+ * Validate the purchase form before submission.
+ *
+ * This event handler checks whether the purchase table contains at least one product.
+ * If empty, prevents form submission and displays an alert box.
+ *
+ * @event submit
+ * @listens HTMLFormElement#submit
+ */
 // validasi sebelum submit
 document.getElementById("pembelianForm").addEventListener("submit", function(e) {
   const tableBody = document.querySelector('#produkTable tbody');

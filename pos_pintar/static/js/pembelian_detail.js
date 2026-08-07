@@ -1,4 +1,20 @@
-
+/**
+ * Copy the flattened invoice ("flat nota") data into the clipboard.
+ *
+ * This function extracts product rows and footer values (subtotal and discount)
+ * from an HTML table. It formats the data into tab-separated text suitable
+ * for pasting into Excel.
+ *
+ * Behavior:
+ * - Retrieves item quantity, product name, and subtotal from table rows.
+ * - Appends the grand subtotal from the footer to the last item row.
+ * - Adds discount information if available.
+ * - Concatenates all rows into a single string and copies it to the clipboard.
+ *
+ * Alerts are shown to indicate success or failure.
+ *
+ * @returns {void} No return value; copies text directly to the clipboard.
+ */
 function copyFlatNota() {
   const rows = [];
   const tbody = document.querySelector("table tbody");

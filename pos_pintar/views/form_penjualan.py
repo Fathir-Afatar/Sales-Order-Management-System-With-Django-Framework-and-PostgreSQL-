@@ -1,18 +1,57 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from pos_pintar.models.transaksi import TransaksiPenjualan, DetailPenjualan
-from .penjualan_views import generate_flat_rows
-from django.utils import timezone
-from django.db.models import Count, Sum, Case, When, F, ExpressionWrapper, DecimalField, FloatField
-from django.urls import reverse
-from datetime import timedelta
+# Standard library
 import json
+from datetime import timedelta
+
+# Django
+from django.shortcuts import render, redirect, get_object_or_404
+from django.utils import timezone
+from django.db.models import (Count, Sum, Case, When, F, ExpressionWrapper, 
+                              DecimalField, FloatField)
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.db.models import Case, When, Value
 from django.db.models.functions import Coalesce
 from django.contrib.auth.decorators import login_required
 
+# Local application
+from pos_pintar.views import penjualan_views
+from pos_pintar.models.transaksi import TransaksiPenjualan, DetailPenjualan
+
+
 @login_required
 def form_penjualan(request):
+    """
+    Render the sales form view.
+
+    This view allows users to select and manage sales transactions
+    for reporting puposes. It supports manual or dropdown transaction
+    ID queries, session-based selection of multiple transactions, and
+    generation of product and HPP rows in either default or Excel mode.
+
+    POST actions:
+        - "reset": Clear selected transaction IDs from session.
+        - "generate": Build product/HPP rows based on selected transactions.
+            * mode="default": Use flat row generator.
+            * mode="excel": Build detailed rows including product, package,
+              shipping cost, and voucher.
+        - "add": Add new transaction IDs to the session selection.
+    
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET or POST parameters.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'form/form_penjualan.html'
+        with context including:
+            - penjualan_list: Filtered transactions by query ID.
+            - produk_rows: Product rows for reporting.
+            - hpp_rows: HPP rows for reporting.
+            - selected_transaksi: Transactions selected in session.
+            - jumlah_terpilih: Count of selected transactions.
+            - query_id_manual: query_id_dropdown, query_id: Query inputs.
+            - transaksi_terbaru: Last 50 transactions (excluding VOID).
+            - mode: Report generations mode.
+    """
     query_id_manual = request.GET.get("id_transaksi_manual")
     query_id_dropdown = request.GET.get("id_transaksi_dropdown")
 
@@ -27,9 +66,11 @@ def form_penjualan(request):
 
     penjualan_list = TransaksiPenjualan.objects.none()
     if query_id and str(query_id).isdigit():
-        penjualan_list = TransaksiPenjualan.objects.filter(id_transaksi=int(query_id))
+        penjualan_list = TransaksiPenjualan.objects.filter(
+            id_transaksi=int(query_id))
 
-    transaksi_terbaru = TransaksiPenjualan.objects.filter(status__in=["DRAFT", "SELESAI"]).order_by('-id_transaksi')[:50] # ambil 50 transaksi terakhir, selain status VOID
+    transaksi_terbaru = TransaksiPenjualan.objects.filter(
+        status__in=["DRAFT", "SELESAI"]).order_by('-id_transaksi')[:50]
 
     selected_ids = request.session.get("selected_ids", [])
     selected_ids = [int(x) for x in selected_ids if str(x).isdigit()]
@@ -45,29 +86,35 @@ def form_penjualan(request):
         elif "generate" in request.POST:
             mode = request.POST.get("generate")
             for tid in selected_ids:
-                transaksi = TransaksiPenjualan.objects.filter(id_transaksi=tid).first()
+                transaksi = TransaksiPenjualan.objects.filter(
+                    id_transaksi=tid).first()
                 if not transaksi:
                     continue
                 detail_list = DetailPenjualan.objects.filter(transaksi=transaksi)
                 member = transaksi.kode_member
 
                 if mode == "default":
-                    flat_rows = generate_flat_rows(transaksi, detail_list)
+                    flat_rows = penjualan_views.generate_flat_rows(
+                        transaksi, detail_list)
                     produk_rows += flat_rows["produk"]
                     hpp_rows += flat_rows["hpp"]
 
                 elif mode == "excel":
                     produk_rows = []
                     for tid in selected_ids:
-                        transaksi = TransaksiPenjualan.objects.filter(id_transaksi=tid).first()
+                        transaksi = TransaksiPenjualan.objects.filter(
+                            id_transaksi=tid).first()
                         if not transaksi:
                             continue
-                        detail_list = DetailPenjualan.objects.filter(transaksi=transaksi)
+                        detail_list = DetailPenjualan.objects.filter(
+                            transaksi=transaksi)
                         member = transaksi.kode_member
 
                         for d in detail_list:
                             if d.produk:
-                                hpp = int(d.jumlah * ( d.harga_beli if d.harga_beli is not None else d.produk.harga_beli))
+                                hpp = int(d.jumlah * (
+                                    d.harga_beli if d.harga_beli is not None 
+                                    else d.produk.harga_beli))
                                 kelompok = d.produk.kategori_produk
                                 barang = d.nama_produk
                             elif d.paket:
@@ -85,7 +132,8 @@ def form_penjualan(request):
                                 "empty": "",
                                 "no_anggota": member.kode_member if member else None,
                                 "nama": transaksi.nama_member,
-                                "influencer": member.influencer.nama if member and member.influencer else None,
+                                "influencer": member.influencer.nama if member and 
+                                    member.influencer else None,
                                 "ranting": getattr(member, "ranting", None),
                                 "alamat": getattr(member, "alamat", None),
                                 "no_hp": getattr(member, "no_hp", None),
@@ -134,8 +182,10 @@ def form_penjualan(request):
             return redirect(request.path)
 
     # preserve order sesuai selected_ids
-    preserved = Case(*[When(id_transaksi=pk, then=pos) for pos, pk in enumerate(selected_ids)])
-    selected_transaksi = (TransaksiPenjualan.objects.filter(id_transaksi__in=selected_ids).order_by(preserved))
+    preserved = Case(*[When(id_transaksi=pk, then=pos) for pos, 
+                       pk in enumerate(selected_ids)])
+    selected_transaksi = (TransaksiPenjualan.objects.filter(
+        id_transaksi__in=selected_ids).order_by(preserved))
 
     jumlah_terpilih = selected_transaksi.count()
 
@@ -154,6 +204,29 @@ def form_penjualan(request):
 
 @login_required
 def status_transaksi(request):
+    """
+    Render the transaction status view.
+
+    This view displays sales transactions for a specific date,
+    optionallu filtered by status. It annotates each transaction
+    with original total and final total (after voucher deduction),
+    and provides navigation to previous/next dates.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameters:
+            - "tanggal" (str, optional): Date string in "YYYY-MM-DD".
+            - "status" (str, optional): Transaction status filter.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'form/status_transaksi.html'
+        with context including:
+            - tanggal: Current date being viewed.
+            - transaksi: QuerySet of filtered transactions.
+            - status_filter: Applied status filter.
+            - prev_date: Previous date for navigation.
+            - next_date: Next date for navigation.
+    """
     tanggal_str = request.GET.get("tanggal")
     status_filter = request.GET.get("status")
 
@@ -165,14 +238,16 @@ def status_transaksi(request):
     else:
         tanggal = timezone.now().date()
 
-    qs = TransaksiPenjualan.objects.filter(tanggal__date=tanggal).order_by("-id_transaksi")
+    qs = TransaksiPenjualan.objects.filter(tanggal__date=tanggal).order_by(
+        "-id_transaksi")
 
     if status_filter:
         qs = qs.filter(status=status_filter)
 
     qs = qs.annotate(
         total_asli=F("total_harga"),
-        total_final=ExpressionWrapper(F("total_harga") - F("voucher"), output_field=DecimalField())
+        total_final=ExpressionWrapper(F("total_harga") - F("voucher"),
+                                      output_field=DecimalField())
     )
     
     prev_date = tanggal - timedelta(days=1)
@@ -188,6 +263,23 @@ def status_transaksi(request):
     return render(request, "form/status_transaksi.html", context)
 
 def update_transaksi(request, pk):
+    """
+    Update payment methid abd voucher for a transaction.
+
+    This view allows editing of a sales transaction's payment method
+    and voucher value, unless the transaction has already been marked
+    as "SELESAI". If the transaction is completed, the update is rejected
+    and redirected back to the status page.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            POST parameters for 'metode_bayar' and 'voucher'.
+        pk (int): Primary key of the transaction.
+    
+    Returns:
+        HttpResponseRedirect: Redirect to the 'status_transaksi' view
+        with the current date parameter.
+    """
     trx = get_object_or_404(TransaksiPenjualan, pk=pk)
 
     # Jika sudah selesai, langsung tolak update
@@ -208,6 +300,21 @@ def update_transaksi(request, pk):
         return redirect(f"{reverse('status_transaksi')}?tanggal={tanggal}")
     
 def tandai_selesai(request, pk):
+    """
+    Mark a transaction as completed.
+
+    This view updates the status of a sales transaction to "SELESAI"
+    and records the action timestamp. It then redirects back to the
+    status page for the given date, or to the default status page if
+    no date is provided.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        pk (int): Primary key of the transaction.
+    
+    Returns:
+        HttpResponseRedirect: Redirect to the 'status_transaksi' view.
+    """
     trx = get_object_or_404(TransaksiPenjualan, pk=pk)
     trx.status = "SELESAI"
     trx.tanggal_aksi = timezone.now() # simpan waktu aksi
@@ -221,6 +328,34 @@ def tandai_selesai(request, pk):
 
 @login_required
 def laporan_transaksi(request):
+    """
+    Render the transaction report view.
+
+    Thus view generates a report of sales transaction filtered by
+    date or month. It calculates totals, aggregates by status and
+    payment method, and prepares data for charts. It also computes
+    the difference in days between transaction date and action date.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+        GET parameters:
+        - "tanggal" (str, optional): Date string in "YYYY-MM-DD".
+        - "bulan" (str, optional): Month string in "YYYY-MM".
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'form/laporan_transaksi.html'
+        with context including:
+            - transaksi: QuerySet of filtered transactions.
+            - rekap: Aggregated totals by status.
+            - rekap_bayar: Aggregated totals by payment method.
+            - chart_labes_json, chart_values_json: Chart data for status.
+            - chart_bayar_labels_json, chart_bayar_values_json: Chart 
+                data for payment.
+            - laporan: List of transaction objects with day differences.
+            - total_jumlah, total_harga: Overaal totals.
+            - total_bayar_jumlah, total_bayar_total, total_bayar_voucher: 
+                Payment totals.
+    """
     # ambil parameter tanggal atau bulan
     tanggal_str = request.GET.get("tanggal")
     bulan_str = request.GET.get("bulan")
@@ -245,7 +380,8 @@ def laporan_transaksi(request):
 
     qs = qs.annotate(
         total_asli=F("total_harga"),
-        total_final=ExpressionWrapper(F("total_harga") - F("voucher"), output_field=DecimalField()))
+        total_final=ExpressionWrapper(F("total_harga") - F("voucher"),
+                                      output_field=DecimalField()))
 
     laporan = []
     for trx in qs:
@@ -267,7 +403,8 @@ def laporan_transaksi(request):
              .values("status")
              .annotate(
                  jumlah=Count("id_transaksi"),
-                 total=Coalesce(Sum("total_final"), Value(0, output_field=DecimalField()))
+                 total=Coalesce(Sum("total_final"), Value(
+                     0, output_field=DecimalField()))
              )
     )
     total_jumlah = sum(r["jumlah"] for r in rekap)
@@ -281,8 +418,10 @@ def laporan_transaksi(request):
         .values("metode_bayar")
         .annotate(
             jumlah=Count("id_transaksi"),
-            total=Coalesce(Sum("total_final"), Value(0, output_field=DecimalField())),
-            total_voucher=Coalesce(Sum("voucher"), Value(0, output_field=FloatField()))
+            total=Coalesce(Sum(
+                "total_final"), Value(0, output_field=DecimalField())),
+            total_voucher=Coalesce(Sum(
+                "voucher"), Value(0, output_field=FloatField()))
         )
     )
 

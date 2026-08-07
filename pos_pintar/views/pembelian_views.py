@@ -1,16 +1,38 @@
-from django.shortcuts import render, redirect
-from django.contrib import messages
+# Standard library
 from datetime import date, datetime
 from dateutil.relativedelta import relativedelta
-from pos_pintar.services import pembelian_services
-from pos_pintar.models import Produk, Supplier
-from pos_pintar.models import TransaksiPembelian, Produk, Supplier
-from django.db.models import Sum, Q
+
+# Django
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.db.models import Sum
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.decorators import login_required
 
+# Local application
+from pos_pintar.services import pembelian_services
+from pos_pintar.models import Produk, Supplier
+from pos_pintar.models import TransaksiPembelian, Produk, Supplier
+
 @login_required
 def pembelian_form(request):
+    """
+    Render the purchase form view.
+
+    This view allows users to create a new purchase transaction.
+    It processes product selections, quantities, and purchase prices,
+    applies discount percentage, calculates totals, and saves the
+    purchase via pembelian_services. On success, it redirects to
+    the purchase list.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET or POST parameters.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'pembelian/form.html' with
+        product and supplier lists, or redirect after save.
+    """
     produk_list = Produk.objects.all()
     supplier_list = Supplier.objects.all()
 
@@ -61,7 +83,8 @@ def pembelian_form(request):
             messages.success(request, _("Pembelian berhasil disimpan."))
             return redirect("pembelian_list")
         except Exception as e:
-            messages.error(request, _("Gagal menyimpan pembelian: %(error)s") % {"error": e})
+            messages.error(request, _(
+                "Gagal menyimpan pembelian: %(error)s") % {"error": e})
 
     return render(request, "pembelian/form.html", {
         "produk_list": produk_list,
@@ -69,6 +92,20 @@ def pembelian_form(request):
     })
 
 def pembelian_simpan(request):
+    """
+    Save a purchase transaction.
+
+    This view processes POST requests to save a purchase transaction
+    with selected products, quantities, and purchase prices. It calculates
+    subtotal and total, then saves purchase via pembelian_services.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            POST parameters.
+    
+    Returns:
+        HttpRespinseRedirect: Redirect to 'pembelian_list' after save.
+    """
     if request.method == "POST":
         supplier_id = request.POST.get("supplier_id")
         produk_terpilih = []
@@ -94,7 +131,7 @@ def pembelian_simpan(request):
                 diskon_persen=0,
                 nominal_diskon=0,
                 total_akhir=sum(p["qty"] * p["harga_beli"] for p in produk_terpilih),
-                nama_supplier=nama_supplier   # <-- kirim ke service
+                nama_supplier=nama_supplier
             )
             messages.success(request, _("Pembelian berhasil disimpan."))
 
@@ -102,10 +139,26 @@ def pembelian_simpan(request):
             messages.error(request, _("Gagal menyimpan pembelian: %(error)s") % {"error": e})
         return redirect("pembelian_list")
 
-MONTH_ID = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]
+MONTH_ID = ["Januari","Februari","Maret","April","Mei","Juni",
+            "Juli","Agustus","September","Oktober","November","Desember"]
 
 @login_required
 def pembelian_list(request):
+    """
+    Render the purchase history list view.
+
+    This view retrieves purchase transactions for a given month,
+    calculates totals for valid and void transactions, and prepares
+    navigation labels for previous and next months.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'bulan' (str, optional) in "YYYY-MM" format.
+
+    Returns:
+        HttpResponse: Rendered HTML page 'pembelian/list.html' with
+        purchase history and summary data.
+    """
     bulan_str = request.GET.get("bulan")
     if not bulan_str:
         today = date.today()
@@ -119,16 +172,15 @@ def pembelian_list(request):
 
     histori = pembelian_services.get_histori_pembelian(bulan_str)
 
-    # Hitung jumlah transaksi dan total pembelian kecuali VOID atau VOID_PEMBELIAN
     histori_valid = histori.exclude(status="VOID")
     jumlah_transaksi = histori_valid.count()
-    total_pembelian = histori_valid.aggregate(total=Sum("total_harga"))["total"] or 0
+    total_pembelian = histori_valid.aggregate(total=Sum(
+        "total_harga"))["total"] or 0
 
-    # Hitung jumlah transaksi khusus VOID atau VOID_PEMBELIAN
     histori_void = histori.filter(status="VOID")
     jumlah_transaksi_void = histori_void.count()
-    total_pembelian_void = histori_void.aggregate(total=Sum("total_harga"))["total"] or 0
-
+    total_pembelian_void = histori_void.aggregate(
+        total=Sum("total_harga"))["total"] or 0
 
     context = {
         "pembelian_list": histori,
@@ -147,6 +199,18 @@ def pembelian_list(request):
 
 
 def bersihkan_rupiah(rp_string):
+    """
+    Clean and convert a Rupiah string to float.
+
+    This utility function removes "Rp" and commas from a string,
+    then converts it to a float. Returns 0.0 if conversion fails.
+
+    Args:
+        rp_string (str): Rupiah string (e.g., "Rp 10,000").
+    
+    Returns:
+        float: Numeric value of the Rupiah string.
+    """
     try:
         angka = rp_string.replace("Rp", "").replace(",", "").strip()
         return float(angka)
@@ -155,7 +219,22 @@ def bersihkan_rupiah(rp_string):
 
 @login_required
 def pembelian_detail(request, pembelian_id):
-    pembelian = TransaksiPembelian.objects.select_related("supplier").filter(id_pembelian=pembelian_id).first()
+    """
+    Render the purchase detail view.
+    
+    This view retrieves a specific purchase transaction and its details,
+    calculates subtotal, discount, and total, then renders them in the
+    'pembelian/detail.html' template.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        pembelian_id (int): Primary key of the purchase transaction.
+    
+    Returns:
+        HttpResponse: Rendered HTML page with purchase details.
+    """
+    pembelian = TransaksiPembelian.objects.select_related(
+        "supplier").filter(id_pembelian=pembelian_id).first()
     detail = pembelian_services.get_detail_pembelian(pembelian_id)
     subtotal = pembelian.subtotal or 0
     diskon_persen = pembelian.diskon_persen or 0
@@ -173,6 +252,9 @@ def pembelian_detail(request, pembelian_id):
 
 @login_required
 def pembelian_flat_nota(request, pembelian_id):
+    """
+    Deprecated: This function is no longer used.
+    """
     pembelian = TransaksiPembelian.objects.get(id_pembelian=pembelian_id)
     rows = pembelian_services.generate_flat_nota_pembelian(pembelian_id)
     return render(request, "pembelian/flat_nota.html", {

@@ -1,6 +1,5 @@
 from django.urls import path
 from pos_pintar.views import laporan_views
-print("DEBUG: laporan_views file:", laporan_views.__file__)
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -26,7 +25,7 @@ urlpatterns = [
     path("laporan/gizi/", laporan_views.laporan_gizi_view, name="laporan_gizi"),
     path("laporan/sampah/", laporan_views.laporan_sampah_view, name="laporan_sampah"),
     path("laporan/member/export/excel/", laporan_views.export_member_excel_view, name="export_member_excel"),
-    path("lapiran/dataset/", laporan_views.dataset_index, name="dataset_index"),
+    path("laporan/dataset/", laporan_views.dataset_index, name="dataset_index"),
     path("laporan/dataset-member/", laporan_views.dataset_member, name="dataset_member"),
     path("laporan/dataset-member/export/", laporan_views.export_dataset_member_excel, name="export_dataset_member_excel"),
     path("laporan/dataset-member-kategori-produk/", laporan_views.dataset_member_kategori_produk, name="dataset_member_kategori_produk"),

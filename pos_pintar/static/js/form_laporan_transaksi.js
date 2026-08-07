@@ -1,3 +1,13 @@
+/**
+ * Parse dataset attributes from a canvas element.
+ *
+ * This function reads the "labels" and "values" data attributes
+ * from the given canvas element and converts them into arrays.
+ * It is primarily used to prepare data for chart rendering.
+ *
+ * @param {HTMLCanvasElement} canvas - The canvas element containing dataset attributes.
+ * @returns {{labels: string[], values: number[]}} Parsed labels and values.
+ */
 // Helpers
 function parseDataset(canvas) {
   const labels = JSON.parse(canvas.dataset.labels || '[]');
@@ -8,6 +18,18 @@ function parseDataset(canvas) {
   return { labels, values };
 }
 
+/**
+ * Create a pie chart using Chart.js.
+ *
+ * This function initializes a pie chart on the given canvas element
+ * with the provided labels, values, and background colors.
+ *
+ * @param {HTMLCanvasElement} canvas - The canvas element to render the chart on.
+ * @param {string[]} labels - Labels for each slice of the pie chart.
+ * @param {number[]} values - Values corresponding to each label.
+ * @param {string[]} backgroundColors - Colors for each slice of the pie chart.
+ * @returns {Chart} A Chart.js pie chart instance.
+ */
 function makePieChart(canvas, labels, values, backgroundColors) {
   const ctx = canvas.getContext('2d');
   return new Chart(ctx, {
@@ -33,7 +55,13 @@ function makePieChart(canvas, labels, values, backgroundColors) {
   });
 }
 
-
+/**
+ * Initialize the status chart.
+ *
+ * This immediately invoked function expression (IIFE) retrieves
+ * the "statusChart" canvas element, parses its dataset, maps labels
+ * to colors, and renders a pie chart showing transaction status.
+ */
 // Chart Status
 (function initStatusChart() {
   const statusCanvas = document.getElementById('statusChart');
@@ -59,7 +87,14 @@ function makePieChart(canvas, labels, values, backgroundColors) {
   makePieChart(statusCanvas, labels, values, backgroundColors);
 })();
 
-
+/**
+ * Initialize the payment method chart.
+ *
+ * This immediately invoked function expression (IIFE) retrieves
+ * the "bayarChart" canvas element, parses its dataset, maps payment
+ * methods to dynamic colors, and renders a pie chart showing
+ * distribution of payment methods.
+ */
 // Chart Metode Bayar
 (function initBayarChart() {
   const bayarCanvas = document.getElementById('bayarChart');

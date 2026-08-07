@@ -1,13 +1,48 @@
+# Standard library
+from datetime import timedelta
+
+# Django
 from django.shortcuts import render
 from django.utils import timezone
 from django.db.models import Sum, F, ExpressionWrapper, DecimalField
-from datetime import timedelta
-from pos_pintar.models import TransaksiPenjualan, DetailPenjualan
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.decorators import login_required
 
+# Local application
+from pos_pintar.models import TransaksiPenjualan, DetailPenjualan
+
 @login_required
 def ringkasan_view(request):
+    """
+    Render the daily sales summary view.
+
+    This view generates a summary of sales transactions for a specific
+    date (default: today). It aggregates data per buyer and per product,
+    calcultaes totals, and prepares navigation to previous and next dates.
+
+    Process:
+        - Retrieve transactions with stauts = "DRAFT" or "SELESAI".
+        - Summarize per buyer (name, branch, purchased items, total nominal).
+        - Merge multiple transactions by the same buyer.
+        - Summarize per product (total quantity and nominal).
+        - Calculate total daily sales and count of unique buyers.
+    
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'tanggal' (str, optional) in "YYYY-MM-DD" format.
+        
+    Returns:
+        HttpResponse: Rendered HTML page 'ringkasan/ringkasan.html' with
+        context including:
+            - tanggal: Selected date.
+            - pembeli: Unique buyers list.
+            - pembeli_ringkasan: Aggregated buyer summaries.
+            - barang: Product summaries.
+            - jumlah_pembeli: Count of buyers.
+            - jumlah_barang: Count of products.
+            - prev_date, next_date: Navigation dates.
+            - total_harian: Total daily sales nominal.
+    """
     tanggal_str = request.GET.get("tanggal")
     if tanggal_str:
         try:
@@ -18,7 +53,8 @@ def ringkasan_view(request):
         tanggal = timezone.now().date()
 
     # filter pakai __date karena field DateTimeField
-    transaksi = TransaksiPenjualan.objects.filter(tanggal__date=tanggal, status__in=["DRAFT", "SELESAI"])
+    transaksi = TransaksiPenjualan.objects.filter(
+        tanggal__date=tanggal, status__in=["DRAFT", "SELESAI"])
 
     # ringkasan per pembeli
     pembeli_ringkasan = []
@@ -35,8 +71,9 @@ def ringkasan_view(request):
             ranting ="-"
         
         # Ambil detail barang dari transaksi
-        detail_barang = DetailPenjualan.objects.filter(transaksi=trx).values("nama_produk").annotate(
-            total_qty=Sum("jumlah")
+        detail_barang = DetailPenjualan.objects.filter(
+            transaksi=trx).values("nama_produk").annotate(
+                total_qty=Sum("jumlah")
         )
 
         pembeli_ringkasan.append({
@@ -86,10 +123,13 @@ def ringkasan_view(request):
     jumlah_pembeli = len(pembeli_unik)
 
     barang_ringkasan = (
-        DetailPenjualan.objects.filter(transaksi__tanggal__date=tanggal, transaksi__status__in=["DRAFT", "SELESAI"])
+        DetailPenjualan.objects.filter(
+            transaksi__tanggal__date=tanggal, 
+            transaksi__status__in=["DRAFT", "SELESAI"])
         .values("nama_produk")
-        .annotate(total_qty=Sum("jumlah"),
-                  total_nominal=Sum(ExpressionWrapper(F("jumlah") * F("harga_satuan"), output_field=DecimalField())))
+        .annotate(total_qty=Sum(
+            "jumlah"), total_nominal=Sum(ExpressionWrapper(F(
+                "jumlah") * F("harga_satuan"), output_field=DecimalField())))
         .order_by("nama_produk")
     )
 

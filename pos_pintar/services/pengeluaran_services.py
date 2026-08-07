@@ -1,5 +1,8 @@
-from pos_pintar.models.master import ExpenseCategory, ExpenseTransaction
+# Standard library
 from datetime import datetime
+
+# Local application
+from pos_pintar.models.master import ExpenseCategory, ExpenseTransaction
 
 def tambah_pengeluaran(data):
     """
@@ -68,7 +71,8 @@ def pengeluaran_bulan_kategori(start_date, end_date, category_id):
         ordered by date descending.
     """
     return (ExpenseTransaction.objects
-        .filter(date__gte=start_date, date__lte=end_date, category_id=category_id)
+        .filter(date__gte=start_date, date__lte=end_date, 
+                category_id=category_id)
         .select_related("category__account")
         .order_by("-date"))
 

@@ -1,10 +1,26 @@
+# Standard library
 import os
-from django.conf import settings
+
+# Third-party
 import bar_chart_race as bcr
+
+# Django
+from django.conf import settings
+
+# Local application
 from pos_pintar.services import laporan_services
 
-# This is delayed project, for now, because, to render barchart, it is required a GPU server.
-# So when try this at VPS, it cause crash on VPS.
+
+"""
+charts_services.py
+-------------------
+Service layer for the rendering the barc chart racing
+
+Note:
+- This is delayed project, because, to render barchart, 
+    it is required a GPU server.
+- Don't try this at VPS,  because can crash on VPS.
+"""
 
 def generate_produk_penjualan():
     df = laporan_services.top5_produk_penjualan()

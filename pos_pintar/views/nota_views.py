@@ -1,11 +1,43 @@
+# Standard library
+from datetime import datetime
+
+# Django
 from django.http import JsonResponse
 from django.utils import timezone
+
+# Local application
 from pos_pintar.models import TransaksiPenjualan, DetailPenjualan
 from pos_pintar.models.produk import Paket
 from pos_pintar.models.pengaturan import FormatNota
-from datetime import datetime
+
 
 def nota_json(request, transaksi_id):
+    """
+    Convert a sales transaction into JSON format.
+
+    This view retrieves a sales transaction and its details, then
+    contstructs a JSON response containing product items, subtotal,
+    shipping cost, voucher, and total. It also inclides receipt
+    formatting settings (header, footer, paper width). If the product
+    is a package, its contents are expanded into item details.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        transaksi_id (int): Primary key of the sales transaction.
+    
+    Returns:
+        JsonResponse: JSON object containing:
+            - transaksi_id (int): Transaction ID>
+            - tanggal (str): Localized transaction date/time.
+            - pembeli (str): Buyer name.
+            - items (list[dict]): List of product items with details.
+            - subtotal (int): Sum of item subtotals.
+            - status (str): Transaction status.
+            - pengaturan (dict): Receipt formatting settings.
+            - total (int): Final total after shipping/voucher adjustments.
+            - ongkir (int, optional): Shipping cost if present.
+            - voucher (int, optional): Voucher amount if present.
+    """
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
     items = []
     for d in DetailPenjualan.objects.filter(transaksi=transaksi):
@@ -23,7 +55,8 @@ def nota_json(request, transaksi_id):
         if d.nama_produk.startswith("Paket:"):
             item["is_paket"] = True
             try:
-                paket = Paket.objects.get(nama_paket=d.nama_produk.replace("Paket: ", ""))
+                paket = Paket.objects.get(
+                    nama_paket=d.nama_produk.replace("Paket: ", ""))
                 item["isi_paket"] = [
                     {"nama_produk": p.produk.nama_produk, "jumlah": p.qty}
                     for p in paket.items.all()
@@ -80,7 +113,34 @@ def nota_json(request, transaksi_id):
     return JsonResponse(data)
 
 LEBAR_BARIS = 42
-def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ongkir=0, tanggal=None, pengaturan=None, voucher=0):
+def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", 
+                        ongkir=0, tanggal=None, pengaturan=None, voucher=0):
+    """
+    Generate a formatted thermal receipt string.
+
+    This function builds a receipt layout using header/footer configuration,
+    transaction metadata, item details, discounts, notes, shipping cost,
+    and total price. It outputs a string for thermal printer.
+
+    Args:
+        transaksi (TransaksiPenjualan): Transaction object containing metadata.
+        transaksi_id (int): Transaction identifier.
+        pembeli (str): Buyer name.
+        items (ist[dict]): List of item dictionaries with keys:
+            - "produk_nama" (str)
+            - "harga_satuan" (int)
+            - "jumlah" (int)
+            - "subtotal" (int)
+            - "diskon" (int, optional)
+            - "catatan" (str, optional)
+        total (int): Total transaction amount.
+        status (str, optional): Transaction status. Defaults to "DRAFT".
+        ongkir (int, optional): Shipping cost. Defaults to 0.
+        tanggal (datetime, optional): Transaction date. Defaults to None.
+    
+    Returns:
+        str: Formatted receipt string for thermal printing.
+    """
     tanggal_str = (tanggal or datetime.now()).strftime("%d %B %Y")
     lines = []
     header_lines = [line.strip() for line in pengaturan.header.splitlines() if line.strip()] 
@@ -119,7 +179,7 @@ def format_nota_thermal(transaksi_id, pembeli, items, total, status="DRAFT", ong
         if item.get("catatan"):
             lines.append(f"Catatan: {item['catatan'][:LEBAR_BARIS-9]}")
     # Ringkasan
-    subtotal = sum(item["subtotal"] for item in items)  # hitung ulang dari items
+    subtotal = sum(item["subtotal"] for item in items)
 
     lines.append("-" * LEBAR_BARIS)
     lines.append(f"{'Subtotal':<24}{f'Rp {subtotal:,.0f}':>18}")
