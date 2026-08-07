@@ -1,5 +1,8 @@
-from pos_pintar.models import Produk
+# Django
 from django.core.exceptions import ValidationError
+
+# Local application
+from pos_pintar.models import Produk
 from pos_pintar.services import stok_services
 
 def tambah_produk(data):
@@ -28,7 +31,8 @@ def tambah_produk(data):
         ValidationError: If product code is already used or creation fails.
     """
     if Produk.objects.filter(kode_produk=data["kode_produk"]).exists():
-        raise ValidationError(f"Kode Produk '{data['kode_produk']}' sudah dipakai.")
+        raise ValidationError(
+            f"Kode Produk '{data['kode_produk']}' sudah dipakai.")
     
     try:
         produk = Produk.objects.create(
@@ -163,7 +167,8 @@ def safe_float(value, default=0.0):
 
     Args:
         value (any): Value to convert.
-        default (float, optional): Fallback if conversion fails. Defaults to 0.0
+        default (float, optional): Fallback if conversion fails. 
+        Defaults to 0.0
     
     Returns:
         float: Converted float or default value.

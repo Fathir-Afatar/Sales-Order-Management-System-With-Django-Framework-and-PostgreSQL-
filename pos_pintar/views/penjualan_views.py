@@ -1,29 +1,54 @@
+# Standard library
+import os
+import io
+from PIL import Image, ImageDraw, ImageFont
+from dateutil.relativedelta import relativedelta
+from datetime import datetime, date, timedelta
+
+# Third-party
+from openpyxl import Workbook # type: ignore
+
+# Django
 from django.shortcuts import render, redirect
-from pos_pintar.models import Produk, TransaksiPenjualan, DetailPenjualan, Member
+from django.contrib import messages
+from django.utils import timezone
+from django.conf import settings
+from django.http import HttpResponse
+from django.db.models import F, ExpressionWrapper, DecimalField, Sum, Q, Value
+from django.db.models.functions import Coalesce
+from django.utils.translation import gettext_lazy as _
+from django.contrib.auth.decorators import login_required
+
+# Local application
+from pos_pintar.models import (Produk, TransaksiPenjualan,
+                               DetailPenjualan, Member)
 from pos_pintar.models.transaksi import TransaksiLuarPenjualan
 from pos_pintar.models.forms import TransaksiLuarPenjualanForm
 from pos_pintar.models.pengaturan import FormatNota
-from django.contrib import messages
-from dateutil.relativedelta import relativedelta
-from datetime import datetime, date, timedelta
-from django.utils import timezone
-from PIL import Image, ImageDraw, ImageFont
-import os
-from django.conf import settings
-from django.http import HttpResponse
-import io
-from django.db.models import F, ExpressionWrapper, DecimalField, Sum, Q, Value
-from django.db.models.functions import Coalesce
 from pos_pintar.services import penjualan_services
 from pos_pintar.services import product_services
 from pos_pintar.views import nota_views
 from pos_pintar.models.produk import Paket
-from openpyxl import Workbook # type: ignore
-from django.utils.translation import gettext_lazy as _
-from django.contrib.auth.decorators import login_required
 
 @login_required
 def penjualan_view(request):
+    """
+    Render the sales form view.
+
+    This view manages the sales transaction form. It retrieves product,
+    package, and member lists, and handles adding items to the cart
+    (keranjang) stored in session. It supports both package and regular
+    products, calculates totals, and saves transaction metadata such as
+    shipping cost, member name, and transaction date.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET or POST parameters.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'penjualan/penjualan_form.html'
+        with product lists, cart items, totals, and transaction metadata.
+    """
     daftar_produk = product_services.semua_produk()
     daftar_paket = Paket.objects.all()
     daftar_member = penjualan_services.get_daftar_member()
@@ -42,7 +67,7 @@ def penjualan_view(request):
         if member_nama:
             request.session["member_nama"] = member_nama
 
-        if produk_id.startswith("PAKET-"): # cek bila produk_id berasal dari paket
+        if produk_id.startswith("PAKET-"):
             paket_id = produk_id.replace("PAKET-", "")
             paket = Paket.objects.filter(id_paket=paket_id).first()
             if paket: 
@@ -68,7 +93,8 @@ def penjualan_view(request):
                 request.session["keranjang"] = keranjang
 
         else: # produk biasa
-            produk = next((p for p in daftar_produk if str(p.id_produk) == produk_id), None)
+            produk = next((p for p in daftar_produk if str(
+                p.id_produk) == produk_id), None)
             if produk:
                 harga = int(harga_manual) if harga_manual else produk.harga_jual
                 keranjang.append({
@@ -112,6 +138,27 @@ def penjualan_view(request):
     })
 
 def tambah_ke_keranjang_view(request):
+    """
+    Manage cart operations for sales transactions.
+
+    This view handles POST actions to reset, update, or add items to
+    the cart (keranjang). It supports:
+    - "reset": Clear cart and reset transaction metadata.
+    - "tambah": Add a product or package to the cart, or update
+        shipping cost, member name, and transaction date.
+
+    For packages, it expands package items into individual cart entries
+    for transparency. For regular products, it add them directly.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containg
+            POST parameters 'action', 'produk_id', 'jumlah', 'harga_manual',
+            'member_nama', 'ongkir', and 'tanggal_transaksi'.
+    
+    Returns:
+        HttpResponseRedirect: Redirect to 'transaksi_penjualan' after
+        cart update or reset.
+    """
     if request.method == "POST":
         action = request.POST.get("action")
 
@@ -189,7 +236,8 @@ def tambah_ke_keranjang_view(request):
 
         request.session["keranjang"] = keranjang
         request.session.modified = True
-        messages.success(request, f"Paket {paket.nama_paket} ditambahkan ke keranjang.")
+        messages.success(request, 
+                         f"Paket {paket.nama_paket} ditambahkan ke keranjang.")
         return redirect("transaksi_penjualan")
 
     else:   # produk biasa
@@ -216,6 +264,25 @@ def tambah_ke_keranjang_view(request):
         return redirect("transaksi_penjualan")
 
 def simpan_penjualan_view(request):
+    """
+    Manage sales transaction saving workflow.
+
+    This view handles multiple actions for a sales transaction:
+        - "reset": Clear cart and reset transaction metadata.
+        - "tambah" Add a product or package to the cart, or update
+            shipping cost, member name, and transaction date.
+        - "simpan": Finalize and save the transaction, process stock
+            changes via penjualan_services, and reset session data.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            POST parameters 'action', 'produk_id', 'jumlah', 'harga_manual',
+            'member_nama', 'ongkir', and 'tanggal_transaksi'.
+    
+    Returns:
+        HttpResponseRedirect: Redirect to 'transaksi_penjualan' after
+        reset/tambah, or to 'preview_nota' after saving.
+    """
     if request.method == "POST":
         action = request.POST.get("action")
 
@@ -313,7 +380,8 @@ def simpan_penjualan_view(request):
                 keranjang.append(item)
                 request.session["keranjang"] = keranjang
                 request.session.modified = True
-                messages.success(request, f"{produk.nama_produk} ditambahkan ke keranjang.")
+                messages.success(request, 
+                                 f"{produk.nama_produk} ditambahkan ke keranjang.")
                 return redirect("transaksi_penjualan")
 
             else:
@@ -322,19 +390,23 @@ def simpan_penjualan_view(request):
 
         # SIMPAN TRANSAKSI
         elif action == "simpan":
-            tanggal_transaksi_str = request.POST.get("tanggal_transaksi") or request.session.get("tanggal_transaksi")
+            tanggal_transaksi_str = request.POST.get(
+                "tanggal_transaksi") or request.session.get("tanggal_transaksi")
             try:
                 if tanggal_transaksi_str and "/" in tanggal_transaksi_str:
-                    tanggal_transaksi = datetime.strptime(tanggal_transaksi_str, "%d/%m/%Y").date()
+                    tanggal_transaksi = datetime.strptime(
+                        tanggal_transaksi_str, "%d/%m/%Y").date()
                 elif tanggal_transaksi_str:
-                    tanggal_transaksi = datetime.strptime(tanggal_transaksi_str, "%Y-%m-%d").date()
+                    tanggal_transaksi = datetime.strptime(
+                        tanggal_transaksi_str, "%Y-%m-%d").date()
                 else:
                     tanggal_transaksi = datetime.today().date()
             except Exception:
                 tanggal_transaksi = datetime.today().date()
 
             keranjang = request.session.get("keranjang", [])
-            member_nama = request.POST.get("member_nama") or request.session.get("member_nama", "")
+            member_nama = request.POST.get(
+                "member_nama") or request.session.get("member_nama", "")
             ongkir = int(request.session.get("ongkir", 0))
 
             member = Member.objects.filter(nama__iexact=member_nama).first()
@@ -354,7 +426,9 @@ def simpan_penjualan_view(request):
                 request.session["ongkir"] = 0
                 request.session["member_nama"] = ""
                 request.session["tanggal_transaksi"] = None
-                messages.success(request, f"Transaksi #{transaksi_id} berhasil disimpan.", extra_tags="penjualan")
+                messages.success(
+                    request, f"Transaksi #{transaksi_id} berhasil disimpan.", 
+                    extra_tags="penjualan")
                 return redirect("preview_nota", transaksi_id=transaksi_id)
             except ValueError as e:
                 messages.error(request, str(e))
@@ -366,6 +440,24 @@ def simpan_penjualan_view(request):
 
 @login_required
 def preview_nota_view(request, transaksi_id):
+    """
+    Render the sales receipt preivew view.
+
+    This view generates a formatted receipt (nota) for a specific
+    sales transaction. It retrieves transaction details, expands
+    package items, and formats them for thermal printing. It also
+    calculates summary data such as product count, total quantity,
+    shipping cost, voucher, and total spending.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        trasnaksi_id (int): Sales transaction ID.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'penjualan/preview_nota.html'
+        with receipt text, transaction details, flat rows, settings,
+        and summary data.
+    """
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
     detail = DetailPenjualan.objects.filter(transaksi=transaksi)
     pengaturan = FormatNota.objects.first()
@@ -390,7 +482,8 @@ def preview_nota_view(request, transaksi_id):
             if paket:
                 data["is_paket"] = True
                 data["isi_paket"] = [
-                    {"nama_produk": pi.produk.nama_produk, "jumlah": pi.qty * d.jumlah}
+                    {"nama_produk": pi.produk.nama_produk, 
+                     "jumlah": pi.qty * d.jumlah}
                     for pi in paket.items.all()
                 ]
             else:
@@ -415,7 +508,8 @@ def preview_nota_view(request, transaksi_id):
     flat_rows = generate_flat_rows(transaksi, detail)
     # Ringkasan pesanan
     jumlah_produk = detail.exclude(nama_produk__icontains="(isi paket)").count()
-    total_qty = sum(d.jumlah for d in detail if "(isi paket)" not in d.nama_produk.lower())
+    total_qty = sum(d.jumlah for d in detail if "(isi paket)" not 
+                    in d.nama_produk.lower())
     ongkir = float(transaksi.ongkos_kirim or 0)
     voucher = float(transaksi.voucher or 0)
     total_belanja = transaksi.total_harga - voucher
@@ -439,6 +533,21 @@ def preview_nota_view(request, transaksi_id):
 
 @login_required
 def riwayat_penjualan_view(request):
+    """
+    Render the sales history view.
+
+    This view retrieves sales transactions for a given month, calculates
+    totals for valid transactions (DRAFT/SELESAI) and void transactions,
+    and prepares navigation for previous and next months.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'bulan' (str, optional) in "YYYY-MM" format.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'penjualan/riwayat_penjualan.html'
+        with transaction list, totals, and navigation context.
+    """
     bulan_str = request.GET.get("bulan") # format "YYYY-MM"
     tab = request.GET.get("tab", "transaksi")
     subtab = request.GET.get("subtab", "")
@@ -459,27 +568,27 @@ def riwayat_penjualan_view(request):
         TransaksiPenjualan.objects
         .filter(tanggal__year=year, tanggal__month=month)
         .annotate(
-            total_final=ExpressionWrapper(
-                F("total_harga") - Coalesce(F("voucher"), Value(0, output_field=DecimalField())),
+            total_final=ExpressionWrapper(F("total_harga") - Coalesce(
+                F("voucher"), Value(0, output_field=DecimalField())),
                 output_field=DecimalField()
             ),
             total_asli=F("total_harga")
         )
         .order_by("-id_transaksi"))
     
-    # Hitung jumlah transaksi & total penjualan selain dengan label Void or VOID_PENJUALAN
-
     transaksi_valid = transaksi_list.filter(
         Q(status="DRAFT") |
         Q(status="SELESAI")
     )
     jumlah_transaksi = transaksi_valid.count()
-    total_penjualan = transaksi_valid.aggregate(total=Sum("total_final"))["total"] or 0
+    total_penjualan = transaksi_valid.aggregate(total=Sum(
+        "total_final"))["total"] or 0
 
-    # Hitung jumlah transaksi & total penjualan dengan label VOID atau VOID_PENJUALAN
+
     histori_void = transaksi_list.filter(status="VOID")
     jumlah_transaksi_void = histori_void.count()
-    total_transaksi_void = histori_void.aggregate(total=Sum("total_final"))["total"] or 0
+    total_transaksi_void = histori_void.aggregate(total=Sum(
+        "total_final"))["total"] or 0
 
 
     context = {
@@ -497,16 +606,44 @@ def riwayat_penjualan_view(request):
     return render(request, "penjualan/riwayat_penjualan.html", context)
 
 def hapus_produk_view(request):
+    """
+    Remove a product form the cart.
+
+    This view handles POST requests to delete a product form the
+    session-based cart (keranjang). On success, updates the session
+    and redirects to the sales form.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            POST parameter 'produk_id'.
+    
+    Returns:
+        HttpResponseRedirect: Redirect to 'transaksi_penjualan'.
+    """
     if request.method == "POST":
         produk_id = request.POST.get("produk_id")
         keranjang = request.session.get("keranjang", [])
-        keranjang = [item for item in keranjang if str(item["produk_id"]) != str(produk_id)]
+        keranjang = [item for item in keranjang if str(
+            item["produk_id"]) != str(produk_id)]
         request.session["keranjang"] = keranjang
         request.session.modified = True
         messages.success(request, _("Produk dihapus dari keranjang."))
     return redirect("transaksi_penjualan")
 
 def reset_transaksi_view(request):
+    """
+    Reset the current sales transaction.
+
+    This view clears the cart and resets transaction metadata
+    (member name, date, shipping cost) in the session. On success,
+    shows a reset message and redirects to the sales form.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+
+    Returns:
+        HttpResponseRedirect: Redirect to 'transaksi_penjualan'.
+    """
     request.session["keranjang"] = []
     request.session["member_nama"] = ""
     request.session["tanggal_transaksi"] = None
@@ -518,6 +655,9 @@ def reset_transaksi_view(request):
 
 # lanjut ke flat_nota_view
 def generate_flat_rows(transaksi, detail_list):
+    """
+    Deprecated: This function is no longer used.
+    """
     rows = []
     hpp_rows = []
     metode_bayar = transaksi.metode_bayar if transaksi.metode_bayar else ""
@@ -592,6 +732,21 @@ def generate_flat_rows(transaksi, detail_list):
     }
 
 def download_nota_as_image(request, transaksi_id):
+    """
+    Download sales receipt as an image.
+
+    This view generates as PNG image of the formatted receipt (nota)
+    for a specific sales transaction. It uses themal-style formatting,
+    renders text lines into an image, and returns it as downloadable
+    file.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        transaksi_id (int): Sales transaction ID.
+    
+    Returns:
+        HttpResponse: PNG image response with receipt content.
+    """
     transaksi = TransaksiPenjualan.objects.get(pk=transaksi_id)
     detail = DetailPenjualan.objects.filter(transaksi=transaksi)
     pengaturan = FormatNota.objects.first()
@@ -618,7 +773,8 @@ def download_nota_as_image(request, transaksi_id):
             if paket:
                 data["is_paket"] = True
                 data["isi_paket"] = [
-                    {"nama_produk": pi.produk.nama_produk, "jumlah": pi.qty * d.jumlah}
+                    {"nama_produk": pi.produk.nama_produk, 
+                     "jumlah": pi.qty * d.jumlah}
                     for pi in paket.items.all()
                 ]
             else:
@@ -640,12 +796,11 @@ def download_nota_as_image(request, transaksi_id):
     )
 
     # Generate Picture from text
-    
     # path font di dalam project
-    font_path = os.path.join(settings.BASE_DIR, "pos_pintar", "static", "fonts", "cour.ttf")
+    font_path = os.path.join(settings.BASE_DIR, "pos_pintar", 
+                             "static", "fonts", "cour.ttf")
 
     # load font dengan fallback
-
     try:
         font = ImageFont.truetype(font_path, size=14)
     except OSError:
@@ -671,12 +826,27 @@ def download_nota_as_image(request, transaksi_id):
     buffer.seek(0)
     
     response = HttpResponse(buffer.getvalue(), content_type="image/png")
-    response['Content-Disposition'] = f'attachment; filename="nota_{transaksi.id_transaksi}.png"'
+    response['Content-Disposition'] = f'attachment; filename="nota_{
+        transaksi.id_transaksi}.png"'
     return response
 
 @login_required
 def transaksi_luar_list_view(request):
-        # Ambil parameter bulan dari query string (?bulan=YYYY-MM)
+    """
+    Render the external sales transactions list view.
+
+    This view retrieves external sales transactions (TransaksiLuarPenjualan)
+    for a given month, calculates totals per transaction type, and prepares
+    navigation for previous and next months.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'bulan' (str, optional) in "YYYY-MM" format.
+
+    Returns:
+        HttpResponse: Rendered HTML page 'penjualan/transaksi_luar_list.html'
+        with transaction list, summary, and navigation context.
+    """
     bulan = request.GET.get("bulan")
     today = timezone.now().date()
 
@@ -695,7 +865,8 @@ def transaksi_luar_list_view(request):
         if start_date.month == 12:
             end_date = date(start_date.year + 1, 1, 1) - timedelta(days=1)
         else:
-            end_date = date(start_date.year, start_date.month + 1, 1) - timedelta(days=1)
+            end_date = date(start_date.year, start_date.month + 1, 1) 
+            - timedelta(days=1)
         bulan = start_date.strftime("%Y-%m")
 
     # prev & next bulan untuk navigasi
@@ -717,7 +888,8 @@ def transaksi_luar_list_view(request):
         .order_by("tipe_transaksi")
     )
     for s in summary:
-        s["tipe_label"] = tipe_map.get(s["tipe_transaksi"], s["tipe_transaksi"])
+        s["tipe_label"] = tipe_map.get(s["tipe_transaksi"], 
+                                       s["tipe_transaksi"])
 
     context = {
         "transaksi_luar": transaksi_luar,
@@ -730,6 +902,22 @@ def transaksi_luar_list_view(request):
 
 @login_required
 def transaksi_luar_create_view(request):
+    """
+    Create a new external sales transaction.
+
+    This view handles POST requests to create a new TransaksiLuarPenjualan
+    record using TransaksiLuarPenjualanForm. It associates the transaction
+    with a member if provided, sets status to "SELESAI", and saves it.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            POST form data.
+    
+    Returns:
+        HttpResponse: Rendered HTMl page 'penuualan/transaksi_luar_form.html'
+        with form and member list, or redirect to 'transaksi_luar_penjualan'
+        after save.
+    """
     if request.method == "POST":
         member_nama = (request.POST.get("member_nama") or "").strip()
         member = Member.objects.filter(nama__iexact=member_nama).first()
@@ -745,9 +933,28 @@ def transaksi_luar_create_view(request):
         form = TransaksiLuarPenjualanForm()
 
     members = Member.objects.all()
-    return render(request, "penjualan/transaksi_luar_form.html", {"form": form, "members": members})
+    return render(request, "penjualan/transaksi_luar_form.html", 
+                  {"form": form,
+                   "members": members})
 
 def transaksi_luar_export_excel(request):
+    """
+    Export external sales transactions to Excel.
+
+    This view generates an Excel workbook containing external sales
+    transactions for a given month. It includes:
+        - Sheet 1: Detailed transactions (date, member, type, nominal,
+          payment method, profit, notes).
+        - Sheet 2: Summary per transaction type with total nominal.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'bulan' (str, optional) in "YYYY-MM" format.
+
+    Returns:
+        HttpResponse: Excel file response with external sales transaction
+        details and summary.
+    """
     bulan = request.GET.get("bulan")
     today = timezone.now().date()
 
@@ -755,15 +962,19 @@ def transaksi_luar_export_excel(request):
         year, month = map(int, bulan.split("-"))
         start_date = datetime.date(year, month, 1)
         if month == 12:
-            end_date = datetime.date(year + 1, 1, 1) - datetime.timedelta(days=1)
+            end_date = datetime.date(year + 1, 1, 1) 
+            - datetime.timedelta(days=1)
         else:
-            end_date = datetime.date(year, month + 1, 1) - datetime.timedelta(days=1)
+            end_date = datetime.date(year, month + 1, 1) 
+            - datetime.timedelta(days=1)
     else:
         start_date = today.replace(day=1)
         if start_date.month == 12:
-            end_date = datetime.date(start_date.year + 1, 1, 1) - datetime.timedelta(days=1)
+            end_date = datetime.date(start_date.year + 1, 1, 1) 
+            - datetime.timedelta(days=1)
         else:
-            end_date = datetime.date(start_date.year, start_date.month + 1, 1) - datetime.timedelta(days=1)
+            end_date = datetime.date(start_date.year, start_date.month + 1, 1) 
+            - datetime.timedelta(days=1)
 
     bulan_display = start_date.strftime("%B %Y")
     # filter transaksi bulan ini
@@ -788,7 +999,8 @@ def transaksi_luar_export_excel(request):
     ws1.title = "Transaksi Luar Penjualan"
     ws1.append([f"Transaksi Luar Penjualan Bulan {bulan_display}"])
     ws1.append([])
-    ws1.append(["Tanggal", "Member", "Tipe", "Nominal", "Metode Bayar", "Laba", "Catatan"])
+    ws1.append(["Tanggal", "Member", "Tipe", "Nominal", 
+                "Metode Bayar", "Laba", "Catatan"])
 
     for t in transaksi_luar:
         ws1.append([
@@ -807,11 +1019,13 @@ def transaksi_luar_export_excel(request):
     ws2.append([])
     ws2.append(["Tipe Transaksi", "Total Nominal"])
 
-    choices = dict(TransaksiLuarPenjualan._meta.get_field("tipe_transaksi").choices)
+    choices = dict(TransaksiLuarPenjualan._meta.get_field(
+        "tipe_transaksi").choices)
 
     for s in summary:
         ws2.append([
-            choices.get(s["tipe_transaksi"], s["tipe_transaksi"]), s["total_nominal"]
+            choices.get(s["tipe_transaksi"], s["tipe_transaksi"]), 
+            s["total_nominal"]
         ])
 
     # response HTTP untuk download

@@ -1,13 +1,21 @@
-from django.shortcuts import render
+# Standard library
 import joblib
+from datetime import date
+
+# Third-party
 import pandas as pd
+
+# Django
 from django.db.models import Sum, F
 from django.utils import timezone
-from datetime import date
-from pos_pintar.models import Produk, DetailPenjualan, TransaksiPenjualan, Member
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+
+# Local application
+from pos_pintar.models import (Produk, DetailPenjualan, 
+                               TransaksiPenjualan, Member)
 from pos_pintar.models.master import TrainingLog
 from pos_pintar.services.ml.pembelian import train_pembelian
-from django.contrib.auth.decorators import login_required
 
 @login_required
 def prediksi_stok_semua(request):
@@ -46,7 +54,8 @@ def prediksi_stok_semua(request):
             )
 
             # Load model stok (jika ada)
-            path_model = f'pos_pintar/services/ml/stok/stok_model_{produk.id_produk}.pkl'
+            path_model = f'pos_pintar/services/ml/stok/stok_model_{
+                produk.id_produk}.pkl'
             try:
                 model = joblib.load(path_model)
                 df['hari'] = range(1, len(df) + 1)
@@ -71,10 +80,10 @@ def prediksi_stok_semua(request):
         # Daftar bulan & tahun untuk dropdown
         months = [
             (1, "Januari"), (2, "Februari"), (3, "Maret"), (4, "April"),
-            (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"),
+            (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"), 
             (9, "September"), (10, "Oktober"), (11, "November"), (12, "Desember")
         ]
-        years = range(today.year - 2, today.year + 3)  # contoh: 2 tahun ke belakang, 2 tahun ke depan
+        years = range(today.year - 2, today.year + 3)
     
     context = {
         "month": month,
@@ -96,8 +105,10 @@ def prediksi_penjualan(request):
     year = int(request.GET.get("year", today.year))
 
     try:
-        model_penjualan = joblib.load('pos_pintar/services/ml/penjualan/model_penjualan.pkl')
-        model_laba = joblib.load('pos_pintar/services/ml/penjualan/model_laba.pkl')
+        model_penjualan = joblib.load(
+            'pos_pintar/services/ml/penjualan/model_penjualan.pkl')
+        model_laba = joblib.load(
+            'pos_pintar/services/ml/penjualan/model_laba.pkl')
     except FileNotFoundError:
         model_penjualan = None
         model_laba = None
@@ -109,7 +120,8 @@ def prediksi_penjualan(request):
         .values('transaksi__tanggal')
         .annotate(
             total_penjualan=Sum(F('jumlah') * F('harga_satuan')),
-            total_laba=Sum((F('harga_satuan') - F('produk__harga_beli')) * F('jumlah'))
+            total_laba=Sum((F('harga_satuan') 
+                            - F('produk__harga_beli')) * F('jumlah'))
         )
         .order_by('transaksi__tanggal')
     )
@@ -137,8 +149,10 @@ def prediksi_penjualan(request):
         pred_penjualan_bulan = model_penjualan.predict(hari_bulan).sum()
         pred_laba_bulan = model_laba.predict(hari_bulan).sum()
 
-        prediksi_minggu = f"Penjualan: Rp {pred_penjualan_minggu:,.0f}, Laba: Rp{pred_laba_minggu:,.0f}"
-        prediksi_bulan = f"Penjualan: Rp {pred_penjualan_bulan:,.0f}, Laba: Rp {pred_laba_bulan:,.0f}"
+        prediksi_minggu = f"Penjualan: Rp {
+            pred_penjualan_minggu:,.0f}, Laba: Rp{pred_laba_minggu:,.0f}"
+        prediksi_bulan = f"Penjualan: Rp {
+            pred_penjualan_bulan:,.0f}, Laba: Rp {pred_laba_bulan:,.0f}"
 
     # Hitung bulan sebelumnya & berikutnya
     prev_month, prev_year = (month - 1, year) if month > 1 else (12, year - 1)
@@ -150,7 +164,7 @@ def prediksi_penjualan(request):
         (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"),
         (9, "September"), (10, "Oktober"), (11, "November"), (12, "Desember")
     ]
-    years = range(today.year - 2, today.year + 3)  # contoh: 2 tahun ke belakang, 2 tahun ke depan
+    years = range(today.year - 2, today.year + 3)
 
     context = {
         "month": month,
@@ -163,10 +177,14 @@ def prediksi_penjualan(request):
         "years": years,
         'prediksi_minggu': prediksi_minggu,
         'prediksi_bulan': prediksi_bulan,
-        'pred_penjualan_minggu': f"Rp {pred_penjualan_minggu:,.0f}" if pred_penjualan_minggu is not None else None,
-        'pred_laba_minggu': f"Rp {pred_laba_minggu:,.0f}" if pred_laba_minggu is not None else None,
-        'pred_penjualan_bulan': f"Rp {pred_penjualan_bulan:,.0f}" if pred_penjualan_bulan is not None else None,
-        'pred_laba_bulan': f"Rp {pred_laba_bulan:,.0f}" if pred_laba_bulan is not None else None,
+        'pred_penjualan_minggu': f"Rp {pred_penjualan_minggu:,.0f}" if 
+            pred_penjualan_minggu is not None else None,
+        'pred_laba_minggu': f"Rp {pred_laba_minggu:,.0f}" if 
+            pred_laba_minggu is not None else None,
+        'pred_penjualan_bulan': f"Rp {pred_penjualan_bulan:,.0f}" if 
+            pred_penjualan_bulan is not None else None,
+        'pred_laba_bulan': f"Rp {pred_laba_bulan:,.0f}" if 
+            pred_laba_bulan is not None else None,
     }
 
     return render(request, 'ml/penjualan.html', context)
@@ -222,7 +240,7 @@ def prediksi_pembelian(request):
         (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"),
         (9, "September"), (10, "Oktober"), (11, "November"), (12, "Desember")
     ]
-    years = range(today.year - 2, today.year + 3)  # contoh: 2 tahun ke belakang, 2 tahun ke depan
+    years = range(today.year - 2, today.year + 3)
 
     context = {
         "month": month,
@@ -247,13 +265,15 @@ def prediksi_member(request):
     
     # Load model minggu depan
     try:
-        model_minggu = joblib.load('pos_pintar/services/ml/member/model_member.pkl')
+        model_minggu = joblib.load(
+            'pos_pintar/services/ml/member/model_member.pkl')
     except FileNotFoundError:
         model_minggu = None
 
     # Load model bulan depan
     try:
-        model_bulan = joblib.load('pos_pintar/services/ml/member/model_spending.pkl')
+        model_bulan = joblib.load(
+            'pos_pintar/services/ml/member/model_spending.pkl')
     except FileNotFoundError:
         model_bulan = None
 
@@ -261,9 +281,9 @@ def prediksi_member(request):
     data_prediksi_bulan = []
 
     for member in Member.objects.all():
-        qs = TransaksiPenjualan.objects.filter(kode_member=member.id_member,
-                                               tanggal__month=month,
-                                               tanggal__year=year).order_by('tanggal')
+        qs = TransaksiPenjualan.objects.filter(
+            kode_member=member.id_member, tanggal__month=month, 
+            tanggal__year=year).order_by('tanggal')
         if not qs.exists():
             continue
 
@@ -275,7 +295,8 @@ def prediksi_member(request):
 
         # Prediksi minggu depan
         if model_minggu:
-            X = [[days_since_last, avg_purchase_value, purchase_count, total_spent]]
+            X = [[days_since_last, avg_purchase_value, purchase_count, 
+                  total_spent]]
             pred_minggu = model_minggu.predict(X)[0]
             if int(round(pred_minggu)) == 1:
                 data_prediksi_minggu.append({
@@ -287,7 +308,8 @@ def prediksi_member(request):
 
         # Prediksi bulan depan (nilai belanja)
         if model_bulan:
-            X_bulan = [[avg_purchase_value, purchase_count, total_spent, days_since_last]]
+            X_bulan = [[avg_purchase_value, purchase_count, total_spent, 
+                        days_since_last]]
             pred_bulan = model_bulan.predict(X_bulan)[0]
             data_prediksi_bulan.append({
                 'nama': member.nama,
@@ -306,7 +328,7 @@ def prediksi_member(request):
         (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"),
         (9, "September"), (10, "Oktober"), (11, "November"), (12, "Desember")
     ]
-    years = range(today.year - 2, today.year + 3)  # contoh: 2 tahun ke belakang, 2 tahun ke depan
+    years = range(today.year - 2, today.year + 3)
 
     context = {
         "month": month,
@@ -343,7 +365,7 @@ def training_logs(request):
         (5, "Mei"), (6, "Juni"), (7, "Juli"), (8, "Agustus"),
         (9, "September"), (10, "Oktober"), (11, "November"), (12, "Desember")
     ]
-    years = range(today.year - 2, today.year + 3)  # contoh: 2 tahun ke belakang, 2 tahun ke depan
+    years = range(today.year - 2, today.year + 3)
 
     context = {
         "logs": logs,

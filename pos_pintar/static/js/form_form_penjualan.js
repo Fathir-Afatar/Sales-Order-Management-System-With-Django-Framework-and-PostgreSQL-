@@ -1,4 +1,12 @@
-
+/**
+ * Copy the contents of "flat nota" tables (Produk and HPP) into the clipboard.
+ *
+ * This function retrieves rows from two HTML tables: "flatNotaProduk" and "flatNotaHpp".
+ * It concatenates their cell values into tab-separated text and copies it to the clipboard.
+ * If the secure clipboard API is unavailable, it falls back to using a hidden textarea.
+ *
+ * Alerts are shown to indicate success or failure.
+ */
 function copyFlatNota() {
   console.log("Fungsi copyFlatNota dipanggil!");
 
@@ -57,6 +65,15 @@ function copyFlatNota() {
   }
 }
 
+/**
+ * Copy the contents of the "flat nota Excel" table into the clipboard.
+ *
+ * This function retrieves rows from the HTML table "flatNotaExcel" (skipping the header row).
+ * It concatenates cell values into tab-separated text and copies it to the clipboard.
+ * If the secure clipboard API is unavailable, it falls back to using a hidden textarea.
+ *
+ * Alerts are shown to indicate success or failure.
+ */
 function copyFlatNotaExcel() {
   const table = document.getElementById("flatNotaExcel");
   if (!table) {

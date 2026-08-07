@@ -1,22 +1,46 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib import messages
-from pos_pintar.services import product_services
-import pandas as pd
-import openpyxl # type: ignore
-from pos_pintar.models.produk import Produk, PaketItem, Paket
-from django.http import HttpResponse
-from django.utils.timezone import now
+# Standard library
+import calendar
 from datetime import date
 from calendar import monthrange
-import calendar
-from pos_pintar.models.log import LogHargaBeliHargaJual
+
+# Third-party
+import pandas as pd
+import openpyxl # type: ignore
+
+# Django
+from django.http import HttpResponse
+from django.utils.timezone import now
 from django.db.models import F, ExpressionWrapper, FloatField, IntegerField
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+
+# Local application
+from pos_pintar.services import product_services
+from pos_pintar.models.produk import Produk, PaketItem, Paket
+from pos_pintar.models.log import LogHargaBeliHargaJual
 
 @login_required
 def produk_form(request, pk=None):
+    """
+    Render the product form view.
 
+    This view allows adding or editing a product. It retrieves the product
+    by ID if provided, validates numeric fields, and saves 
+        via product_services.
+    On success, redirects to the product list.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        pk (int, optional): Product ID for editing. If None, a new product
+            is created.
+        
+    Returns:
+        HttpResponse: Rendered HTML page 'produk/form.html' 
+            with prodcut data,
+        or redirect to 'produk_list' after save.
+    """
     produk = product_services.get_produk_by_id(pk) if pk else None
     
     if pk and not produk:
@@ -31,36 +55,73 @@ def produk_form(request, pk=None):
                 "kode_produk": request.POST.get("kode_produk").strip(),
                 "kategori_produk": kategori_produk,
                 "merk": request.POST.get("merk").strip(),
-                "harga_beli": product_services.bersihkan_angka(request.POST.get("harga_beli")),
-                "harga_jual": product_services.bersihkan_angka(request.POST.get("harga_jual")),
+                "harga_beli": product_services.bersihkan_angka(
+                    request.POST.get("harga_beli")),
+                "harga_jual": product_services.bersihkan_angka(
+                    request.POST.get("harga_jual")),
                 "stok": product_services.safe_int(request.POST.get("stok")),
                 "berat": product_services.safe_float(request.POST.get("berat")),
             }
         except ValueError as e:
-            messages.error(request, _("Pastikan semua angka valid. Detail: %(error)s") % {"error": e})
+            messages.error(request, _(
+                "Pastikan semua angka valid. Detail: %(error)s") % {"error": e})
             return render(request, "produk/form.html", {"produk": produk})
         try:
             if pk:
                 product_services.update_produk(pk, data)
-                messages.success(request, f"Produk '{data['nama_produk']}' berhasil diperbarui")
+                messages.success(
+                    request, f"Produk '{data['nama_produk']}' berhasil diperbarui")
             else:
                 product_services.tambah_produk(data)
-                messages.success(request, f"Produk '{data['nama_produk']}' berhasil ditambahkan.")
+                messages.success(
+                    request, f"Produk '{data['nama_produk']}' berhasil ditambahkan.")
             return redirect("produk_list")
         except Exception as e:
-            messages.error(request, _("Gagal menyimpan produk: %(error)s") % {"error": e})
+            messages.error(
+                request, _("Gagal menyimpan produk: %(error)s") % {"error": e})
     return render(request, "produk/form.html", {"produk": produk})
 
 def produk_delete(request, pk):
+    """
+    Delete a product by ID.
+
+    This view deletes a product using product_services. On success, shows
+    a success message; on failure, shows an error message.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        pk (int): Product ID.
+    
+    Returns:
+        HttpResponseRedirect: Redirect to 'produk_list'.
+    """
     try:
         product_services.hapus_produk(pk)
         messages.success(request, _("Produk berhasil dihapus."))
     except Exception as e:
-        messages.error(request, _("Gagal menghapus produk: %(error)s") % {"error": e})
+        messages.error(
+            request, _("Gagal menghapus produk: %(error)s") % {"error": e})
     return redirect("produk_list")
 
 @login_required
 def produk_import(request):
+    """
+    Import products from Excel or CSV file.
+
+    This view supports two actions:
+        - "preview": Load the uploaded file, validate required columns,
+            and show a preview of the first 10 rows.
+        - "import": Create product records from the previewd data stored
+            in session, then clear the preview.
+    
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            POST parameters and uploaded file.
+
+    Returns:
+        HttpResponse: Rendered HTML page 'produk/import.html' with preview,
+        or redirect to 'produk_list' after import.
+    """
     preview = None
     if request.method == "POST":
         action = request.POST.get("action")
@@ -69,7 +130,8 @@ def produk_import(request):
             file = request.FILES["file_excel"]
             df = pd.read_excel(file) if file.name.endswith(".xlsx") else pd.read_csv(file)
             df.columns = [col.strip().replace(" ", "_") for col in df.columns]
-            required = {"Nama", "Kode", "Kategori", "Merk", "Harga_Beli", "Harga_Jual", "Stok", "Berat"}
+            required = {"Nama", "Kode", "Kategori", "Merk", 
+                        "Harga_Beli", "Harga_Jual", "Stok", "Berat"}
             if not required.issubset(df.columns):
                 messages.error(request, _("Format kolom salah."))
                 return redirect("produk_import")
@@ -88,8 +150,10 @@ def produk_import(request):
                         "kode_produk": row["Kode"],
                         "kategori_produk": str(row["Kategori"]).strip(),
                         "merk": row["Merk"],
-                        "harga_beli": product_services.bersihkan_angka(row["Harga_Beli"]),
-                        "harga_jual": product_services.bersihkan_angka(row["Harga_Jual"]),
+                        "harga_beli": product_services.bersihkan_angka(
+                            row["Harga_Beli"]),
+                        "harga_jual": product_services.bersihkan_angka(
+                            row["Harga_Jual"]),
                         "stok": int(row["Stok"]),
                         "berat": float(row["Berat"]),
                     }
@@ -99,13 +163,31 @@ def produk_import(request):
                     print("[ERROR] Gagal tambah produk:", row.get("Nama"), "-", e)
 
             request.session.pop("produk_preview", None)
-            messages.success(request, _("%(count)s produk berhasil diimport.") % {"count": count})
+            messages.success(
+                request, _("%(count)s produk berhasil diimport.") % {"count": count})
             return redirect("produk_list")
 
     return render(request, "produk/import.html")
 
 @login_required
 def produk_list(request):
+    """
+    Render the product list view.
+
+    This view retrieves all products and applies optional filters by
+    category and name. It calculates totals for stock, purchase value,
+    sales values, margin, and weight, then renders them in the product list.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameters:
+            - "kategory" (str, optional): Filter by product category.
+            - "nama" (str, optional): Filter by product name keyword.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'produk/list.html' with product
+        list, filters, and summary totals.
+    """
     kategori = request.GET.get("kategori", "").strip().lower()
     keyword = request.GET.get("nama", "").strip().lower()
 
@@ -131,7 +213,8 @@ def produk_list(request):
 
     return render(request, "produk/list.html", {
         "produk_list": hasil,
-        "kategori_list": sorted(set(p.kategori_produk for p in produk_list if p.kategori_produk)),
+        "kategori_list": sorted(set(
+            p.kategori_produk for p in produk_list if p.kategori_produk)),
         "filter_kategori": kategori,
         "filter_nama": keyword,
         "jumlah_produk": jumlah_produk,
@@ -144,13 +227,27 @@ def produk_list(request):
 
 
 def export_products_excel(request):
+    """
+    Export all products to an Excel file.
+
+    This view generates an Excel workbook containing product data
+    (name, code, category, brand, purchase price, sale price, margin, 
+    stock, and weight) and returns it as downloadable response.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+
+    Returns:
+        HttpResponse: Excel file response with product data.
+    """
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Products"
 
     # Header Kolom 
 
-    ws.append(["Nama", "Kode", "Kategori", "Merk", "Harga Beli", "Harga Jual", "Selisih(Laba)","% Margin", "Stok", "Berat"])
+    ws.append(["Nama", "Kode", "Kategori", "Merk", "Harga Beli", 
+               "Harga Jual", "Selisih(Laba)","% Margin", "Stok", "Berat"])
 
     # Isi data dari database
     for produk in Produk.objects.all():
@@ -175,6 +272,22 @@ def export_products_excel(request):
 
 @login_required
 def paket_form(request, id_paket=None):
+    """
+    Render the package form view.
+
+    This view allows adding or editing a product package (Paket).
+    It saves package details and associated items. On success,
+    redirects to the package list.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        id_paket (int, optinal): Package ID for editing. IF None,
+            a new package is created.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'produk/paket_form.html' with
+        package and product list, or redirect to 'paket_list' after save.
+    """
     if id_paket:
         paket = get_object_or_404(Paket, pk=id_paket)
     else:
@@ -205,15 +318,42 @@ def paket_form(request, id_paket=None):
         messages.success(request, _("Paket berhasil disimpan."))
         return redirect("paket_list")
 
-    produk_list = Produk.objects.all()
-    return render(request, "produk/paket_form.html", {"paket": paket, "produk_list": produk_list})
+    produk_list = product_services.semua_produk()
+    return render(request, "produk/paket_form.html", 
+                  {"paket": paket, 
+                   "produk_list": produk_list})
 
 @login_required
 def paket_list(request):
+    """
+    Render the package list view.
+
+    This view retrieves all Paket records and renders them in
+    'produk/paket_list.html'.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+
+    Returns:
+        HttpResponse: Rendered HTML page with package list.
+    """
     paket_list = Paket.objects.all()
-    return render(request, "produk/paket_list.html", {"paket_list": paket_list})
+    return render(request, "produk/paket_list.html", 
+                  {"paket_list": paket_list})
 
 def hapus_paket(request, id_paket):
+    """
+    Delete a package by ID
+
+    This view deletes a Paket record and redirects to the package list.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        id_paket (int): Package ID.
+    
+    Returns:
+        HttpResponseRedirect: Redirect to 'paket_list'.
+    """
     paket = get_object_or_404(Paket, pk=id_paket)
     paket.delete()
     messages.success(request, f"Paket {paket.nama_paket} berhasil dihapus.")
@@ -221,11 +361,26 @@ def hapus_paket(request, id_paket):
 
 @login_required
 def log_harga_view(request):
+    """
+    Render the price log view.
+
+    This view retrieves price change logs (purchase/sale prices) for
+    products in a given month and year. It prepares navigation for
+    previous and next months and renders them in 'produk/log_harga.html'.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameters 'bulan' and 'tahun'.
+    
+    Returns:
+        HttpResponse: Rendered HTML page with price logs and navigation.
+    """
     today = now().date()
     bulan = int(request.GET.get("bulan") or today.month)
     tahun = int(request.GET.get("tahun") or today.year)
 
-    logs = LogHargaBeliHargaJual.objects.filter(tanggal__year=tahun, tanggal__month=bulan).order_by("-id", "-tanggal")
+    logs = LogHargaBeliHargaJual.objects.filter(
+        tanggal__year=tahun, tanggal__month=bulan).order_by("-id", "-tanggal")
 
     latest_log_id = logs.first().id if logs.exists() else None
 
@@ -255,6 +410,22 @@ def log_harga_view(request):
 
 @login_required
 def kartu_harga_view(request):
+    """
+    Render the price and card view for a product.
+
+    This view retrieves price change logs for a specific product in a
+    given month and year. It calculates margin percentage and difference
+    values, organizes logs by date, and renders them in
+    'produk/kartu_harga.html'.
+
+    Args:
+        requts (HttpRequest): The incoming HTTP request containg
+            GET parameters 'bulan', 'tahun', and 'produk_id'.
+    
+    Returns:
+        HttpResponse: Rendered HTML page with product list, selected
+        product, and daily price logs.
+    """
     today = now().date()
     bulan = int(request.GET.get("bulan") or today.month)
     tahun = int(request.GET.get("tahun") or today.year)
@@ -300,7 +471,8 @@ def kartu_harga_view(request):
 
     days_in_month = calendar.monthrange(tahun, bulan)[1]
     tanggal_list = [date(tahun, bulan, d) for d in range(1, days_in_month+1)]
-    rows = [{"tanggal": tgl, "logs": log_map.get(tgl, [])} for tgl in tanggal_list]
+    rows = [{"tanggal": tgl, 
+             "logs": log_map.get(tgl, [])} for tgl in tanggal_list]
 
     return render(request, "produk/kartu_harga.html", {
         "produk_list": produk_list,
@@ -318,6 +490,19 @@ def kartu_harga_view(request):
 
 @login_required
 def produk_detail(request, pk):
+    """
+    Render the product detail view.
+
+    This view retrieves a specific product by primary key and renders
+    the 'produk/detail.html' template with product information.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        pk (int): Product ID.
+    
+    Returns:
+        HttpResponse: Rendered HTML page with product details.
+    """
     produk = get_object_or_404(Produk, pk=pk)
 
     return render(request, "produk/detail.html", {"produk": produk})

@@ -1,18 +1,24 @@
-from pos_pintar.models.sistem import LogSistem
+# Django
 from django.utils import timezone
 from django.db import connection
+
+# Local application
+from pos_pintar.models.sistem import LogSistem
 
 def simpan_log(level, pesan, sumber=None):
     """
     Save a system log entry.
 
     This function creates a new record in LogSistem with the given level,
-    message, and optional source. It automatically sets the current timestamp.
+    message, and optional source. It automatically sets the 
+    current timestamp.
 
     Args:
-        level (str): The severity level of the log (e.g, "INFO", "ERROR", "DEBUG").
+        level (str): The severity level of the log (e.g, 
+        "INFO", "ERROR", "DEBUG").
         pesan (str): The log message to store.
-        sumber (str, optional): The source of the log entry (e.g, module name).
+        sumber (str, optional): The source of the log entry 
+        (e.g, module name).
             Defaults to None.
     
     Returns:
@@ -68,10 +74,10 @@ def cek_status_database():
     """
     Check database connection and status.
 
-    This function attemps to connect to the database and retrieve all tables
-    from the public schema. If successful, it logs and INFO message and returns
-    metadata about the database connection. If an error occurs, it logs the
-    failure and returns an error dictionary.
+    This function attemps to connect to the database and retrieve 
+    all tables from the public schema. If successful, it logs and INFO 
+    message and returns metadata about the database connection. If an 
+    error occurs, it logs the failure and returns an error dictionary.
 
     Returns:
         dict: A dictionary containing:
@@ -94,7 +100,8 @@ def cek_status_database():
             """)
             tabel = cursor.fetchall()
 
-        log_info("Database OK: {} tabel ditemukan".format(len(tabel)), sumber="debug")
+        log_info("Database OK: {} tabel ditemukan".format(len(tabel)), 
+                 sumber="debug")
 
         return {
             "status": "OK",
@@ -107,7 +114,8 @@ def cek_status_database():
         }
 
     except Exception as e:
-        log_info("Gagal koneksi ke database: {}".format(str(e)), sumber="debug")
+        log_info("Gagal koneksi ke database: {}".format(str(e)), 
+                 sumber="debug")
         return {
             "status": "ERROR",
             "error": str(e)
@@ -170,7 +178,8 @@ def cek_status_printer():
         printer = ambil_printer_default()
         log_info(f"[DEBUG] Printer default: {printer}")
         if not printer or not printer.vendor_id or not printer.product_id:
-            return {"status": "TIDAK TERDETEKSI", "error": "Konfigurasi printer tidak lengkap"}
+            return {"status": "TIDAK TERDETEKSI", 
+                    "error": "Konfigurasi printer tidak lengkap"}
         
         vendor_id = int(printer.vendor_id, 16)
         product_id = int(printer.product_id, 16)
@@ -178,12 +187,15 @@ def cek_status_printer():
         # Gunakan backed liusb1 secara eksplisit
         backend = usb.backend.libusb1.get_backend()
         if backend is None:
-            return {"status":"TIDAK TERDETEKSI", "error": "Backend libusb1 tidak tersedia"}
+            return {"status":"TIDAK TERDETEKSI", 
+                    "error": "Backend libusb1 tidak tersedia"}
         # Coba deteksi printer tanpa membuka koneksi penuh
-        dev = usb.core.find(idVendor=vendor_id, idProduct=product_id, backend=backend)
+        dev = usb.core.find(idVendor=vendor_id, 
+                            idProduct=product_id, backend=backend)
         log_info("Backend aktif: usb.backend.libusb1")
         if dev is None:
-            return {"status": "TIDAK TERDETEKSI", "error": "Printer tidak ditemukan "}
+            return {"status": "TIDAK TERDETEKSI", 
+                    "error": "Printer tidak ditemukan "}
         return {
             "status": "TERDETEKSI",
             "vendor_id": printer.vendor_id,
@@ -194,10 +206,3 @@ def cek_status_printer():
             "status": "TIDAK TERDETEKSI",
             "error": str(e)
         }
-
-# cara panggil log_fungsi(nama_fungsi)
-# from app.core.debug_core import log_fungsi
-#@log_fungsi("simpan_member")
-#def simpan_member():
-#   . . .. . . 
-

@@ -1,3 +1,17 @@
+/**
+ * Initialize charts after the DOM content is fully loaded.
+ *
+ * This event handler sets up two pie charts using Chart.js:
+ * - Status Chart: Displays transaction statuses (Draft, Completed, Void).
+ * - Payment Method Chart: Displays distribution of payment methods (Cash, Transfer, Others).
+ *
+ * Behavior:
+ * - Retrieves dataset labels and values from the corresponding canvas elements.
+ * - Configures chart options and renders the charts with predefined colors.
+ *
+ * @event DOMContentLoaded
+ * @listens Document#DOMContentLoaded
+ */
 document.addEventListener("DOMContentLoaded", function () {
   const statusCtx = document.getElementById("statusChart");
   if (statusCtx) {

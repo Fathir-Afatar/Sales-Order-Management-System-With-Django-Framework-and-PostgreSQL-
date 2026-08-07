@@ -1,30 +1,46 @@
+# Standard library
 from calendar import monthrange
 from datetime import datetime, date
-from pos_pintar.models.log import LogStok
-from pos_pintar.models.produk import Produk
+
+# Third-party
 import pandas as pd
-from django.http import HttpResponse
 from openpyxl.styles import Font, Alignment # type:ignore
 from openpyxl.utils import get_column_letter # type: ignore
 
-def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan, jumlah=0, keterangan=None, transaksi=None, pembelian=None, penuh=0, kosong=0, mode=None): #
+# Django
+from django.http import HttpResponse
+
+# Local application
+from pos_pintar.models.log import LogStok
+from pos_pintar.models.produk import Produk
+
+def catat_log_stok(produk_id, stok_awal, stok_akhir, jenis_perubahan, 
+                   jumlah=0, keterangan=None, transaksi=None, pembelian=None, 
+                   penuh=0, kosong=0, mode=None): #
     """
     Record and create a history log for any product stock movements.
 
-    This service function tracks changes in product inventory by saving snapshot 
-    values of stock before and after a specific transaction or manual adjustment.
+    This service function tracks changes in product inventory by saving 
+    snapshot values of stock before and after a specific transaction or 
+    manual adjustment.
 
     Args:
         produk_id (int): The primary key ID of the related Product.
         stok_awal (int): The initial stock quantity before change.
         stok_akhir (int): The final stock quantity after change.
         jenis_perubahan (str): Type of stock movement (e.g., 'MASUK', 'RUSAK').
-        jumlah (int, optional): The amount of stock being changed. Defaults to 0.
-        keterangan (str, optional): Additional remarks or notes. Defaults to None.
-        transaksi (TransaksiPenjualan, optional): Reference to a Sales Transaction object. Defaults to None.
-        pembelian (TransaksiPembelian, optional): Reference to a Purchase Transaction object. Defaults to None.
-        penuh (int, optional): Placeholder for full packaging stock logic. Defaults to 0.
-        kosong (int, optional): Placeholder for empty packaging stock logic. Defaults to 0.
+        jumlah (int, optional): The amount of stock being changed. 
+            Defaults to 0.
+        keterangan (str, optional): Additional remarks or notes. 
+            Defaults to None.
+        transaksi (TransaksiPenjualan, optional): Reference to a Sales 
+            Transaction object. Defaults to None.
+        pembelian (TransaksiPembelian, optional): Reference to a Purchase 
+            Transaction object. Defaults to None.
+        penuh (int, optional): Placeholder for full packaging stock logic. 
+            Defaults to 0.
+        kosong (int, optional): Placeholder for empty packaging stock logic. 
+            Defaults to 0.
         mode (str, optional): Execution mode or flag. Defaults to None.
 
     Returns:
@@ -54,7 +70,8 @@ def get_daftar_nama_barang():
     Returns:
         list[str]: List of product names ordered alphabetically.
     """
-    return list(Produk.objects.order_by("nama_produk").values_list("nama_produk", flat=True))
+    return list(Produk.objects.order_by(
+        "nama_produk").values_list("nama_produk", flat=True))
 
 def proses_stok_harian(logs, bulan, tahun, saldo_awal_bulan=0):
     """
@@ -172,17 +189,20 @@ def bentuk_kartu_stok(stok_harian, bulan, tahun):
         # nilai asli
         masuk_val = data["masuk"]
         keluar_val = data["keluar"] or 0
-        awal_val = data["awal"] if data["awal"] is not None else (saldo_sebelumnya if saldo_sebelumnya is not None else 0)
+        awal_val = data["awal"] if data["awal"] is not None else (
+            saldo_sebelumnya if saldo_sebelumnya is not None else 0)
         akhir_val = data["akhir"] if data["akhir"] is not None else awal_val
 
         # nilai tampilan
-        awal = awal_val if (data["masuk"] or data["keluar"] or data["awal"] is not None) else "-"
+        awal = awal_val if (data["masuk"] or data["keluar"] or \
+                            data["awal"] is not None) else "-"
         masuk = masuk_val if masuk_val != 0 else "-"
         keluar = keluar_val if keluar_val != 0 else "-"
         rusak = data["rusak"] if data["rusak"] != 0 else "-"
         kantor = data["kantor"] if data["kantor"] != 0 else "-"
         return_supplier = data["return"] if data["return"] != 0 else "-"
-        akhir = akhir_val if (data["masuk"] or data["keluar"] or data["akhir"] is not None) else "-"
+        akhir = akhir_val if (data["masuk"] or data["keluar"] or \
+                              data["akhir"] is not None) else "-"
 
         void_val = data["void"]
         void = void_val if void_val != 0 else "-"
@@ -243,7 +263,9 @@ def generate_kartu_stok(produk_id, bulan, tahun):
         bulan_sebelumnya = 12
         tahun_sebelumnya -= 1
 
-    tanggal_akhir_sebelumnya = date(tahun_sebelumnya, bulan_sebelumnya, monthrange(tahun_sebelumnya, bulan_sebelumnya)[1])
+    tanggal_akhir_sebelumnya = date(
+        tahun_sebelumnya, bulan_sebelumnya, monthrange(
+            tahun_sebelumnya, bulan_sebelumnya)[1])
     last_log = LogStok.objects.filter(
         produk_id=produk_id,
         tanggal__lte=tanggal_akhir_sebelumnya
@@ -256,7 +278,8 @@ def generate_kartu_stok(produk_id, bulan, tahun):
     logs = LogStok.objects.filter(
         produk_id=produk_id,
         tanggal__range=(tanggal_awal, tanggal_akhir)
-    ).order_by("tanggal").values_list("tanggal", "stok_awal", "stok_akhir", "jenis_perubahan")
+    ).order_by("tanggal").values_list("tanggal", "stok_awal", 
+                                      "stok_akhir", "jenis_perubahan")
 
     stok_harian = proses_stok_harian(logs, bulan, tahun, saldo_awal_bulan)
     kartu = bentuk_kartu_stok(stok_harian, bulan, tahun)
@@ -314,7 +337,8 @@ def get_stok_akhir_semua_produk(tanggal):
         Empty list if date format is invalid.
     """
     try:
-        tanggal_obj = datetime.strptime(str(tanggal).strip(), "%Y-%m-%d").date()
+        tanggal_obj = datetime.strptime(str(
+            tanggal).strip(), "%Y-%m-%d").date()
     except ValueError as e:
         print("[ERROR] Format tanggal tidak valid:", tanggal, e)
         return []
@@ -351,8 +375,10 @@ def koreksi_stok_berantai(produk, tanggal_mulai):
     Returns:
         None
     """
-    logs = LogStok.objects.filter(produk=produk, tanggal__gt=tanggal_mulai).order_by("tanggal")
-    stok_sebelumnya = LogStok.objects.filter(produk=produk, tanggal__lte=tanggal_mulai).order_by("-tanggal").first()
+    logs = LogStok.objects.filter(
+        produk=produk, tanggal__gt=tanggal_mulai).order_by("tanggal")
+    stok_sebelumnya = LogStok.objects.filter(
+        produk=produk, tanggal__lte=tanggal_mulai).order_by("-tanggal").first()
     stok_awal = stok_sebelumnya.stok_akhir if stok_sebelumnya else produk.stok
 
     for log in logs:
@@ -364,7 +390,8 @@ def koreksi_stok_berantai(produk, tanggal_mulai):
             jumlah_keluar = log.stok_awal - log.stok_akhir
             log.stok_akhir = stok_awal - jumlah_keluar
         if log.stok_awal < 0 or log.stok_akhir < 0:
-            print(f"[WARNING] Koreksi stok negatif untuk {produk.nama_produk} tanggal {log.tanggal}")
+            print(f"[WARNING] Koreksi stok negatif untuk {
+                produk.nama_produk} tanggal {log.tanggal}")
         log.save()
         stok_awal = log.stok_akhir
 
@@ -385,7 +412,8 @@ def cek_log_harian(produk_id, tanggal):
         produk_id=produk_id,
         tanggal=tanggal
     ).select_related("transaksi", "pembelian__supplier").values(
-        "tanggal", "stok_awal", "stok_akhir", "jumlah", "jenis_perubahan", "transaksi__nama_member", "pembelian__supplier__nama_supplier")
+        "tanggal", "stok_awal", "stok_akhir", "jumlah", "jenis_perubahan", 
+        "transaksi__nama_member", "pembelian__supplier__nama_supplier")
 
 def cek_log_bulanan(produk_id, bulan_str):
     """
@@ -406,7 +434,8 @@ def cek_log_bulanan(produk_id, bulan_str):
         tanggal__year=tahun,
         tanggal__month=bulan
     ).select_related("transaksi", "pembelian__supplier").values(
-        "tanggal", "stok_awal", "stok_akhir", "jumlah", "jenis_perubahan", "transaksi__nama_member", "pembelian__supplier__nama_supplier"))
+        "tanggal", "stok_awal", "stok_akhir", "jumlah", "jenis_perubahan", 
+        "transaksi__nama_member", "pembelian__supplier__nama_supplier"))
 
 
 def export_kartu_stok_excel(bulan, tahun):
@@ -435,7 +464,8 @@ def export_kartu_stok_excel(bulan, tahun):
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    response["Content-Disposition"] = f'attachment; filename="kartu_stok_{bulan_nama}_{tahun}.xlsx"'
+    response["Content-Disposition"] = f'attachment; filename="kartu_stok_{
+        bulan_nama}_{tahun}.xlsx"'
 
     produk_list = Produk.objects.order_by("nama_produk")
 
@@ -443,7 +473,8 @@ def export_kartu_stok_excel(bulan, tahun):
         if not produk_list.exists():
             # buat sheet dummy agar workbook tidak kosong
             df = pd.DataFrame([["-", "-", "-", "-", "-"]],
-                              columns=["Tanggal","Stok Awal","Masuk","Keluar","Stok Akhir"])
+                              columns=["Tanggal","Stok Awal","Masuk",
+                                       "Keluar","Stok Akhir"])
             df.to_excel(writer, sheet_name="Dummy", index=False)
             ws = writer.sheets["Dummy"]
             ws.sheet_state = "visible"
@@ -451,7 +482,8 @@ def export_kartu_stok_excel(bulan, tahun):
             for produk in produk_list:
                 hasil = generate_kartu_stok(produk.id_produk, bulan, tahun)
                 df = pd.DataFrame(hasil["kartu"])[[
-                    "tanggal", "awal", "masuk", "keluar","rusak","kantor","return_supplier", "void", "akhir"]]
+                    "tanggal", "awal", "masuk", "keluar","rusak","kantor",
+                    "return_supplier", "void", "akhir"]]
                 df = df.rename(columns={
                     "tanggal": "Tanggal",
                     "awal": "Stok Awal",
@@ -476,23 +508,27 @@ def export_kartu_stok_excel(bulan, tahun):
                     "Void": hasil["total_void"],
                     "Stok Akhir": hasil["total_akhir"],
                 }
-                df = pd.concat([df, pd.DataFrame([total_row])], ignore_index=True)
+                df = pd.concat([df, pd.DataFrame([total_row])], 
+                               ignore_index=True)
 
                 sheet_name = (produk.nama_produk or "Produk")[:31]
-                df.to_excel(writer, sheet_name=sheet_name, index=False, startrow=4)
+                df.to_excel(writer, sheet_name=sheet_name, index=False, 
+                            startrow=4)
 
                 ws = writer.sheets[sheet_name]
                 ws.sheet_state = "visible"  # pastikan sheet tidak hidden
 
                 # Judul
-                ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=9)
+                ws.merge_cells(start_row=1, start_column=1, end_row=1, 
+                               end_column=9)
                 cell1 = ws.cell(row=1, column=1)
                 cell1.value = f"Kartu Stok {produk.nama_produk}"
                 cell1.font = Font(bold=True, size=14)
                 cell1.alignment = Alignment(horizontal="center")
 
                 # Bulan & Tahun
-                ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=8)
+                ws.merge_cells(start_row=2, start_column=1, end_row=2, 
+                               end_column=8)
                 cell2 = ws.cell(row=2, column=1)
                 cell2.value = f"Bulan: {bulan_nama}, Tahun: {tahun}"
                 cell2.font = Font(size=12)
@@ -504,7 +540,8 @@ def export_kartu_stok_excel(bulan, tahun):
                     col_letter = get_column_letter(i)
                     for cell in col[3:]:  # mulai dari baris 4
                         if cell.value:
-                            max_length = max(max_length, len(str(cell.value)))
+                            max_length = max(max_length, len(str(
+                                cell.value)))
                     ws.column_dimensions[col_letter].width = max_length + 2
                 ws.column_dimensions["A"].width = 10
 

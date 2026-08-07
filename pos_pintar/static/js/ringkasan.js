@@ -1,3 +1,17 @@
+/**
+ * Initialize sortable lists after the DOM content is fully loaded.
+ *
+ * This event handler sets up Sortable.js on two lists:
+ * - "sortablePembeli" for buyer items.
+ * - "sortableBarang" for product items.
+ *
+ * Behavior:
+ * - Enables drag-and-drop reordering with smooth animation.
+ * - Applies a ghost class ("bg-light") to the dragged element.
+ *
+ * @event DOMContentLoaded
+ * @listens Document#DOMContentLoaded
+ */
 document.addEventListener("DOMContentLoaded", function() {
   new Sortable(document.getElementById('sortablePembeli'), {
     animation: 150,
@@ -10,7 +24,24 @@ document.addEventListener("DOMContentLoaded", function() {
   });
 });
 
-// static/js/ringkasan.js
+/**
+ * Enable drag-and-drop reordering of summary cards.
+ *
+ * This event handler initializes custom drag-and-drop logic
+ * for elements inside the "cardContainer". It allows users
+ * to rearrange cards by dragging them.
+ *
+ * Behavior:
+ * - On dragstart: marks the dragged card and reduces opacity.
+ * - On dragend: restores opacity.
+ * - On dragover: allows dropping by preventing default behavior.
+ * - On dragenter: highlights potential drop targets.
+ * - On dragleave: removes highlight from non-targets.
+ * - On drop: inserts the dragged card before the target card.
+ *
+ * @event DOMContentLoaded
+ * @listens Document#DOMContentLoaded
+ */
 document.addEventListener("DOMContentLoaded", () => {
   const container = document.getElementById("cardContainer");
   let dragged;

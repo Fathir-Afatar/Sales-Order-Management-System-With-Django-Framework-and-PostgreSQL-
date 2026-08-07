@@ -1,15 +1,39 @@
+# Standard library
+import calendar
+from datetime import date, timedelta
+
+# Django
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
-from datetime import date, timedelta
-import calendar
 from django.db.models import Sum
-from pos_pintar.services import pengeluaran_services
-from pos_pintar.models.master import ExpenseTransaction, ExpenseCategory, ExpenseAccount
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.decorators import login_required
 
+# Local application
+from pos_pintar.services import pengeluaran_services
+from pos_pintar.models.master import (ExpenseTransaction, 
+                                      ExpenseCategory, ExpenseAccount)
+
+
 @login_required
 def pengeluaran_form(request, pk=None):
+    """
+    Render the expense form view.
+
+    This view allows adding or editing an expense transaction.
+    It processes POST data for date, category, nominal, and notes,
+    then calls pengeluaran_services to save. On success, redirects
+    to expense list.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        pk (int, optional): ExpenseTransaction ID for editing. If None,
+            a new expense is created.
+
+    Returns:
+        HttpResponse: Rendered HTML page 'pengeluaran/form.html' with
+        expense and category list, or redirect after save.
+    """
     if pk:
         pengeluaran = get_object_or_404(ExpenseTransaction, pk=pk)
     else:
@@ -32,12 +56,31 @@ def pengeluaran_form(request, pk=None):
             return redirect("pengeluaran_list")
         
         except Exception as e:
-            messages.error(request, _("Gagal menyimpan: %(error)s") % {"error": e})
+            messages.error(request, _(
+                "Gagal menyimpan: %(error)s") % {"error": e})
+            
     kategori_list = ExpenseCategory.objects.select_related("account").all()
-    return render(request, "pengeluaran/form.html", {"pengeluaran": pengeluaran, "kategori_list": kategori_list})
+    return render(request, "pengeluaran/form.html",
+                  {"pengeluaran": pengeluaran, 
+                   "kategori_list": kategori_list})
 
 @login_required
 def pengeluaran_list(request):
+    """
+    Render the expense list view.
+
+    This view retrieves expense transactions for a given month a year,
+    optionally filtered by categrory. It calculates totals and prepares
+    navigation for previous and next months.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameters 'bulan', 'tahun', and 'category_id'.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'pengeluaran/list.html', with
+        expnse data, filters, totals, and navigation.
+    """
     bulan_str = request.GET.get("bulan")   # format YYYY-MM
     tahun_str = request.GET.get("tahun")
     category_id = request.GET.get("category_id")
@@ -67,7 +110,8 @@ def pengeluaran_list(request):
 
     # --- Ambil data pengeluaran sesuai filter ---
     if selected_category_id:
-        data = pengeluaran_services.pengeluaran_bulan_kategori(start_date, end_date, selected_category_id)
+        data = pengeluaran_services.pengeluaran_bulan_kategori(
+            start_date, end_date, selected_category_id)
     else:
         data = pengeluaran_services.pengeluaran_per_bulan(start_date, end_date)
     
@@ -91,23 +135,65 @@ def pengeluaran_list(request):
     })
 
 def pengeluaran_delete(request, pk):
+    """
+    Delete and expense transaction.
+
+    This view deletes an expense by ID using pengeluaran_serives.
+    On success, shows a success message; on failure, shows an error.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        pk (int): ExpenseTransaction ID.
+    
+    Returns:
+        HttpResponseRedirect: Redirect to 'pengeluaran_list'.
+    """
     try:
         pengeluaran_services.hapus_pengeluaran(pk)
         messages.success(request, _("Pengeluaran berhasil dihapus."))
     except Exception as e:
-        messages.error(request, ("Gagal menghapus pengeluaran: %(error)s") % {"error": e})
+        messages.error(request, (
+            "Gagal menghapus pengeluaran: %(error)s") % {"error": e})
     return redirect("pengeluaran_list")
 
 # Daftar Akun
 @login_required
 def account_list(request):
-    accounts = ExpenseAccount.objects.annotate(total_amount=Sum('categories__transactions__amount')).order_by('name')
+    """
+    Render the expense account list view.
 
-    return render(request, "pengeluaran/account_list.html", {"accounts": accounts})
+    This view retrieves all ExpenseAccount records with aggregated
+    total amounts from related categories and transactions.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'pengeluaran/account_list.html'
+        with account data.
+    """
+    accounts = ExpenseAccount.objects.annotate(total_amount=Sum(
+        'categories__transactions__amount')).order_by('name')
+
+    return render(request, "pengeluaran/account_list.html", {
+        "accounts": accounts})
 
 # Tambah Akun
 @login_required
 def add_account(request):
+    """
+    Add a new expense account.
+
+    This view handels POST requests to create a new ExpenseAccount.
+    It validates required fields and checks for duplicate names.
+    On success, saves the account and redirects to the account list.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+
+    Returns:
+        HttpResponse: Rendered HTML form or redirect to 'account_list'.
+    """
     if request.method == "POST":
         name = request.POST.get("name")
         description = request.POST.get("description")
@@ -116,7 +202,7 @@ def add_account(request):
             messages.error(request, _("Nama akun wajib diisi."))
             return redirect("add_account")
         
-        if ExpenseAccount.objects.filter(name=name).exists(): # Cek duplikat nama akun
+        if ExpenseAccount.objects.filter(name=name).exists():
             messages.error(request, _("Nama akun sudah digunakan."))
             return redirect("add_account")
         
@@ -128,13 +214,41 @@ def add_account(request):
 # Detail akun + kategori
 @login_required
 def account_detail(request, pk):
+    """
+    Render the expense account details view.
+
+    This view retrieves a specific Expense Account and its categories,
+    then renders them in 'pengeluaran/account_detail.html'.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        pk (int): ExpenseAccount ID.
+
+    Returns:
+        HttpResponse: Rendered HTML page with account and categories.
+    """
     account = get_object_or_404(ExpenseAccount, pk=pk)
     categories = account.categories.all()
-    return render(request, "pengeluaran/account_detail.html", {"account": account, "categories": categories,})
+    return render(request, "pengeluaran/account_detail.html", {
+        "account": account, 
+        "categories": categories,})
 
 # Tambah Kategori
 @login_required
 def add_category(request):
+    """
+    Add a new expense category.
+
+    This view handles POST requests to create a new ExpenseCategory
+    under a specific account. It validates required fields and checks
+    for duplicates. On success, saves and redirects to account detail.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+    
+    Returns:
+        HttpResponse: Rendered HTML form or redirect to 'account_detail'.
+    """
     if request.method == "POST":
         account_id = request.POST.get("account_id")
         name = request.POST.get("name")
@@ -145,18 +259,33 @@ def add_category(request):
 
         account = get_object_or_404(ExpenseAccount, id=account_id)
 
-        if ExpenseCategory.objects.filter(account=account, name=name).exists(): # Cek duplikat kategori dalam akun yang sama
-            messages.error(request, _("Kategori dengan nama ini sudah ada di akun tersebut."))
+        if ExpenseCategory.objects.filter(account=account, name=name).exists():
+            messages.error(request, _(
+                "Kategori dengan nama ini sudah ada di akun tersebut."))
             return redirect("add_category")
         
         ExpenseCategory.objects.create(account=account, name=name)
         messages.success(request, _("Kategori berhasil ditambahkan."))
         return redirect("account_detail", pk=account.id)
     accounts = ExpenseAccount.objects.all()
-    return render(request, "pengeluaran/add_category.html", {"accounts": accounts})
+    return render(request, "pengeluaran/add_category.html",
+                  {"accounts": accounts})
 
 @login_required
 def edit_account(request, id_account):
+    """
+    Edit an expense account.
+
+    This view allows editing of an ExpenseAccount's name and description.
+    On success, saves and redirects to the account list.
+    
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        id_account (int): ExpenseAccoung ID.
+    
+    Returms:
+        HttpResponse: Rendered HTML form or redirect to 'account_list'.
+    """
     account = ExpenseAccount.objects.filter(id=id_account).first()
     if not account:
         return redirect('account_list')
@@ -175,6 +304,19 @@ def edit_account(request, id_account):
     return render(request, "pengeluaran/edit_account.html", {"account": account})
 
 def hapus_account(request, id_account):
+    """
+    Delete an expense account.
+
+    This view deletes an ExpenseAccount by ID and redirects to the
+    account list.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request.
+        id_account (int): ExpenseAccount ID.
+    
+    Returns:
+        HttpResponseRedirect: Redirect to 'account_list'.
+    """
     account = ExpenseAccount.objects.filter(id=id_account).first()
     if account:
         account.delete()

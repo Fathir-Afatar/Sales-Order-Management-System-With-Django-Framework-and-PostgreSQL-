@@ -1,10 +1,12 @@
+# Local application
 from pos_pintar.models.master import Member
 
 def member_filter():
     """
     Extract unique, sorted values for member classification filters.
 
-    NOTE: This function extracts dropdown/filter options from the Member model.
+    NOTE: This function extracts dropdown/filter options from the 
+    Member model.
     - 'tipe' translates to 'type'
     - 'ranting' translates to 'branch' (organizational subdivision)
 

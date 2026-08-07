@@ -1,8 +1,12 @@
-from django.shortcuts import render
-from pos_pintar.services import debug_services
-from pos_pintar.services import pengaturan_services
+# Django
 from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
+
+# Local application
+from pos_pintar.services import debug_services
+from pos_pintar.services import pengaturan_services
+
 
 @login_required
 def debug_view(request):

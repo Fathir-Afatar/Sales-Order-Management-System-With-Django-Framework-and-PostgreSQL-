@@ -1,21 +1,43 @@
-from django.shortcuts import render, redirect
-from django.contrib import messages
+# Standard library
+import calendar
 from datetime import datetime, date, timedelta
 from dateutil.relativedelta import relativedelta
-from pos_pintar.services import stok_services
-from pos_pintar.models.produk import Produk
-from pos_pintar.models import TransaksiPembelian, TransaksiPenjualan, LogStok
-from django.db.models import Sum, F, Q, Subquery, OuterRef
-from pos_pintar.models.log import LogStok
+
+# Third-party
 import openpyxl # type: ignore
 from openpyxl.styles import Font # type: ignore
+
+# Django
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from django.db.models import Sum, F, Q, Subquery, OuterRef
 from django.http import HttpResponse, JsonResponse
 from django.utils.translation import gettext_lazy as _
-import calendar
 from django.contrib.auth.decorators import login_required
+
+# Local application
+from pos_pintar.services import stok_services
+from pos_pintar.models import (TransaksiPembelian, TransaksiPenjualan,
+                               LogStok, Produk)
 
 @login_required
 def kartu_stok_view(request):
+    """
+    Render the stock card view.
+
+    This view allows users to display or export a stock card for a
+    specific product, month, and year. It retrieves product stock
+    movements (in, out, damaged, office use, returns, void) and
+    calutaltes totals. On export, it generates an Excel file.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            POST parameters 'bulan', 'tahun', and 'nama_barang'.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'stok/kartu_stok.html' with
+        stock card data and totals, or Excel file on export.
+    """
     daftar_nama_barang = stok_services.get_daftar_nama_barang()
     tahun_sekarang = date.today().year
     daftar_tahun = list(range(tahun_sekarang - 3, tahun_sekarang + 4)) # fleksibel
@@ -64,11 +86,13 @@ def kartu_stok_view(request):
             if is_tampilkan and bulan and tahun:
                 nama_barang = request.POST.get("nama_barang")
                 if not nama_barang:
-                    messages.warning(request, _("Barang harus dipilih untuk menampilkan kartu stok."))
+                    messages.warning(
+                        request, _("Barang harus dipilih untuk menampilkan kartu stok."))
                 else:
                     produk_id = stok_services.get_produk_id_by_nama(nama_barang)
                     if produk_id:
-                        hasil = stok_services.generate_kartu_stok(produk_id, bulan, tahun)
+                        hasil = stok_services.generate_kartu_stok(produk_id, 
+                                                                  bulan, tahun)
                         kartu = hasil["kartu"]
                         total_masuk = hasil["total_masuk"]
                         total_keluar = hasil["total_keluar"]
@@ -100,6 +124,21 @@ def kartu_stok_view(request):
 
 @login_required
 def ringkasan_stok_view(request):
+    """
+    Render the stock summary view.
+
+    This view retrieves the final stock of all products for a given
+    date (default: today). It calculcates the total number of products
+    and total stock, then renders them in 'stok/ringkasan_stok.html'.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'tanggal' (str, optional) in "YYYY-MM-DD" or
+            "DD/MM/YYYY" format.
+    
+    Returns:
+        HttpResponse: Rendered HTML page with stock summary data.
+    """
     tanggal = request.GET.get("tanggal") or datetime.now().strftime("%Y-%m-%d")
     if "/"  in tanggal:
         try:
@@ -130,12 +169,31 @@ def ringkasan_stok_view(request):
 
 @login_required
 def audit_log_harian_view(request, produk_id):
+    """
+    Render the daily audit log view for a product.
+
+    This view retrieves daily stock logs for a specific product and
+    date, ordered by timestamp. It also provides navigation to previous
+    and next dates. If the product does not exist, a placeholder name
+    is shown.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'tanggal' (str, optional) in "YYY-MM-DD".
+        produk_id (int): Product ID
+
+    Returns:
+        HttpResponse: Rendered HTML page 'stok/log_harian.html' with
+        product name, logs, and navigation dates.
+    """
     tanggal_str = request.GET.get("tanggal") or datetime.now().strftime("%Y-%m-%d")
     try:
         tanggal_obj = datetime.strptime(tanggal_str.strip(), "%Y-%m-%d")
     except ValueError:
         tanggal_obj = datetime.now()
-    logs = stok_services.cek_log_harian(produk_id, tanggal_obj.strftime("%Y-%m-%d")).order_by("-tanggal", "-id_log")
+    logs = stok_services.cek_log_harian(
+        produk_id, tanggal_obj.strftime("%Y-%m-%d")).order_by(
+            "-tanggal", "-id_log")
 
     try:
         produk = Produk.objects.get(id_produk=produk_id)
@@ -158,6 +216,22 @@ def audit_log_harian_view(request, produk_id):
 
 @login_required
 def audit_log_bulanan_view(request, produk_id):
+    """
+    Render the monthly audit log view for a product.
+
+    This view retrieves monthly stock logs for a specific product,
+    ordered by date and log ID. It also prepares navigation to previous
+    and next months, and displays product information.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'bulan' (str, optional) in "YYYY-MM" format.
+        produk_id (int): Product ID.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'stok/log_bulanan.html' with
+        product name, logs, and navigation months.
+    """
     # Ambil filter bulan (format YYYY-MM)
     bulan_filter = request.GET.get("bulan")
     if bulan_filter and "-" in bulan_filter:
@@ -167,7 +241,8 @@ def audit_log_bulanan_view(request, produk_id):
         tahun, bulan = today.year, today.month
         bulan_filter = f"{tahun}-{bulan:02d}"
 
-    logs = stok_services.cek_log_bulanan(produk_id, bulan_filter).order_by("-tanggal", "-id_log")
+    logs = stok_services.cek_log_bulanan(
+        produk_id, bulan_filter).order_by("-tanggal", "-id_log")
 
     try:
         produk = Produk.objects.get(id_produk=produk_id)
@@ -199,17 +274,38 @@ def audit_log_bulanan_view(request, produk_id):
 
 @login_required
 def rekap_stok_view(request):
-    tanggal_awal_str = request.GET.get("tanggal_awal") or datetime.now().strftime("%Y-%m-%d")
-    tanggal_akhir_str = request.GET.get("tanggal_akhir") or datetime.now().strftime("%Y-%m-%d")
+    """
+    Render the stock recap view.
+
+    This view summarizes stock movements for all products between
+    a start and end date. It calculates totals for initial stock,
+    incoming, outgoing, damaged, office use, returns, void, and final
+    stock. Results are displayed in 'stok/rekap_stok.html'.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameters 'tanggal_awal' and 'tanggal_akhir' (str, optional)
+            in "YYYY-MM-DD" format.
+    
+    Returns:
+        HttpResponse: Rendered HTML page with stock recap data and totals.
+    """
+    tanggal_awal_str = request.GET.get(
+        "tanggal_awal") or datetime.now().strftime("%Y-%m-%d")
+    tanggal_akhir_str = request.GET.get(
+        "tanggal_akhir") or datetime.now().strftime("%Y-%m-%d")
     try:
-        tanggal_obj_awal = datetime.strptime(tanggal_awal_str.strip(), "%Y-%m-%d").date()
-        tanggal_obj_akhir = datetime.strptime(tanggal_akhir_str.strip(), "%Y-%m-%d").date()
+        tanggal_obj_awal = datetime.strptime(
+            tanggal_awal_str.strip(), "%Y-%m-%d").date()
+        tanggal_obj_akhir = datetime.strptime(
+            tanggal_akhir_str.strip(), "%Y-%m-%d").date()
     except ValueError:
         tanggal_obj_awal = tanggal_obj_akhir = datetime.now().date()
     
     # Ambil semua produk
     produk_list = Produk.objects.all().order_by("nama_produk")
-    hasil = [hitung_rekap_stok(produk, tanggal_obj_awal, tanggal_obj_akhir) for produk in produk_list]
+    hasil = [hitung_rekap_stok(produk, tanggal_obj_awal, 
+                               tanggal_obj_akhir) for produk in produk_list]
 
     # Ringkasan total
     jumlah_produk = len(hasil)
@@ -222,7 +318,8 @@ def rekap_stok_view(request):
     total_return = sum(item["return_supplier"] for item in hasil)
     total_void = sum(item["void_total"] for item in hasil)
 
-    tanggal_label = f"{tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}"
+    tanggal_label = f"{tanggal_obj_awal.strftime('%d %B %Y')} - {
+        tanggal_obj_akhir.strftime('%d %B %Y')}"
 
     return render(request, "stok/rekap_stok.html", {
         "tanggal_awal": tanggal_awal_str,
@@ -241,6 +338,25 @@ def rekap_stok_view(request):
     })
 
 def hitung_rekap_stok(produk, tanggal_awal, tanggal_akhir, mode="kumulatif"):
+    """
+    Calculate stock recap for a product within a date range.
+
+    This utility function computes stock movements for a product:
+    - Initial stock before the period.
+    - Incoming, outgoing, damaged, office use, returns.
+    - Void transactions (sales, purchases, returns).
+    - Final stock at the end of the period.
+
+    Args:
+        produk (Produk): Product object.
+        tanggal_awal (date): Start date of the period.
+        tanggal_akhir (date): End date of the period.
+        mode (str, optional): Calculation mode (default: "kumulatif).
+
+    Returns:
+        dict: recap data including product name, stock movements,
+        void totals, and final stock.
+    """
     logs = LogStok.objects.filter(
         produk=produk,
         tanggal__gte=tanggal_awal,
@@ -306,12 +422,31 @@ def hitung_rekap_stok(produk, tanggal_awal, tanggal_akhir, mode="kumulatif"):
     }
 
 def export_rekap_excel(request):
+    """
+    Export stock recap to Excel.
+
+    This view generates an Excel workbook summarizing stock changes
+    for all products within a given date range. It calculates totals
+    for intial sotck, incoming, outgoing, damaged, office use, returns,
+    void_transaction, and final stock. Results are written into 
+    a formatted excel file.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+         GET parameters 'tanggal_awal' and 'tanggal_akhir' (str, optional)
+         in "YYYY-MM-DD" format.
+    
+    Returns:
+        HttpResponse: Excel file response with stock recap data.
+    """
     tanggal_awal = request.GET.get("tanggal_awal")
     tanggal_akhir = request.GET.get("tanggal_akhir")
 
     try:
-        tanggal_obj_awal = datetime.strptime(tanggal_awal.strip(), "%Y-%m-%d").date()
-        tanggal_obj_akhir = datetime.strptime(tanggal_akhir.strip(), "%Y-%m-%d").date()
+        tanggal_obj_awal = datetime.strptime(
+            tanggal_awal.strip(), "%Y-%m-%d").date()
+        tanggal_obj_akhir = datetime.strptime(
+            tanggal_akhir.strip(), "%Y-%m-%d").date()
     except:
         tanggal_obj_awal = tanggal_obj_akhir = datetime.now().date()
 
@@ -320,7 +455,9 @@ def export_rekap_excel(request):
     ws = wb.active
     ws.title = "Rekap Stok"
     
-    judul = f"Rekap Perubahan Stok - Periode {tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}"
+    judul = f"Rekap Perubahan Stok - Periode {
+        tanggal_obj_awal.strftime('%d %B %Y')} - {
+            tanggal_obj_akhir.strftime('%d %B %Y')}"
     ws.append([judul])
     ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=9)
     ws["A1"].font = Font(bold=True, size=12)
@@ -328,7 +465,8 @@ def export_rekap_excel(request):
     # hitung ringkasan total
     hasil = []
     for produk in produk_list:
-        logs = LogStok.objects.filter(produk=produk, tanggal__range=[tanggal_obj_awal, tanggal_obj_akhir]).order_by("tanggal", "id_log")
+        logs = LogStok.objects.filter(produk=produk, tanggal__range=[
+            tanggal_obj_awal, tanggal_obj_akhir]).order_by("tanggal", "id_log")
 
         first_log = logs.first()
         stok_awal = first_log.stok_awal if first_log else 0
@@ -408,7 +546,8 @@ def export_rekap_excel(request):
     ws.append([])
 
     # tulis header tabel
-    ws.append(["Nama Produk", "Stok Awal", "Masuk", "Keluar","Rusak", "Kantor", "Return", "Void", "Stok Akhir"])
+    ws.append(["Nama Produk", "Stok Awal", "Masuk", "Keluar","Rusak", 
+               "Kantor", "Return", "Void", "Stok Akhir"])
     for cell in ws[5]:
         cell.font = Font(bold=True)
 
@@ -425,14 +564,33 @@ def export_rekap_excel(request):
             item["void_total"],
             item["stok_akhir"]])
 
-    response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    filename = f"Rekap Perubahan Stok - Periode {tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}.xlsx"
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    filename = f"Rekap Perubahan Stok - Periode {
+        tanggal_obj_awal.strftime('%d %B %Y')} - {
+            tanggal_obj_akhir.strftime('%d %B %Y')}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)
     return response
 
 @login_required
 def proses_stok_lain_list(request):
+    """
+    Render the list of other stock processes.
+
+    This view retrieves stock logs for a given month, excluding
+    standard purchase transactions. It includes changes such as
+    returns, damaged items, office use, and manual stock entries.
+    It also calculates totals for each type.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'bulan' (str, optional) in "YYYY-MM" format.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'stok/proses_stok_lain_list.html'
+        with stock process logs and summary totals.
+    """
     bulan_str = request.GET.get("bulan") # format "YYYY-MM"
     tab = request.GET.get("tab", "transaksi")
     subtab = request.GET.get("subtab", "")
@@ -462,10 +620,14 @@ def proses_stok_lain_list(request):
 
     # Ringkasan
     total_produk = log_list.values("produk").distinct().count()
-    total_masuk = log_list.filter(jenis_perubahan="MASUK").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
-    total_kantor = log_list.filter(jenis_perubahan="KANTOR").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
-    total_rusak= log_list.filter(jenis_perubahan="RUSAK").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
-    total_return = log_list.filter(jenis_perubahan="RETURN").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
+    total_masuk = log_list.filter(
+        jenis_perubahan="MASUK").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
+    total_kantor = log_list.filter(
+        jenis_perubahan="KANTOR").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
+    total_rusak= log_list.filter(
+        jenis_perubahan="RUSAK").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
+    total_return = log_list.filter(
+        jenis_perubahan="RETURN").aggregate(Sum("jumlah"))["jumlah__sum"] or 0
 
     return render(request, "stok/proses_stok_lain_list.html", {
         "log_list": log_list,
@@ -484,11 +646,14 @@ def proses_stok_lain_list(request):
 @login_required
 def proses_stok_lain_form(request):
     """
-    Handle other stock adjustment forms (Inbound, Damaged, Office Use, Returns).
+    Handle other stock adjustment forms (Inbound, 
+    Damaged, Office Use, Returns).
 
     - GET: Renders the manual stock adjustment form page.
-    - POST: Validates the product, calculates the new stock balance based on 
-      the adjustment type, updates the database, and triggers the stock logging service.
+    - POST: Validates the product, calculates the new stock balance 
+    based on 
+      the adjustment type, updates the database, and triggers 
+      the stock logging service.
 
     Args:
         request (HttpRequest): The standard Django HTTP request object.
@@ -537,13 +702,45 @@ def proses_stok_lain_form(request):
     return render(request, "stok/proses_stok_lain_form.html")
 
 def cari_produk_api(request):
+    """
+    Search products API.
+
+    This API endpoint returns JSON list of products matching a
+    search term. It limits results to 10 products and includes
+    produck ID and name.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'term' (str, optional).
+    
+    Returns:
+        JsonResponse: List of matching products with ID and label.
+    """
     term = request.GET.get("term", "")
     produk_list = Produk.objects.filter(nama_produk__icontains=term)[:10]
-    results = [{"id": p.id_produk, "label": p.nama_produk, "values": p.nama_produk} for p in produk_list]
+    results = [{"id": p.id_produk, 
+                "label": p.nama_produk, 
+                "values": p.nama_produk} 
+                for p in produk_list]
     return JsonResponse(results, safe=False)
 
 @login_required
 def void_list_view(request):
+    """
+    Render the void transactions list view.
+
+    This view retrieves void transactions for a given month,
+    including sales, purchases, and returns. It calculates counts
+    for each type and prepares navigation for previous and next months.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameter 'bulan' (str, optional) in "YYYY-MM" format.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'stok/void_list.html' with
+        void transactions and summary counts.
+    """
     bulan_str = request.GET.get("bulan") # format "YYYY-MM"
     tab = request.GET.get("tab", "transaksi")
     subtab = request.GET.get("subtab", "")
@@ -569,13 +766,17 @@ def void_list_view(request):
         ).annotate(
             alasan=Subquery(
                 LogStok.objects.filter(
-                    produk__kode_produk=OuterRef("detailpembelian__kode_produk"),
+                    produk__kode_produk=OuterRef(
+                        "detailpembelian__kode_produk"),
                     jenis_perubahan="VOID_PEMBELIAN",
                     keterangan__isnull=False
                 ).values("keterangan")[:1]
             )
         )
-    return_void = LogStok.objects.filter(status="VOID", jenis_perubahan="RETURN", tanggal__year=year, tanggal__month=month)
+    return_void = LogStok.objects.filter(status="VOID", 
+                                         jenis_perubahan="RETURN", 
+                                         tanggal__year=year,
+                                         tanggal__month=month)
 
     # Hitung jumlah void
     count_penjualan = penjualan_void.count()
@@ -599,6 +800,22 @@ def void_list_view(request):
 
 @login_required
 def void_form_view(request):
+    """
+    Render the void transaction form view.
+
+    This view handles voiding of transactions (sales, purchases, returns).
+    It updates the transaction status to "VOID" and calls stok_services
+    to rollback stock changes with an optional reason. On success,
+    redirects to the void list.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            POST parameters 'jenis', 'transaksi_id', and 'alasan'.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'stok/void_form.html' or redirect
+        to 'void_list' after voiding.
+    """
     if request.method == "POST":
         jenis = request.POST.get("jenis")
         transaksi_id = request.POST.get("transaksi_id")
@@ -622,13 +839,28 @@ def void_form_view(request):
             log.save()
             stok_services.rollback_stok_return(log, alasan)
 
-        messages.success(request, f"{jenis.title()} #{transaksi_id} berhasil di‑Void.")
+        messages.success(
+            request, f"{jenis.title()} #{transaksi_id} berhasil di‑Void.")
         return redirect("void_list")
 
     return render(request, "stok/void_form.html")
 
 @login_required
 def preview_transaksi_view(request):
+    """
+    Render the preview view for a transaction before voiding.
+
+    This view retrieves transaction details based on type (sales,
+    purchases, or returns) and displays them in 'stok/preview_void.html'.
+    It helps users confirm the transaction before voiding.
+
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameters 'jenis' and 'transaksi_id'.
+    
+    Returns:
+        HttpResponse: Rendered HTML page with transaction or log details.
+    """
     jenis = request.GET.get("jenis")
     transaksi_id = int(request.GET.get("transaksi_id"))
 
@@ -651,6 +883,25 @@ def preview_transaksi_view(request):
 
 @login_required
 def riwayat_stok_list(request):
+    """
+    Render the stock history list view.
+
+    This view retrieves stock logs for a given month, ordered by date
+    and log ID. It supports filtering by change type (e.g., VOID,
+    MASUK, KELUAR). It also calculates cummary totals for products 
+    and changes.
+    
+    Args:
+        request (HttpRequest): The incoming HTTP request containing
+            GET parameters:
+                - 'filter' (str, optional): Filter type (VOID or 
+                specific change).
+                - 'bulan' (str, optional): Month in "YYYY-MM" format.
+    
+    Returns:
+        HttpResponse: Rendered HTML page 'stok/riwayat_stok.html' with
+        stock history logs, filters, and summary totals.
+    """
     filter_type = request.GET.get("filter")
     bulan_str = request.GET.get("bulan") # format "YYYY-MM"
     tab = request.GET.get("tab", "transaksi")
@@ -678,7 +929,8 @@ def riwayat_stok_list(request):
 
     if filter_type:
         if filter_type == "VOID":
-            logs = log_list_riwayat.filter(jenis_perubahan__in=["VOID_PENJUALAN", "VOID_PEMBELIAN", "VOID_RETURN"])
+            logs = log_list_riwayat.filter(jenis_perubahan__in=[
+                "VOID_PENJUALAN", "VOID_PEMBELIAN", "VOID_RETURN"])
         else:
             logs = log_list_riwayat.filter(jenis_perubahan=filter_type)
 
