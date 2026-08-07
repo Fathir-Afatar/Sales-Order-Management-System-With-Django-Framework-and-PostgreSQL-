@@ -54,8 +54,7 @@ def prediksi_stok_semua(request):
             )
 
             # Load model stok (jika ada)
-            path_model = f'pos_pintar/services/ml/stok/stok_model_{
-                produk.id_produk}.pkl'
+            path_model = f'pos_pintar/services/ml/stok/stok_model_{produk.id_produk}.pkl'
             try:
                 model = joblib.load(path_model)
                 df['hari'] = range(1, len(df) + 1)
