@@ -826,8 +826,7 @@ def download_nota_as_image(request, transaksi_id):
     buffer.seek(0)
     
     response = HttpResponse(buffer.getvalue(), content_type="image/png")
-    response['Content-Disposition'] = f'attachment; filename="nota_{
-        transaksi.id_transaksi}.png"'
+    response['Content-Disposition'] = f'attachment; filename="nota_{transaksi.id_transaksi}.png"'
     return response
 
 @login_required
