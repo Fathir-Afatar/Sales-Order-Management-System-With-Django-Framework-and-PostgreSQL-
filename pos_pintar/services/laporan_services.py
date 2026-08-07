@@ -1185,9 +1185,9 @@ def get_dataset_produk_kategori(year=None, month=None, kategori=None):##
                 )["jumlah"] or 0
                 laba_val = qs.aggregate(
                     laba=Sum(
-                        ExpressionWrapper((F("harga_satuan") - Coalesce(
+                        (F("harga_satuan") - Coalesce(
                             F("harga_beli"), F("produk__harga_beli"))) 
-                            * F("jumlah"), output_field=FloatField()))
+                            * F("jumlah"), output_field=FloatField())
                 )["laba"] or 0
 
                 bulan_data = {"qty": qty_val, "jumlah": jumlah_val, "laba": laba_val}
@@ -1271,9 +1271,9 @@ def get_dataset_produk_nama(year=None, month=None, nama_produk=None):##
                 )["jumlah"] or 0
                 laba_val = qs.aggregate(
                     laba=Sum(
-                        ExpressionWrapper((F("harga_satuan") - Coalesce(
+                        (F("harga_satuan") - Coalesce(
                             F("harga_beli"), F("produk__harga_beli"))) 
-                            * F("jumlah"), output_field=FloatField()))
+                            * F("jumlah"), output_field=FloatField())
                 )["laba"] or 0
 
                 bulan_data = {
@@ -1338,11 +1338,11 @@ def get_dataset_member(year=None, month=None, tipe=None, ranting=None):##
             ).aggregate(
                 qty=Sum("jumlah"),
                 belanja=Sum(F("harga_satuan") * F("jumlah")),
-                kontribusi=Sum(
+                kontribusi=ExpressionWrapper(Sum(
                     (F("harga_satuan") - Coalesce(
                         F("harga_beli"), F("produk__harga_beli"))) * 
                         F("jumlah")) + Sum("transaksi__ongkos_kirim"),
-                        output_field=FloatField()
+                        output_field=FloatField())
             )
 
             qs_luar = TransaksiLuarPenjualan.objects.filter(
@@ -1407,11 +1407,11 @@ def get_dataset_member_kategori_produk(year, tipe=None, ranting=None):##
             ).aggregate(
                 qty=Sum("jumlah"),
                 belanja=Sum(F("harga_satuan") * F("jumlah")),
-                kontribusi=Sum(
+                kontribusi=ExpressionWrapper(Sum(
                     (F("harga_satuan") - Coalesce(
                         F("harga_beli"), F("produk__harga_beli"))) 
                         * F("jumlah")) + Sum("transaksi__ongkos_kirim"),
-                        output_field=FloatField()
+                        output_field=FloatField())
             )
 
             kat_data = {
