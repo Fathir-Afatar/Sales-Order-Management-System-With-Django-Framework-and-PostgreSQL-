@@ -390,8 +390,7 @@ def koreksi_stok_berantai(produk, tanggal_mulai):
             jumlah_keluar = log.stok_awal - log.stok_akhir
             log.stok_akhir = stok_awal - jumlah_keluar
         if log.stok_awal < 0 or log.stok_akhir < 0:
-            print(f"[WARNING] Koreksi stok negatif untuk {
-                produk.nama_produk} tanggal {log.tanggal}")
+            print(f"[WARNING] Koreksi stok negatif untuk {produk.nama_produk} tanggal {log.tanggal}")
         log.save()
         stok_awal = log.stok_akhir
 
