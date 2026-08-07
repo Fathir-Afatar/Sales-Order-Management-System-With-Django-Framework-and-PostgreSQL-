@@ -68,8 +68,7 @@ def get_usb_printer_list():
     """
     backend = usb.backend.libusb1.get_backend()
     devices = usb.core.find(find_all=True, backend=backend)
-    return [f"{hex(d.idVendor)[2:]}:{hex(
-        d.idProduct)[2:]}" for d in devices if d.idVendor and d.idProduct]
+    return [f"{hex(d.idVendor)[2:]}:{hex(d.idProduct)[2:]}" for d in devices if d.idVendor and d.idProduct]
 
 def ambil_printer_default():
     """
