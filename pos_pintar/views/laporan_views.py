@@ -250,8 +250,7 @@ def laporan_pembelian_view(request):
                     "total": total_harian,
                     "detail": ringkasan_harian}
 
-    periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {
-        end_date_obj.strftime('%d %B %Y')}"
+    periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
 
     # Data harian
     labels_harian = [d["tanggal"].strftime("%d/%m") for d in harian]
