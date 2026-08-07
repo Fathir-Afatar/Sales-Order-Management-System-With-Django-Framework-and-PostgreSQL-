@@ -236,8 +236,7 @@ def tambah_ke_keranjang_view(request):
 
         request.session["keranjang"] = keranjang
         request.session.modified = True
-        messages.success(request, 
-                         f"Paket {paket.nama_paket} ditambahkan ke keranjang.")
+        messages.success(request, f"Paket {paket.nama_paket} ditambahkan ke keranjang.")
         return redirect("transaksi_penjualan")
 
     else:   # produk biasa
@@ -380,8 +379,7 @@ def simpan_penjualan_view(request):
                 keranjang.append(item)
                 request.session["keranjang"] = keranjang
                 request.session.modified = True
-                messages.success(request, 
-                                 f"{produk.nama_produk} ditambahkan ke keranjang.")
+                messages.success(request, f"{produk.nama_produk} ditambahkan ke keranjang.")
                 return redirect("transaksi_penjualan")
 
             else:
@@ -427,8 +425,7 @@ def simpan_penjualan_view(request):
                 request.session["member_nama"] = ""
                 request.session["tanggal_transaksi"] = None
                 messages.success(
-                    request, f"Transaksi #{transaksi_id} berhasil disimpan.", 
-                    extra_tags="penjualan")
+                    request, f"Transaksi #{transaksi_id} berhasil disimpan.", extra_tags="penjualan")
                 return redirect("preview_nota", transaksi_id=transaksi_id)
             except ValueError as e:
                 messages.error(request, str(e))
