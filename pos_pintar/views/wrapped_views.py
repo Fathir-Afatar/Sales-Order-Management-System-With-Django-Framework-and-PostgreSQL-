@@ -74,8 +74,7 @@ def wrapped_report(request):
     
     # Buat periode string untuk judul
     if start_date and end_date:
-        periode = f"{start_date.strftime('%d %B %Y')} s/d {
-            end_date.strftime('%d %B %Y')}"
+        periode = f"{start_date.strftime('%d %B %Y')} s/d {end_date.strftime('%d %B %Y')}"
     elif start_date:
         periode = f"Mulai {start_date.strftime('%d %B %Y')}"
     elif end_date:
