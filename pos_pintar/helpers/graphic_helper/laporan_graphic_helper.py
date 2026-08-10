@@ -1,13 +1,17 @@
+import calendar
+
 import plotly.express as px
 import plotly.io as pio
 import plotly.graph_objects as go
-from django.db.models import Sum, Count
-from django.db.models.functions import TruncDate, TruncDay
-import calendar
+
 from plotly.subplots import make_subplots
 from plotly.offline import plot
 
-def build_ringkasan_charts(data):
+from django.db.models import Sum, Count
+from django.db.models.functions import TruncDate, TruncDay, TruncMonth
+
+
+def build_ringkasan_charts(data, year):
     """
     Generate charts for transaction summary and void.
 
@@ -17,33 +21,91 @@ def build_ringkasan_charts(data):
     Returns:
         dict: HTML strings for charts.
     """
+    # Grafik utama: penjualan, pembelian, pengeluaran
+    df_normal = []
+    for i, month in enumerate(data["months"]):
+        df_normal.append({"month": month, "jenis": "Penjualan", "total": data["penjualan"][i]})
+        df_normal.append({"month": month, "jenis": "Pembelian", "total": data["pembelian"][i]})
+        df_normal.append({"month": month, "jenis": "Pengeluaran", "total": data["pengeluaran"][i]})
 
-    fig_normal = px.pie(
-        names=["Penjualan", "Pembelian", "Pengeluaran"],
-        values=[data["total_penjualan"], data["total_pembelian"], data["total_pengeluaran"]],
-        title="Ringkasan Transaksi",
-        color=["Penjualan", "Pembelian", "Pengeluaran"],
-        color_discrete_map={
-            "Penjualan": "#4CAF50",
-            "Pembelian": "#2196F3",
-            "Pengeluaran": "#FF9800"
-        }
-    )
+    fig_normal = px.line(df_normal, x="month", y="total", color="jenis", line_shape="spline",
+                         title=f"Ringkasan Transaksi Tahun {year}")
     chart_normal = pio.to_html(fig_normal, full_html=False)
 
-    # Pie chart transaksi VOID
-    fig_void = px.pie(
-        names=["Penjualan VOID", "Pembelian VOID"],
-        values=[data["total_penjualan_void"], data["total_pembelian_void"]],
-        title="Transaksi Salah (VOID)",
-        color=["Penjualan VOID", "Pembelian VOID"],
-        color_discrete_map={
-            "Penjualan VOID": "red",
-            "Pembelian VOID": "purple"
-        }
-    )
+    # Grafik VOID
+    df_void = []
+    for i, month in enumerate(data["months"]):
+        df_void.append({"month": month, "jenis": "Penjualan VOID", "total": data["penjualan_void"][i]})
+        df_void.append({"month": month, "jenis": "Pembelian VOID", "total": data["pembelian_void"][i]})
+
+    fig_void = px.line(df_void, x="month", y="total", color="jenis", line_shape="spline",
+                       title=f"Transaksi VOID Tahun {year}")
     chart_void = pio.to_html(fig_void, full_html=False)
+
     return {"chart_normal": chart_normal, "chart_void": chart_void}
+
+def build_helper_member_charts_ringkasan(member_tipe, member_ranting, year):
+    # --- Grafik per tipe ---
+    df_tipe = []
+    for tipe, values in member_tipe["tipe_data"].items():
+        for i, month in enumerate(member_tipe["months"]):
+            df_tipe.append({"month": month, "kategori": tipe, "total": values[i]})
+
+    fig_tipe = px.line(df_tipe, x="month", y="total", color="kategori",
+                       markers=True, line_shape="spline",
+                       title=f"Belanja Member per Tipe Tahun {year}")
+    chart_tipe = pio.to_html(fig_tipe, full_html=False)
+
+    # --- Grafik per ranting ---
+    df_ranting = []
+    for ranting, values in member_ranting["ranting_data"].items():
+        for i, month in enumerate(member_ranting["months"]):
+            df_ranting.append({"month": month, "kategori": ranting, "total": values[i]})
+
+    fig_ranting = px.line(df_ranting, x="month", y="total", color="kategori",
+                          markers=True, line_shape="spline",
+                          title=f"Belanja Member per Ranting Tahun {year}")
+    chart_ranting = pio.to_html(fig_ranting, full_html=False)
+
+    return {"chart_tipe": chart_tipe, "chart_ranting": chart_ranting}
+
+
+def build_helper_supplier_ringkasan_chart(data):
+    df = []
+    for supplier, values in data["supplier_data"].items():
+        for i, month in enumerate(data["months"]):
+            df.append({"month": month, "supplier": supplier, "total": values[i]})
+
+    fig = px.line(df, x="month", y="total", color="supplier",
+                  markers=True, line_shape="spline",
+                  title=f"Total Pembelian per Supplier Tahun {data['year']}")
+    chart = pio.to_html(fig, full_html=False)
+    return chart
+
+def build_helper_produk_kategori_chart(data):
+    df = []
+    for kategori, values in data["kategori_data"].items():
+        for i, month in enumerate(data["months"]):
+            df.append({"month": month, "kategori": kategori, "total": values[i]})
+
+    fig = px.line(df, x="month", y="total", color="kategori",
+                  markers=True, line_shape="spline",
+                  title=f"Total Penjualan per Kategori Tahun {data['year']}")
+    chart = pio.to_html(fig, full_html=False)
+    return chart
+
+def build_helper_pengeluaran_akun_chart(data):
+    df = []
+    for akun, info in data["akun_data"].items():
+        for i, month in enumerate(data["months"]):
+            df.append({"month": month, "akun": akun, "total": info["values"][i]})
+
+    fig = px.line(df, x="month", y="total", color="akun",
+                  markers=True, line_shape="spline",
+                  title=f"Pengeluaran per Akun Tahun {data['year']}")
+    chart = pio.to_html(fig, full_html=False)
+    return chart
+
 
 def build_penjualan_charts(qs, daily_sales, periode_text):
     """

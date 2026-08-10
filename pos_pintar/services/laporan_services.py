@@ -1,5 +1,6 @@
 # Standard library
 from datetime import datetime, date, timedelta
+import calendar
 
 # Third-party
 import pandas as pd
@@ -38,30 +39,189 @@ Notes:
 
 # ------ Ringkasan
 
-def get_ringkasan(start_date=None, end_date=None): #
-    total_penjualan = TransaksiPenjualan.objects.filter(tanggal__range=(
-        start_date, end_date)).exclude(status="VOID").aggregate(Sum(
-            "total_harga"))["total_harga__sum"] or 0
-    total_pembelian = TransaksiPembelian.objects.filter(tanggal__range=(
-        start_date, end_date)).exclude(status="VOID").aggregate(Sum(
-            "total_harga"))["total_harga__sum"] or 0
-    total_pengeluaran = ExpenseTransaction.objects.filter(date__range=(
-        start_date, end_date)).aggregate(Sum("amount"))["amount__sum"] or 0
+def get_ringkasan_tahunan(year):
+    months = []
+    penjualan = []
+    pembelian = []
+    pengeluaran = []
+    penjualan_void = []
+    pembelian_void = []
 
-    total_penjualan_void = TransaksiPenjualan.objects.filter(tanggal__range=(
-        start_date, end_date), status="VOID").aggregate(Sum(
-            "total_harga"))["total_harga__sum"] or 0
-    total_pembelian_void = TransaksiPembelian.objects.filter(
-        tanggal__range=(start_date, end_date), status="VOID").aggregate(Sum(
-            "total_harga"))["total_harga__sum"] or 0
+    total_penjualan_year = 0
+    total_pembelian_year = 0
+    total_pengeluaran_year = 0
+    total_penjualan_void_year = 0
+    total_pembelian_void_year = 0
+    
+    for m in range(1, 13):
+        start_date = date(year, m, 1)
+        end_date = date(year, m, calendar.monthrange(year, m)[1])
+
+        total_penjualan = TransaksiPenjualan.objects.filter(
+            tanggal__range=(start_date, end_date)
+        ).exclude(status="VOID").aggregate(Sum("total_harga"))["total_harga__sum"] or 0
+
+        total_pembelian = TransaksiPembelian.objects.filter(
+            tanggal__range=(start_date, end_date)
+        ).exclude(status="VOID").aggregate(Sum("total_harga"))["total_harga__sum"] or 0
+
+        total_pengeluaran = ExpenseTransaction.objects.filter(
+            date__range=(start_date, end_date)
+        ).aggregate(Sum("amount"))["amount__sum"] or 0
+
+        total_penjualan_void = TransaksiPenjualan.objects.filter(
+            tanggal__range=(start_date, end_date), status="VOID"
+        ).aggregate(Sum("total_harga"))["total_harga__sum"] or 0
+
+        total_pembelian_void = TransaksiPembelian.objects.filter(
+            tanggal__range=(start_date, end_date), status="VOID"
+        ).aggregate(Sum("total_harga"))["total_harga__sum"] or 0
+
+        months.append(calendar.month_abbr[m])
+        penjualan.append(total_penjualan)
+        pembelian.append(total_pembelian)
+        pengeluaran.append(total_pengeluaran)
+        penjualan_void.append(total_penjualan_void)
+        pembelian_void.append(total_pembelian_void)
+
+        # akumulasi tahunan
+        total_penjualan_year += total_penjualan
+        total_pembelian_year += total_pembelian
+        total_pengeluaran_year += total_pengeluaran
+        total_penjualan_void_year += total_penjualan_void
+        total_pembelian_void_year += total_pembelian_void
 
     return {
-        "total_penjualan": total_penjualan,
-        "total_pembelian": total_pembelian,
-        "total_pengeluaran": total_pengeluaran,
-        "total_penjualan_void": total_penjualan_void,
-        "total_pembelian_void": total_pembelian_void,
+        "year": year,
+        "months": months,
+        "penjualan": penjualan,
+        "pembelian": pembelian,
+        "pengeluaran": pengeluaran,
+        "penjualan_void": penjualan_void,
+        "pembelian_void": pembelian_void,
+        "total_penjualan_year": total_penjualan_year,
+        "total_pengeluaran_year": total_pengeluaran_year,
+        "total_pembelian_year": total_pembelian_year,
+        "total_penjualan_void_year": total_penjualan_void_year,
+        "total_pembelian_void_year": total_pembelian_void_year,
     }
+
+
+def get_member_belanja_per_tipe(year):
+    months = [calendar.month_abbr[m] for m in range(1, 13)]
+    tipe_map = {}
+
+    for tipe in Member.objects.values_list("tipe", flat=True).distinct():
+        tipe_map[tipe] = []
+        for m in range(1, 13):
+            start_date = date(year, m, 1)
+            end_date = date(year, m, calendar.monthrange(year, m)[1])
+            total = (TransaksiPenjualan.objects
+                     .filter(tanggal__range=(start_date, end_date),
+                             kode_member__tipe=tipe)
+                     .exclude(status="VOID")
+                     .aggregate(Sum("total_harga"))["total_harga__sum"] or 0)
+            tipe_map[tipe].append(total)
+
+    return {"year": year, "months": months, "tipe_data": tipe_map}
+
+def get_member_belanja_per_ranting(year):
+    months = [calendar.month_abbr[m] for m in range(1, 13)]
+    ranting_map = {}
+
+    for tipe in Member.objects.values_list("tipe", flat=True).distinct():
+        ranting_map[tipe] = []
+        for m in range(1, 13):
+            start_date = date(year, m, 1)
+            end_date = date(year, m, calendar.monthrange(year, m)[1])
+            total = (TransaksiPenjualan.objects
+                     .filter(tanggal__range=(start_date, end_date),
+                             kode_member__tipe=tipe)
+                     .exclude(status="VOID")
+                     .aggregate(Sum("total_harga"))["total_harga__sum"] or 0)
+            ranting_map[tipe].append(total)
+
+    return {"year": year, "months": months, "ranting_data": ranting_map}
+
+def get_supplier_ringkasan(year):
+    months = [calendar.month_abbr[m] for m in range(1, 13)]
+    supplier_map = {}
+
+    # ambil semua supplier unik
+    suppliers = Supplier.objects.all()
+
+    for supplier in suppliers:
+        supplier_map[supplier.nama_supplier] = []
+        for m in range(1, 13):
+            start_date = date(year, m, 1)
+            end_date = date(year, m, calendar.monthrange(year, m)[1])
+
+            total_harga = (TransaksiPembelian.objects
+                .filter(
+                    tanggal__range=(start_date, end_date),
+                    supplier=supplier
+                )
+                .filter(Q(status="SUKSES") | Q(status__isnull=True))
+                .aggregate(total=Sum("total_harga"))["total"] or 0)
+
+            supplier_map[supplier.nama_supplier].append(total_harga)
+
+    return {"year": year, "months": months, "supplier_data": supplier_map}
+
+def get_produk_kategori_ringkasan(year):
+    months = [calendar.month_abbr[m] for m in range(1, 13)]
+    kategori_map = {}
+
+    # ambil semua kategori unik
+    kategori_list = Produk.objects.values_list("kategori_produk", flat=True).distinct()
+
+    for kategori in kategori_list:
+        kategori_map[kategori or "Tanpa Merk"] = []
+        for m in range(1, 13):
+            start_date = date(year, m, 1)
+            end_date = date(year, m, calendar.monthrange(year, m)[1])
+
+            total_jual = (DetailPenjualan.objects
+                .filter(
+                    transaksi__tanggal__range=(start_date, end_date),
+                    transaksi__status="SELESAI",
+                    produk__kategori_produk=kategori
+                )
+                .aggregate(total=Sum("harga_satuan"))["total"] or 0)
+
+            kategori_map[kategori or "Tanpa Merk"].append(total_jual)
+
+    return {"year": year, "months": months, "kategori_data": kategori_map}
+
+
+def get_pengeluaran_per_akun_tahunan(year):
+    months = [calendar.month_abbr[m] for m in range(1, 13)]
+    akun_map = {}
+
+    akun_list = ExpenseAccount.objects.all()
+
+    for akun in akun_list:
+        values = []
+        total_year = 0
+        for m in range(1, 13):
+            start_date = date(year, m, 1)
+            end_date = date(year, m, calendar.monthrange(year, m)[1])
+
+            total = (ExpenseTransaction.objects
+                .filter(date__range=(start_date, end_date),
+                        category__account=akun)
+                .aggregate(total=Sum("amount"))["total"] or 0)
+
+            values.append(total)
+            total_year += total
+
+        akun_map[akun.name] = {
+            "values": values,       # list per bulan
+            "total_year": total_year,  # total tahunan
+        }
+
+    return {"year": year, "months": months, "akun_data": akun_map}
+
 
 # ------- Penjualan
 
@@ -1130,6 +1290,7 @@ def get_dataset_produk_kategori(year=None, month=None, kategori=None):##
 
     kategori_list = list(
         Produk.objects.exclude(kategori_produk__isnull=True)
+        .order_by("kategori_produk")
         .exclude(kategori_produk__exact="")
         .values_list("kategori_produk", flat=True)
         .distinct()
@@ -1219,6 +1380,7 @@ def get_dataset_produk_nama(year=None, month=None, nama_produk=None):##
         .exclude(nama_produk__exact="")
         .values_list("nama_produk", flat=True)
         .distinct()
+        .order_by("nama_produk")
     )
 
     # tambahkan produk khusus
@@ -1309,7 +1471,7 @@ def get_dataset_member(year=None, month=None, tipe=None, ranting=None):##
         (11,"November"),(12,"Desember")
     ]
 
-    members = Member.objects.all()
+    members = Member.objects.all().order_by("nama")
     if tipe:
         members = members.filter(tipe=tipe)
     if ranting:
@@ -1378,7 +1540,7 @@ def get_dataset_member_kategori_produk(year, tipe=None, ranting=None):##
                      .distinct()
                      )
     
-    members = Member.objects.all()
+    members = Member.objects.all().order_by("nama")
     dataset = []
 
     if tipe:
@@ -1437,9 +1599,9 @@ def get_dataset_stok(year=None, month=None, nama_produk=None):##
     ]
 
     produk_list = Produk.objects.exclude(
-        nama_produk__isnull=True).exclude(nama_produk__exact="")
+        nama_produk__isnull=True).exclude(nama_produk__exact="").order_by("nama_produk")
     if nama_produk:
-        produk_list = produk_list.filter(nama_produk=nama_produk)
+        produk_list = produk_list.filter(nama_produk=nama_produk).order_by("nama_produk")
 
     dataset = []
     bulan_range = [month] if month else range(1, 13)
@@ -1567,7 +1729,7 @@ def get_dataset_supplier(year=None, month=None, supplier=None):
         (11,"November"),(12,"Desember")
     ]
 
-    suppliers = Supplier.objects.all()
+    suppliers = Supplier.objects.all().order_by("nama_supplier")
     if supplier:
         suppliers = suppliers.filter(nama_supplier=supplier)
 
