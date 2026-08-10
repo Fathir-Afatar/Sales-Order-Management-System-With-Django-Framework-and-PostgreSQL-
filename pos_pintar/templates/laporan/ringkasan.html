@@ -5,97 +5,97 @@
 {% load static %}
 {% load custom_filters %}
 
-{% if start_date and end_date %}
-  <h2>📊 Ringkasan {{ start_date|date:"d F Y" }} - {{ end_date|date:"d F Y" }}</h2>
-{% else %}
-  <h2>📊 Ringkasan</h2>
-{% endif %}
 
-<!-- Filter Rentang Tanggal -->
-<div class="card mb-3">
-  <div class="card-body">
-    <form method="get" class="d-flex align-items-center">
-      <label class="mr-2 mb-0">{% trans "Periode" %}</label>
-      <input type="date" name="start_date" class="form-control mr-2" value="{{ start_date|date:'Y-m-d' }}"></input>
-      <span class="mr-2">s/d</span>
-      <input type="date" name="end_date" class="form-control mr-2" value="{{ end_date|date:'Y-m-d' }}">
-      <button type="submit" class="btn btn-primary mr-2">{% trans "🔍 Cari" %}</button>
-      <a href="{{ request.path }}" class="btn btn-secondary">🔄 Reset</a>
+<h2>📊 Laporan Ringkasan {{ year }}</h2>
+
+<!-- Contoh menggunakan Bootstrap 5 -->
+<div class="card mb-3 shadow-sm">
+  <div class="card-body d-flex justify-content-center">
+    <form method="get" class="m-0" style="max-width: 600px; width: 100%;">
+      <div class="input-group">
+        <!-- Tombol Mundur -->
+        <a href="?year={{ year|add:'-1' }}" class="btn btn-outline-secondary" title="Tahun Sebelumnya">⬅</a>
+        
+        <!-- Label & Input -->
+        <span class="input-group-text bg-light text-secondary fw-bold">Tahun</span>
+        <input type="number" name="year" class="form-control text-center" value="{{ year }}" style="font-size: 1.1rem;">
+        
+        <!-- Tombol Cari & Maju -->
+        <button type="submit" class="btn btn-primary">🔍 Cari</button>
+        <a href="?year={{ year|add:'1' }}" class="btn btn-outline-secondary" title="Tahun Berikutnya">➡</a>
+      </div>
     </form>
   </div>
 </div>
 
-<!-- Chart Untuk Grafik Pie-->
+<hr>
+<h4>Ringkasan Keseluruhan{{ year }}</h4>
+<!-- Chart Untuk line Pie-->
 {{ chart_normal|safe }}
 
 <div class="row">
   <div class="col-md-4">
     <div class="card" style="background-color:#4CAF50; color:white;">
       <div class="card-body">
-        Total Penjualan: {{ pengaturan.simbol_mata_uang }} {{ data.total_penjualan|floatformat:0|intcomma }}
+        Total Penjualan: {{ pengaturan.simbol_mata_uang }} {{ data.total_penjualan_year|floatformat:0|intcomma }}
       </div>
     </div>
   </div>
   <div class="col-md-4">
     <div class="card" style="background-color:#2196F3; color:white;">
       <div class="card-body">
-        Total Pembelian: {{ pengaturan.simbol_mata_uang }} {{ data.total_pembelian|floatformat:0|intcomma }}
+        Total Pembelian: {{ pengaturan.simbol_mata_uang }} {{ data.total_pembelian_year|floatformat:0|intcomma }}
       </div>
     </div>
   </div>
   <div class="col-md-4">
     <div class="card" style="background-color:#FF9800; color:white;">
       <div class="card-body">
-        Total Pengeluaran: {{ pengaturan.simbol_mata_uang }} {{ data.total_pengeluaran|floatformat:0|intcomma }}
+        Total Pengeluaran: {{ pengaturan.simbol_mata_uang }} {{ data.total_pengeluaran_year|floatformat:0|intcomma }}
       </div>
     </div>
   </div>
 </div>
 
 <hr>
-<h4>Ringkasan Bulanan {{ month_name }}/{{ year }}</h4>
-
-<table class="table table-bordered text-center">
-  <thead>
-    <tr>
-      <th>Sen</th>
-      <th>Sel</th>
-      <th>Rab</th>
-      <th>Kam</th>
-      <th>Jum</th>
-      <th>Sab</th>
-      <th>Min</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for week in calendar %}
-    <tr>
-      {% for day in week %}
-        {% if day == 0 %}
-          <td></td>
-        {% else %}
-          <td style="min-width:120px; {% if day == today_label %}background-color:#fbf3d2; border:2px solid #28a745;{% endif %}">
-            <strong>
-              {{ day }}
-              {% if day == today_label %}
-                <span class="badge bg-danger ms-1">Hari Ini</span>
-              {% endif %}
-            </strong><br>
-            {% with ringkasan=daily_data|get_item:day %}
-              <small class="text-success">Penjualan: {{ ringkasan.total_penjualan|floatformat:0|intcomma }}</small><br>
-              <small class="text-primary">Pembelian: {{ ringkasan.total_pembelian|floatformat:0|intcomma }}</small><br>
-              <small class="text-secondary">Pengeluaran: {{ ringkasan.total_pengeluaran|floatformat:0|intcomma }}</small>
-            {% endwith %}
-          </td>
-        {% endif %}
-      {% endfor %}
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
+<h4>Ringkasan Belanja Berdasarkan Tipe Member {{ year }}</h4>
+<!-- Chart Untuk line Pie-->
+{{ chart_member_tipe|safe }}
 
 <hr>
-<h4>Ringkasan Transaksi Void {{ month_name }}/{{ year }}</h4>
+<h4>Ringkasan Belanja Berdasarkan Ranting Member {{ year }}</h4>
+<!-- Chart Untuk line Pie-->
+{{ chart_member_ranting|safe }}
+
+<hr>
+<h4>Ringkasan Transaksi Supplier {{ year }}</h4>
+<!-- Chart Untuk line Pie-->
+{{ chart_supplier|safe }}
+
+<hr>
+<h4>Ringkasan Penjualan Produk Per Kategori {{ year }}</h4>
+<!-- Chart Untuk line Pie-->
+{{ chart_kategori_produk|safe }}
+
+<hr>
+<h4>Ringkasan Pengeluaran Per Akun {{ year }}</h4>
+<!-- Chart Untuk line Pie-->
+{{ chart_pengeluaran_akun|safe }}
+
+<div class="row">
+  {% for akun, info in pengeluaran.akun_data.items %}
+    <div class="col-md-4">
+      <div class="card mb-3" style="background-color:#607D8B; color:white;">
+        <div class="card-body">
+          {{ akun }}: {{ pengaturan.simbol_mata_uang }} {{ data.total_year|floatformat:0|intcomma }}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<hr>
+<h4>Ringkasan Transaksi Void {{ year }}</h4>
 
 <div class="row mb-4">
   <div class="col-12">
@@ -107,14 +107,14 @@
   <div class="col-md-4">
     <div class="card" style="background-color:#ff0800; color:white;">
       <div class="card-body">
-        Total Penjualan Void: {{ pengaturan.simbol_mata_uang }} {{ data.total_penjualan_void|floatformat:0|intcomma }}
+        Total Penjualan Void: {{ pengaturan.simbol_mata_uang }} {{ data.total_penjualan_void_year|floatformat:0|intcomma }}
       </div>
     </div>
   </div>
   <div class="col-md-4">
     <div class="card" style="background-color:#5c43e9; color:white;">
       <div class="card-body">
-        Total Pembelian Void: {{ pengaturan.simbol_mata_uang }} {{ data.total_pembelian_void|floatformat:0|intcomma }}
+        Total Pembelian Void: {{ pengaturan.simbol_mata_uang }} {{ data.total_pembelian_void_year|floatformat:0|intcomma }}
       </div>
     </div>
   </div>

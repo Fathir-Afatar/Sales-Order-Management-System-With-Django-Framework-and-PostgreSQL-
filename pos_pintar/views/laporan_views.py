@@ -59,53 +59,45 @@ def laporan_base_view(request):
 # -------------------------------
 @login_required
 def laporan_ringkasan_view(request):
-    start_date_str = request.GET.get("start_date")
-    end_date_str = request.GET.get("end_date")
-
+    year_str = request.GET.get("year")
     today = timezone.now().date()
-    today_label = timezone.now().day # untuk label hari ini.
+    year = int(year_str) if year_str else today.year
 
-    if start_date_str and end_date_str:
-        try:
-            start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
-            end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
-        except ValueError:
-            # fallback kalau parsing gagal
-            start_date = today.replace(day=1)
-            end_date = today
-    else:
-        # default: awal bulan sampai hari ini
-        start_date = today.replace(day=1)
-        end_date = today
+    # default: awal tahun sampai akhir tahun
+    start_date = date(year, 1, 1)
+    end_date = date(year, 12, 31)
+    member_tipe = laporan_services.get_member_belanja_per_tipe(year)
+    member_ranting = laporan_services.get_member_belanja_per_ranting(year)
+    data = laporan_services.get_ringkasan_tahunan(year)
 
-    data = laporan_services.get_ringkasan(start_date, end_date)
+    charts = laporan_graphic_helper.build_ringkasan_charts(data, year)
 
-    charts = laporan_graphic_helper.build_ringkasan_charts(data)
+    charts_member = laporan_graphic_helper.build_helper_member_charts_ringkasan(member_tipe, member_ranting, year)
 
-    # Kalender bulanan
-    year, month = start_date.year, start_date.month
-    month_name = calendar.month_name[month]
-    cal = calendar.monthcalendar(year, month)
-    daily_data = {}
-    for week in cal:
-        for day in week:
-            if day != 0:
-                d = date(year, month, day)
-                ringkasan = laporan_services.get_ringkasan(d, d)
-                daily_data[day] = ringkasan
+    # tambahan grouping
+    supplier = laporan_services.get_supplier_ringkasan(year)
+
+    charts_supplier = laporan_graphic_helper.build_helper_supplier_ringkasan_chart(supplier)
+
+    kategori_produk = laporan_services.get_produk_kategori_ringkasan(year)
+
+    charts_kategori_produk = laporan_graphic_helper.build_helper_produk_kategori_chart(kategori_produk)
+
+    pengeluaran_akun = laporan_services.get_pengeluaran_per_akun_tahunan(year)
+
+    charts_pengeluaran_akun = laporan_graphic_helper.build_helper_pengeluaran_akun_chart(pengeluaran_akun)
 
     context = {
         "data": data,
-        "start_date": start_date,
-        "end_date": end_date,
-        "today_label": today_label,
+        "year": year,
+        "pengeluaran_akun": pengeluaran_akun,
         "chart_normal": charts["chart_normal"],
         "chart_void": charts["chart_void"],
-        "calendar": cal,
-        "daily_data": daily_data,
-        "year": year,
-        "month": month,
-        "month_name": month_name,
+        "chart_member_tipe": charts_member["chart_tipe"],
+        "chart_member_ranting": charts_member["chart_ranting"],
+        "chart_supplier": charts_supplier,
+        "chart_kategori_produk": charts_kategori_produk,
+        "chart_pengeluaran_akun": charts_pengeluaran_akun,
     }
     return render(request, "laporan/ringkasan.html", context)
 
