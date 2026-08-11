@@ -43,3 +43,6 @@ migrasi_sqlite/
 
 # Ignore ML model file
 *.pkl
+
+# Database
+.dump
