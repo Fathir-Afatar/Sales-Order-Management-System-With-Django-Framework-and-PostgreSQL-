@@ -891,10 +891,10 @@ def get_ringkasan_produk(start_date, end_date):#
         qty=Sum("jumlah"),
         beli=Sum(F("jumlah") * F("produk__harga_beli")),
         jual=Sum(F("jumlah") * F("harga_satuan")),
-        laba=ExpressionWrapper(
+        laba=Sum(ExpressionWrapper(
             (F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))) * F("jumlah"),
             output_field=FloatField()
-        )
+        ))
     )
     return {
         "total_qty": agg["qty"] or 0,
