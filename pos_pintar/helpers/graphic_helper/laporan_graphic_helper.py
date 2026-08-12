@@ -30,7 +30,7 @@ def build_ringkasan_charts(data, year):
 
     fig_normal = px.line(df_normal, x="month", y="total", color="jenis", line_shape="spline",
                          title=f"Ringkasan Transaksi Tahun {year}")
-    chart_normal = pio.to_html(fig_normal, full_html=False)
+    chart_normal = pio.to_html(fig_normal, full_html=False, include_plotlyjs='cdn')
 
     # Grafik VOID
     df_void = []
@@ -40,7 +40,7 @@ def build_ringkasan_charts(data, year):
 
     fig_void = px.line(df_void, x="month", y="total", color="jenis", line_shape="spline",
                        title=f"Transaksi VOID Tahun {year}")
-    chart_void = pio.to_html(fig_void, full_html=False)
+    chart_void = pio.to_html(fig_void, full_html=False, include_plotlyjs='cdn')
 
     return {"chart_normal": chart_normal, "chart_void": chart_void}
 
@@ -54,7 +54,7 @@ def build_helper_member_charts_ringkasan(member_tipe, member_ranting, year):
     fig_tipe = px.line(df_tipe, x="month", y="total", color="kategori",
                        markers=True, line_shape="spline",
                        title=f"Belanja Member per Tipe Tahun {year}")
-    chart_tipe = pio.to_html(fig_tipe, full_html=False)
+    chart_tipe = pio.to_html(fig_tipe, full_html=False, include_plotlyjs='cdn')
 
     # --- Grafik per ranting ---
     df_ranting = []
@@ -65,7 +65,7 @@ def build_helper_member_charts_ringkasan(member_tipe, member_ranting, year):
     fig_ranting = px.line(df_ranting, x="month", y="total", color="kategori",
                           markers=True, line_shape="spline",
                           title=f"Belanja Member per Ranting Tahun {year}")
-    chart_ranting = pio.to_html(fig_ranting, full_html=False)
+    chart_ranting = pio.to_html(fig_ranting, full_html=False, include_plotlyjs='cdn')
 
     return {"chart_tipe": chart_tipe, "chart_ranting": chart_ranting}
 
@@ -79,7 +79,7 @@ def build_helper_supplier_ringkasan_chart(data):
     fig = px.line(df, x="month", y="total", color="supplier",
                   markers=True, line_shape="spline",
                   title=f"Total Pembelian per Supplier Tahun {data['year']}")
-    chart = pio.to_html(fig, full_html=False)
+    chart = pio.to_html(fig, full_html=False, include_plotlyjs='cdn')
     return chart
 
 def build_helper_produk_kategori_chart(data):
@@ -91,7 +91,7 @@ def build_helper_produk_kategori_chart(data):
     fig = px.line(df, x="month", y="total", color="kategori",
                   markers=True, line_shape="spline",
                   title=f"Total Penjualan per Kategori Tahun {data['year']}")
-    chart = pio.to_html(fig, full_html=False)
+    chart = pio.to_html(fig, full_html=False, include_plotlyjs='cdn')
     return chart
 
 def build_helper_pengeluaran_akun_chart(data):
@@ -103,7 +103,7 @@ def build_helper_pengeluaran_akun_chart(data):
     fig = px.line(df, x="month", y="total", color="akun",
                   markers=True, line_shape="spline",
                   title=f"Pengeluaran per Akun Tahun {data['year']}")
-    chart = pio.to_html(fig, full_html=False)
+    chart = pio.to_html(fig, full_html=False, include_plotlyjs='cdn')
     return chart
 
 
@@ -199,7 +199,7 @@ def build_penjualan_charts(qs, daily_sales, periode_text):
         xaxis_title="Tanggal",
         yaxis_title="Jumlah Transaksi"
     )
-    grafik_jumlah = plot(fig_jumlah, output_type="div", include_plotlyjs=False, config=plotly_config)
+    grafik_jumlah = plot(fig_jumlah, output_type="div", include_plotlyjs='cdn', config=plotly_config)
     
     # Grafik 3, Jumlah Transaksi berdasarkan Tipe dan Ranting
 
@@ -240,7 +240,7 @@ def build_penjualan_charts(qs, daily_sales, periode_text):
         height=400
     )
 
-    grafik_pie_duo = plot(fig_pie_duo, output_type="div", include_plotlyjs=False, config=plotly_config)
+    grafik_pie_duo = plot(fig_pie_duo, output_type="div", include_plotlyjs='cdn', config=plotly_config)
 
     # Grafik 4 Jumlah transaksi berdasarkan Tipe dan Ranting
 
@@ -291,7 +291,7 @@ def build_penjualan_charts(qs, daily_sales, periode_text):
         height=400
     )
 
-    grafik_pie_duo_total = plot(fig_pie_duo_total, output_type="div", include_plotlyjs=False, config=plotly_config)
+    grafik_pie_duo_total = plot(fig_pie_duo_total, output_type="div", include_plotlyjs='cdn', config=plotly_config)
 
     # Grafik 5 Metode pembayaran
     metode_qs = qs.values("metode_bayar").annotate(total=Sum("total_harga"))
@@ -330,7 +330,7 @@ def build_penjualan_charts(qs, daily_sales, periode_text):
     )
 
     
-    grafik_metode = plot(fig_metode, output_type="div", include_plotlyjs=False, config=plotly_config)
+    grafik_metode = plot(fig_metode, output_type="div", include_plotlyjs='cdn', config=plotly_config)
 
     return {
         "grafik_trend": grafik_trend,
@@ -415,7 +415,7 @@ def build_pembelian_charts(labels_harian, values_harian, periode_text, labels_mi
         xaxis_title="Periode",
         yaxis_title="Total Pembelian (Rp)"
     )
-    grafik_tren = plot(fig_tren, output_type="div", include_plotlyjs=False, config=plotly_config)
+    grafik_tren = plot(fig_tren, output_type="div", include_plotlyjs='cdn', config=plotly_config)
 
     return {
         "grafik_harian": grafik_harian,
@@ -440,7 +440,7 @@ def build_helper_pengeluaran_per_akun_charts(per_akun):
             title=dict(text="Komposisi Kategori", x=0.5),
             margin=dict(t=40, b=20)
         )
-        akun["grafik"] = plot(fig, output_type="div", include_plotlyjs=False)
+        akun["grafik"] = plot(fig, output_type="div", include_plotlyjs='cdn')
     return per_akun
 
 def build_helper_pengeluaran_harian_charts(labels_harian, values_harian, periode_text, per_akun_harian):
@@ -519,7 +519,7 @@ def build_helper_pengeluaran_harian_charts(labels_harian, values_harian, periode
         yaxis=dict(tickformat=","),
         height=400
     )
-    grafik_per_akun = plot(fig_per_akun, output_type="div", include_plotlyjs=False)
+    grafik_per_akun = plot(fig_per_akun, output_type="div", include_plotlyjs='cdn')
 
     return {
         "grafik_pengeluaran": grafik_pengeluaran,
@@ -602,7 +602,7 @@ def build_helper_sampah_charts(ringkasan_jenis, top_produk, top_member):
         height=500
     )
 
-    grafik_produk = plot(fig_produk, output_type="div", include_plotlyjs=False)
+    grafik_produk = plot(fig_produk, output_type="div", include_plotlyjs='cdn')
 
     # Bar chart member
     fig_member = go.Figure()
@@ -626,7 +626,7 @@ def build_helper_sampah_charts(ringkasan_jenis, top_produk, top_member):
         margin=dict(t=60, b=40),
         height=500
     )
-    grafik_member = plot(fig_member, output_type="div", include_plotlyjs=False)
+    grafik_member = plot(fig_member, output_type="div", include_plotlyjs='cdn')
 
     return {
         "grafik_ringkasan": grafik_ringkasan,
@@ -668,7 +668,7 @@ def build_helper_member_charts(data_tipe, periode_label, data_ranting):
         yaxis_title="Jumlah Transaksi (Rp)"
     )
 
-    grafik_tipe = plot(fig_tipe, output_type="div", include_plotlyjs=False)
+    grafik_tipe = plot(fig_tipe, output_type="div", include_plotlyjs='cdn')
 
     # --- Line Chart per Ranting ---
     fig_ranting = go.Figure()
@@ -690,7 +690,7 @@ def build_helper_member_charts(data_tipe, periode_label, data_ranting):
         xaxis_title="Tanggal",
         yaxis_title="Jumlah Transaksi (Rp)"
     )
-    grafik_ranting = plot(fig_ranting, output_type="div", include_plotlyjs=False)
+    grafik_ranting = plot(fig_ranting, output_type="div", include_plotlyjs='cdn')
 
     return{
         "grafik_tipe": grafik_tipe,
@@ -785,7 +785,7 @@ def build_helper_produk_charts(qs,data_jual, data_qty, start_date):
         xaxis_title="Tanggal",
         yaxis_title="Total Penjualan (Rp)"
     )
-    grafik_jual = plot(fig_jual, output_type="div", include_plotlyjs=False)
+    grafik_jual = plot(fig_jual, output_type="div", include_plotlyjs='cdn')
 
 
     fig_qty = go.Figure()
@@ -801,7 +801,7 @@ def build_helper_produk_charts(qs,data_jual, data_qty, start_date):
         xaxis_title="Tanggal",
         yaxis_title="Jumlah Produk"
     )
-    grafik_qty = plot(fig_qty, output_type="div", include_plotlyjs=False)
+    grafik_qty = plot(fig_qty, output_type="div", include_plotlyjs='cdn')
 
     return {
         "grafik_jual": grafik_jual,
@@ -894,7 +894,7 @@ def build_helper_supplier_charts(df_total, start_date, data_qty):
         xaxis_title="Tanggal",
         yaxis_title="Total Pembelian (Rp)"
     )
-    grafik_total_html = plot(fig_total, output_type="div", include_plotlyjs=False)
+    grafik_total_html = plot(fig_total, output_type="div", include_plotlyjs='cdn')
 
     # Grafik qty terbeli
     fig_qty = go.Figure()
