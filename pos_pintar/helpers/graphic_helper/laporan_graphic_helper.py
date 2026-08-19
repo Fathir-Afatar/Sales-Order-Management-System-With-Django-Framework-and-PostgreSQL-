@@ -1,6 +1,7 @@
 # Standard library
 import calendar
 from decimal import Decimal
+from datetime import timedelta
 
 # Third-party
 import plotly.express as px
@@ -197,7 +198,7 @@ def build_helper_sampah_charts(ringkasan_jenis, top_produk, top_member):
         "member_values": [float(m["total_sampah"]) for m in top_member],
     }
 
-def build_helper_member_charts(data_tipe, periode_label, data_ranting):
+def build_helper_member_charts(data_tipe, periode_label, data_ranting, start_date, end_date):
     """
     Generate charts for member report.
 
@@ -209,35 +210,37 @@ def build_helper_member_charts(data_tipe, periode_label, data_ranting):
     Returns:
         dict: HTML strings for charts.
     """
-    # group per tipe
-    tipe_dict = {}
-    for item in data_tipe:
-        tipe = item["kode_member__tipe"]
-        if tipe not in tipe_dict:
-            tipe_dict[tipe] = []
-        tipe_dict[tipe].append((item["tgl"], float(item["total"])))
+    # buat list semua tanggal dalam periode
+    all_dates = []
+    d = start_date
+    while d <= end_date:
+        all_dates.append(d)
+        d += timedelta(days=1)
 
     ranting_dict = {}
     for item in data_ranting:
         ranting = item["kode_member__ranting"]
         if ranting not in ranting_dict:
-            ranting_dict[ranting] = []
-        ranting_dict[ranting].append((item["tgl"], float(item["total"])))
+            ranting_dict[ranting] = {}
+        ranting_dict[ranting][item["tgl"]] = float(item["total"])
 
-    # sort tiap trace berdasarkan tanggal
-    for tipe, values in tipe_dict.items():
-        values.sort(key=lambda x: x[0])
-        tipe_dict[tipe] = {
-            "x": [v[0].strftime("%d/%m") for v in values],
-            "y": [v[1] for v in values]
-        }
-
+    # isi nilai 0 untuk tanggal yang tidak ada
     for ranting, values in ranting_dict.items():
-        values.sort(key=lambda x: x[0])
-        ranting_dict[ranting] = {
-            "x": [v[0].strftime("%d/%m") for v in values],
-            "y": [v[1] for v in values]
-        }
+        x = [d.strftime("%d/%m") for d in all_dates]
+        y = [values.get(d, 0) for d in all_dates]
+        ranting_dict[ranting] = {"x": x, "y": y}
+
+    # tipe sama persis
+    tipe_dict = {}
+    for item in data_tipe:
+        tipe = item["kode_member__tipe"]
+        if tipe not in tipe_dict:
+            tipe_dict[tipe] = {}
+        tipe_dict[tipe][item["tgl"]] = float(item["total"])
+    for tipe, values in tipe_dict.items():
+        x = [d.strftime("%d/%m") for d in all_dates]
+        y = [values.get(d, 0) for d in all_dates]
+        tipe_dict[tipe] = {"x": x, "y": y}
 
     return {
         "tipe_traces": tipe_dict,
