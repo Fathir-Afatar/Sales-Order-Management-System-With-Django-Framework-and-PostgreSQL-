@@ -807,10 +807,10 @@ def get_ringkasan_produk_kategori(start_date, end_date):
             total_qty=Sum("jumlah"),
             total_beli=Sum(F("jumlah") * F("produk__harga_beli")),
             total_jual=Sum(F("jumlah") * F("harga_satuan")),
-            total_laba=ExpressionWrapper(
+            total_laba=Sum(ExpressionWrapper(
                   (F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))) * F("jumlah"),
                   output_field=FloatField()
-              )
+              ))
         )
         .order_by("-total_qty"))
     
