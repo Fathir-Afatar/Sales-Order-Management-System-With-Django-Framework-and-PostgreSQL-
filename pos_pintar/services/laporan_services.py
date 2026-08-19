@@ -509,7 +509,8 @@ def get_linechart_tipe(start_date, end_date):#
     qs = (TransaksiPenjualan.objects
           .filter(tanggal__range=(start_date, end_date), status="SELESAI")
           .annotate(tgl=TruncDate("tanggal"))
-          .values("tgl", "kode_member__tipe", "total_harga")
+          .values("tgl", "kode_member__tipe")
+          .annotate(total=Sum("total_harga"))
           .order_by("tgl"))
     return list(qs)
 
@@ -517,7 +518,8 @@ def get_linechart_ranting(start_date, end_date):#
     qs = (TransaksiPenjualan.objects
           .filter(tanggal__range=(start_date, end_date), status="SELESAI")
           .annotate(tgl=TruncDate("tanggal"))
-          .values("tgl", "kode_member__ranting", "total_harga")
+          .values("tgl", "kode_member__ranting")
+          .annotate(total=Sum("total_harga"))
           .order_by("tgl"))
     return list(qs)
 
