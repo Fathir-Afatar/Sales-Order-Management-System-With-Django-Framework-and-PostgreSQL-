@@ -1,4 +1,6 @@
 function renderMemberTipeChart(data) {
+  if (!data.tipe_traces) return;  // guard
+
   const traces = [];
   for (const [tipe, values] of Object.entries(data.tipe_traces)) {
     traces.push({
@@ -21,6 +23,8 @@ function renderMemberTipeChart(data) {
 }
 
 function renderMemberRantingChart(data) {
+  if (!data.ranting_traces) return;  // guard
+
   const traces = [];
   for (const [ranting, values] of Object.entries(data.ranting_traces)) {
     traces.push({

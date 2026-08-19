@@ -481,7 +481,7 @@ def laporan_member_view(request):
     periode_label = f"{start_date.strftime('%B %Y')}"
 
     charts = laporan_graphic_helper.build_helper_member_charts(
-        data_tipe, periode_label, data_ranting)
+        data_tipe, periode_label, data_ranting, start_date, end_date)
 
     return render(request, "laporan/member.html", {
         "ringkasan": ringkasan,
