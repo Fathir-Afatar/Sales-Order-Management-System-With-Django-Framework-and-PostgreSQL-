@@ -846,6 +846,8 @@ def laporan_produk_table(request):
     ringkasan_kategori = laporan_services.get_ringkasan_produk_kategori(
         start_date, end_date)
 
+    print(ringkasan_kategori)
+
     total_qty = sum(r["total_qty"] or 0 for r in ringkasan_kategori)
     total_beli = sum(r["total_beli"] or 0 for r in ringkasan_kategori)
     total_jual = sum(r["total_jual"] or 0 for r in ringkasan_kategori)
