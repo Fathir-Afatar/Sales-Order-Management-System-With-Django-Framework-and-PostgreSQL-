@@ -211,9 +211,9 @@ def build_helper_member_charts(data_tipe, periode_label, data_ranting):
     """
     return{
         "tipe_labels": [item["tgl"].strftime("%d/%m") for item in data_tipe],
-        "tipe_values": [float(item["total_harga"]) for item in data_tipe],
+        "tipe_values": [float(item["total"]) for item in data_tipe],
         "ranting_labels": [item["tgl"].strftime("%d/%m") for item in data_ranting],
-        "ranting_values": [float(item["total_harga"]) for item in data_ranting],
+        "ranting_values": [float(item["total"]) for item in data_ranting],
         "periode_text": periode_label
     }
 
