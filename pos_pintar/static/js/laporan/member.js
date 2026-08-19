@@ -1,13 +1,17 @@
 function renderMemberTipeChart(data) {
-  Plotly.newPlot('chartMemberTipe', [{
-    x: data.tipe_labels,
-    y: data.tipe_values,
-    type: 'scatter',
-    mode: 'lines+markers',
-    name: 'Belanja per Tipe',
-    line: { shape: 'spline', color: 'royalblue', width: 2 },
-    marker: { color: 'darkblue' }
-  }], {
+  const traces = [];
+  for (const [tipe, values] of Object.entries(data.tipe_traces)) {
+    traces.push({
+      x: values.x,
+      y: values.y,
+      type: 'scatter',
+      mode: 'lines+markers',
+      name: tipe,
+      line: { shape: 'spline' }
+    });
+  }
+
+  Plotly.newPlot('chartMemberTipe', traces, {
     title: { text: `Belanja Member per Tipe (${data.periode_text})`, font: { size: 18 } },
     xaxis: { title: 'Periode' },
     yaxis: { title: 'Total Belanja', tickformat: ',' },
@@ -17,15 +21,19 @@ function renderMemberTipeChart(data) {
 }
 
 function renderMemberRantingChart(data) {
-  Plotly.newPlot('chartMemberRanting', [{
-    x: data.ranting_labels,
-    y: data.ranting_values,
-    type: 'scatter',
-    mode: 'lines+markers',
-    name: 'Belanja per Ranting',
-    line: { shape: 'spline', color: 'seagreen', width: 2 },
-    marker: { color: 'darkgreen' }
-  }], {
+  const traces = [];
+  for (const [ranting, values] of Object.entries(data.ranting_traces)) {
+    traces.push({
+      x: values.x,
+      y: values.y,
+      type: 'scatter',
+      mode: 'lines+markers',
+      name: ranting,
+      line: { shape: 'spline' }
+    });
+  }
+
+  Plotly.newPlot('chartMemberRanting', traces, {
     title: { text: `Belanja Member per Ranting (${data.periode_text})`, font: { size: 18 } },
     xaxis: { title: 'Periode' },
     yaxis: { title: 'Total Belanja', tickformat: ',' },

@@ -209,11 +209,27 @@ def build_helper_member_charts(data_tipe, periode_label, data_ranting):
     Returns:
         dict: HTML strings for charts.
     """
-    return{
-        "tipe_labels": [item["tgl"].strftime("%d/%m") for item in data_tipe],
-        "tipe_values": [float(item["total"]) for item in data_tipe],
-        "ranting_labels": [item["tgl"].strftime("%d/%m") for item in data_ranting],
-        "ranting_values": [float(item["total"]) for item in data_ranting],
+    # group per tipe
+    tipe_dict = {}
+    for item in data_tipe:
+        tipe = item["kode_member__tipe"]
+        if tipe not in tipe_dict:
+            tipe_dict[tipe] = {"x": [], "y": []}
+        tipe_dict[tipe]["x"].append(item["tgl"].strftime("%d/%m"))
+        tipe_dict[tipe]["y"].append(float(item["total"]))
+
+    # group per ranting
+    ranting_dict = {}
+    for item in data_ranting:
+        ranting = item["kode_member__ranting"]
+        if ranting not in ranting_dict:
+            ranting_dict[ranting] = {"x": [], "y": []}
+        ranting_dict[ranting]["x"].append(item["tgl"].strftime("%d/%m"))
+        ranting_dict[ranting]["y"].append(float(item["total"]))
+
+    return {
+        "tipe_traces": tipe_dict,
+        "ranting_traces": ranting_dict,
         "periode_text": periode_label
     }
 
