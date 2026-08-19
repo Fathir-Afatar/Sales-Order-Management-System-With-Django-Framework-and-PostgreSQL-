@@ -2,6 +2,7 @@
 import calendar
 from datetime import datetime, date, timedelta, time
 from decimal import Decimal
+import json
 
 # Third-party
 import openpyxl  # type: ignore
@@ -16,6 +17,7 @@ from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
 from django.utils.timezone import now
 from django.utils.safestring import mark_safe
+from django.core.serializers.json import DjangoJSONEncoder
 
 # Local application
 from pos_pintar.services import laporan_services
@@ -91,13 +93,13 @@ def laporan_ringkasan_view(request):
         "data": data,
         "year": year,
         "pengeluaran_akun": pengeluaran_akun,
-        "chart_normal": charts["chart_normal"],
-        "chart_void": charts["chart_void"],
-        "chart_member_tipe": charts_member["chart_tipe"],
-        "chart_member_ranting": charts_member["chart_ranting"],
-        "chart_supplier": charts_supplier,
-        "chart_kategori_produk": charts_kategori_produk,
-        "chart_pengeluaran_akun": charts_pengeluaran_akun,
+        "chart_normal": json.dumps(charts["chart_normal"], cls=DjangoJSONEncoder),
+        "chart_void": json.dumps(charts["chart_void"], cls=DjangoJSONEncoder),
+        "chart_member_tipe": json.dumps(charts_member["chart_tipe"], cls=DjangoJSONEncoder),
+        "chart_member_ranting": json.dumps(charts_member["chart_ranting"], cls=DjangoJSONEncoder),
+        "chart_supplier": json.dumps(charts_supplier, cls=DjangoJSONEncoder),
+        "chart_kategori_produk": json.dumps(charts_kategori_produk, cls=DjangoJSONEncoder),
+        "chart_pengeluaran_akun": json.dumps(charts_pengeluaran_akun, cls=DjangoJSONEncoder),
     }
     return render(request, "laporan/ringkasan.html", context)
 
@@ -172,11 +174,7 @@ def laporan_penjualan_view(request):
         "year": year,
         "month": month,
         "month_name": month_name,
-        "grafik_trend": charts["grafik_trend"],
-        "grafik_jumlah": charts["grafik_jumlah"],
-        "grafik_pie_duo": charts["grafik_pie_duo"],
-        "grafik_pie_duo_total": charts["grafik_pie_duo_total"],
-        "grafik_metode": charts["grafik_metode"],
+        "charts_penjualan": json.dumps(charts, cls=DjangoJSONEncoder)
     }
     return render(request, "laporan/penjualan.html", context)
 
@@ -271,8 +269,7 @@ def laporan_pembelian_view(request):
             "year": year,
             "month": month,
             "month_name": month_name,
-            "grafik_harian": charts["grafik_harian"],
-            "grafik_tren": charts["grafik_tren"],
+            "charts_pembelian": json.dumps(charts, cls=DjangoJSONEncoder)
         }
     )
 
@@ -339,11 +336,10 @@ def laporan_pengeluaran_view(request):
             "month": month,
             "month_name": month_name,
             "per_akun": per_akun,
-            "grafik_per_akun": charts["grafik_per_akun"],
+            "charts_pengeluaran": json.dumps(charts, cls=DjangoJSONEncoder),
             "start_date": start_date_obj.strftime("%Y-%m-%d"),
             "end_date": end_date_obj.strftime("%Y-%m-%d"),
-            "periode_text": periode_text,
-            "grafik_pengeluaran": charts["grafik_pengeluaran"],
+            "periode_text": periode_text
         }
     )
 
@@ -410,10 +406,8 @@ def laporan_sampah_view(request):
         ringkasan_jenis, top_produk, top_member)
 
     return render(request, "laporan/sampah.html", {
-        "grafik_ringkasan": charts["grafik_ringkasan"],
+        "charts_sampah": json.dumps(charts, cls=DjangoJSONEncoder),
         "ringkasan_jenis": ringkasan_jenis,
-        "grafik_produk": charts["grafik_produk"],
-        "grafik_member": charts["grafik_member"],
         "start_date": start_date,
         "end_date": end_date,
     })
@@ -491,8 +485,7 @@ def laporan_member_view(request):
 
     return render(request, "laporan/member.html", {
         "ringkasan": ringkasan,
-        "grafik_tipe": charts["grafik_tipe"],
-        "grafik_ranting": charts["grafik_ranting"],
+        "charts_member": json.dumps(charts, cls=DjangoJSONEncoder),
         "bulan": f"{tahun}-{bulan:02d}",
         "prev_bulan": prev_bulan,
         "next_bulan": next_bulan,
@@ -739,8 +732,11 @@ def laporan_member_detail(request, id_member):
         "member": member,
         "prev_bulan": prev_bulan,
         "next_bulan": next_bulan,
-        "grafik_html": charts["grafik_html"],
-        "tanggal_set": charts["tanggal_set"],
+        "charts_member_detail": json.dumps({
+            "labels": charts["labels"],
+            "values": charts["values"],
+            "periode_text": charts["periode_text"],
+        }, cls=DjangoJSONEncoder),
         "cal": charts["cal"],
         "tanggal_dict": charts["tanggal_dict"],
         "tahun": tahun,
@@ -787,12 +783,11 @@ def laporan_produk_view(request):
     data_qty = laporan_services.get_linechart_qty(start_date, end_date)
 
     charts = laporan_graphic_helper.build_helper_produk_charts(
-        qs, data_qty, data_jual, start_date)
+        qs, data_qty, data_jual, start_date, end_date)
 
     return render(request, "laporan/produk.html", {
         "ringkasan": ringkasan,
-        "grafik_jual": charts["grafik_jual"],
-        "grafik_qty": charts["grafik_qty"],
+        "charts_produk": json.dumps(charts, cls=DjangoJSONEncoder),
         "bulan": f"{tahun}-{bulan:02d}",
         "prev_bulan": prev_bulan,
         "next_bulan": next_bulan,
@@ -930,8 +925,11 @@ def laporan_produk_detail(request, id_produk):
         "produk": produk,
         "prev_bulan": prev_bulan,
         "next_bulan": next_bulan,
-        "grafik_html": charts["grafik_html"],
-        "tanggal_set": charts["tanggal_set"],
+        "charts_produk_detail": json.dumps({
+            "labels": charts["labels"],
+            "values": charts["values"],
+            "periode_text": charts["periode_text"],
+        }, cls=DjangoJSONEncoder),
         "cal": charts["cal"],
         "tanggal_dict": charts["tanggal_dict"],
         "tahun": tahun,
@@ -976,8 +974,7 @@ def laporan_supplier_view(request):
 
     return render(request, "laporan/supplier.html", {
         "ringkasan": ringkasan,
-        "grafik_total_html": charts["grafik_total_html"],
-        "grafik_qty_html": charts["grafik_qty_html"],
+        "charts_supplier": json.dumps(charts, cls=DjangoJSONEncoder),
         "bulan": f"{tahun}-{bulan:02d}",
         "prev_bulan": prev_bulan,
         "next_bulan": next_bulan,
@@ -1130,8 +1127,11 @@ def laporan_supplier_detail(request, id_supplier):
         "supplier": supplier,
         "prev_bulan": prev_bulan,
         "next_bulan": next_bulan,
-        "grafik_html": charts["grafik_html"],
-        "tanggal_set": charts["tanggal_set"],
+        "charts_supplier_detail": json.dumps({
+            "labels": charts["labels"],
+            "values": charts["values"],
+            "periode_text": charts["periode_text"],
+        }, cls=DjangoJSONEncoder),
         "cal": charts["cal"],
         "tanggal_dict": charts["tanggal_dict"],
         "tahun": tahun,
@@ -1192,10 +1192,7 @@ def laporan_stok_view(request):
         request,
         "laporan/stok.html",
         {
-            "grafik_top10": charts["grafik_top10"],
-            "grafik_rusak": charts["grafik_rusak"],
-            "grafik_kantor": charts["grafik_kantor"],
-            "grafik_return": charts["grafik_return"],
+            "charts_stok": json.dumps(charts, cls=DjangoJSONEncoder),
             "start_date": start_date,
             "end_date": end_date,
             "periode_text": periode_text,

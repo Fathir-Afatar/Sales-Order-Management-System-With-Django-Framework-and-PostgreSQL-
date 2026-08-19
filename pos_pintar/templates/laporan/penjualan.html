@@ -2,6 +2,7 @@
 {% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
+{% load static %}
 {% load custom_filters %}
 
 {% if start_date and end_date %}
@@ -96,36 +97,25 @@
   </div>
 </div>
 
-<!-- Grafik -->
-<div class="row">
-  <div class="col-12 mb-4">
-    {{ grafik_trend|safe }} <!--Grafik Tren Harian-->
-  </div>
-</div>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
 
-<div class="row">
-  <div class="col-12 mb-4">
-    {{ grafik_jumlah|safe }} <!--Grafik Jumlah Transaksi harian-->
-  </div>
-</div>
+<script src="{% static 'js/laporan/penjualan.js' %}"></script>
 
-<div class="row mb-4">
-  <div class="col-12">
-    {{ grafik_pie_duo|safe }}
-  </div>
-</div>
+<div id="chartTrend"></div>
+<div id="chartJumlah"></div>
+<div id="chartPieDuo"></div>
+<div id="chartPieDuoTotal"></div>
+<div id="chartMetode"></div>
 
-<div class="row mb-4">
-  <div class="col-12">
-    {{ grafik_pie_duo_total|safe }}
-  </div>
-</div>
+<script>
+  const charts = {{ charts_penjualan|safe }};
+  renderTrendChart(charts);
+  renderJumlahChart(charts);
+  renderPieDuoChart(charts);
+  renderPieDuoTotalChart(charts);
+  renderMetodeChart(charts);
+</script>
 
-<div class="row mb-4">
-  <div class="col-12">
-    {{ grafik_metode|safe }}
-  </div>
-</div>
 
 <hr>
 <h4>Kalender Penjualan {{ month_name }}/{{ year }}</h4>

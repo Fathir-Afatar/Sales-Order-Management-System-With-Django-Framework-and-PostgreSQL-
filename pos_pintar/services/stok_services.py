@@ -438,6 +438,7 @@ def cek_log_bulanan(produk_id, bulan_str):
 
 
 def export_kartu_stok_excel(bulan, tahun):
+    from pos_pintar.helpers.excel_helper import stok_excel_helper
     """
     Export monthly stock card data to Excel.
 
@@ -460,89 +461,14 @@ def export_kartu_stok_excel(bulan, tahun):
     }
     bulan_nama = nama_bulan_map.get(bulan, str(bulan))
 
+    produk_list = Produk.objects.order_by("nama_produk")
+    wb = stok_excel_helper.build_helper_export_kartu_stok_excel(produk_list, bulan, tahun, bulan_nama)
+
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
     response["Content-Disposition"] = f'attachment; filename="kartu_stok_{bulan_nama}_{tahun}.xlsx"'
-
-    produk_list = Produk.objects.order_by("nama_produk")
-
-    with pd.ExcelWriter(response, engine="openpyxl") as writer:
-        if not produk_list.exists():
-            # buat sheet dummy agar workbook tidak kosong
-            df = pd.DataFrame([["-", "-", "-", "-", "-"]],
-                              columns=["Tanggal","Stok Awal","Masuk",
-                                       "Keluar","Stok Akhir"])
-            df.to_excel(writer, sheet_name="Dummy", index=False)
-            ws = writer.sheets["Dummy"]
-            ws.sheet_state = "visible"
-        else:
-            for produk in produk_list:
-                hasil = generate_kartu_stok(produk.id_produk, bulan, tahun)
-                df = pd.DataFrame(hasil["kartu"])[[
-                    "tanggal", "awal", "masuk", "keluar","rusak","kantor",
-                    "return_supplier", "void", "akhir"]]
-                df = df.rename(columns={
-                    "tanggal": "Tanggal",
-                    "awal": "Stok Awal",
-                    "masuk": "Masuk",
-                    "keluar": "Keluar",
-                    "rusak": "Rusak",
-                    "kantor": "Kantor",
-                    "return_supplier": "Return",
-                    "void": "Void",
-                    "akhir": "Stok Akhir"
-                })
-
-                # tambah baris total
-                total_row = {
-                    "Tanggal": f"Total Bulan {bulan_nama}",
-                    "Stok Awal": "-",
-                    "Masuk": hasil["total_masuk"],
-                    "Keluar": hasil["total_keluar"],
-                    "Rusak": hasil["total_rusak"],
-                    "Kantor": hasil["total_kantor"],
-                    "Return": hasil["total_return"],
-                    "Void": hasil["total_void"],
-                    "Stok Akhir": hasil["total_akhir"],
-                }
-                df = pd.concat([df, pd.DataFrame([total_row])], 
-                               ignore_index=True)
-
-                sheet_name = (produk.nama_produk or "Produk")[:31]
-                df.to_excel(writer, sheet_name=sheet_name, index=False, 
-                            startrow=4)
-
-                ws = writer.sheets[sheet_name]
-                ws.sheet_state = "visible"  # pastikan sheet tidak hidden
-
-                # Judul
-                ws.merge_cells(start_row=1, start_column=1, end_row=1, 
-                               end_column=9)
-                cell1 = ws.cell(row=1, column=1)
-                cell1.value = f"Kartu Stok {produk.nama_produk}"
-                cell1.font = Font(bold=True, size=14)
-                cell1.alignment = Alignment(horizontal="center")
-
-                # Bulan & Tahun
-                ws.merge_cells(start_row=2, start_column=1, end_row=2, 
-                               end_column=8)
-                cell2 = ws.cell(row=2, column=1)
-                cell2.value = f"Bulan: {bulan_nama}, Tahun: {tahun}"
-                cell2.font = Font(size=12)
-                cell2.alignment = Alignment(horizontal="center")
-
-                # Auto-fit kolom
-                for i, col in enumerate(ws.columns, 1):
-                    max_length = 0
-                    col_letter = get_column_letter(i)
-                    for cell in col[3:]:  # mulai dari baris 4
-                        if cell.value:
-                            max_length = max(max_length, len(str(
-                                cell.value)))
-                    ws.column_dimensions[col_letter].width = max_length + 2
-                ws.column_dimensions["A"].width = 10
-
+    wb.save(response)
     return response
 
 def rollback_stok_penjualan(trx, alasan=""):

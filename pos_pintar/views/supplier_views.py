@@ -13,6 +13,7 @@ from django.contrib.auth.decorators import login_required
 # Local application
 from pos_pintar.models.master import Supplier
 from pos_pintar.services import supplier_services
+from pos_pintar.helpers.excel_helper import supplier_excel_helper
 
 @login_required
 def supplier_list(request):
@@ -195,35 +196,14 @@ def supplier_import(request):
 def export_suppliers_excel(request):
     """
     Export all suppliers to an Excel file.
-
-    This view generates an Excel workbook containing supplier data
-    (code, name, address, phone) and returns it as a downloadable response.
-
-    Returns:
-        HttpResponse: Excel file response with supplier data.
     """
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Supplier"
+    suppliers = Supplier.objects.all()
+    wb = supplier_excel_helper.build_helper_suppliers_excel(suppliers)
 
-    # Header Kolom
-
-    ws.append(["Kode Supplier", "Nama", "Alamat", "No HP"])
-
-    # isi data dari database
-
-    for supplier in Supplier.objects.all():
-        ws.append([
-            supplier.kode_supplier,
-            supplier.nama_supplier,
-            supplier.alamat,
-            supplier.no_hp
-        ])
-    
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
-    response['Content-Disposition'] = 'attachment; filname=suppliers.xlsx'
+    response['Content-Disposition'] = 'attachment; filename=suppliers.xlsx'
     wb.save(response)
     return response
 

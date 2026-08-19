@@ -6,6 +6,8 @@
 {% load custom_filters %}
 
 <link rel="stylesheet" href="{% static 'css/laporan_pembelian_pengeluaran.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
+<script src="{% static 'js/laporan/pengeluaran.js' %}"></script>
 
 <h2>{% trans "💸 Laporan Pengeluaran" %}</h2>
 
@@ -25,19 +27,19 @@
   Total Pengeluaran Keseluruhan dalam Rentang: <strong>{{ pengaturan.simbol_mata_uang }} {{ total_pengeluaran|floatformat:0|intcomma }}</strong>
 </div>
 
-<h3>{% trans "📈 Total Pengeluaran Harian" %}</h3>
-<div class="row">
-  <div class="col-12 mb-4">
-    {{ grafik_pengeluaran|safe }}
-  </div>
-</div>
+<div id="chartPengeluaranHarian"></div>
+<div id="chartPengeluaranPerAkun"></div>
 
-<h3>{% trans "📊 Total Pengeluaran Per Akun" %}</h3>
-<div class="row">
-  <div class="col-12 mb-4">
-    {{ grafik_per_akun|safe }}
-  </div>
-</div>
+<script>
+  const charts = {{ charts_pengeluaran|safe }};
+  renderPengeluaranHarianChart(charts);
+
+  // loop akun untuk render pie chart
+  const perAkun = {{ per_akun|safe }};
+  perAkun.forEach((akun, idx) => {
+    renderPengeluaranAkunChart(akun, 'chartAkun' + (idx+1));
+  });
+</script>
 
 
 <h4>{% trans "Rincian Pengeluaran Per Akun" %}</h4>
@@ -50,7 +52,8 @@
       </div>
       <div class="card-body text-center">
         <p class="text-muted">{{ akun.deskripsi }}</p>
-        {{ akun.grafik|safe }}
+        <div id="chartAkun{{ forloop.counter }}"></div> <!-- div untuk grafik -->
+        <!-- tabel kategori -->
         <div class="row fw-bold">
           <div class="col-6">Kategori</div>
           <div class="col-6 text-end">Total</div>
@@ -63,14 +66,12 @@
         {% endfor %}
         <hr>
         <div class="row">
-          <div class="col-6"><strong>{% trans "Total Pengeluaran" %}</strong></div>
+          <div class="col-6"><strong>Total Pengeluaran</strong></div>
           <div class="col-6 text-end"><strong>Rp {{ akun.total_akun|floatformat:0|intcomma }}</strong></div>
         </div>
       </div>
     </div>
   </div>
-  {% empty %}
-  <p class="text-muted">{% trans "Tidak ada data pengeluaran per akun." %}</p>
   {% endfor %}
 </div>
 

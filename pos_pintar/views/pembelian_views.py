@@ -249,15 +249,3 @@ def pembelian_detail(request, pembelian_id):
         "nominal_diskon": nominal_diskon,
         "total_harga": total_harga
     })
-
-@login_required
-def pembelian_flat_nota(request, pembelian_id):
-    """
-    Deprecated: This function is no longer used.
-    """
-    pembelian = TransaksiPembelian.objects.get(id_pembelian=pembelian_id)
-    rows = pembelian_services.generate_flat_nota_pembelian(pembelian_id)
-    return render(request, "pembelian/flat_nota.html", {
-        "header": pembelian,
-        "rows": rows
-    })

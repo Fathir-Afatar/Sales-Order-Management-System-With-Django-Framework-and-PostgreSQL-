@@ -55,17 +55,18 @@
   </div>
 </div>
 
-<div class="row">
-  <div class="col-12 mb-4">
-    {{ grafik_harian|safe }}
-  </div>
-</div>
+<div id="chartPembelianHarian"></div>
+<div id="chartPembelianMingguan"></div>
 
-<div class="row">
-  <div class="col-12 mb-4">
-    {{ grafik_tren|safe }}
-  </div>
-</div>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
+<script src="{% static 'js/laporan/pembelian.js' %}"></script>
+<script>
+  const charts = {{ charts_pembelian|safe }};
+  renderPembelianHarianChart(charts);
+  renderPembelianMingguanChart(charts);
+</script>
+
+
 <hr>
 <h4>Kalender Pembelian {{ month_name }} {{ year }}</h4>
 

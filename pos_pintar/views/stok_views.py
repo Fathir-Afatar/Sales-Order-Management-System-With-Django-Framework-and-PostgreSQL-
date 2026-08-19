@@ -17,6 +17,7 @@ from django.contrib.auth.decorators import login_required
 
 # Local application
 from pos_pintar.services import stok_services
+from pos_pintar.helpers.excel_helper import stok_excel_helper
 from pos_pintar.models import (TransaksiPembelian, TransaksiPenjualan,
                                LogStok, Produk)
 
@@ -442,127 +443,17 @@ def export_rekap_excel(request):
     tanggal_akhir = request.GET.get("tanggal_akhir")
 
     try:
-        tanggal_obj_awal = datetime.strptime(
-            tanggal_awal.strip(), "%Y-%m-%d").date()
-        tanggal_obj_akhir = datetime.strptime(
-            tanggal_akhir.strip(), "%Y-%m-%d").date()
+        tanggal_obj_awal = datetime.strptime(tanggal_awal.strip(), "%Y-%m-%d").date()
+        tanggal_obj_akhir = datetime.strptime(tanggal_akhir.strip(), "%Y-%m-%d").date()
     except:
         tanggal_obj_awal = tanggal_obj_akhir = datetime.now().date()
 
     produk_list = Produk.objects.all().order_by("nama_produk")
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Rekap Stok"
-    
-    judul = f"Rekap Perubahan Stok - Periode {tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}"
-    ws.append([judul])
-    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=9)
-    ws["A1"].font = Font(bold=True, size=12)
-
-    # hitung ringkasan total
-    hasil = []
-    for produk in produk_list:
-        logs = LogStok.objects.filter(produk=produk, tanggal__range=[
-            tanggal_obj_awal, tanggal_obj_akhir]).order_by("tanggal", "id_log")
-
-        first_log = logs.first()
-        stok_awal = first_log.stok_awal if first_log else 0
-
-        last_log = logs.last()
-        stok_akhir = last_log.stok_akhir if last_log else stok_awal
-
-        keluar = logs.filter(jenis_perubahan__iexact="KELUAR").aggregate(
-            total=Sum(F("stok_awal") - F("stok_akhir"))
-            )["total"] or 0
-
-        masuk = logs.filter(jenis_perubahan__iexact="MASUK").aggregate(
-            total=Sum(F("stok_akhir") - F("stok_awal"))
-        )["total"] or 0
-
-        rusak = logs.filter(jenis_perubahan__iexact="RUSAK").aggregate(
-            total=Sum(F("stok_awal") - F("stok_akhir"))
-        )["total"] or 0
-
-        kantor = logs.filter(jenis_perubahan__iexact="KANTOR").aggregate(
-            total=Sum(F("stok_awal") - F("stok_akhir"))
-        )["total"] or 0
-
-        return_supplier = logs.filter(jenis_perubahan__iexact="RETURN").aggregate(
-            total=Sum("jumlah"))["total"] or 0
-
-        void_penjualan = logs.filter(jenis_perubahan="VOID_PENJUALAN").aggregate(
-            total=Sum("jumlah"))["total"] or 0
-
-        void_pembelian = logs.filter(jenis_perubahan="VOID_PEMBELIAN").aggregate(
-            total=Sum("jumlah"))["total"] or 0
-
-        void_return = logs.filter(jenis_perubahan="VOID_RETURN").aggregate(
-            total=Sum("jumlah"))["total"] or 0
-
-        void_total = void_penjualan + void_pembelian + void_return
-
-        hasil.append({
-            "nama": produk.nama_produk, 
-            "stok_awal": stok_awal, 
-            "masuk": masuk, 
-            "keluar": keluar,
-            "rusak": rusak,
-            "kantor": kantor,
-            "return_supplier": return_supplier,
-            "void_total": void_total,
-            "stok_akhir": stok_akhir
-        })
-
-    # ringkasan total
-    jumlah_produk = len(hasil)
-    total_awal = sum(item["stok_awal"] for item in hasil)
-    total_masuk = sum(item["masuk"] for item in hasil)
-    total_keluar = sum(item["keluar"] for item in hasil)
-    total_rusak = sum(item["rusak"] for item in hasil)
-    total_kantor = sum(item["kantor"] for item in hasil)
-    total_return = sum(item["return_supplier"] for item in hasil)
-    total_void = sum(item["void_total"] for item in hasil)
-    total_akhir = sum(item["stok_akhir"] for item in hasil)
-
-    # tulis ringkasan di atas tabel
-    ws.append([])
-    ws.append([
-        f"Total Product: {jumlah_produk}",
-        f"Stok Awal: {total_awal}",
-        f"Masuk: {total_masuk}",
-        f"Keluar: {total_keluar}",
-        f"Rusak: {total_rusak}",
-        f"Kantor: {total_kantor}",
-        f"Return: {total_return}",
-        f"Void: {total_void}",
-        f"Stok Akhir: {total_akhir}"
-    ])
-    for cell in ws[3]:
-        cell.font = Font(bold=True)
-
-    ws.append([])
-
-    # tulis header tabel
-    ws.append(["Nama Produk", "Stok Awal", "Masuk", "Keluar","Rusak", 
-               "Kantor", "Return", "Void", "Stok Akhir"])
-    for cell in ws[5]:
-        cell.font = Font(bold=True)
-
-    # isi tabel detail
-    for item in hasil:
-        ws.append([
-            item["nama"], 
-            item["stok_awal"], 
-            item["masuk"], 
-            item["keluar"], 
-            item["rusak"],
-            item["kantor"],
-            item["return_supplier"],
-            item["void_total"],
-            item["stok_akhir"]])
+    wb = stok_excel_helper.build_helper_rekap_stok_excel(produk_list, tanggal_obj_awal, tanggal_obj_akhir)
 
     response = HttpResponse(
-        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
     filename = f"Rekap Perubahan Stok - Periode {tanggal_obj_awal.strftime('%d %B %Y')} - {tanggal_obj_akhir.strftime('%d %B %Y')}.xlsx"
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     wb.save(response)

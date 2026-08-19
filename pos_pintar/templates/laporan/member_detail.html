@@ -5,6 +5,8 @@
 {% load static %}
 
 <link rel="stylesheet" href="{% static 'css/laporan_member_detail.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
+<script src="{% static 'js/laporan/member_detail.js' %}"></script>
 
 <h4>{% trans "Kartu Laporan Member" %}</h4>
 <div class="card mb-3">
@@ -31,9 +33,14 @@
 </div>
 
 <h5>{% trans "Grafik Jumlah Transaksi per Hari" %}</h5>
-<div>
-  {{ grafik_html|safe }}
-</div>
+
+<div id="chartMemberDetail"></div>
+<script>
+  const charts = {{ charts_member_detail|safe }};
+  renderMemberDetailChart(charts);
+</script>
+
+<div id="chartMemberDetail"></div>
 
 <h5>{% trans "Kalender Transaksi" %}</h5>
 <table class="table table-bordered text-center">

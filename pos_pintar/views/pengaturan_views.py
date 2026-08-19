@@ -132,12 +132,3 @@ def pengaturan_view(request):
         "font_size": request.session.pop("font_size", nota_config.font_size),
         "pengaturan": pengaturan_umum,
     })
-
-def cetak_nota_perayaan_view(request):
-    """
-    Deprecated: This function is no longer used.
-    """
-    if request.method == "POST":
-        pengaturan_services.cetak_nota_perayaan()
-        messages.success(request, "Nota perayaan berhasil dicetak.")
-    return redirect("pengaturan")

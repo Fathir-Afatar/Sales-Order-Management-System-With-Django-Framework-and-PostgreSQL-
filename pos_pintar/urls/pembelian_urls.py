@@ -6,5 +6,5 @@ urlpatterns = [
     path("pembelian/form/", pembelian_views.pembelian_form, name="pembelian_form"),
     path("pembelian/simpan/", pembelian_views.pembelian_simpan, name="pembelian_simpan"),
     path("pembelian/<int:pembelian_id>/detail/", pembelian_views.pembelian_detail, name="pembelian_detail"),
-    path("pembelian/<int:pembelian_id>/flat-nota/", pembelian_views.pembelian_flat_nota, name="pembelian_flat_nota"),
+    #path("pembelian/<int:pembelian_id>/flat-nota/", pembelian_views.pembelian_flat_nota, name="pembelian_flat_nota"),
 ]
