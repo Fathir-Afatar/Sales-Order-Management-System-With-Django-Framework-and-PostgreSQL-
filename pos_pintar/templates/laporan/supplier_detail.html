@@ -2,6 +2,10 @@
 {% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
+{% load static %}
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
+<script src="{% static 'js/laporan/supplier_detail.js' %}"></script>
 
 <div class="container mt-4">
   <h2>📦 Detail Supplier: {{ supplier.nama_supplier }}</h2>
@@ -25,7 +29,13 @@
 
   <!-- Grafik -->
   <h4>{% trans "📈 Grafik Total Pembelian" %}</h4>
-  {{ grafik_html|safe }}
+
+  <div id="chartSupplierDetail"></div>
+
+  <script>
+    const charts = {{ charts_supplier_detail|safe }};
+    renderSupplierDetailChart(charts);
+  </script>
 
   <!-- Kalender -->
   <h4>{% trans "📅 Kalender Transaksi" %}</h4>

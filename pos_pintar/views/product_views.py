@@ -20,6 +20,7 @@ from django.contrib import messages
 from pos_pintar.services import product_services
 from pos_pintar.models.produk import Produk, PaketItem, Paket
 from pos_pintar.models.log import LogHargaBeliHargaJual
+from pos_pintar.helpers.excel_helper import produk_excel_helper
 
 @login_required
 def produk_form(request, pk=None):
@@ -229,40 +230,10 @@ def produk_list(request):
 def export_products_excel(request):
     """
     Export all products to an Excel file.
-
-    This view generates an Excel workbook containing product data
-    (name, code, category, brand, purchase price, sale price, margin, 
-    stock, and weight) and returns it as downloadable response.
-
-    Args:
-        request (HttpRequest): The incoming HTTP request.
-
-    Returns:
-        HttpResponse: Excel file response with product data.
     """
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Products"
+    products = Produk.objects.all()
+    wb = produk_excel_helper.build_helper_products_excel(products)
 
-    # Header Kolom 
-
-    ws.append(["Nama", "Kode", "Kategori", "Merk", "Harga Beli", 
-               "Harga Jual", "Selisih(Laba)","% Margin", "Stok", "Berat"])
-
-    # Isi data dari database
-    for produk in Produk.objects.all():
-        ws.append([
-            produk.nama_produk,
-            produk.kode_produk,
-            produk.kategori_produk,
-            produk.merk,
-            produk.harga_beli,
-            produk.harga_jual,
-            produk.selisih,
-            produk.margin,
-            produk.stok,
-            produk.berat
-        ])
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )

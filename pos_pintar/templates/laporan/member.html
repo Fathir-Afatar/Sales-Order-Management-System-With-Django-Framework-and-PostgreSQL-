@@ -5,6 +5,8 @@
 {% load static %}
 
 <link rel="stylesheet" href="{% static 'css/laporan.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
+<script src="{% static 'js/laporan/member.js' %}"></script>
 
 <h3>Ringkasan Member ({{ ringkasan.periode }})</h3>
 
@@ -57,9 +59,13 @@
   {% endfor %}
 </div>
 
-{{ grafik_tipe|safe }}
+<div id="chartMemberTipe"></div>
+<div id="chartMemberRanting"></div>
 
-
-{{ grafik_ranting|safe }}
+<script>
+  const charts = {{ charts_member|safe }};
+  renderMemberTipeChart(charts);
+  renderMemberRantingChart(charts);
+</script>
 
 {% endblock %}

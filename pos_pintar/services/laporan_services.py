@@ -278,59 +278,6 @@ def get_penjualan_detail_per_member(start_date, end_date):
     )
     return list(qs)
 
-def get_penjualan_produk_range(start_date, end_date):
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = DetailPenjualan.objects.filter(transaksi__tanggal__range=(
-        start_date, end_date))
-    hasil = []
-    # pakai values_list + flat=True
-    for nama in qs.values_list("produk__nama_produk", flat=True).distinct():
-        items = qs.filter(produk__nama_produk=nama)
-        jumlah = sum([i.jumlah for i in items])
-        pendapatan = sum([i.subtotal for i in items])
-        laba = sum([
-            (i.harga_satuan - (i.harga_beli)) * i.jumlah
-            for i in qs
-        ])
-        hasil.append({
-            "produk__nama_produk": nama,
-            "jumlah": jumlah,
-            "pendapatan": pendapatan,
-            "laba": laba,
-        })
-    return hasil
-    
-def get_penjualan_member_range(start_date, end_date):
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = TransaksiPenjualan.objects.filter(tanggal__range=(start_date, end_date))
-    hasil = []
-
-    for member_obj in Member.objects.all():
-        member_trans = qs.filter(kode_member_id=member_obj.id_member)
-        total_belanja = sum([t.total_harga for t in member_trans])
-        details = DetailPenjualan.objects.filter(transaksi__in=member_trans)
-        kontribusi = sum([(d.harga_satuan - (d.harga_beli if d.produk else 0)) 
-                          * d.jumlah for d in details])
-        frekuensi = member_trans.count()
-        hasil.append({
-            "member__kode": member_obj.kode_member,
-            "member__nama": member_obj.nama,
-            "member__alamat": member_obj.alamat,
-            "member__no_hp": member_obj.no_hp,
-            "member__koordinat": member_obj.koordinat,
-            "member__ranting": member_obj.ranting,
-            "member__tipe": member_obj.tipe,
-            "member__influencer": member_obj.influencer.nama if member_obj.influencer else None,
-            "total_belanja": total_belanja,
-            "kontribusi": kontribusi,
-            "frekuensi": frekuensi,
-        })
-    return hasil
-
 # ----- Pembelian
 
 def get_pembelian_ringkasan(start_date=None, end_date=None):#
@@ -414,45 +361,6 @@ def get_pembelian_ringkasan_detail(start_date=None, end_date=None):#
         )
     )
 
-
-def get_top_supplier_total(start_date=None, end_date=None):
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = TransaksiPembelian.objects.filter(
-        tanggal__range=(start_date, end_date)
-    ).values("supplier__nama_supplier").annotate(
-        total=Sum("total_harga")
-    ).order_by("-total")[:10]
-
-    return list(qs)
-
-def get_top_suplier_frekuensi(start_date=None, end_date=None):
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = TransaksiPembelian.objects.filter(
-        tanggal__range=(start_date, end_date)
-    ).values("supplier__nama_supplier").annotate(
-        frekuensi=Count("id_pembelian")
-    ).order_by("-frekuensi")[:10]
-
-    return list(qs)
-
-
-def get_pembelian_bulanan(start_date, end_date):
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = TransaksiPembelian.objects.filter(
-        tanggal__range=[start_date, end_date]
-    ).annotate(
-        bulan=TruncMonth("tanggal")
-    ).values("bulan").annotate(
-        total=Sum("total")
-    ).order_by("bulan")
-
-    return qs
 
 # ----- Pengeluaran
 
@@ -573,116 +481,6 @@ def get_pengeluaran_harian_per_akun(start_date=None, end_date=None):#
 
     return list(qs), start_date, end_date
 
-# Gizi
-def get_gizi_ringkasan():#
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = Produk.objects.filter(is_aktif=True)
-
-    total_karbo = sum(p.karbohidrat or 0 for p in qs)
-    total_gula = sum(p.gula or 0 for p in qs)
-    total_lemak = sum(p.lemak or 0 for p in qs)
-    total_garam = sum(p.garam or 0 for p in qs)
-
-    return {
-        "karbohidrat": total_karbo,
-        "gula": total_gula,
-        "lemak": total_lemak,
-        "garam": total_garam,
-    }
-
-def get_gizi_per_produk():#
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = Produk.objects.filter(is_aktif=True)
-
-    data = []
-    for p in qs:
-        data.append({
-            "id": p.id_produk,
-            "nama_produk": p.nama_produk,
-            "karbohidrat": p.karbohidrat or 0,
-            "gula": p.gula or 0,
-            "lemak": p.lemak or 0,
-            "garam": p.garam or 0,
-        })
-    return data
-
-# Sampah
-def get_ringkasan_sampah_per_jenis(start_date=None, end_date=None):#
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = DetailPenjualan.objects.select_related("produk", "transaksi")
-    print(qs.count())
-    for d in qs[:5]:
-        if d.produk and d.produk.volume_sampah is not None:
-            print(d.jumlah, d.produk, d.produk.volume_sampah)
-        else:
-            print(d.jumlah, d.produk, "volume_sampah kosong")
-
-    if start_date and end_date:
-        qs = qs.filter(transaksi__tanggal__range=(start_date, end_date))
-
-    ringkasan = {}
-    for d in qs:
-        if not d.produk or d.produk.volume_sampah is None:
-            continue
-        jenis = d.produk.jenis_sampah or "lainnya"
-        volume = d.jumlah * (d.produk.volume_sampah or 0)
-        ringkasan[jenis] = ringkasan.get(jenis, 0) + volume
-
-    return [{"jenis_sampah": k, "total_volume": v} for k, v in ringkasan.items()]
-
-def get_top10_produk_sampah(start_date=None, end_date=None):#
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = DetailPenjualan.objects.select_related("produk", "transaksi")
-
-    if start_date and end_date:
-        qs = qs.filter(transaksi__tanggal__range=(start_date, end_date))
-
-    data = {}
-    jenis_map = {}
-    for d in qs:
-        if not d.produk:
-            continue
-        nama = d.produk.nama_produk or "(Tanpa Nama)"
-        volume = d.jumlah * (d.produk.volume_sampah or 0)
-        data[nama] = data.get(nama, 0) + volume
-        jenis_map[nama] = d.produk.jenis_sampah or "lainnya"
-
-    hasil = [
-        {"nama_produk": nama, "jenis_sampah": jenis_map[nama],
-         "volume_sampah": volume}
-        for nama, volume in data.items()
-    ]
-
-    hasil = sorted(hasil, key=lambda x: x["volume_sampah"], reverse=True)
-    return hasil[:10]
-
-def get_top10_member_sampah(start_date=None, end_date=None):#
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = DetailPenjualan.objects.select_related("produk", "transaksi")
-
-    if start_date and end_date:
-        qs = qs.filter(transaksi__tanggal__range=(start_date, end_date))
-
-    data = {}
-    for d in qs:
-        if not d.produk or not d.transaksi.nama_member:
-            continue
-        nama = d.transaksi.nama_member
-        data[nama] = data.get(nama, 0) + d.jumlah * (d.produk.volume_sampah or 0)
-
-    hasil = [{"nama_member": k, "total_sampah": v} for k, v in data.items()]
-    hasil = sorted(hasil, key=lambda x: x["total_sampah"], reverse=True)
-    return hasil[:10]
 
 # Member
 def get_ringkasan_member(start_date=None, end_date=None):#
@@ -711,8 +509,7 @@ def get_linechart_tipe(start_date, end_date):#
     qs = (TransaksiPenjualan.objects
           .filter(tanggal__range=(start_date, end_date), status="SELESAI")
           .annotate(tgl=TruncDate("tanggal"))
-          .values("tgl", "kode_member__tipe")
-          .annotate(jumlah_transaksi=Sum("total_harga"))
+          .values("tgl", "kode_member__tipe", "total_harga")
           .order_by("tgl"))
     return list(qs)
 
@@ -720,8 +517,7 @@ def get_linechart_ranting(start_date, end_date):#
     qs = (TransaksiPenjualan.objects
           .filter(tanggal__range=(start_date, end_date), status="SELESAI")
           .annotate(tgl=TruncDate("tanggal"))
-          .values("tgl", "kode_member__ranting")
-          .annotate(jumlah_transaksi=Sum("total_harga"))
+          .values("tgl", "kode_member__ranting", "total_harga")
           .order_by("tgl"))
     return list(qs)
 
@@ -879,6 +675,81 @@ def get_ringkasan_member_ranting(start_date, end_date):#
         })
     return data
 
+# -- Sampah
+
+def get_ringkasan_sampah_per_jenis(start_date=None, end_date=None):#
+    """
+    Deprecated: This function is no longer used.
+    """
+    qs = DetailPenjualan.objects.select_related("produk", "transaksi")
+    print(qs.count())
+    for d in qs[:5]:
+        if d.produk and d.produk.volume_sampah is not None:
+            print(d.jumlah, d.produk, d.produk.volume_sampah)
+        else:
+            print(d.jumlah, d.produk, "volume_sampah kosong")
+
+    if start_date and end_date:
+        qs = qs.filter(transaksi__tanggal__range=(start_date, end_date))
+
+    ringkasan = {}
+    for d in qs:
+        if not d.produk or d.produk.volume_sampah is None:
+            continue
+        jenis = d.produk.jenis_sampah or "lainnya"
+        volume = d.jumlah * (d.produk.volume_sampah or 0)
+        ringkasan[jenis] = ringkasan.get(jenis, 0) + volume
+
+    return [{"jenis_sampah": k, "total_volume": v} for k, v in ringkasan.items()]
+
+def get_top10_produk_sampah(start_date=None, end_date=None):#
+    """
+    Deprecated: This function is no longer used.
+    """
+    qs = DetailPenjualan.objects.select_related("produk", "transaksi")
+
+    if start_date and end_date:
+        qs = qs.filter(transaksi__tanggal__range=(start_date, end_date))
+
+    data = {}
+    jenis_map = {}
+    for d in qs:
+        if not d.produk:
+            continue
+        nama = d.produk.nama_produk or "(Tanpa Nama)"
+        volume = d.jumlah * (d.produk.volume_sampah or 0)
+        data[nama] = data.get(nama, 0) + volume
+        jenis_map[nama] = d.produk.jenis_sampah or "lainnya"
+
+    hasil = [
+        {"nama_produk": nama, "jenis_sampah": jenis_map[nama],
+         "volume_sampah": volume}
+        for nama, volume in data.items()
+    ]
+
+    hasil = sorted(hasil, key=lambda x: x["volume_sampah"], reverse=True)
+    return hasil[:10]
+
+def get_top10_member_sampah(start_date=None, end_date=None):#
+    """
+    Deprecated: This function is no longer used.
+    """
+    qs = DetailPenjualan.objects.select_related("produk", "transaksi")
+
+    if start_date and end_date:
+        qs = qs.filter(transaksi__tanggal__range=(start_date, end_date))
+
+    data = {}
+    for d in qs:
+        if not d.produk or not d.transaksi.nama_member:
+            continue
+        nama = d.transaksi.nama_member
+        data[nama] = data.get(nama, 0) + d.jumlah * (d.produk.volume_sampah or 0)
+
+    hasil = [{"nama_member": k, "total_sampah": v} for k, v in data.items()]
+    hasil = sorted(hasil, key=lambda x: x["total_sampah"], reverse=True)
+    return hasil[:10]
+
 # ---- Produk
 
 def get_ringkasan_produk(start_date, end_date):#
@@ -906,7 +777,8 @@ def get_ringkasan_produk(start_date, end_date):#
 def get_linechart_jual(start_date, end_date):#
     qs = (DetailPenjualan.objects
           .filter(transaksi__tanggal__date__gte=start_date,
-                  transaksi__tanggal__date__lte=end_date)
+                  transaksi__tanggal__date__lte=end_date,
+                  transaksi__status="SELESAI")
           .values("transaksi__tanggal__date")
           .annotate(total=Sum(F("jumlah") * F("harga_satuan")))
           .order_by("transaksi__tanggal__date"))
@@ -922,53 +794,6 @@ def get_linechart_qty(start_date, end_date):#
           .order_by("transaksi__tanggal__date"))
     return qs
 
-def get_detail_produks(tahun=None, bulan=None):
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = Produk.objects.all()
-
-    # filter tahun penuh
-    if tahun:
-        qs = qs.filter(detailpenjualan__transaksi__tanggal__year=tahun)
-
-    # filter bulan spesifik (override tahun)
-    if bulan:
-        qs = qs.filter(detailpenjualan__transaksi__tanggal__month=bulan)
-
-    qs = (qs.filter(
-            Q(detailpenjualan__transaksi__status="SELESAI") |
-            Q(detailpenjualan__transaksi__status__isnull=True) |
-            Q(detailpenjualan__transaksi__status="")
-        )
-        .exclude(detailpenjualan__transaksi__status="VOID")
-        .annotate(
-            qty=Sum("detailpenjualan__jumlah"),
-            total_beli=Sum(
-                F("detailpenjualan__jumlah") *
-                Coalesce(F("detailpenjualan__harga_beli"), F("harga_beli"))
-            ),
-            total_jual=Sum(F("detailpenjualan__jumlah") * 
-                           F("detailpenjualan__harga_satuan")),
-            total_laba=Sum(
-                F("detailpenjualan__jumlah") *
-                (F("detailpenjualan__harga_satuan") -
-                 Coalesce(F("detailpenjualan__harga_beli"), F("harga_beli")))
-            )
-        )
-        .order_by("-qty"))
-
-    return [
-        {
-            "id_produk": p.id_produk,
-            "nama_produk": p.nama_produk,
-            "qty": p.qty or 0,
-            "total_beli": p.total_beli or 0,
-            "total_jual": p.total_jual or 0,
-            "total_laba": p.total_laba or 0,
-        }
-        for p in qs
-    ]
 
 def get_ringkasan_produk_kategori(start_date, end_date):
     qs = (DetailPenjualan.objects
@@ -1154,18 +979,6 @@ def get_detail_supplier(start_date, end_date):###
 
     return data
 
-# Stok
-def get_stok_pergerakan(start_date=None, end_date=None):
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = LogStok.objects.filter(tanggal__range=(start_date, end_date)).values(
-        "produk__nama_produk", "jenis_perubahan"
-    ).annotate(
-        stok_awal=Sum("stok_awal"),
-        stok_akhir=Sum("stok_akhir")
-    )
-    return list(qs)
 
 def get_top10_barang(start_date=None, end_date=None):
     qs = LogStok.objects.all()
@@ -1251,33 +1064,6 @@ def get_top10_kantor(start_date=None, end_date=None):
 
     return list(qs)
 
-def get_masuk_keluar_per_barang(produk_id, start_date=None, end_date=None):
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = LogStok.objects.filter(produk_id=produk_id)
-
-    if start_date and end_date:
-        qs = qs.filter(tanggal__range=(start_date, end_date))
-    data = qs.aggregate(
-        total_masuk=Sum(
-            Case(
-                When(jenis_perubahan__iexact="MASUK", then=F("stok_akhir") 
-                     - F("stok_awal")),
-                default=0,
-                output_field=IntegerField()
-            )
-        ),
-        total_keluar=Sum(
-            Case(
-                When(jenis_perubahan__iexact="KELUAR", then=F("stok_awal") 
-                     - F("stok_akhir")),
-                default=0,
-                output_field=IntegerField()
-            )
-        )
-    )
-    return data
 
 # ------ Dataset
 
@@ -1775,49 +1561,3 @@ def get_dataset_supplier(year=None, month=None, supplier=None):
         months = [m for m in months if m[0] == month]
 
     return dataset, months
-
-# Bar Chart Racing
-def top5_produk_penjualan():
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = DetailPenjualan.objects.values('nama_produk').annotate(
-        total=Sum('jumlah')).order_by('-total')[:5]
-    df = pd.DataFrame(list(qs))
-    return df
-
-def top5_produk_kategori():
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = DetailPenjualan.objects.values('produk__kategori_produk').annotate(
-        total=Sum('jumlah')).order_by('-total')[:5]
-    df = pd.DataFrame(list(qs))
-    return df
-
-def top5_member_tipe():
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = TransaksiPenjualan.objects.values('kode_member__tipe').annotate(
-        total=Sum('total_harga')).order_by('-total')[:5]
-    df = pd.DataFrame(list(qs))
-    return df
-
-def top5_member_ranting():
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = TransaksiPenjualan.objects.values('kode_member__ranting').annotate(
-        total=Sum('total_harga')).order_by('-total')[:5]
-    df = pd.DataFrame(list(qs))
-    return df
-
-def top5_supplier_pembelian():
-    """
-    Deprecated: This function is no longer used.
-    """
-    qs = TransaksiPembelian.objects.values('supplier__nama_supplier').annotate(
-        total=Sum('total_harga')).order_by('-total')[:5]
-    df = pd.DataFrame(list(qs))
-    return df

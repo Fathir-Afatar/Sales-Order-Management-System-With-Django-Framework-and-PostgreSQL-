@@ -86,17 +86,22 @@ function tambahProduk() {
  */
 function updateTotal() {
   const subtotals = document.querySelectorAll('#produkTable tbody .subtotal');
-  let subtotal= 0;
+  let subtotal = 0;
   subtotals.forEach(td => {
-    const val = td.textContent.replace(/\./g, '').replace(/Rp\s?/g, ''); // ambil angka saja
-    subtotal += parseFloat(val)  ||  0; 
+    const val = td.textContent.replace(/\./g, '').replace(/Rp\s?/g, '');
+    subtotal += parseFloat(val) || 0; 
   });
+
   // ambil diskon persen dari input
-  const diskonPersen = parseFloat(document.getElementById('diskonInput').value) || 0;
+  let diskonPersen = parseFloat(document.getElementById('diskonInput').value) || 0;
+
+  // validasi: tidak boleh <0 atau >100
+  if (diskonPersen < 0) diskonPersen = 0;
+  if (diskonPersen > 100) diskonPersen = 100;
+
   const nominalDiskon = subtotal * diskonPersen / 100;
   const totalAkhir = subtotal - nominalDiskon;
 
-  // tampilkan di footer tabel
   let tfoot = document.querySelector('#produkTable tfoot');
   if (!tfoot) {
     tfoot = document.createElement('tfoot');

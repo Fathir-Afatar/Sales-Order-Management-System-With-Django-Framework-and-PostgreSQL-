@@ -120,7 +120,6 @@ def cek_status_database():
             "status": "ERROR",
             "error": str(e)
         }
-
 def ambil_log_terakhir(jumlah=50):
     """
     Deprecated: This function is no longer used.
@@ -128,48 +127,12 @@ def ambil_log_terakhir(jumlah=50):
     return LogSistem.objects.order_by('-waktu')[:jumlah]
 
 
-def log_transaksi_berhasil(transaksi_id):
-    """
-    Deprecated: This function is no longer used.
-    """
-    log_info(f"Transasksi #{transaksi_id} berhasil disimpan")
-
-def log_transaksi_gagal(transaksi_id, error):
-    """
-    Deprecated: This function is no longer used.
-    """
-    log_error(f"Transaksi #{transaksi_id} gagal: {error}")
-
-def log_cetak_berhasil(transaksi_id):
-    """
-    Deprecated: This function is no longer used.
-    """
-    log_info(f"Nota transaksi #{transaksi_id} berhasil dicetak ke printer")
-
-def log_cetak_gagal(transaksi_id, error):
-    """
-    Deprecated: This function is no longer used.
-    """
-    log_error(f"Cetak nota transaksi #{transaksi_id} gagal: {error}")
-
-# catatan, tambah log di fungsi penting di semua Modul
-
-def log_fungsi(nama_fungsi):
-    """
-    Deprecated: This function is no longer used.
-    """
-    from functools import wraps
-    def decorator(func):
-        @wraps(func)
-        def wrapper(*args, **kwargs):
-            log_info(f"Fungsi {nama_fungsi} dipanggil")
-            return func(*args, **kwargs)
-        return wrapper
-    return decorator
-
 def cek_status_printer():
     """
     Deprecated: This function is no longer used.
+    This App is Web Development where the project runs on Server,
+    So user need "bridging" if wish to use this project also print
+    receipt note.
     """
     from pos_pintar.services.pengaturan_services import ambil_printer_default
     import usb.core

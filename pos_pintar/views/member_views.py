@@ -13,6 +13,7 @@ from django.contrib.auth.decorators import login_required
 # Local application
 from pos_pintar.models.master import Member, Kelurahan
 from pos_pintar.services import member_services
+from pos_pintar.helpers.excel_helper import member_excel_helper
 
 def tambah_member(request):
     """
@@ -274,35 +275,10 @@ def hapus_member(request, id_member):
 def export_member_excel_modul_member(request):
     """
     Export all members to an Excel file.
-
-    This view generates an Excel workbook containing member data
-    (code, name, phone, address, type, branch, influencer) and
-    returns it as a downloadable response.
-
-    Args:
-        request (HttpRequest): The incoming HTTP request.
-    
-    Returns:
-        HttpResponse: Excel file response with member data.
     """
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Member"
-    # Header Kolom
-    ws.append(["Kode", "Nama", "No HP", "Alamat", "Tipe",
-               "Ranting", "Influencer"])
-    # isi data dari database
-    for member in Member.objects.select_related("influencer").all():
-        ws.append([
-            member.kode_member,
-            member.nama,
-            member.no_hp,
-            member.alamat,
-            member.tipe,
-            member.ranting,
-            member.influencer.nama if member.influencer else ""
-        ])
-    # Response sebagai file Excel
+    members = Member.objects.select_related("influencer").all()
+    wb = member_excel_helper.build_helper_member_excel(members)
+
     response = HttpResponse(
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )

@@ -2,6 +2,11 @@
 {% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
+{% load static %}
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
+
+<script src="{% static 'js/laporan/sampah.js' %}"></script>
 
 <div class="container mt-4">
   <h3>{% trans "🗑️ Laporan Sampah" %}</h3>
@@ -26,7 +31,7 @@
   <div class="card mb-4">
     <div class="card-body">
       {% if ringkasan_jenis %}
-        {{ grafik_ringkasan|safe }}
+        <div id="chartRingkasan">
         <table class="table table-bordered mt-3">
           <thead>
             <tr>
@@ -53,11 +58,8 @@
   <h4 class="mt-4">{% trans "Top 10 Produk Penyumbang Sampah" %}</h4>
   <div class="card mb-4">
     <div class="card-body">
-      {% if grafik_produk %}
-        {{ grafik_produk|safe }}
-      {% else %}
+      <div id="chartProduk"></div>
         <p class="text-muted">{% trans "Belum ada data produk sampah di periode ini." %}</p>
-      {% endif %}
     </div>
   </div>
 
@@ -66,12 +68,16 @@
   <h4 class="mt-4">{% trans "Top 10 Member Penyumbang Sampah" %}</h4>
   <div class="card mb-4">
     <div class="card-body">
-      {% if grafik_member %}
-        {{ grafik_member|safe }}
-      {% else %}
+      <div id="chartMember"></div>
         <p class="text-muted">{% trans "Belum ada data member sampah di periode ini." %}</p>
-      {% endif %}
     </div>
   </div>
 </div>
+<script>
+  const charts = {{ charts_sampah|safe }};
+  renderRingkasanChart(charts);
+  renderProdukChart(charts);
+  renderMemberChart(charts);
+</script>
+
 {% endblock %}

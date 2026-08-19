@@ -29,9 +29,16 @@
 </div>
 
 <hr>
-<h4>Ringkasan Keseluruhan{{ year }}</h4>
-<!-- Chart Untuk line Pie-->
-{{ chart_normal|safe }}
+<h4>Ringkasan Keseluruhan {{ year }}</h4>
+<div id="chartNormal" style="width: 100%; height: 500px;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
+
+<script src="{% static 'js/laporan/ringkasan.js' %}"></script>
+<script>
+  renderRingkasanChart({{ chart_normal|safe }}, {{ year }});
+</script>
+
 
 <div class="row">
   <div class="col-md-4">
@@ -57,30 +64,58 @@
   </div>
 </div>
 
-<hr>
-<h4>Ringkasan Belanja Berdasarkan Tipe Member {{ year }}</h4>
-<!-- Chart Untuk line Pie-->
-{{ chart_member_tipe|safe }}
+<h4>Ringkasan Belanja Member {{ year }}</h4>
+<div id="chartMemberTipe" style="width: 100%; height: 500px;"></div>
+<div class="row mb-4">
+  <div class="col-12">
+  <script>
+  renderMemberTipeChart({{ chart_member_tipe|safe }}, {{ year }});
+  </script>
+  </div>
+</div>
 
-<hr>
-<h4>Ringkasan Belanja Berdasarkan Ranting Member {{ year }}</h4>
-<!-- Chart Untuk line Pie-->
-{{ chart_member_ranting|safe }}
+<div id="chartMemberRanting" style="width: 100%; height: 500px;"></div>
+<div class="row mb-4">
+  <div class="col-12">
+  <script>
+  renderMemberRantingChart({{ chart_member_ranting|safe }}, {{ year }});
+  </script>
+  </div>
+</div>
+
 
 <hr>
 <h4>Ringkasan Transaksi Supplier {{ year }}</h4>
-<!-- Chart Untuk line Pie-->
-{{ chart_supplier|safe }}
+<div id="chartSupplier" style="width: 100%; height: 500px;"></div>
+<div class="row mb-4">
+  <div class="col-12">
+  <script>
+  renderSupplierChart({{ chart_supplier|safe }}, {{ year }});
+  </script>
+  </div>
+</div>
 
 <hr>
 <h4>Ringkasan Penjualan Produk Per Kategori {{ year }}</h4>
-<!-- Chart Untuk line Pie-->
-{{ chart_kategori_produk|safe }}
+<div id="chartProdukKategori" style="width: 100%; height: 500px;"></div>
+<div class="row mb-4">
+  <div class="col-12">
+  <script>
+  renderProdukKategoriChart({{ chart_kategori_produk|safe }}, {{ year }});
+  </script>
+  </div>
+</div>
 
 <hr>
 <h4>Ringkasan Pengeluaran Per Akun {{ year }}</h4>
-<!-- Chart Untuk line Pie-->
-{{ chart_pengeluaran_akun|safe }}
+<div id="chartPengeluaranAkun" style="width: 100%; height: 500px;"></div>
+<div class="row mb-4">
+  <div class="col-12">
+  <script>
+  renderPengeluaranAkunChart({{ chart_pengeluaran_akun|safe }}, {{ year }});
+  </script>
+  </div>
+</div>
 
 <div class="row">
   {% for akun, info in pengeluaran.akun_data.items %}
@@ -96,10 +131,12 @@
 
 <hr>
 <h4>Ringkasan Transaksi Void {{ year }}</h4>
-
+<div id="chartVoid" style="width: 100%; height: 500px;"></div>
 <div class="row mb-4">
   <div class="col-12">
-    {{ chart_void|safe }}
+  <script>
+  renderVoidChart({{ chart_void|safe }}, {{ year }});
+  </script>
   </div>
 </div>
 

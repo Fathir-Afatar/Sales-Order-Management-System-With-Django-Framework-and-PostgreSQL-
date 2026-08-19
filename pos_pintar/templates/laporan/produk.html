@@ -2,6 +2,10 @@
 {% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
+{% load static %}
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
+<script src="{% static 'js/laporan/produk.js' %}"></script>
 
 <div class="container mt-4">
 
@@ -63,20 +67,15 @@
     </div>
   </div>
 
-  <!-- Grafik Penjualan -->
-    <div class="row mb-4">
-    <div class="col-12">
-        <h4>{% trans "📈 Total Penjualan (Harga Jual)" %}</h4>
-        {{ grafik_jual|safe }}
-    </div>
-    </div>
+  <div id="chartProdukJual"></div>
+  <div id="chartProdukQty"></div>
 
-    <div class="row mb-4">
-    <div class="col-12">
-        <h4>{% trans "📊 Qty Produk Terjual" %}</h4>
-        {{ grafik_qty|safe }}
-    </div>
-    </div>
+  <script>
+    const charts = {{ charts_produk|safe }};
+    renderProdukJualChart(charts);
+    renderProdukQtyChart(charts);
+  </script>
+
 
 </div>
 

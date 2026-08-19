@@ -2,6 +2,10 @@
 {% load i18n %}
 {% block laporan_content %}
 {% load humanize %}
+{% load static %}
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
+<script src="{% static 'js/laporan/supplier.js' %}"></script>
 
 <div class="container mt-4">
 
@@ -64,15 +68,14 @@
     </div>
   </div>
 
-  <!-- Grafik Total Pembelian -->
-  <div class="mb-4">
-    {{ grafik_total_html|safe }}
-  </div>
+  <div id="chartSupplierTotal"></div>
+  <div id="chartSupplierQty"></div>
 
-  <!-- Grafik Qty Terbeli -->
-  <div class="mb-4">
-    {{ grafik_qty_html|safe }}
-  </div>
+  <script>
+    const charts = {{ charts_supplier|safe }};
+    renderSupplierTotalChart(charts);
+    renderSupplierQtyChart(charts);
+  </script>
 
 </div>
 

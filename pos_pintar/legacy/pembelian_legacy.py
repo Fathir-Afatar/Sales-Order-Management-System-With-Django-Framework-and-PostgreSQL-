@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.shortcuts import render, redirect
 from django.utils.translation import gettext_lazy as _
 from pos_pintar.services import pembelian_services
+from django.contrib.auth.decorators import login_required
 
 def ambil_supplier_nama(supplier_id):
     """
@@ -113,4 +114,17 @@ def pembelian_koreksi(request, pembelian_id):
         "pembelian_id": pembelian_id,
         "header": pembelian["header"],
         "detail": pembelian["detail"]
+    })
+
+
+@login_required
+def pembelian_flat_nota(request, pembelian_id):
+    """
+    Deprecated: This function is no longer used.
+    """
+    pembelian = TransaksiPembelian.objects.get(id_pembelian=pembelian_id)
+    rows = pembelian_services.generate_flat_nota_pembelian(pembelian_id)
+    return render(request, "pembelian/flat_nota.html", {
+        "header": pembelian,
+        "rows": rows
     })
