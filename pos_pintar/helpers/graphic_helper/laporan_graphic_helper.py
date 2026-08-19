@@ -214,18 +214,30 @@ def build_helper_member_charts(data_tipe, periode_label, data_ranting):
     for item in data_tipe:
         tipe = item["kode_member__tipe"]
         if tipe not in tipe_dict:
-            tipe_dict[tipe] = {"x": [], "y": []}
-        tipe_dict[tipe]["x"].append(item["tgl"].strftime("%d/%m"))
-        tipe_dict[tipe]["y"].append(float(item["total"]))
+            tipe_dict[tipe] = []
+        tipe_dict[tipe].append((item["tgl"], float(item["total"])))
 
-    # group per ranting
     ranting_dict = {}
     for item in data_ranting:
         ranting = item["kode_member__ranting"]
         if ranting not in ranting_dict:
-            ranting_dict[ranting] = {"x": [], "y": []}
-        ranting_dict[ranting]["x"].append(item["tgl"].strftime("%d/%m"))
-        ranting_dict[ranting]["y"].append(float(item["total"]))
+            ranting_dict[ranting] = []
+        ranting_dict[ranting].append((item["tgl"], float(item["total"])))
+
+    # sort tiap trace berdasarkan tanggal
+    for tipe, values in tipe_dict.items():
+        values.sort(key=lambda x: x[0])
+        tipe_dict[tipe] = {
+            "x": [v[0].strftime("%d/%m") for v in values],
+            "y": [v[1] for v in values]
+        }
+
+    for ranting, values in ranting_dict.items():
+        values.sort(key=lambda x: x[0])
+        ranting_dict[ranting] = {
+            "x": [v[0].strftime("%d/%m") for v in values],
+            "y": [v[1] for v in values]
+        }
 
     return {
         "tipe_traces": tipe_dict,
