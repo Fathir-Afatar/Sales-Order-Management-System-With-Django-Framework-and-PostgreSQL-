@@ -1683,3 +1683,19 @@ def barchart_dashboard(request):
         'supplier_pembelian': laporan_services.top5_supplier_pembelian(),
     }
     return render(request, 'laporan/barchart.html', context)
+
+def laporan_api(request, jenis):
+    year = int(request.GET.get("year", timezone.now().year))
+
+    if jenis == "ringkasan":
+        data = laporan_services.get_ringkasan_tahunan(year)
+        charts = laporan_graphic_helper.build_ringkasan_charts(data, year)
+        result = charts
+    elif jenis == "supplier":
+        supplier = laporan_services.get_supplier_ringkasan(year)
+        result = laporan_graphic_helper.build_helper_supplier_ringkasan_chart(supplier)
+    # dst untuk menu lain…
+
+    response = JsonResponse(result, safe=False)
+    response["Cache-Control"] = "public, max-age=300, s-maxage=300"
+    return response
