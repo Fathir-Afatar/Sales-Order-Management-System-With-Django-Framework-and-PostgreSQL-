@@ -6,6 +6,7 @@ from django.conf.urls.static import static
 urlpatterns = [
     # Laporan utama
     path("", laporan_views.laporan_base_view, name="laporan_base"),
+    path("api/<str:jenis>/", laporan_views.laporan_api, name="laporan_ringkasan_api"),
     path("laporan/ringkasan/", laporan_views.laporan_ringkasan_view, name="laporan_ringkasan"),
     path("laporan/penjualan/", laporan_views.laporan_penjualan_view, name="laporan_penjualan"),
     path("laporan/pembelian/", laporan_views.laporan_pembelian_view, name="laporan_pembelian"),
