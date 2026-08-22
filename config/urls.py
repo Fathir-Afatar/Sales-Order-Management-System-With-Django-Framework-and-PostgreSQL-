@@ -14,8 +14,14 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+# Django
 from django.contrib import admin
 from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
+from django.http import HttpResponse
+
+# Local application
 from pos_pintar.auth_views import dashboard_view
 from pos_pintar.views.nota_views import nota_json
 from pos_pintar import views
@@ -23,10 +29,17 @@ from pos_pintar import auth_views
 from pos_pintar.views.ringkasan_views import ringkasan_view
 from pos_pintar.views.form_penjualan import form_penjualan
 from pos_pintar.views import stok_views
-from django.conf import settings
-from django.conf.urls.static import static
+
+
+def robots_txt(request):
+    lines = [
+        "User-agent: *",
+        "Disallow: /",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain")
 
 urlpatterns = [
+    path("robots.txt", robots_txt),
     path('',auth_views.login_view, name='login'),
     path('dashboard/', dashboard_view, name='dashboard'),
     path('api/nota/<int:transaksi_id>/', nota_json, name='nota_json'),
