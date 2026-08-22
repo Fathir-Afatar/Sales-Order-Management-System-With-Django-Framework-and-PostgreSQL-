@@ -1685,6 +1685,8 @@ def barchart_dashboard(request):
 
 def laporan_api(request, jenis):
     year = int(request.GET.get("year", timezone.now().year))
+    start_date_str = request.GET.get("start_date")
+    end_date_str = request.GET.get("end_date")
 
     if jenis == "ringkasan":
         data = laporan_services.get_ringkasan_tahunan(year)
@@ -1703,22 +1705,16 @@ def laporan_api(request, jenis):
         pengeluaran_akun = laporan_services.get_pengeluaran_per_akun_tahunan(year)
         charts_pengeluaran_akun = laporan_graphic_helper.build_helper_pengeluaran_akun_chart(pengeluaran_akun)
 
-        result = charts, charts_member, charts_supplier, charts_kategori_produk, charts_pengeluaran_akun
+        result = {
+            "ringkasan": charts,
+            "member": charts_member,
+            "supplier": charts_supplier,
+            "kategori_produk": charts_kategori_produk,
+            "pengeluaran_akun": charts_pengeluaran_akun,
+        }
+
 
     elif jenis == "penjualan":
-        today = timezone.now().date()
-        start_date_str = request.GET.get("start_date")
-        end_date_str = request.GET.get("end_date")
-        if start_date_str and end_date_str:
-            try:
-                start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
-                end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
-            except ValueError:
-                start_date = today.replace(day=1)
-                end_date = today
-        else:
-            start_date = today.replace(day=1)
-            end_date = today
         periode_text = f"Periode {start_date.strftime('%d %b %Y')} - {end_date.strftime('%d %b %Y')}"
 
         qs = TransaksiPenjualan.objects.filter(tanggal__range=(
@@ -1732,9 +1728,6 @@ def laporan_api(request, jenis):
         result = charts
 
     elif jenis == "pembelian":
-        start_date_str = request.GET.get("start_date")
-        end_date_str = request.GET.get("end_date")
-
         today = date.today()
         default_start = today.replace(day=1)
         default_end = today
