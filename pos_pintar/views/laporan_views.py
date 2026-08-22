@@ -750,7 +750,6 @@ def laporan_member_detail(request, id_member):
     return render(request, "laporan/member_detail.html", context)
 
 # Produk
-
 @login_required
 def laporan_produk_view(request):
     bulan_str = request.GET.get("bulan")
@@ -1690,12 +1689,172 @@ def laporan_api(request, jenis):
     if jenis == "ringkasan":
         data = laporan_services.get_ringkasan_tahunan(year)
         charts = laporan_graphic_helper.build_ringkasan_charts(data, year)
-        result = charts
-    elif jenis == "supplier":
+
+        member_tipe = laporan_services.get_member_belanja_per_tipe(year)
+        member_ranting = laporan_services.get_member_belanja_per_ranting(year)
+        charts_member = laporan_graphic_helper.build_helper_member_charts_ringkasan(member_tipe, member_ranting, year)
+
         supplier = laporan_services.get_supplier_ringkasan(year)
-        result = laporan_graphic_helper.build_helper_supplier_ringkasan_chart(supplier)
-    # dst untuk menu lain…
+        charts_supplier = laporan_graphic_helper.build_helper_supplier_ringkasan_chart(supplier)
+
+        kategori_produk = laporan_services.get_produk_kategori_ringkasan(year)
+        charts_kategori_produk = laporan_graphic_helper.build_helper_produk_kategori_chart(kategori_produk)
+
+        pengeluaran_akun = laporan_services.get_pengeluaran_per_akun_tahunan(year)
+        charts_pengeluaran_akun = laporan_graphic_helper.build_helper_pengeluaran_akun_chart(pengeluaran_akun)
+
+        result = charts, charts_member, charts_supplier, charts_kategori_produk, charts_pengeluaran_akun
+
+    elif jenis == "penjualan":
+        today = timezone.now().date()
+        start_date_str = request.GET.get("start_date")
+        end_date_str = request.GET.get("end_date")
+        if start_date_str and end_date_str:
+            try:
+                start_date = datetime.strptime(start_date_str, "%Y-%m-%d").date()
+                end_date = datetime.strptime(end_date_str, "%Y-%m-%d").date()
+            except ValueError:
+                start_date = today.replace(day=1)
+                end_date = today
+        else:
+            start_date = today.replace(day=1)
+            end_date = today
+        periode_text = f"Periode {start_date.strftime('%d %b %Y')} - {end_date.strftime('%d %b %Y')}"
+
+        qs = TransaksiPenjualan.objects.filter(tanggal__range=(
+            start_date, end_date), status="SELESAI")
+        daily_sales = qs.annotate(hari=TruncDate("tanggal")).values("hari").annotate(
+            total=Sum("total_harga"),jumlah=Count("id_transaksi")).order_by("hari")
+
+        charts = laporan_graphic_helper.build_penjualan_charts(
+            qs, daily_sales, periode_text)
+
+        result = charts
+
+    elif jenis == "pembelian":
+        start_date_str = request.GET.get("start_date")
+        end_date_str = request.GET.get("end_date")
+
+        today = date.today()
+        default_start = today.replace(day=1)
+        default_end = today
+
+        start_date_obj = parse_date(start_date_str, default_start)
+        end_date_obj = parse_date(end_date_str, default_end)
+
+        start_date = start_date_obj.strftime("%Y-%m-%d")
+        end_date = end_date_obj.strftime("%Y-%m-%d")
+
+        if not start_date or not end_date:
+            today = date.today()
+            start_date = today.replace(day=1).strftime("%Y-%m-%d")
+
+        harian = laporan_services.get_pembelian_harian(start_date, end_date)
+        mingguan = laporan_services.get_pembelian_mingguan(start_date, end_date)
+
+        # Kalender bulanan
+        year, month = start_date_obj.year, start_date_obj.month
+        periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
+
+        # Data harian
+        labels_harian = [d["tanggal"].strftime("%d/%m") for d in harian]
+        values_harian = [d["total"] for d in harian]
+
+        # Data mingguan
+        labels_mingguan = [f"Minggu {d['minggu']}" for d in mingguan]
+        values_mingguan = [d["total"] for d in mingguan]
+
+        charts = laporan_graphic_helper.build_pembelian_charts(
+            labels_harian, values_harian, periode_text,
+            labels_mingguan, values_mingguan)
+
+        result = charts
+
+    elif jenis == "pengeluaran":
+        periode_text = f"{start_date_obj.strftime('%d %B %Y')} s/d {end_date_obj.strftime('%d %B %Y')}"
+
+        per_akun_harian, _, _ = laporan_services.get_pengeluaran_harian_per_akun(
+            start_date, end_date)
+        per_akun = laporan_services.get_pengeluaran_per_akun(start_date, end_date)
+        per_akun = laporan_graphic_helper.build_helper_pengeluaran_per_akun_charts(per_akun)
+
+        # total per hari
+        labels_harian = [d["date"].strftime("%d/%m") for d in harian]
+        values_harian = [d["total"] for d in harian]
+
+        charts = laporan_graphic_helper.build_helper_pengeluaran_harian_charts(
+            labels_harian, values_harian, periode_text, per_akun_harian)
+
+        result = charts
+
+    elif jenis == "member":
+        data_tipe = laporan_services.get_linechart_tipe(start_date, end_date)
+        data_ranting = laporan_services.get_linechart_ranting(start_date, end_date)
+        periode_label = f"{start_date.strftime('%B %Y')}"
+
+        charts = laporan_graphic_helper.build_helper_member_charts(
+            data_tipe, periode_label, data_ranting, start_date, end_date)
+
+        result = charts
+    
+    elif jenis == "produk":
+        qs = DetailPenjualan.objects.filter(
+            transaksi__tanggal__date__gte=start_date,
+            transaksi__tanggal__date__lte=end_date,
+            transaksi__status="SELESAI"
+        )
+
+        data_jual = laporan_services.get_linechart_jual(start_date, end_date)
+        data_qty = laporan_services.get_linechart_qty(start_date, end_date)
+
+        charts = laporan_graphic_helper.build_helper_produk_charts(
+            qs, data_qty, data_jual, start_date, end_date)
+
+        result = charts
+    
+    elif jenis == "supplier":
+        df_total = laporan_services.get_linechart_supplier_total(start_date, end_date)
+
+        data_qty = laporan_services.get_linechart_supplier_qty(start_date, end_date)
+
+        charts = laporan_graphic_helper.build_helper_supplier_charts(
+            df_total, start_date, data_qty)
+
+        result = charts
+
+    elif jenis == "stok":
+        top10 = laporan_services.get_top10_barang(start_date_obj, end_date_obj)
+
+        top10_rusak = laporan_services.get_top10_rusak(start_date_obj, end_date_obj)
+
+        top10_kantor = laporan_services.get_top10_kantor(start_date_obj, end_date_obj)
+
+        top10_return = laporan_services.get_top10_return(start_date_obj, end_date_obj)
+
+        charts = laporan_graphic_helper.build_helper_stok_charts(top10, periode_text,
+                                                                top10_rusak, top10_kantor,
+                                                                top10_return)
+
+        result = charts
+
+    elif jenis == "sampah":
+        ringkasan_jenis = laporan_services.get_ringkasan_sampah_per_jenis(
+            start_date, end_date)
+        top_produk = laporan_services.get_top10_produk_sampah(start_date, end_date)
+        top_member = laporan_services.get_top10_member_sampah(start_date, end_date)
+
+        charts = laporan_graphic_helper.build_helper_sampah_charts(
+            ringkasan_jenis, top_produk, top_member)
+
+        result = charts
 
     response = JsonResponse(result, safe=False)
     response["Cache-Control"] = "public, max-age=300, s-maxage=300"
     return response
+
+# Parse string ke date, atau pakai default
+def parse_date(s, default):
+    try:
+        return datetime.strptime(s, "%Y-%m-%d").date() if s else default
+    except ValueError:
+        return default
