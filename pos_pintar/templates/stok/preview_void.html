@@ -1,38 +1,39 @@
 {% load humanize %}
+{% load i18n %}
 
 {% if transaksi %}
   {% if transaksi.id_transaksi %}
     <!-- Preview untuk Penjualan -->
-    <h4>Penjualan #{{ transaksi.id_transaksi }} ({{ transaksi.status }})</h4>
-    <p>Tanggal: {{ transaksi.tanggal|date:" j F Y" }}</p>
-    <p>Total Harga: {{ transaksi.total_harga|floatformat:0|intcomma }}</p>
-    <p>Nama: {{ transaksi.nama_member }}</p>
-    <p>Ranting: {{ transaksi.kode_member.ranting }}</p>
-    <p>Tipe: {{ transaksi.kode_member.tipe }}</p>
+    <h4>{% trans "Penjualan " %} #{{ transaksi.id_transaksi }} ({{ transaksi.status }})</h4>
+    <p>{% trans "Tanggal" %}: {{ transaksi.tanggal|date:" j F Y" }}</p>
+    <p>{% trans "Total Harga" %}: {{ transaksi.total_harga|floatformat:0|intcomma }}</p>
+    <p>{% trans "Nama" %}: {{ transaksi.nama_member }}</p>
+    <p>{% trans "Ranting" %}: {{ transaksi.kode_member.ranting }}</p>
+    <p>{% trans "Tipe" %}: {{ transaksi.kode_member.tipe }}</p>
     <ul>
       {% for d in detail %}
-        <li>{{ d.nama_produk }} - Qty: {{ d.jumlah }} - Harga: {{ d.harga_satuan|floatformat:0|intcomma }}</li>
+        <li>{{ d.nama_produk }} - Qty: {{ d.jumlah }} - {% trans "Harga" %}: {{ d.harga_satuan|floatformat:0|intcomma }}</li>
       {% endfor %}
     </ul>
 
   {% elif transaksi.id_pembelian %}
     <!-- Preview untuk Pembelian -->
-    <h4>Pembelian #{{ transaksi.id_pembelian }} ({{ transaksi.status }})</h4>
-    <p>Tanggal: {{ transaksi.tanggal }}</p>
-    <p>Supplier: {{ transaksi.nama_supplier }}</p>
-    <p>Total Harga: {{ transaksi.total_harga|floatformat:0|intcomma }}</p>
+    <h4>{% trans "Pembelian" %} #{{ transaksi.id_pembelian }} ({{ transaksi.status }})</h4>
+    <p>{% trans "Tanggal:" %} {{ transaksi.tanggal }}</p>
+    <p>{% trans "Supplier:" %} {{ transaksi.nama_supplier }}</p>
+    <p>{% trans "Total Harga:" %} {{ transaksi.total_harga|floatformat:0|intcomma }}</p>
     <ul>
       {% for d in detail %}
-        <li>{{ d.nama_produk }} - Qty: {{ d.qty }} - Harga: {{ d.harga_beli|floatformat:0|intcomma }}</li>
+        <li>{{ d.nama_produk }} - Qty: {{ d.qty }} - {% trans "Harga:" %} {{ d.harga_beli|floatformat:0|intcomma }}</li>
       {% endfor %}
     </ul>
   {% endif %}
 
 {% elif log %}
   <!-- Preview untuk Return -->
-  <h4>Return Log #{{ log.id_log }} ({{ log.status }})</h4>
-  <p>Tanggal: {{ log.tanggal }}</p>
-  <p>Produk: {{ log.produk.nama_produk }}</p>
-  <p>Jumlah: {{ log.jumlah }}</p>
-  <p>Keterangan: {{ log.keterangan }}</p>
+  <h4>{% trans "Return Log" %} #{{ log.id_log }} ({{ log.status }})</h4>
+  <p>{% trans "Tanggal" %}: {{ log.tanggal }}</p>
+  <p>{% trans "Produk" %}: {{ log.produk.nama_produk }}</p>
+  <p>{% trans "Jumlah" %}: {{ log.jumlah }}</p>
+  <p>{% trans "Keterangan" %}: {{ log.keterangan }}</p>
 {% endif %}

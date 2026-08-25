@@ -1,6 +1,7 @@
 {% extends 'ml/ml_base.html' %}
 {% load static %}
 {% block content %}
+{% load i18n %}
 
 <div class="d-flex justify-content-between mb-3">
   <!-- Tombol Back -->
@@ -16,11 +17,11 @@
 
 <link rel="stylesheet" href="{% static 'css/ml_stok.css' %}">
 
-<h2>Logs Training</h2>
+<h2>{% trans "Logs Training" %}</h2>
 
 <div class="d-flex justify-content-between mb-3">
   <a href="?month={{ prev_month }}&year={{ prev_year }}" class="btn btn-outline-primary">
-    &laquo; Bulan Kemarin
+    &laquo; {% trans "Bulan Kemarin" %}
   </a>
 
   <form method="get" class="d-flex">
@@ -38,7 +39,7 @@
   </form>
 
   <a href="?month={{ next_month }}&year={{ next_year }}" class="btn btn-outline-primary">
-    Bulan Berikutnya &raquo;
+    {% trans "Bulan Berikutnya" %} &raquo;
   </a>
 </div>
 
@@ -46,10 +47,10 @@
 <table class="table table-striped">
   <thead>
     <tr>
-      <th>Model</th>
-      <th>Tanggal Training</th>
-      <th>Status</th>
-      <th>Catatan</th>
+      <th>{% trans "Model" %}</th>
+      <th>{% trans "Tanggal Training" %}</th>
+      <th>{% trans "Status" %}</th>
+      <th>{% trans "Catatan" %}</th>
     </tr>
   </thead>
   <tbody>

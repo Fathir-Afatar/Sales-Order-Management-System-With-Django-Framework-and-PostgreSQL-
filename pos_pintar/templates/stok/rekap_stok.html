@@ -17,6 +17,10 @@
   </a>
 </div>
 
+<h5 class="mt-4 text-center mb-3">
+    {% trans "Rekap Perubahan Stok - Periode" %} {{ tanggal_label }}
+</h5>
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 <form method="get" class="mb-3">
     <input type="hidden" name="tab" value="rekap">
@@ -40,22 +44,18 @@
     </div>
 </form>
 
-<h5 class="mt-4 text-center mb-3">
-    Rekap Perubahan Stok - Periode {{ tanggal_label }}
-</h5>
-
 {% if rekap %}
 
     <div class="alert alert-warning mt-3">
-    <strong>Perhitungan Rekap Stok:</strong><br>
-    - <em>Stok Awal</em> : jumlah stok sebelum periode.<br>
-    - <em>Masuk</em> : barang masuk dari pembelian atau pengganti return.<br>
-    - <em>Keluar</em> : barang keluar untuk penjualan.<br>
-    - <em>Rusak</em> : stok berkurang karena barang rusak.<br>
-    - <em>Kantor</em> : stok berkurang karena dipakai internal kantor.<br>
-    - <em>Return</em> : stok berkurang karena dikembalikan ke supplier.<br>
-    - <em>Void</em>: stok kembali ke kondisi semula.<br>
-    - <em>Stok Akhir</em> = Stok Awal + Masuk - (Keluar + Rusak + Kantor + Return) -+ Void.<br>
+    <strong>{% trans "Perhitungan Rekap Stok:" %}</strong><br>
+    - <em>{% trans "Stok Awal" %}</em> : {% trans "jumlah stok sebelum periode." %}<br>
+    - <em>{% trans "Masuk" %}</em> : {% trans "barang masuk dari pembelian atau pengganti return." %}<br>
+    - <em>{% trans "Keluar" %}</em> : {% trans "barang keluar untuk penjualan." %}<br>
+    - <em>{% trans "Rusak" %}</em> : {% trans "stok berkurang karena barang rusak." %}<br>
+    - <em>{% trans "Kantor" %}</em> : {% trans "stok berkurang karena dipakai internal kantor." %}<br>
+    - <em>{% trans "Return" %}</em> : {% trans "stok berkurang karena dikembalikan ke supplier." %}<br>
+    - <em>{% trans "Void" %}</em>: {% trans "stok kembali ke kondisi semula." %}<br>
+    - <em>{% trans "Stok Akhir" %}</em> = {% trans "Stok Awal + Masuk - (Keluar + Rusak + Kantor + Return) -+ Void." %}<br>
     </div>
 
     <div class="alert alert-info mt-2">

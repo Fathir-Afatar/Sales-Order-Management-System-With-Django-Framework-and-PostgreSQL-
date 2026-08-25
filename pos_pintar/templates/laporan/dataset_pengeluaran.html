@@ -9,9 +9,9 @@
 
 <form method="get" class="row g-3 mb-3 align-items-end">
   <div class="col-auto">
-    <label for="account">Akun:</label>
+    <label for="account">{% trans "Akun" %}:</label>
     <select name="account" id="account" class="form-control">
-      <option value="">-- Semua Akun --</option>
+      <option value="">{% trans "-- Semua Akun --" %}</option>
       {% for acc in account_list %}
         <option value="{{ acc.name }}" {% if account == acc.name %}selected{% endif %}>
           {{ acc.name }} - {{ acc.description }}
@@ -21,9 +21,9 @@
   </div>
 
   <div class="col-auto">
-    <label for="category">Kategori:</label>
+    <label for="category">{% trans "Kategori" %}:</label>
     <select name="category" id="category" class="form-control">
-      <option value="">-- Semua Kategori --</option>
+      <option value="">{% trans "-- Semua Kategori --" %}</option>
       {% for cat in category_list %}
         <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
       {% endfor %}
@@ -31,7 +31,7 @@
   </div>
 
   <div class="col-auto">
-    <label for="year">Tahun:</label>
+    <label for="year">{% trans "Tahun" %}:</label>
     <select name="year" id="year" class="form-control">
       {% for th in pilihan_tahun %}
         <option value="{{ th }}" {% if year == th %}selected{% endif %}>{{ th }}</option>

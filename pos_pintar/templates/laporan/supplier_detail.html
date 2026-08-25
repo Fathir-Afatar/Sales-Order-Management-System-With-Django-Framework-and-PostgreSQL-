@@ -8,10 +8,10 @@
 <script src="{% static 'js/laporan/supplier_detail.js' %}"></script>
 
 <div class="container mt-4">
-  <h2>📦 Detail Supplier: {{ supplier.nama_supplier }}</h2>
-  <p>Kode: {{ supplier.kode_supplier }}</p>
-  <p>Alamat: {{ supplier.alamat }}</p>
-  <p>No HP: {{ supplier.no_hp }}</p>
+  <h2>{% trans "📦 Detail Supplier" %}: {{ supplier.nama_supplier }}</h2>
+  <p>{% trans "Kode" %}: {{ supplier.kode_supplier }}</p>
+  <p>{% trans "Alamat" %}: {{ supplier.alamat }}</p>
+  <p>{% trans "No HP" %}: {{ supplier.no_hp }}</p>
 
   <!-- Navigasi Bulan -->
   <form method="get" class="row g-2 mb-3 align-items-center">
@@ -30,7 +30,11 @@
   <!-- Grafik -->
   <h4>{% trans "📈 Grafik Total Pembelian" %}</h4>
 
-  <div id="chartSupplierDetail"></div>
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <div id="chartSupplierDetail"></div>
+    </div>
+  </div>
 
   <script>
     const charts = {{ charts_supplier_detail|safe }};

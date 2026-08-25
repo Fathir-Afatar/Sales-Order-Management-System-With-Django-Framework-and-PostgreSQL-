@@ -31,10 +31,10 @@
       <div class="card text-center">
         <div class="card-body">
           <h5 class="card-title">{{ r.kategori }}</h5>
-          <p class="card-text">Qty: {{ r.total_qty }}</p>
-          <p class="card-text">Beli: {{ pengaturan.simbol_mata_uang }} {{ r.total_beli|floatformat:0|intcomma }}</p>
-          <p class="card-text">Jual: {{ pengaturan.simbol_mata_uang }} {{ r.total_jual|floatformat:0|intcomma }}</p>
-          <p class="card-text">Laba: {{ pengaturan.simbol_mata_uang }} {{ r.total_laba|floatformat:0|intcomma }}</p>
+          <p class="card-text">{% trans "Qty" %}: {{ r.total_qty }}</p>
+          <p class="card-text">{% trans "Beli" %}: {{ pengaturan.simbol_mata_uang }} {{ r.total_beli|floatformat:0|intcomma }}</p>
+          <p class="card-text">{% trans "Jual" %}: {{ pengaturan.simbol_mata_uang }} {{ r.total_jual|floatformat:0|intcomma }}</p>
+          <p class="card-text">{% trans "Laba" %}: {{ pengaturan.simbol_mata_uang }} {{ r.total_laba|floatformat:0|intcomma }}</p>
         </div>
       </div>
     </div>

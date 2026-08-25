@@ -20,7 +20,7 @@
 <link  rel="stylesheet" href="{% static 'css/form_status_laporan.css' %}">
 
 <h3>{% trans "📋 Status Transaksi" %}</h3>
-<p>Tanggal: {{ tanggal|date:"d M Y" }}</p>
+<p>{% trans "Tanggal" %}: {{ tanggal|date:"d M Y" }}</p>
 
 <form method="get" class="mb-3 d-flex align-items-center">
   <!-- Navigasi Hari -->
@@ -88,7 +88,7 @@
           <form method="post" action="{% url 'update_transaksi' trx.pk %}?tanggal={{ tanggal|date:'Y-m-d' }}">
             {% csrf_token %}
             <select name="metode_bayar" class="form-select form-select-sm mb-1">
-              <option value="">--Pilih--</option>
+              <option value="">{% trans "--Pilih--" %}</option>
               <option value="CASH" {% if trx.metode_bayar == "CASH" %}selected{% endif %}>{% trans "Cash" %}</option>
               <option value="TRANSFER" {% if trx.metode_bayar == "TRANSFER" %}selected{% endif %}>{% trans "Transfer" %}</option>
             </select>

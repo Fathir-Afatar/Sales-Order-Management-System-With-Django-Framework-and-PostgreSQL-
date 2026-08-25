@@ -148,8 +148,8 @@ def prediksi_penjualan(request):
         pred_penjualan_bulan = model_penjualan.predict(hari_bulan).sum()
         pred_laba_bulan = model_laba.predict(hari_bulan).sum()
 
-        prediksi_minggu = f"Penjualan: Rp {pred_penjualan_minggu:,.0f}, Laba: Rp{pred_laba_minggu:,.0f}"
-        prediksi_bulan = f"Penjualan: Rp {pred_penjualan_bulan:,.0f}, Laba: Rp {pred_laba_bulan:,.0f}"
+        prediksi_minggu = f"Penjualan: {pred_penjualan_minggu:,.0f}, Laba: {pred_laba_minggu:,.0f}"
+        prediksi_bulan = f"Penjualan: {pred_penjualan_bulan:,.0f}, Laba: {pred_laba_bulan:,.0f}"
 
     # Hitung bulan sebelumnya & berikutnya
     prev_month, prev_year = (month - 1, year) if month > 1 else (12, year - 1)
@@ -174,13 +174,13 @@ def prediksi_penjualan(request):
         "years": years,
         'prediksi_minggu': prediksi_minggu,
         'prediksi_bulan': prediksi_bulan,
-        'pred_penjualan_minggu': f"Rp {pred_penjualan_minggu:,.0f}" if 
+        'pred_penjualan_minggu': f"{pred_penjualan_minggu:,.0f}" if 
             pred_penjualan_minggu is not None else None,
-        'pred_laba_minggu': f"Rp {pred_laba_minggu:,.0f}" if 
+        'pred_laba_minggu': f"{pred_laba_minggu:,.0f}" if 
             pred_laba_minggu is not None else None,
-        'pred_penjualan_bulan': f"Rp {pred_penjualan_bulan:,.0f}" if 
+        'pred_penjualan_bulan': f"{pred_penjualan_bulan:,.0f}" if 
             pred_penjualan_bulan is not None else None,
-        'pred_laba_bulan': f"Rp {pred_laba_bulan:,.0f}" if 
+        'pred_laba_bulan': f"{pred_laba_bulan:,.0f}" if 
             pred_laba_bulan is not None else None,
     }
 
@@ -220,8 +220,8 @@ def prediksi_pembelian(request):
         hari_bulan = [[hari_terakhir + 1] for i in range(1, 31)]
         pred_bulan = model.predict(hari_bulan).sum()
         
-        prediksi_minggu = f"Rp {pred_minggu:,.0f}"
-        prediksi_bulan = f"Rp {pred_bulan:,.0f}"
+        prediksi_minggu = f"{pred_minggu:,.0f}"
+        prediksi_bulan = f"{pred_bulan:,.0f}"
     
     # Contoh restock untuk produk id = 1
 
@@ -312,7 +312,7 @@ def prediksi_member(request):
                 'nama': member.nama,
                 'tipe': member.tipe,
                 'ranting':member.ranting,
-                'prediksi_bulan_depan': f"Rp {pred_bulan:,.0f}"
+                'prediksi_bulan_depan': f"{pred_bulan:,.0f}"
             })
 
     # Hitung bulan sebelumnya & berikutnya

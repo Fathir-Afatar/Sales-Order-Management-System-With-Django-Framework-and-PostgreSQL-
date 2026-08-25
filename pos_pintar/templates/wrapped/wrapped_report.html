@@ -2,6 +2,7 @@
 {% load humanize %}
 {% load custom_filters %}
 {% block content %}
+{% load i18n %}
 
 <div class="d-flex justify-content-between mb-3">
   <!-- Tombol Back -->
@@ -15,12 +16,12 @@
   </a>
 </div>
 
-<h2>Wrapped Report {{ periode }}</h2>
+<h2>{% trans "Wrapped Report" %} {{ periode }}</h2>
 
 <div class="mb-3">
-    <a href="?quick=today" class="btn btn-outline-secondary">Hari Ini</a>
-    <a href="?quick=month" class="btn btn-outline-secondary">Bulan Ini</a>
-    <a href="?quick=year" class="btn btn-outline-secondary">Tahun Ini</a>
+    <a href="?quick=today" class="btn btn-outline-secondary">{% trans "Hari Ini" %}</a>
+    <a href="?quick=month" class="btn btn-outline-secondary">{% trans "Bulan Ini" %}</a>
+    <a href="?quick=year" class="btn btn-outline-secondary">{% trans "Tahun Ini" %}</a>
 </div>
 
 <form method="get" class="row g-3 mb-4">
@@ -48,8 +49,8 @@
 <table class="table table-bordered table-sm">
   <thead>
     <tr>
-      <th>Laporan</th>
-      <th>Hasil</th>
+      <th>{% trans "Laporan" %}</th>
+      <th>{% trans "Hasil" %}</th>
     </tr>
   </thead>
     <tbody>

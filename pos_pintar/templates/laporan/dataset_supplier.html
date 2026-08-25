@@ -9,9 +9,9 @@
 
 <form method="get" class="row g-3 mb-3 align-items-end">
   <div class="col-auto">
-    <label for="supplier">Supplier:</label>
+    <label for="supplier">{% trans "Supplier" %}:</label>
     <select name="supplier" id="supplier" class="form-control">
-      <option value="">-- Semua Supplier --</option>
+      <option value="">{% trans "-- Semua Supplier --" %}</option>
       {% for sup in supplier_list %}
         <option value="{{ sup }}" {% if supplier == sup %}selected{% endif %}>{{ sup }}</option>
       {% endfor %}
@@ -19,7 +19,7 @@
   </div>
 
   <div class="col-auto">
-    <label for="year">Tahun:</label>
+    <label for="year">{% trans "Tahun" %}:</label>
     <select name="year" id="year" class="form-control">
       {% for th in pilihan_tahun %}
         <option value="{{ th }}" {% if year == th %}selected{% endif %}>{{ th }}</option>
@@ -28,7 +28,7 @@
   </div>
 
   <div class="col-auto">
-    <label for="month">Bulan:</label>
+    <label for="month">{% trans "Bulan" %}:</label>
     <input type="month" name="month" class="form-control" value="{{ month }}">
   </div>
   <div class="col-auto">

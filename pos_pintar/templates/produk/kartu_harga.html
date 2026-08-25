@@ -19,7 +19,7 @@
 
 <link rel="stylesheet" href="{% static 'css/kartu_harga.css' %}">
 
-<h2>Kartu Harga {% if produk %}{{ produk.nama_produk }}{% endif %} Bulan {{ bulan_nama }} {{ tahun }}</h2>
+<h2>{% trans "Kartu Harga" %} {% if produk %}{{ produk.nama_produk }}{% endif %} Bulan {{ bulan_nama }} {{ tahun }}</h2>
 
 <form method="get" class="filter-form">
   <label for="produk_id">{% trans "Produk:" %}</label>

@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist@3.5.1/plotly.min.js"></script>
 <script src="{% static 'js/laporan/member.js' %}"></script>
 
-<h3>Ringkasan Member ({{ ringkasan.periode }})</h3>
+<h3>{% trans "Ringkasan Member" %} ({{ ringkasan.periode }})</h3>
 
 <h2>{% trans "Filter Periode" %}</h2>
 <form method="get" class="row g-2 mb-3">
@@ -32,11 +32,11 @@
   <div class="col-md-3 mb-3">
     <div class="card h-100">
       <div class="card-header text-center bg-primary text-white">
-        Tipe: {{ s.kode_member__tipe }}
+        {% trans "Tipe" %}: {{ s.kode_member__tipe }}
       </div>
       <div class="card-body text-center">
-        <p>Jumlah Transaksi: {{ pengaturan.simbol_mata_uang }} {{ s.jumlah_transaksi|floatformat:0|intcomma }}</p>
-        <p>Frekuensi: {{ s.frekuensi }}</p>
+        <p>{% trans "Jumlah Transaksi" %}: {{ pengaturan.simbol_mata_uang }} {{ s.jumlah_transaksi|floatformat:0|intcomma }}</p>
+        <p>{% trans "Frekuensi" %}: {{ s.frekuensi }}</p>
       </div>
     </div>
   </div>
@@ -48,19 +48,28 @@
   <div class="col-md-3 mb-3">
     <div class="card h-100">
       <div class="card-header text-center bg-success text-white">
-        Ranting: {{ r.kode_member__ranting }}
+        {% trans "Ranting" %}: {{ r.kode_member__ranting }}
       </div>
       <div class="card-body text-center">
-        <p>Jumlah Transaksi: {{ pengaturan.simbol_mata_uang }} {{ r.jumlah_transaksi|floatformat:0|intcomma }}</p>
-        <p>Frekuensi: {{ r.frekuensi }}</p>
+        <p>{% trans "Jumlah Transaksi" %}: {{ pengaturan.simbol_mata_uang }} {{ r.jumlah_transaksi|floatformat:0|intcomma }}</p>
+        <p>{% trans "Frekuensi" %}: {{ r.frekuensi }}</p>
       </div>
     </div>
   </div>
   {% endfor %}
 </div>
 
-<div id="chartMemberTipe"></div>
-<div id="chartMemberRanting"></div>
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div id="chartMemberTipe"></div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div id="chartMemberRanting"></div>
+  </div>
+</div>
 
 <script>
   const charts = {{ charts_member|safe }};

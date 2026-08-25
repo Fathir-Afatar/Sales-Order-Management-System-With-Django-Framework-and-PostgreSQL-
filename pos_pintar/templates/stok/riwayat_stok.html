@@ -19,6 +19,10 @@
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
+<h4 class="mt-4 text-center mb-3">
+    {% trans "Riwayat Perubahan Stok" %}
+</h4>
+
 <form method="get" class="row g-2 mb-3">
     <input type="hidden" name="tab" value="rincian">
         <div class="col-auto">
@@ -33,27 +37,25 @@
     </div>
 </form>
 
-<h5 class="mt-4 text-center mb-3">
-    Riwayat Perubahan Stok
-</h5>
+
 
 <div class="text-center">
     <div class="btn-group mb-3" role="group">
-        <a href="?filter=AWAL" class="btn btn-outline-secondary">Awal</a>
-        <a href="?filter=MASUK" class="btn btn-outline-success">Masuk</a>
-        <a href="?filter=KELUAR" class="btn btn-outline-danger">Keluar</a>
-        <a href="?filter=RUSAK" class="btn btn-outline-dark">Rusak</a>
-        <a href="?filter=KANTOR" class="btn btn-outline-primary">Kantor</a>
-        <a href="?filter=RETURN" class="btn btn-outline-warning">Return</a>
-        <a href="?filter=VOID" class="btn btn-outline-info">Void</a>
-        <a href="?" class="btn btn-outline-secondary">Semua</a>
+        <a href="?filter=AWAL" class="btn btn-outline-secondary">{% trans "Awal" %}</a>
+        <a href="?filter=MASUK" class="btn btn-outline-success">{% trans "Masuk" %}</a>
+        <a href="?filter=KELUAR" class="btn btn-outline-danger">{% trans "Keluar" %}</a>
+        <a href="?filter=RUSAK" class="btn btn-outline-dark">{% trans "Rusak" %}</a>
+        <a href="?filter=KANTOR" class="btn btn-outline-primary">{% trans "Kantor" %}</a>
+        <a href="?filter=RETURN" class="btn btn-outline-warning">{% trans "Return" %}</a>
+        <a href="?filter=VOID" class="btn btn-outline-info">{% trans "Void" %}</a>
+        <a href="?" class="btn btn-outline-secondary">{% trans "Semua" %}</a>
     </div>
 </div>
 
 <div class="alert alert-info mt-2">
     <div>
-        Total Produk: <strong>{{ total_produk }}</strong> |
-        Jumlah Perubahan: <strong>{{ jumlah_perubahan }}</strong> |
+        {% trans "Total Produk" %}: <strong>{{ total_produk }}</strong> |
+        {% trans "Jumlah Perubahan" %}: <strong>{{ jumlah_perubahan }}</strong> |
     </div>
 </div>
 
@@ -61,14 +63,14 @@
   <table class="table table-striped">
     <thead>
       <tr>
-        <th>ID</th>
-        <th>Tanggal</th>
-        <th>Produk</th>
-        <th>Jenis Perubahan</th>
-        <th>Stok Awal</th>
-        <th>Jumlah</th>
-        <th>Stok Akhir</th>
-        <th>Keterangan</th>
+        <th>{% trans "ID" %}</th>
+        <th>{% trans "Tanggal" %}</th>
+        <th>{% trans "Produk" %}</th>
+        <th>{% trans "Jenis Perubahan" %}</th>
+        <th>{% trans "Stok Awal" %}</th>
+        <th>{% trans "Jumlah" %}</th>
+        <th>{% trans "Stok Akhir" %}</th>
+        <th>{% trans "Keterangan" %}</th>
       </tr>
     </thead>
     <tbody>

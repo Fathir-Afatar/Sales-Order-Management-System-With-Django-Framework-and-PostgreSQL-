@@ -32,12 +32,12 @@
             </select>
         </div>
         <div class="col-md-3">
-            <input type="text" name="nama" class="form-control" placeholder="Cari Nama Produk" value="{{ filter_nama }}">
+            <input type="text" name="nama" class="form-control" placeholder="{% trans 'Cari Nama Produk' %}" value="{{ filter_nama }}">
         </div>
             <div class="col-md-6 d-flex gap-2">
                 <button type="submit" class="btn btn-primary">{% trans "🔍 Cari" %}</button>
                 <a href="{% url 'produk_list' %}" class="btn btn-outline-secondary">{% trans "🔄 Reset" %}</a>
-                <a href="{% url 'produk_form' %}" class="btn btn-success"></i>{% trans "➕ Tambah Produk" %}</a>
+                <a href="{% url 'produk_form' %}" class="btn btn-success d-flex flex-column align-items-center"><span class="icon">➕</span><span class="label">{% trans "Tambah Produk" %}</span></a>
                 <a href="{% url 'produk_import' %}" class="btn btn-outline-primary">{% trans "📥 Import Excel" %}</i></a>
                 <a href="{% url 'export_products_excel' %}" class="btn btn-outline-primary">{% trans "📤 Export Excel" %}</i></a>
                 <a href="{% url 'paket_form' %}" class="btn btn-success"><i class="bi bi-box-seam"></i>{% trans "Tambah Paket" %}</a>

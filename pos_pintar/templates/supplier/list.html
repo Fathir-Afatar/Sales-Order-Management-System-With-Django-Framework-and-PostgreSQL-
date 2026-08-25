@@ -22,9 +22,9 @@
 <div class="contaner mt-4">
     <h2 class="mb-4">{% trans "🏭 Daftar Supplier" %}</h2>
     <form method="get" class="d-flex gap-2 mb-3">
-        <input type="text" name="q" class="form-control" placeholder="Cari nama ..." value="{{ keyword  }}">
+        <input type="text" name="q" class="form-control" placeholder="{% trans 'Cari nama ...' %}" value="{{ keyword  }}">
         <button type="submit" class="btn btn-primary">{% trans "🔍 Cari" %}</button>
-        <a href="{% url 'supplier_list' %}" class="btn btn-outline-secondary">{% trans "🔄 Reset Cari" %}</a>
+        <a href="{% url 'supplier_list' %}" class="btn btn-outline-secondary d-flex flex-column align-items-center"><span class="icon">🔄</span><span class="label">{% trans "Reset Cari" %}</span></a>
         <a href="{% url 'supplier_add' %}" class="btn btn-success d-flex flex-column align-items-center"><span class="icon">➕</span><span class="label">{% trans "Tambah Supplier" %}</span></a>
         <a href="{% url 'supplier_import' %}" class="btn btn-secondary">{% trans "📥 Import Excel" %}</a>
         <a href="{% url 'export_suppliers_excel' %}" class="btn btn-secondary">{% trans "📤 Export Excel" %}</a>

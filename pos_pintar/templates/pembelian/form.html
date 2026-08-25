@@ -36,7 +36,7 @@
       <!-- Kolom Produk -->
       <div class="col-5">
         <label for="produkInput" class="form-label">{% trans "Nama Produk:" %}</label>
-        <input list="produkList" id="produkInput" class="form-control" placeholder="Ketik nama produk">
+        <input list="produkList" id="produkInput" class="form-control" placeholder="{% trans 'Ketik nama produk' %}">
         <datalist id="produkList">
           {% for p in produk_list %}
             <option value="{{ p.kode_produk }} - {{ p.nama_produk }}" data-harga="{{ p.harga_beli|floatformat:0 }}"></option>

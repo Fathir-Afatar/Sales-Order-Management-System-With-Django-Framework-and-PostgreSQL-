@@ -32,13 +32,6 @@
     <input type="month" name="bulan" class="form-control" value="{{ bulan }}">
   </div>
   <div class="col-auto">
-    <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
-  </div>
-  <div class="col-auto">
-    <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
-    <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
-  </div>
-  <div class="col-auto">
     <select name="category_id" class="form-select">
       <option value="">{% trans "Semua Kategori" %}</option>
       {% for k in kategori_list %}
@@ -47,6 +40,13 @@
         </option>
       {% endfor %}
     </select>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-primary">{% trans "☰ Tampilkan" %}</button>
+  </div>
+  <div class="col-auto">
+    <a href="?bulan={{ prev_bulan }}" class="btn btn-secondary">{% trans "← Bulan Sebelumnya" %}</a>
+    <a href="?bulan={{ next_bulan }}" class="btn btn-secondary">{% trans "Bulan Berikutnya →" %}</a>
   </div>
 </form>
 

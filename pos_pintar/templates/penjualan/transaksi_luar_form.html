@@ -41,7 +41,7 @@
 
     <div class="col-md-6">
       <label for="nominal" class="form-label">{% trans "Nominal" %}</label>
-      <input type="number" name="nominal" id="nominal" class="form-control" placeholder="Masukkan nominal (Rp)" required>
+      <input type="number" name="nominal" id="nominal" class="form-control" placeholder="{% trans 'Masukkan nominal' %}" required>
       </div>
     </div>
 
@@ -56,14 +56,14 @@
 
     <div class="col-md-6">
       <label for="laba" class="form-label">{% trans "Laba (opsional)" %}</label>
-      <input type="number" name="laba" id="laba" class="form-control" placeholder="Opsional, isi jika ada">
+      <input type="number" name="laba" id="laba" class="form-control" placeholder="{% trans 'Opsional' %}">
       </div>
     </div>
 
     <div class="row mb-3">
       <div class="col-md-12">
         <label for="catatan" class="form-label">{% trans "Catatan" %}</label>
-        <textarea name="catatan" id="catatan" class="form-control" rows="2" placeholder="Tambahkan catatan jika perlu"></textarea>
+        <textarea name="catatan" id="catatan" class="form-control" rows="2" placeholder="{% trans 'Tambahkan catatan jika perlu' %}"></textarea>
       </div>
     </div>
 

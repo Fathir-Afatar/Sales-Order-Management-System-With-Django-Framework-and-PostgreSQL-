@@ -16,16 +16,16 @@
 </div>
 
 <div class="container mt-4">
-  <h4>Preview Nota - Transaksi #{{ transaksi_id }}</h4>
+  <h4>{% trans "Preview Nota" %} Transaksi #{{ transaksi_id }}</h4>
   {% if ringkasan %}
   <div class="alert alert-primary fw-bold">
-    Ringkasan Pesanan:<br>
-    Jumlah Produk: {{ ringkasan.jumlah_produk }} | 
-    Total Qty: {{ ringkasan.total_qty }} |
-    Ongkir: {{ pengaturan.simbol_mata_uang }} {{ ringkasan.ongkir|floatformat:0|intcomma }} |
-    Voucher: {{ pengaturan.simbol_mata_uang }} {{ ringkasan.voucher|floatformat:0|intcomma }} |
-    Total Belanja: {{ pengaturan.simbol_mata_uang }} {{ ringkasan.total_belanja|floatformat:0|intcomma }} |
-    Status : {{ transaksi.status }}
+    {% trans "Ringkasan Pesanan" %}:<br>
+    {% trans "Jumlah Produk" %}: {{ ringkasan.jumlah_produk }} | 
+    {% trans "Total Qty" %}: {{ ringkasan.total_qty }} |
+    {% trans "Ongkir" %}: {{ pengaturan.simbol_mata_uang }} {{ ringkasan.ongkir|floatformat:0|intcomma }} |
+    {% trans "Voucher" %}: {{ pengaturan.simbol_mata_uang }} {{ ringkasan.voucher|floatformat:0|intcomma }} |
+    {% trans "Total Belanja" %}: {{ pengaturan.simbol_mata_uang }} {{ ringkasan.total_belanja|floatformat:0|intcomma }} |
+    {% trans "Status" %} : {{ transaksi.status }}
   </div>
   {% endif %}
 
