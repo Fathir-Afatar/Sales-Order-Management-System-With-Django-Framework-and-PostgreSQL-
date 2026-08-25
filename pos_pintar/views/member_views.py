@@ -143,7 +143,7 @@ def member_form(request, id_member=None):
         form context, or redirect to 'member_list' after save.
     """
     tipe_values, ranting_values = member_services.member_filter()
-    member_list = Member.objects.all()
+    member_list = Member.objects.all().order_by("nama")
 
     if id_member:
         member = get_object_or_404(Member, pk=id_member)
@@ -172,7 +172,7 @@ def member_form(request, id_member=None):
         member.kode_member = kode_member
         influencer_id = request.POST.get('influencer_id')
         member.influencer = Member.objects.filter(
-            pk=influencer_id).first() if influencer_id else None
+            pk=influencer_id).order_by("nama") if influencer_id else None
         member.save()
         messages.success(request, _("Data Member berhasil diperbarui.") if 
                          id else _("Member berhasil ditambahkan."))

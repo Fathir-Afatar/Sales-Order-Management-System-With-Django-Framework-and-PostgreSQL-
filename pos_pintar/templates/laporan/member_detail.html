@@ -34,13 +34,16 @@
 
 <h5>{% trans "Grafik Jumlah Transaksi per Hari" %}</h5>
 
-<div id="chartMemberDetail"></div>
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div id="chartMemberDetail"></div>
+  </div>
+</div>
+
 <script>
   const charts = {{ charts_member_detail|safe }};
   renderMemberDetailChart(charts);
 </script>
-
-<div id="chartMemberDetail"></div>
 
 <h5>{% trans "Kalender Transaksi" %}</h5>
 <table class="table table-bordered text-center">

@@ -27,32 +27,32 @@
   </a>
 </div>
 
-<h3>Form Void Transaksi</h3>
+<h3>{% trans "Form Void Transaksi" %}</h3>
 <div id="preview-area" class="mt-3"></div>
 
 <form method="post" action="{% url 'void_form' %}">
   {% csrf_token %}
   <div class="form-group">
-    <label for="jenis">Jenis Transaksi</label>
+    <label for="jenis">{% trans "Jenis Transaksi" %}</label>
     <select name="jenis" id="jenis" class="form-control">
-      <option value="">-- Pilih Jenis --</option>
-      <option value="penjualan">Penjualan</option>
-      <option value="pembelian">Pembelian</option>
-      <option value="return">Return</option>
+      <option value="">{% trans "-- Pilih Jenis --" %}</option>
+      <option value="penjualan">{% trans "Penjualan" %}</option>
+      <option value="pembelian">{% trans "Pembelian" %}</option>
+      <option value="return">{% trans "Return" %}</option>
     </select>
   </div>
 
   <div class="form-group">
-    <label for="transaksi_id">Nomor Transaksi / Log</label>
+    <label for="transaksi_id">{% trans "Nomor Transaksi / Log" %}</label>
     <input type="text" name="transaksi_id" id="transaksi_id" class="form-control">
   </div>
 
   <div class="form-group">
-    <label for="alasan">Keterangan Void</label>
-    <textarea name="alasan" id="alasan" class="form-control" placeholder="Tuliskan alasan void..."></textarea>
+    <label for="alasan">{% trans "Keterangan Void" %}</label>
+    <textarea name="alasan" id="alasan" class="form-control" placeholder="{% trans 'Tuliskan alasan void...' %}"></textarea>
   </div>
 
-  <button type="button" class="btn btn-info" onclick="previewTransaksi()">Preview</button>
+  <button type="button" class="btn btn-info" onclick="previewTransaksi()">{% trans "Preview" %}</button>
 
   <div id="preview-area" class="mt-3"></div>
 
@@ -75,8 +75,5 @@ function previewTransaksi() {
     });
 }
 </script>
-
-
-
 
 {% endblock %}

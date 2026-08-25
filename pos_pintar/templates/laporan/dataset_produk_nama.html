@@ -5,13 +5,13 @@
 {% load custom_filters %}
 {% load static %}
 
-<h3>📊 Dataset Penjualan Per Nama Produk</h3>
+<h3>{% trans "📊 Dataset Penjualan Per Nama Produk" %}</h3>
 
 <form method="get" class="row g-3 mb-3 align-items-end">
   <div class="col-auto">
     <label for="nama_produk">Produk:</label>
     <select name="nama_produk" id="nama_produk" class="form-control">
-      <option value="">-- Semua Produk --</option>
+      <option value="">{% trans "-- Semua Produk --" %}</option>
       {% for nama in produk_list %}
         <option value="{{ nama }}" {% if nama_produk == nama %}selected{% endif %}>{{ nama }}</option>
       {% endfor %}
@@ -19,7 +19,7 @@
   </div>
 
   <div class="col-auto">
-    <label for="year">Tahun:</label>
+    <label for="year">{% trans "Tahun" %}:</label>
     <select name="year" id="year" class="form-control">
       {% for th in pilihan_tahun %}
         <option value="{{ th }}" {% if year == th %}selected{% endif %}>{{ th }}</option>
@@ -28,7 +28,7 @@
   </div>
 
   <div class="col-auto">
-    <label for="month">Bulan:</label>
+    <label for="month">{% trans "Bulan" %}:</label>
     <input type="month" name="month" class="form-control" value="{{ month }}">
   </div>
 

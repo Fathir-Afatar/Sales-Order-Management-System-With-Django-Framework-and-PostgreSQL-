@@ -18,6 +18,12 @@
   </a>
 </div>
 
+{% if tanggal_label %}
+  <h5 class="mt-4 text-center mb-3">
+    {% trans "Menampilkan Stok Terakhir Tanggal" %} {{ tanggal_label }}
+  </h5>
+{% endif %}
+
 <form method="get" class="mb-3">
   <div class="row g-2 align-items-end">
     <div class="col-md-3">
@@ -30,12 +36,6 @@
     </div>
   </div>
 </form>
-
-{% if tanggal_label %}
-  <h5 class="mt-4 text-center mb-3">
-    Menampilkan Stok Terakhir Tanggal {{ tanggal_label }}
-  </h5>
-{% endif %}
 
 {% if ringkasan %}
   <div class="alert alert-info mt-2">

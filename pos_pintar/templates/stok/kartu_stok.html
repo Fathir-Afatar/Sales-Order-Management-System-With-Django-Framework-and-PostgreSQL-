@@ -18,6 +18,10 @@
   </a>
 </div>
 
+<h4 class="mt-4 text-center mb-3">
+  {% trans "Kartu Stok Produk" %}
+</h4>
+
 <!-- Form tampilkan satu produk -->
 <form method="post" class="mb-3">
   {% csrf_token %}
@@ -80,14 +84,14 @@
 </form>
 
 <div class="alert alert-warning mt-3">
-  <strong>Perhitungan Rekap Stok:</strong><br>
-  - <em>Stok Awal</em> : jumlah stok sebelum periode.<br>
-  - <em>Masuk</em> : barang masuk dari pembelian atau pengganti return.<br>
-  - <em>Keluar</em> : barang keluar untuk penjualan.<br>
-  - <em>Rusak</em> : stok berkurang karena barang rusak.<br>
-  - <em>Kantor</em> : stok berkurang karena dipakai internal kantor.<br>
-  - <em>Return</em> : stok berkurang karena dikembalikan ke supplier.<br>
-  - <em>Stok Akhir</em> = Stok Awal + Masuk - (Keluar + Rusak + Kantor + Return).
+  <strong>{% trans "Perhitungan Rekap Stok:" %}</strong><br>
+  - <em>{% trans "Stok Awal" %}</em> : {% trans "jumlah stok sebelum periode." %}<br>
+  - <em>{% trans "Masuk" %}</em> : {% trans "barang masuk dari pembelian atau pengganti return." %}<br>
+  - <em>{% trans "Keluar" %}</em> : {% trans "barang keluar untuk penjualan." %}<br>
+  - <em>{% trans "Rusak" %}</em> : {% trans "stok berkurang karena barang rusak." %}<br>
+  - <em>{% trans "Kantor" %}</em> : {% trans "stok berkurang karena dipakai internal kantor." %}<br>
+  - <em>{% trans "Return" %}</em> : {% trans "stok berkurang karena dikembalikan ke supplier." %}<br>
+  - <em>{% trans "Stok Akhir" %}</em> = {% trans "Stok Awal + Masuk - (Keluar + Rusak + Kantor + Return)." %}
 </div>
 
 {% if kartu %}

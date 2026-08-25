@@ -21,14 +21,23 @@
     <button type="submit" formaction="{% url 'laporan_pengeluaran_export' %}" class="btn-success">📤 Export Excel</button>
 </form>
 
-<p>Periode: {{ periode_text }}</p>
+<p>{% trans "Periode" %}: {{ periode_text }}</p>
 
 <div class="alert alert-info mt-2">
-  Total Pengeluaran Keseluruhan dalam Rentang: <strong>{{ pengaturan.simbol_mata_uang }} {{ total_pengeluaran|floatformat:0|intcomma }}</strong>
+  {% trans "Total Pengeluaran Keseluruhan dalam Rentang" %}: <strong>{{ pengaturan.simbol_mata_uang }} {{ total_pengeluaran|floatformat:0|intcomma }}</strong>
 </div>
 
-<div id="chartPengeluaranHarian"></div>
-<div id="chartPengeluaranPerAkun"></div>
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div id="chartPengeluaranHarian"></div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div id="chartPengeluaranPerAkun"></div>
+  </div>
+</div>
 
 <script>
   const charts = {{ charts_pengeluaran|safe }};
@@ -76,7 +85,7 @@
 </div>
 
 <hr>
-<h4>Kalender Pengeluaran {{ month_name }} {{ year }}</h4>
+<h4>{% trans "Kalender Pengeluaran" %} {{ month_name }} {{ year }}</h4>
 
 <table class="table table-bordered text-center">
   <thead>

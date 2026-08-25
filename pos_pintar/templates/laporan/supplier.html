@@ -67,17 +67,25 @@
       </div>
     </div>
   </div>
-
-  <div id="chartSupplierTotal"></div>
-  <div id="chartSupplierQty"></div>
-
-  <script>
-    const charts = {{ charts_supplier|safe }};
-    renderSupplierTotalChart(charts);
-    renderSupplierQtyChart(charts);
-  </script>
-
 </div>
 
+
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div id="chartSupplierTotal"></div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div id="chartSupplierQty"></div>
+  </div>
+</div>
+
+<script>
+  const charts = {{ charts_supplier|safe }};
+  renderSupplierTotalChart(charts);
+  renderSupplierQtyChart(charts);
+</script>
 
 {% endblock %}

@@ -12,34 +12,82 @@
       <input type="file" name="file_excel" class="form-control" accept=".xlsx,.csv" required>
     </div>
     <button type="submit" name="action" value="preview" class="btn btn-info">👀 Preview</button>
-    <a href="{% url 'produk_list' %}" class="btn btn-secondary">🔙 Kembali</a>
+    <a href="{% url 'produk_list' %}" class="btn btn-secondary">{% trans "🔙 Kembali" %}</a>
   </form>
 
   <div class="alert alert-info mt-3">
-    <strong>Syarat Kolom:</strong><br>
-    - Nama<br>
-    - Kode<br>
-    - Kategori<br>
-    - Merk<br>
-    - Harga Beli<br>
-    - Harga Jual<br>
-    - Stok<br>
-    - Berat
+    <strong>{% trans "Syarat Kolom:" %}</strong><br>
+    - {% trans "Nama" %}<br>
+    - {% trans "Kode" %}<br>
+    - {% trans "Kategori" %}<br>
+    - {% trans "Merk" %}<br>
+    - {% trans "Harga Beli" %}<br>
+    - {% trans "Harga Jual" %}<br>
+    - {% trans "Stok" %}<br>
+    - {% trans "Berat" %}
   </div>
 
+<h5 class="mt-4">{% trans "Contoh Format Excel" %}</h5>
+<table class="table table-bordered table-striped">
+  <thead>
+    <tr>
+      <th>{% trans "Nama" %}</th>
+      <th>{% trans "Kode" %}</th>
+      <th>{% trans "Kategori" %}</th>
+      <th>{% trans "Merk" %}</th>
+      <th>{% trans "Harga Beli" %}</th>
+      <th>{% trans "Harga Jual" %}</th>
+      <th>{% trans "Stok" %}</th>
+      <th>{% trans "Berat" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Product A</td>
+      <td>0001</td>
+      <td>Food</td>
+      <td>Brand A</td>
+      <td>2000</td>
+      <td>3500</td>
+      <td>0</td>
+      <td>1000</td>
+    </tr>
+    <tr>
+      <td>Product B</td>
+      <td>0002</td>
+      <td>Drink</td>
+      <td>Brand B</td>
+      <td>3000</td>
+      <td>400</td>
+      <td>0</td>
+      <td>1500</td>
+    </tr>
+    <tr>
+      <td>Product C</td>
+      <td>00031</td>
+      <td>Snack</td>
+      <td>Brand C</td>
+      <td>5000</td>
+      <td>6500</td>
+      <td>0</td>
+      <td>2500</td>
+    </tr>
+  </tbody>
+</table>
+
   {% if preview %}
-    <h5 class="mt-4">Preview Isi File</h5>
+    <h5 class="mt-4">{% trans "Preview Isi File" %}</h5>
     <table class="table table-bordered table-striped">
       <thead>
         <tr>
-          <th>Nama</th>
-          <th>Kode</th>
-          <th>Kategori</th>
-          <th>Merk</th>
-          <th>Harga Beli</th>
-          <th>Harga Jual</th>
-          <th>Stok</th>
-          <th>Berat</th>
+          <th>{% trans "Nama" %}</th>
+          <th>{% trans "Kode" %}</th>
+          <th>{% trans "Kategori" %}</th>
+          <th>{% trans "Merk" %}</th>
+          <th>{% trans "Harga Beli" %}</th>
+          <th>{% trans "Harga Jual" %}</th>
+          <th>{% trans "Stok" %}</th>
+          <th>{% trans "Berat" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -60,7 +108,7 @@
 
     <form method="post">
       {% csrf_token %}
-      <button type="submit" name="action" value="import" class="btn btn-success mt-3">📥 Lanjutkan Import</button>
+      <button type="submit" name="action" value="import" class="btn btn-success mt-3">{% trans "📥 Lanjutkan Import" %}</button>
     </form>
   {% endif %}
 </div>

@@ -8,7 +8,7 @@
 <form method="post" enctype="multipart/form-data" class="row g-3">
     {% csrf_token %}
     <div class="col-md-6">
-        <label class="form-label">Pilih File (.xlsx atau .csv)</label>
+        <label class="form-label">{% trans "Pilih File (.xlsx atau .csv)" %}</label>
         <input type="file" name="file" class="form-control" accept=".xlsx,.csv" required>
     </div>
     <div class="col-12">
@@ -18,29 +18,73 @@
 </form>
 
 <div class="alert alert-info mt-3">
-  <strong>Syarat Kolom:</strong><br>
-  - Kode Member<br>
-  - Nama<br>
-  - Nomor HP<br>
-  - Alamat<br>
-  - Tipe<br>
-  - Ranting<br>
-  <em>Opsional: Influencer</em>
+  <strong>{% trans "Syarat Kolom:" %}</strong><br>
+  - {% trans "Kode Member" %}<br>
+  - {% trans "Nama" %}<br>
+  - {% trans "Nomor HP" %}<br>
+  - {% trans "Alamat" %}<br>
+  - {% trans "Tipe" %}<br>
+  - {% trans "Ranting" %}<br>
+  <em>{% trans "Opsional: Influencer" %}</em>
 </div>
+
+<h5 class="mt-4">{% trans "Contoh Format Excel" %}</h5>
+<table class="table table-bordered table-striped">
+  <thead>
+    <tr>
+      <th>{% trans "Kode Member" %}</th>
+      <th>{% trans "Nama" %}</th>
+      <th>{% trans "Nomor HP" %}</th>
+      <th>{% trans "Alamat" %}</th>
+      <th>{% trans "Tipe" %}</th>
+      <th>{% trans "Ranting" %}</th>
+      <th>{% trans "Influencer" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2</td>
+      <td>Member 1 A</td>
+      <td>1234</td>
+      <td>Jalan A</td>
+      <td>A Member</td>
+      <td>Branch A</td>
+      <td>(optional)</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Member 2 C</td>
+      <td>9800</td>
+      <td>Jalan FDS</td>
+      <td>C Member</td>
+      <td>Branch Z</td>
+      <td>(optional)</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Member 3 D</td>
+      <td>67998</td>
+      <td>Jalan A</td>
+      <td>B Member</td>
+      <td>Branch C</td>
+      <td>(optional)</td>
+    </tr>
+  </tbody>
+</table>
 
 {% if preview %}
 
-  <h5 class="mt-4">Preview Isi File</h5>
+  <h5 class="mt-4">{% trans "Preview Isi File" %}</h5>
   <table class="table table-bordered table-striped">
     <thead>
       <tr>
-        <th>Kode Member</th>
-        <th>Nama</th>
-        <th>Nomor HP</th>
-        <th>Alamat</th>
-        <th>Tipe</th>
-        <th>Ranting</th>
-        <th>Influencer</th>
+        <th>{% trans "Kode Member" %}</th>
+        <th>{% trans "Nama" %}</th>
+        <th>{% trans "Nomor HP" %}</th>
+        <th>{% trans "Alamat" %}</th>
+        <th>{% trans "Tipe" %}</th>
+        <th>{% trans "Ranting" %}</th>
+        <th>{% trans "Influencer" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -60,7 +104,7 @@
 
   <form method="post">
     {% csrf_token %}
-    <button type="submit" name="action" value="import" class="btn btn-success mt-3">📥 Lanjutkan Import</button>
+    <button type="submit" name="action" value="import" class="btn btn-success mt-3">{% trans "📥 Lanjutkan Import" %}</button>
   </form>
 {% endif %}
 

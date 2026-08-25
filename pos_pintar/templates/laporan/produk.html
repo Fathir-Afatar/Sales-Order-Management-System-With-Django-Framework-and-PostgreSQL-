@@ -66,15 +66,25 @@
       </div>
     </div>
   </div>
+</div>
 
-  <div id="chartProdukJual"></div>
-  <div id="chartProdukQty"></div>
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div id="chartProdukJual"></div>
+  </div>
+</div>
 
-  <script>
-    const charts = {{ charts_produk|safe }};
-    renderProdukJualChart(charts);
-    renderProdukQtyChart(charts);
-  </script>
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div id="chartProdukQty"></div>
+  </div>
+</div>
+
+<script>
+  const charts = {{ charts_produk|safe }};
+  renderProdukJualChart(charts);
+  renderProdukQtyChart(charts);
+</script>
 
 
 </div>

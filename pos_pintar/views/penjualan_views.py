@@ -88,7 +88,7 @@ def penjualan_view(request):
                     "harga_satuan": harga,
                     "subtotal": harga * jumlah,
                     "is_paket": True,
-                    "isi_paket": isi_list   # <-- tambahkan ini
+                    "isi_paket": isi_list
                 })
                 request.session["keranjang"] = keranjang
 

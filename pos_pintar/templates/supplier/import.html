@@ -10,33 +10,33 @@
     <form method="post" enctype="multipart/form-data" class="row g-3">
     {% csrf_token %}
     <div class="col-md-6">
-        <label class="form-label">Pilih File (.xlsx atau .csv)</label>
+        <label class="form-label">{% trans "Pilih File (.xlsx atau .csv)" %}</label>
         <input type="file" name="file" class="form-control" accept=".xlsx,.csv">
     </div>
     <div class="col-12">
         <button type="submit" name="action" value="preview" class="btn btn-info">👀 Preview</button>
-        <a href="{% url 'supplier_list' %}" class="btn btn-secondary">🔙 Kembali</a>
+        <a href="{% url 'supplier_list' %}" class="btn btn-secondary">{% trans "🔙 Kembali" %}</a>
     </div>
     </form>
 </div>
 
 <div class="alert alert-info mt-3">
-  <strong>Syarat Kolom:</strong><br>
-  - Kode_Supplier<br>
-  - Nama<br>
-  - Alamat<br>
-  - No_HP<br>
-  <em>Pastikan header kolom sesuai, terutama tanda (_) serta isi angka valid.</em>
+  <strong>{% trans "Syarat Kolom:" %}</strong><br>
+  - {% trans "Kode_Supplier" %}<br>
+  - {% trans "Nama" %}<br>
+  - {% trans "Alamat" %}<br>
+  - {% trans "No_HP" %}<br>
+  <em>{% trans "Pastikan header kolom sesuai, terutama tanda (_) serta isi angka valid." %}</em>
 </div>
 
-<h5 class="mt-4">Contoh Format Excel</h5>
+<h5 class="mt-4">{% trans "Contoh Format Excel" %}</h5>
 <table class="table table-bordered table-striped">
   <thead>
     <tr>
-      <th>Kode_Supplier</th>
-      <th>Nama</th>
-      <th>Alamat</th>
-      <th>No_HP</th>
+      <th>{% trans "Kode_Supplier" %}</th>
+      <th>{% trans "Nama" %}</th>
+      <th>{% trans "Alamat" %}</th>
+      <th>{% trans "No_HP" %}</th>
     </tr>
   </thead>
   <tbody>
@@ -62,14 +62,14 @@
 </table>
 
 {% if preview %}
-  <h5 class="mt-4">Preview Isi File</h5>
+  <h5 class="mt-4">{% trans "Preview Isi File" %}</h5>
   <table class="table table-bordered table-striped">
     <thead>
       <tr>
-        <th>Kode Supplier</th>
-        <th>Nama</th>
-        <th>Alamat</th>
-        <th>No HP</th>
+        <th>{% trans "Kode Supplier" %}</th>
+        <th>{% trans "Nama" %}</th>
+        <th>{% trans "Alamat" %}</th>
+        <th>{% trans "No HP" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -86,7 +86,7 @@
 
   <form method="post">
     {% csrf_token %}
-    <button type="submit" name="action" value="import" class="btn btn-success mt-3">📥 Lanjutkan Import</button>
+    <button type="submit" name="action" value="import" class="btn btn-success mt-3">{% trans "📥 Lanjutkan Import" %}</button>
   </form>
 {% endif %}
 

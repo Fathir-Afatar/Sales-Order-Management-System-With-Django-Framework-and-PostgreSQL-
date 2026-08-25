@@ -1,6 +1,7 @@
 {% extends 'ml/ml_base.html' %}
 {% load static %}
 {% block content %}
+{% load i18n %}
 
 <link rel="stylesheet" href="{% static 'css/ml_stok.css' %}">
 
@@ -16,11 +17,11 @@
   </a>
 </div>
 
-<h2>Prediksi Penjualan</h2>
+<h2>{% trans "Prediksi Penjualan" %}</h2>
 
 <div class="d-flex justify-content-between mb-3">
   <a href="?month={{ prev_month }}&year={{ prev_year }}" class="btn btn-outline-primary">
-    &laquo; Bulan Kemarin
+    &laquo; {% trans "Bulan Kemarin" %}
   </a>
 
   <form method="get" class="d-flex">
@@ -38,25 +39,25 @@
   </form>
 
   <a href="?month={{ next_month }}&year={{ next_year }}" class="btn btn-outline-primary">
-    Bulan Berikutnya &raquo;
+    {% trans "Bulan Berikutnya" %} &raquo;
   </a>
 </div>
 
 <table class="table-prediksi">
     <tr>
-        <th>Periode</th>
-        <th>Total Penjualan</th>
-        <th>Total Laba</th>
+        <th>{% trans "Periode" %}</th>
+        <th>{% trans "Total Penjualan" %}</th>
+        <th>{% trans "Total Laba" %}</th>
     </tr>
     <tr>
-        <td>Minggu Depan</td>
-        <td>{{ pred_penjualan_minggu }}</td>
-        <td>{{ pred_laba_minggu }}</td>
+        <td>{% trans "Minggu Depan" %}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ pred_penjualan_minggu }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ pred_laba_minggu }}</td>
     </tr>
     <tr>
-        <td>Bulan Depan</td>
-        <td>{{ pred_penjualan_bulan }}</td>
-        <td>{{ pred_laba_bulan }}</td>
+        <td>{% trans "Bulan Depan" %}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ pred_penjualan_bulan }}</td>
+        <td>{{ pengaturan.simbol_mata_uang }} {{ pred_laba_bulan }}</td>
     </tr>
 </table>
 

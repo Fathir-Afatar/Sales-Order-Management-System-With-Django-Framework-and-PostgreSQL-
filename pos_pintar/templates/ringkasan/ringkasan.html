@@ -23,7 +23,7 @@
 <script src="{% static 'js/ringkasan.js' %}"></script>
 
 <h3>{% trans "📋 Modul Ringkasan" %}</h3>
-<p>Tanggal: {{ tanggal|date:"d M Y" }}</p>
+<p>{% trans "Tanggal" %}: {{ tanggal|date:"d M Y" }}</p>
 
 <div class="d-flex justify-content-between mb-3">
   <a href="?tanggal={{ prev_date|date:'Y-m-d' }}" class="btn btn-outline-secondary">
@@ -51,7 +51,7 @@
     <div class="col-md-6 mb-3">
       <div class="card">
         <div class="card-header bg-primary text-white">
-          Pembeli ({{ jumlah_pembeli }})
+          {% trans "Pembeli" %} ({{ jumlah_pembeli }})
         </div>
         <div class="card-body">
           <ul id="sortablePembeli" class="list-group list-group-flush">
@@ -72,7 +72,7 @@
     <div class="col-md-6 mb-3">
       <div class="card">
         <div class="card-header bg-success text-white">
-          Barang ({{ jumlah_barang }})
+          {% trans "Barang" %} ({{ jumlah_barang }})
         </div>
         <div class="card-body">
           <ul id="sortableBarang" class="list-group list-group-flush">
@@ -80,7 +80,7 @@
               <li class="list-group-item">
                 {{ b.nama_produk }} <br>
                 <small class="text-muted">
-                  Jumlah: {{ b.total_qty }},
+                  {% trans "Jumlah" %}: {{ b.total_qty }},
                   Total: {{ b.total_nominal|floatformat:0|intcomma }}
                 </small>
               </li>
@@ -101,9 +101,9 @@
             {{ p.nama }}
           </div>
           <div class="card-body">
-            <p><strong>Ranting:</strong> {{ p.ranting }}</p>
+            <p><strong>{% trans "Ranting" %}:</strong> {{ p.ranting }}</p>
             <hr>
-            <p><strong>Barang:</strong></p>
+            <p><strong>{% trans "Barang" %}:</strong></p>
             <ul>
               {% for b in p.barang %}
                 <li>{{ b.nama_produk }} ({{ b.total_qty }})</li>
@@ -173,7 +173,7 @@
     <div class="col-12">
       <div class="card">
         <div class="card-body text-center">
-          <h4>Total Harian: {{ total_harian|floatformat:0|intcomma }}</h4>
+          <h4>{% trans "Total Harian" %}: {{ total_harian|floatformat:0|intcomma }}</h4>
         </div>
       </div>
     </div>

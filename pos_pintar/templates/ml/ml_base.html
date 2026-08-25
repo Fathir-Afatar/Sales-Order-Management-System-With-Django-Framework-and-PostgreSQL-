@@ -1,10 +1,11 @@
 {% load static %}
+{% load i18n %}
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard ML</title>
+    <title>{% trans "Dashboard ML" %}</title>
     <link rel="stylesheet" href="{% static 'css/ml_base.css' %}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="{% static 'css/tombol.css' %}">
@@ -26,23 +27,23 @@
       <div class="list-group">
         <a href="{% url 'ml_prediksi_stok' %}"
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'ml_prediksi_stok' %}active{% endif %}">
-          📦 Prediksi Stok
+          📦 {% trans "Prediksi Stok" %}
         </a>
         <a href="{% url 'ml_prediksi_penjualan' %}"
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'ml_prediksi_penjualan' %}active{% endif %}">
-          💰 Prediksi Penjualan
+          💰 {% trans "Prediksi Penjualan" %}
         </a>
         <a href="{% url 'ml_prediksi_pembelian' %}"
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'ml_prediksi_pembelian' %}active{% endif %}">
-          🛒 Prediksi Pembelian
+          🛒 {% trans "Prediksi Pembelian" %}
         </a>
         <a href="{% url 'ml_prediksi_member' %}"
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'ml_prediksi_member' %}active{% endif %}">
-          👥 Prediksi Member
+          👥 {% trans "Prediksi Member" %}
         </a>
         <a href="{% url 'ml_training_logs' %}"
            class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'ml_training_logs' %}active{% endif %}">
-          📝 Logs
+          📝 {% trans "Logs" %}
         </a>
       </div>
     </div>

@@ -9,9 +9,9 @@
 <script src="{% static 'js/laporan/produk_detail.js' %}"></script>
 
 <div class="container mt-4">
-  <h2>📦 Detail Laporan Produk: {{ produk.nama_produk }}</h2>
-  <p>Harga Beli: {{ pengaturan.simbol_mata_uang }} {{ produk.harga_beli|floatformat:0|intcomma }}</p>
-  <p>Harga Jual: {{ pengaturan.simbol_mata_uang }} {{ produk.harga_jual|floatformat:0|intcomma }}</p>
+  <h2>{% trans "📦 Detail Laporan Produk" %}: {{ produk.nama_produk }}</h2>
+  <p>{% trans "Harga Beli" %}: {{ pengaturan.simbol_mata_uang }} {{ produk.harga_beli|floatformat:0|intcomma }}</p>
+  <p>{% trans "Harga Jual" %}: {{ pengaturan.simbol_mata_uang }} {{ produk.harga_jual|floatformat:0|intcomma }}</p>
 
   <form method="get">
     <label for="bulan">{% trans "Pilih Bulan:" %}</label>
@@ -22,8 +22,13 @@
   </form>
 
   <h4>{% trans "📈 Grafik Transaksi" %}</h4>
-  <div id="chartProdukDetail"></div>
 
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <div id="chartProdukDetail"></div>
+    </div>
+  </div>
+  
   <script>
     const charts = {{ charts_produk_detail|safe }};
     renderProdukDetailChart(charts);

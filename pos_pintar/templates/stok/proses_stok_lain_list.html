@@ -27,6 +27,10 @@
   </a>
 </div>
 
+<h5 class="mt-4 text-center mb-3">
+    {% trans "Catatan Proses Stok Lain" %}
+</h5>
+
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
 <form method="get" class="row g-2 mb-3">
@@ -44,28 +48,24 @@
     </div>
 </form>
 
-<h5 class="mt-4 text-center mb-3">
-    Catatan Proses Stok Lain
-</h5>
-
 <div class="alert alert-warning mt-3">
-  <strong>Keterangan: </strong><br>
-  Perhitungan pada halaman ini hanya Transaksi di luar Penjualan dan Pembelian antara lain:<br>
-  - <em>Rusak</em> : stok berkurang karena barang rusak.<br>
-  - <em>Kantor</em> : stok berkurang karena dipakai internal kantor.<br>
-  - <em>Return</em> : stok berkurang karena dikembalikan ke supplier.<br>
-  - <em>Masuk</em> : barang masuk dari pengganti return, bukan dari Pembelian<br>
-  Untuk Jenis Perubahan "MASUK" dan "KELUAR" bila tidak ada jumlah (0) artinya transaksi di luar halaman ini.
+  <strong>{% trans "Keterangan:" %} </strong><br>
+  {% trans "Perhitungan pada halaman ini hanya Transaksi di luar Penjualan dan Pembelian antara lain:" %}<br>
+  - <em>{% trans "Rusak" %}</em> : {% trans "stok berkurang karena barang rusak." %}<br>
+  - <em>{% trans "Kantor" %}</em> : {% trans "stok berkurang karena dipakai internal kantor." %}<br>
+  - <em>{% trans "Return" %}</em> : {% trans "stok berkurang karena dikembalikan ke supplier." %}<br>
+  - <em>{% trans "Masuk" %}</em> : {% trans "barang masuk dari pengganti return, bukan dari Pembelian" %}<br>
+  - <em>{% trans "Untuk Jenis Perubahan MASUK (IN) dan KELUAR (OUT) bila tidak ada jumlah (0) artinya transaksi di luar halaman ini." %}</em>
 </div>
 
 
 <div class="alert alert-info mt-2">
     <div>
-        Total Produk: <strong>{{ total_produk }}</strong> |
-        Total Masuk: <strong>{{ total_masuk }}</strong> |
-        Total Kantor: <strong>{{ total_kantor }}</strong> |            
-        Total Rusak: <strong>{{ total_rusak }}</strong> |
-        Total Return: <strong>{{ total_return }}</strong> |
+        {% trans "Total Produk:" %} <strong>{{ total_produk }}</strong> |
+        {% trans "Total Masuk:" %} <strong>{{ total_masuk }}</strong> |
+        {% trans "Total Kantor:" %} <strong>{{ total_kantor }}</strong> |            
+        {% trans "Total Rusak:" %} <strong>{{ total_rusak }}</strong> |
+        {% trans "Total Return:" %} <strong>{{ total_return }}</strong> |
     </div>
 </div>
 
@@ -73,14 +73,14 @@
   <table class="table table-striped">
     <thead>
       <tr>
-        <th>ID</th>
-        <th>Tanggal</th>
-        <th>Produk</th>
-        <th>Jenis Perubahan</th>
-        <th>Stok Awal</th>
-        <th>Jumlah</th>
-        <th>Stok Akhir</th>
-        <th>Keterangan</th>
+        <th>{% trans "ID" %}</th>
+        <th>{% trans "Tanggal" %}</th>
+        <th>{% trans "Produk" %}</th>
+        <th>{% trans "Jenis Perubahan" %}</th>
+        <th>{% trans "Stok Awal" %}</th>
+        <th>{% trans "Jumlah" %}</th>
+        <th>{% trans "Stok Akhir" %}</th>
+        <th>{% trans "Keterangan" %}</th>
       </tr>
     </thead>
     <tbody>

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-03 10:24+0000\n"
+"POT-Creation-Date: 2026-08-25 13:02+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,23 +18,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: pos_pintar/legacy/pembelian_legacy.py:57
+#: pos_pintar/legacy/pembelian_legacy.py:68
 msgid "Tidak ada produk yang dipilih."
 msgstr "No products selected."
 
-#: pos_pintar/legacy/pembelian_legacy.py:73
+#: pos_pintar/legacy/pembelian_legacy.py:86
 msgid "Detail transaksi tidak ditemukan."
 msgstr "Transaction details not found."
 
-#: pos_pintar/legacy/pembelian_legacy.py:90
+#: pos_pintar/legacy/pembelian_legacy.py:103
 msgid "Semua jumlah produk nol. Koreksi tidak disimpan."
 msgstr "All product quantities are zero. Corrections are not saved."
 
-#: pos_pintar/legacy/pembelian_legacy.py:95
+#: pos_pintar/legacy/pembelian_legacy.py:108
 msgid "Koreksi berhasil disimpan."
 msgstr "Correction saved successfully."
 
-#: pos_pintar/legacy/pembelian_legacy.py:98
+#: pos_pintar/legacy/pembelian_legacy.py:111
 #, python-format
 msgid "Gagal menyimpan koreksi: %(error)s"
 msgstr "Failed to save correction: %(error)s"
@@ -44,7 +44,8 @@ msgid "Menu Utama POS Pintar"
 msgstr "Smart POS Main Menu"
 
 #: pos_pintar/templates/dashboard.html:16
-#: pos_pintar/templates/pembelian/list.html:42
+#: pos_pintar/templates/laporan/dataset_supplier.html:12
+#: pos_pintar/templates/pembelian/list.html:44
 msgid "Supplier"
 msgstr "Supplier"
 
@@ -55,8 +56,14 @@ msgstr "Member"
 
 #: pos_pintar/templates/dashboard.html:34
 #: pos_pintar/templates/gizi/gizi.html:28
+#: pos_pintar/templates/laporan/dataset_stok.html:12
+#: pos_pintar/templates/ml/pembelian.html:69
+#: pos_pintar/templates/ml/stok.html:49
 #: pos_pintar/templates/penjualan/penjualan_form.html:98
-#: pos_pintar/templates/sampah/sampah.html:25
+#: pos_pintar/templates/sampah/sampah.html:26
+#: pos_pintar/templates/stok/preview_void.html:36
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:78
+#: pos_pintar/templates/stok/riwayat_stok.html:68
 msgid "Produk"
 msgstr "Product"
 
@@ -65,15 +72,23 @@ msgid "Pengeluaran"
 msgstr "Expense"
 
 #: pos_pintar/templates/dashboard.html:52
+#: pos_pintar/templates/stok/preview_void.html:21
+#: pos_pintar/templates/stok/void_form.html:40
+#: pos_pintar/templates/stok/void_list.html:67
 msgid "Pembelian"
 msgstr "Procurement"
 
 #: pos_pintar/templates/dashboard.html:61
-#: pos_pintar/templates/produk/list.html:133
+#: pos_pintar/templates/produk/import.html:26
+#: pos_pintar/templates/produk/import.html:40
+#: pos_pintar/templates/produk/import.html:89
+#: pos_pintar/templates/produk/list.html:134
 msgid "Stok"
 msgstr "Stock"
 
 #: pos_pintar/templates/dashboard.html:70
+#: pos_pintar/templates/stok/void_form.html:39
+#: pos_pintar/templates/stok/void_list.html:40
 msgid "Penjualan"
 msgstr "Sale"
 
@@ -93,31 +108,32 @@ msgstr "Summary"
 msgid "Form"
 msgstr "Form"
 
-#: pos_pintar/templates/dashboard.html:115
+#: pos_pintar/templates/dashboard.html:116
 msgid "Gizi"
 msgstr "Nutrition"
 
-#: pos_pintar/templates/dashboard.html:124
+#: pos_pintar/templates/dashboard.html:127
 msgid "Sampah"
 msgstr "Waste"
 
-#: pos_pintar/templates/dashboard.html:133
+#: pos_pintar/templates/dashboard.html:137
+#: pos_pintar/templates/wrapped/wrapped_report.html:52
 msgid "Laporan"
 msgstr "Report"
 
-#: pos_pintar/templates/dashboard.html:142
+#: pos_pintar/templates/dashboard.html:146
 msgid "Prediksi"
 msgstr "Prediction"
 
-#: pos_pintar/templates/dashboard.html:151
+#: pos_pintar/templates/dashboard.html:155
 msgid "Tracking"
 msgstr "Tracking"
 
-#: pos_pintar/templates/dashboard.html:160
+#: pos_pintar/templates/dashboard.html:165
 msgid "Wrapped"
 msgstr "Wrapped"
 
-#: pos_pintar/templates/dashboard.html:169
+#: pos_pintar/templates/dashboard.html:174
 msgid "About"
 msgstr "About"
 
@@ -153,15 +169,15 @@ msgstr "Print Simulation"
 msgid "Hasil Simulasi:"
 msgstr "Simulation Results:"
 
-#: pos_pintar/templates/form/form_base.html:28
+#: pos_pintar/templates/form/form_base.html:31
 msgid "✅ Status transaksi"
 msgstr "✅ Transaction status"
 
-#: pos_pintar/templates/form/form_base.html:32
+#: pos_pintar/templates/form/form_base.html:35
 msgid "📝 Form penjualan"
 msgstr "📝 Sales form"
 
-#: pos_pintar/templates/form/form_base.html:36
+#: pos_pintar/templates/form/form_base.html:39
 msgid "📊 Laporan transaksi"
 msgstr "📊 Transaction reports"
 
@@ -173,16 +189,19 @@ msgstr "📝 Form Module"
 msgid "Pilih Transaksi Penjualan"
 msgstr "Select Sales Transaction"
 
+#: pos_pintar/templates/form/form_penjualan.html:31
+msgid "Cari ID Transaksi"
+msgstr "Find the Transaction ID"
+
 #: pos_pintar/templates/form/form_penjualan.html:37
 msgid "-- 50 Transaksi Terbaru --"
 msgstr "-- 50 Latest Transactions --"
 
 #: pos_pintar/templates/form/form_penjualan.html:48
-#: pos_pintar/templates/laporan/penjualan.html:23
-#: pos_pintar/templates/laporan/ringkasan.html:22
-#: pos_pintar/templates/produk/list.html:37
+#: pos_pintar/templates/laporan/penjualan.html:24
+#: pos_pintar/templates/produk/list.html:38
 #: pos_pintar/templates/produk/log_harga.html:37
-#: pos_pintar/templates/supplier/list.html:24
+#: pos_pintar/templates/supplier/list.html:26
 msgid "🔍 Cari"
 msgstr "🔍 Search"
 
@@ -193,56 +212,82 @@ msgstr "Choose"
 
 #: pos_pintar/templates/form/form_penjualan.html:58
 #: pos_pintar/templates/form/form_penjualan.html:92
-#: pos_pintar/templates/form/laporan_transaksi.html:140
+#: pos_pintar/templates/form/laporan_transaksi.html:139
 #: pos_pintar/templates/form/status_transaksi.html:49
-#: pos_pintar/templates/pembelian/list.html:40
-#: pos_pintar/templates/penjualan/riwayat_penjualan.html:45
+#: pos_pintar/templates/pembelian/list.html:42
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:44
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:76
+#: pos_pintar/templates/stok/riwayat_stok.html:66
+#: pos_pintar/templates/stok/void_list.html:44
+#: pos_pintar/templates/stok/void_list.html:71
+#: pos_pintar/templates/stok/void_list.html:98
 msgid "ID"
 msgstr "ID"
 
 #: pos_pintar/templates/form/form_penjualan.html:59
 #: pos_pintar/templates/form/form_penjualan.html:93
 #: pos_pintar/templates/form/form_penjualan.html:166
-#: pos_pintar/templates/laporan/dataset_member.html:22
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:22
-#: pos_pintar/templates/laporan/member_table.html:91
+#: pos_pintar/templates/laporan/dataset_member.html:66
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:62
+#: pos_pintar/templates/laporan/member_table.html:88
 #: pos_pintar/templates/member/form.html:20
-#: pos_pintar/templates/member/import_preview.html:22
-#: pos_pintar/templates/member/list.html:96
-#: pos_pintar/templates/pembelian/form.html:71
-#: pos_pintar/templates/penjualan/riwayat_penjualan.html:47
-#: pos_pintar/templates/produk/list.html:125
-#: pos_pintar/templates/supplier/list.html:37
+#: pos_pintar/templates/member/import.html:23
+#: pos_pintar/templates/member/import.html:36
+#: pos_pintar/templates/member/import.html:82
+#: pos_pintar/templates/member/import_preview.html:23
+#: pos_pintar/templates/member/list.html:98
+#: pos_pintar/templates/ml/member.html:51
+#: pos_pintar/templates/ml/member.html:78
+#: pos_pintar/templates/pembelian/form.html:72
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:46
+#: pos_pintar/templates/produk/import.html:20
+#: pos_pintar/templates/produk/import.html:34
+#: pos_pintar/templates/produk/import.html:83
+#: pos_pintar/templates/produk/list.html:126
+#: pos_pintar/templates/stok/preview_void.html:10
+#: pos_pintar/templates/supplier/import.html:26
+#: pos_pintar/templates/supplier/import.html:37
+#: pos_pintar/templates/supplier/import.html:70
+#: pos_pintar/templates/supplier/list.html:39
 msgid "Nama"
 msgstr "Name"
 
 #: pos_pintar/templates/form/form_penjualan.html:60
 #: pos_pintar/templates/form/form_penjualan.html:94
 #: pos_pintar/templates/form/form_penjualan.html:163
-#: pos_pintar/templates/laporan/member_detail.html:81
-#: pos_pintar/templates/laporan/produk_detail.html:69
-#: pos_pintar/templates/laporan/supplier_detail.html:74
-#: pos_pintar/templates/pembelian/list.html:41
+#: pos_pintar/templates/form/status_transaksi.html:23
+#: pos_pintar/templates/laporan/member_detail.html:91
+#: pos_pintar/templates/laporan/produk_detail.html:80
+#: pos_pintar/templates/laporan/supplier_detail.html:88
+#: pos_pintar/templates/pembelian/list.html:43
 #: pos_pintar/templates/pengeluaran/form.html:11
-#: pos_pintar/templates/pengeluaran/list.html:59
-#: pos_pintar/templates/penjualan/riwayat_penjualan.html:46
+#: pos_pintar/templates/pengeluaran/list.html:60
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:45
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:49
 #: pos_pintar/templates/produk/kartu_harga.html:52
 #: pos_pintar/templates/produk/log_harga.html:86
-#: pos_pintar/templates/stok/kartu_stok.html:104
-#: pos_pintar/templates/stok/ringkasan_stok.html:24
+#: pos_pintar/templates/ringkasan/ringkasan.html:26
+#: pos_pintar/templates/stok/kartu_stok.html:108
+#: pos_pintar/templates/stok/preview_void.html:8
+#: pos_pintar/templates/stok/preview_void.html:35
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:77
+#: pos_pintar/templates/stok/ringkasan_stok.html:30
+#: pos_pintar/templates/stok/riwayat_stok.html:67
+#: pos_pintar/templates/stok/void_list.html:45
+#: pos_pintar/templates/stok/void_list.html:72
+#: pos_pintar/templates/stok/void_list.html:99
 msgid "Tanggal"
 msgstr "Date"
 
 #: pos_pintar/templates/form/form_penjualan.html:61
 #: pos_pintar/templates/form/form_penjualan.html:95
-#: pos_pintar/templates/form/laporan_transaksi.html:41
-#: pos_pintar/templates/form/laporan_transaksi.html:90
-#: pos_pintar/templates/form/laporan_transaksi.html:109
-#: pos_pintar/templates/form/laporan_transaksi.html:145
+#: pos_pintar/templates/form/laporan_transaksi.html:40
+#: pos_pintar/templates/form/laporan_transaksi.html:89
+#: pos_pintar/templates/form/laporan_transaksi.html:108
+#: pos_pintar/templates/form/laporan_transaksi.html:144
 #: pos_pintar/templates/form/status_transaksi.html:52
-#: pos_pintar/templates/laporan/member_table.html:46
-#: pos_pintar/templates/laporan/pengeluaran.html:137
+#: pos_pintar/templates/laporan/member_table.html:43
+#: pos_pintar/templates/laporan/pengeluaran.html:151
 msgid "Total"
 msgstr "Total"
 
@@ -279,8 +324,13 @@ msgid "Flat Nota Format Excel"
 msgstr "Excel Format Note Flat"
 
 #: pos_pintar/templates/form/form_penjualan.html:164
-#: pos_pintar/templates/stok/kartu_stok.html:35
-#: pos_pintar/templates/stok/kartu_stok.html:61
+#: pos_pintar/templates/laporan/dataset_member.html:45
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:43
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:31
+#: pos_pintar/templates/laporan/dataset_stok.html:31
+#: pos_pintar/templates/laporan/dataset_supplier.html:31
+#: pos_pintar/templates/stok/kartu_stok.html:39
+#: pos_pintar/templates/stok/kartu_stok.html:65
 msgid "Bulan"
 msgstr "Month"
 
@@ -289,50 +339,76 @@ msgid "No Anggota"
 msgstr "Member Number"
 
 #: pos_pintar/templates/form/form_penjualan.html:167
-#: pos_pintar/templates/laporan/dataset_member.html:22
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:22
-#: pos_pintar/templates/laporan/member_table.html:92
+#: pos_pintar/templates/laporan/dataset_member.html:66
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:62
+#: pos_pintar/templates/laporan/member_table.html:89
 #: pos_pintar/templates/member/form.html:40
-#: pos_pintar/templates/member/list.html:60
-#: pos_pintar/templates/member/list.html:101
+#: pos_pintar/templates/member/import.html:41
+#: pos_pintar/templates/member/import.html:87
+#: pos_pintar/templates/member/list.html:62
+#: pos_pintar/templates/member/list.html:103
 msgid "Influencer"
 msgstr "Influencer"
 
 #: pos_pintar/templates/form/form_penjualan.html:168
-#: pos_pintar/templates/laporan/dataset_member.html:22
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:22
-#: pos_pintar/templates/laporan/member_table.html:60
-#: pos_pintar/templates/laporan/member_table.html:94
+#: pos_pintar/templates/laporan/dataset_member.html:26
+#: pos_pintar/templates/laporan/dataset_member.html:66
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:26
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:62
+#: pos_pintar/templates/laporan/member.html:51
+#: pos_pintar/templates/laporan/member_table.html:57
+#: pos_pintar/templates/laporan/member_table.html:91
 #: pos_pintar/templates/member/form.html:36
-#: pos_pintar/templates/member/import_preview.html:26
-#: pos_pintar/templates/member/list.html:49
-#: pos_pintar/templates/member/list.html:100
+#: pos_pintar/templates/member/import.html:27
+#: pos_pintar/templates/member/import.html:40
+#: pos_pintar/templates/member/import.html:86
+#: pos_pintar/templates/member/import_preview.html:27
+#: pos_pintar/templates/member/list.html:51
+#: pos_pintar/templates/member/list.html:102
+#: pos_pintar/templates/ml/member.html:53
+#: pos_pintar/templates/ml/member.html:80
+#: pos_pintar/templates/ringkasan/ringkasan.html:104
+#: pos_pintar/templates/stok/preview_void.html:11
 msgid "Ranting"
 msgstr "Branch"
 
 #: pos_pintar/templates/form/form_penjualan.html:169
-#: pos_pintar/templates/laporan/dataset_supplier.html:19
+#: pos_pintar/templates/laporan/dataset_supplier.html:52
+#: pos_pintar/templates/laporan/supplier_detail.html:13
 #: pos_pintar/templates/member/form.html:28
-#: pos_pintar/templates/member/import_preview.html:24
-#: pos_pintar/templates/member/list.html:98
-#: pos_pintar/templates/supplier/list.html:38
+#: pos_pintar/templates/member/import.html:25
+#: pos_pintar/templates/member/import.html:38
+#: pos_pintar/templates/member/import.html:84
+#: pos_pintar/templates/member/import_preview.html:25
+#: pos_pintar/templates/member/list.html:100
+#: pos_pintar/templates/supplier/import.html:27
+#: pos_pintar/templates/supplier/import.html:38
+#: pos_pintar/templates/supplier/import.html:71
+#: pos_pintar/templates/supplier/list.html:40
 msgid "Alamat"
 msgstr "Address"
 
 #: pos_pintar/templates/form/form_penjualan.html:170
-#: pos_pintar/templates/laporan/dataset_supplier.html:20
-#: pos_pintar/templates/member/import_preview.html:23
-#: pos_pintar/templates/member/list.html:97
-#: pos_pintar/templates/supplier/list.html:39
+#: pos_pintar/templates/laporan/dataset_supplier.html:53
+#: pos_pintar/templates/laporan/supplier_detail.html:14
+#: pos_pintar/templates/member/import_preview.html:24
+#: pos_pintar/templates/member/list.html:99
+#: pos_pintar/templates/supplier/import.html:72
+#: pos_pintar/templates/supplier/list.html:41
 msgid "No HP"
 msgstr "Phone Number"
 
 #: pos_pintar/templates/form/form_penjualan.html:171
-#: pos_pintar/templates/form/laporan_transaksi.html:39
-#: pos_pintar/templates/form/laporan_transaksi.html:146
+#: pos_pintar/templates/form/laporan_transaksi.html:38
+#: pos_pintar/templates/form/laporan_transaksi.html:145
 #: pos_pintar/templates/form/status_transaksi.html:53
-#: pos_pintar/templates/pembelian/list.html:44
+#: pos_pintar/templates/ml/logs.html:52
+#: pos_pintar/templates/pembelian/list.html:46
+#: pos_pintar/templates/penjualan/preview_nota.html:28
 #: pos_pintar/templates/penjualan/riwayat_penjualan.html:51
+#: pos_pintar/templates/stok/void_list.html:46
+#: pos_pintar/templates/stok/void_list.html:73
+#: pos_pintar/templates/stok/void_list.html:100
 msgid "Status"
 msgstr "Status"
 
@@ -341,8 +417,10 @@ msgid "Kelompok"
 msgstr "Group"
 
 #: pos_pintar/templates/form/form_penjualan.html:173
-#: pos_pintar/templates/laporan/member_detail.html:82
-#: pos_pintar/templates/stok/kartu_stok.html:26
+#: pos_pintar/templates/laporan/member_detail.html:92
+#: pos_pintar/templates/ringkasan/ringkasan.html:75
+#: pos_pintar/templates/ringkasan/ringkasan.html:106
+#: pos_pintar/templates/stok/kartu_stok.html:30
 msgid "Barang"
 msgstr "Goods"
 
@@ -351,51 +429,60 @@ msgid "HPP"
 msgstr "COGS"
 
 #: pos_pintar/templates/form/form_penjualan.html:175
-#: pos_pintar/templates/laporan/dataset_member.html:31
-#: pos_pintar/templates/laporan/dataset_member.html:33
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:31
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:33
-#: pos_pintar/templates/laporan/dataset_produk_kategori.html:27
-#: pos_pintar/templates/laporan/dataset_produk_kategori.html:29
-#: pos_pintar/templates/laporan/dataset_produk_nama.html:27
-#: pos_pintar/templates/laporan/dataset_produk_nama.html:29
-#: pos_pintar/templates/laporan/dataset_supplier.html:29
-#: pos_pintar/templates/laporan/dataset_supplier.html:32
-#: pos_pintar/templates/laporan/member_detail.html:83
-#: pos_pintar/templates/laporan/supplier_detail.html:76
+#: pos_pintar/templates/laporan/dataset_member.html:75
+#: pos_pintar/templates/laporan/dataset_member.html:77
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:71
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:73
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:61
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:63
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:61
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:63
+#: pos_pintar/templates/laporan/dataset_supplier.html:62
+#: pos_pintar/templates/laporan/dataset_supplier.html:65
+#: pos_pintar/templates/laporan/member_detail.html:93
+#: pos_pintar/templates/laporan/produk_table.html:34
+#: pos_pintar/templates/laporan/supplier_detail.html:90
 #: pos_pintar/templates/laporan/supplier_table.html:39
 #: pos_pintar/templates/pembelian/detail.html:20
-#: pos_pintar/templates/pembelian/konfirmasi.html:23
-#: pos_pintar/templates/pembelian/koreksi.html:31
+#: pos_pintar/templates/pembelian/konfirmasi.html:24
+#: pos_pintar/templates/pembelian/koreksi.html:32
 #: pos_pintar/templates/produk/paket_form.html:51
 msgid "Qty"
 msgstr "Qty"
 
 #: pos_pintar/templates/form/form_penjualan.html:176
-#: pos_pintar/templates/form/laporan_transaksi.html:40
-#: pos_pintar/templates/form/laporan_transaksi.html:89
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:31
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:33
-#: pos_pintar/templates/laporan/dataset_produk_kategori.html:27
-#: pos_pintar/templates/laporan/dataset_produk_kategori.html:29
-#: pos_pintar/templates/laporan/dataset_produk_nama.html:27
-#: pos_pintar/templates/laporan/dataset_produk_nama.html:29
-#: pos_pintar/templates/laporan/dataset_supplier.html:30
-#: pos_pintar/templates/laporan/dataset_supplier.html:33
-#: pos_pintar/templates/laporan/produk_detail.html:70
-#: pos_pintar/templates/pembelian/form.html:72
+#: pos_pintar/templates/form/laporan_transaksi.html:39
+#: pos_pintar/templates/form/laporan_transaksi.html:88
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:71
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:73
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:61
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:63
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:61
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:63
+#: pos_pintar/templates/laporan/dataset_supplier.html:63
+#: pos_pintar/templates/laporan/dataset_supplier.html:66
+#: pos_pintar/templates/laporan/produk_detail.html:81
+#: pos_pintar/templates/pembelian/form.html:73
 #: pos_pintar/templates/penjualan/penjualan_form.html:51
 #: pos_pintar/templates/penjualan/penjualan_form.html:99
+#: pos_pintar/templates/ringkasan/ringkasan.html:83
+#: pos_pintar/templates/stok/log_bulanan.html:53
+#: pos_pintar/templates/stok/log_harian.html:47
+#: pos_pintar/templates/stok/preview_void.html:37
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:32
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:81
+#: pos_pintar/templates/stok/riwayat_stok.html:71
 msgid "Jumlah"
 msgstr "Amount"
 
 #: pos_pintar/templates/form/form_penjualan.html:177
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:31
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:33
-#: pos_pintar/templates/laporan/dataset_produk_kategori.html:27
-#: pos_pintar/templates/laporan/dataset_produk_kategori.html:29
-#: pos_pintar/templates/laporan/dataset_produk_nama.html:27
-#: pos_pintar/templates/laporan/dataset_produk_nama.html:29
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:71
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:73
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:61
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:63
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:61
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:63
+#: pos_pintar/templates/laporan/produk_table.html:37
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:54
 msgid "Laba"
 msgstr "Profit"
@@ -408,122 +495,134 @@ msgstr "📋 Copy Flat Excel Notes"
 msgid "Laporan Transaksi"
 msgstr "Transaction Reports"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:23
+#: pos_pintar/templates/form/laporan_transaksi.html:22
 msgid "📊 Laporan Transaksi"
 msgstr "📊 Transaction Reports"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:28
+#: pos_pintar/templates/form/laporan_transaksi.html:27
 #: pos_pintar/templates/form/status_transaksi.html:43
-#: pos_pintar/templates/member/list.html:73
-#: pos_pintar/templates/pembelian/list.html:28
+#: pos_pintar/templates/member/list.html:75
+#: pos_pintar/templates/pembelian/list.html:30
 msgid "🔽 Filter"
 msgstr "🔽 Filter"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:29
-#: pos_pintar/templates/laporan/penjualan.html:24
-#: pos_pintar/templates/member/list.html:74
+#: pos_pintar/templates/form/laporan_transaksi.html:28
+#: pos_pintar/templates/laporan/dataset_member.html:53
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:48
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:50
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:39
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:39
+#: pos_pintar/templates/laporan/dataset_stok.html:39
+#: pos_pintar/templates/laporan/dataset_supplier.html:38
+#: pos_pintar/templates/laporan/penjualan.html:25
+#: pos_pintar/templates/member/list.html:76
 #: pos_pintar/templates/penjualan/penjualan_form.html:85
-#: pos_pintar/templates/produk/list.html:38
+#: pos_pintar/templates/produk/list.html:39
 msgid "🔄 Reset"
 msgstr "🔄 Reset"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:35
+#: pos_pintar/templates/form/laporan_transaksi.html:34
 msgid "Ringkasan Status"
 msgstr "Status Summary"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:61
+#: pos_pintar/templates/form/laporan_transaksi.html:60
 msgid "Tidak ada data"
 msgstr "No data"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:76
+#: pos_pintar/templates/form/laporan_transaksi.html:75
 #: pos_pintar/templates/form/status_transaksi.html:3
 msgid "Status Transaksi"
 msgstr "Transaction Status"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:84
+#: pos_pintar/templates/form/laporan_transaksi.html:83
 msgid "Ringkasan Metode Bayar"
 msgstr "Payment Method Summary"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:88
-#: pos_pintar/templates/form/laporan_transaksi.html:119
-#: pos_pintar/templates/form/laporan_transaksi.html:147
+#: pos_pintar/templates/form/laporan_transaksi.html:87
+#: pos_pintar/templates/form/laporan_transaksi.html:118
+#: pos_pintar/templates/form/laporan_transaksi.html:146
 #: pos_pintar/templates/form/status_transaksi.html:54
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:49
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:50
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:53
 msgid "Metode Bayar"
 msgstr "Payment Method"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:91
-#: pos_pintar/templates/form/laporan_transaksi.html:144
+#: pos_pintar/templates/form/laporan_transaksi.html:90
+#: pos_pintar/templates/form/laporan_transaksi.html:143
 #: pos_pintar/templates/form/status_transaksi.html:55
+#: pos_pintar/templates/laporan/penjualan.html:93
+#: pos_pintar/templates/penjualan/preview_nota.html:26
 #: pos_pintar/templates/penjualan/riwayat_penjualan.html:49
 msgid "Voucher"
 msgstr "Voucher"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:136
+#: pos_pintar/templates/form/laporan_transaksi.html:135
 msgid "Rincian Transaksi"
 msgstr "Transaction Details"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:141
+#: pos_pintar/templates/form/laporan_transaksi.html:140
 #: pos_pintar/templates/penjualan/penjualan_form.html:79
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:24
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:25
 msgid "Tanggal Transaksi"
 msgstr "Transaction Date"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:142
+#: pos_pintar/templates/form/laporan_transaksi.html:141
 #: pos_pintar/templates/form/status_transaksi.html:50
+#: pos_pintar/templates/ringkasan/ringkasan.html:54
 msgid "Pembeli"
 msgstr "Procurement"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:143
-#: pos_pintar/templates/laporan/member_detail.html:84
-#: pos_pintar/templates/laporan/produk_detail.html:72
-#: pos_pintar/templates/laporan/supplier_detail.html:78
+#: pos_pintar/templates/form/laporan_transaksi.html:142
+#: pos_pintar/templates/laporan/member_detail.html:94
+#: pos_pintar/templates/laporan/produk_detail.html:83
+#: pos_pintar/templates/laporan/supplier_detail.html:92
 #: pos_pintar/templates/pembelian/detail.html:22
 #: pos_pintar/templates/pembelian/detail.html:38
-#: pos_pintar/templates/pembelian/form.html:74
-#: pos_pintar/templates/pembelian/konfirmasi.html:25
+#: pos_pintar/templates/pembelian/form.html:75
+#: pos_pintar/templates/pembelian/konfirmasi.html:26
 #: pos_pintar/templates/penjualan/penjualan_form.html:101
 #: pos_pintar/templates/penjualan/penjualan_form.html:124
 #: pos_pintar/templates/penjualan/riwayat_penjualan.html:48
 msgid "Subtotal"
 msgstr "Sub-Total"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:148
+#: pos_pintar/templates/form/laporan_transaksi.html:147
 msgid "Tanggal Kembali"
 msgstr "Return Date"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:149
+#: pos_pintar/templates/form/laporan_transaksi.html:148
 msgid "Selisih (Hari)"
 msgstr "Difference (Days)"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:163
+#: pos_pintar/templates/form/laporan_transaksi.html:162
 msgid "Selesai"
 msgstr "Finish"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:165
-#: pos_pintar/templates/stok/kartu_stok.html:111
-#: pos_pintar/templates/stok/rekap_stok.html:86
+#: pos_pintar/templates/form/laporan_transaksi.html:164
+#: pos_pintar/templates/stok/kartu_stok.html:115
+#: pos_pintar/templates/stok/rekap_stok.html:57
+#: pos_pintar/templates/stok/rekap_stok.html:85
+#: pos_pintar/templates/stok/riwayat_stok.html:50
 msgid "Void"
 msgstr "Void"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:167
+#: pos_pintar/templates/form/laporan_transaksi.html:166
 msgid "Draft"
 msgstr "Draft"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:172
+#: pos_pintar/templates/form/laporan_transaksi.html:171
 #: pos_pintar/templates/form/status_transaksi.html:77
 #: pos_pintar/templates/form/status_transaksi.html:92
 msgid "Cash"
 msgstr "Cash"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:174
+#: pos_pintar/templates/form/laporan_transaksi.html:173
 #: pos_pintar/templates/form/status_transaksi.html:79
 #: pos_pintar/templates/form/status_transaksi.html:93
 msgid "Transfer"
 msgstr "Transfer"
 
-#: pos_pintar/templates/form/laporan_transaksi.html:196
+#: pos_pintar/templates/form/laporan_transaksi.html:195
 #: pos_pintar/templates/form/status_transaksi.html:112
 msgid "Tidak ada transaksi"
 msgstr "No transaction"
@@ -545,49 +644,60 @@ msgid "📅 Hari Ini"
 msgstr "📅 Today"
 
 #: pos_pintar/templates/form/status_transaksi.html:51
-#: pos_pintar/templates/laporan/dataset_member.html:22
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:22
-#: pos_pintar/templates/laporan/member_table.html:30
-#: pos_pintar/templates/laporan/member_table.html:93
+#: pos_pintar/templates/laporan/dataset_member.html:66
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:62
+#: pos_pintar/templates/laporan/member.html:35
+#: pos_pintar/templates/laporan/member_table.html:27
+#: pos_pintar/templates/laporan/member_table.html:90
 #: pos_pintar/templates/member/form.html:32
-#: pos_pintar/templates/member/import_preview.html:25
-#: pos_pintar/templates/member/list.html:38
-#: pos_pintar/templates/member/list.html:99
+#: pos_pintar/templates/member/import.html:26
+#: pos_pintar/templates/member/import.html:39
+#: pos_pintar/templates/member/import.html:85
+#: pos_pintar/templates/member/import_preview.html:26
+#: pos_pintar/templates/member/list.html:40
+#: pos_pintar/templates/member/list.html:101
+#: pos_pintar/templates/ml/member.html:52
+#: pos_pintar/templates/ml/member.html:79
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:47
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:51
+#: pos_pintar/templates/stok/preview_void.html:12
 msgid "Tipe"
 msgstr "Type"
 
 #: pos_pintar/templates/form/status_transaksi.html:56
 #: pos_pintar/templates/gizi/gizi.html:33
-#: pos_pintar/templates/member/list.html:102
-#: pos_pintar/templates/pembelian/form.html:75
-#: pos_pintar/templates/pembelian/list.html:45
-#: pos_pintar/templates/pengeluaran/account_list.html:28
-#: pos_pintar/templates/pengeluaran/list.html:64
+#: pos_pintar/templates/member/list.html:104
+#: pos_pintar/templates/pembelian/form.html:76
+#: pos_pintar/templates/pembelian/list.html:47
+#: pos_pintar/templates/pengeluaran/account_list.html:29
+#: pos_pintar/templates/pengeluaran/list.html:65
 #: pos_pintar/templates/penjualan/penjualan_form.html:102
 #: pos_pintar/templates/penjualan/riwayat_penjualan.html:52
-#: pos_pintar/templates/produk/list.html:135
-#: pos_pintar/templates/produk/paket_list.html:30
-#: pos_pintar/templates/sampah/sampah.html:28
-#: pos_pintar/templates/stok/ringkasan_stok.html:54
-#: pos_pintar/templates/supplier/list.html:40
+#: pos_pintar/templates/produk/list.html:136
+#: pos_pintar/templates/produk/paket_list.html:31
+#: pos_pintar/templates/sampah/sampah.html:29
+#: pos_pintar/templates/supplier/list.html:42
 msgid "Aksi"
 msgstr "Action"
+
+#: pos_pintar/templates/form/status_transaksi.html:91
+msgid "--Pilih--"
+msgstr "-- Choose --"
 
 #: pos_pintar/templates/form/status_transaksi.html:97
 #: pos_pintar/templates/gizi/edit_gizi.html:19
 #: pos_pintar/templates/member/form.html:64
-#: pos_pintar/templates/pembelian/konfirmasi.html:50
+#: pos_pintar/templates/pembelian/konfirmasi.html:51
 #: pos_pintar/templates/pengeluaran/add_account.html:18
 #: pos_pintar/templates/pengeluaran/add_category.html:23
-#: pos_pintar/templates/pengeluaran/edit_account.html:15
+#: pos_pintar/templates/pengeluaran/edit_account.html:17
 #: pos_pintar/templates/pengeluaran/form.html:41
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:70
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:71
 #: pos_pintar/templates/produk/form.html:60
-#: pos_pintar/templates/produk/kategori_form.html:11
+#: pos_pintar/templates/produk/kategori_form.html:13
 #: pos_pintar/templates/produk/paket_form.html:74
-#: pos_pintar/templates/sampah/edit_sampah.html:25
-#: pos_pintar/templates/supplier/form.html:30
+#: pos_pintar/templates/sampah/edit_sampah.html:26
+#: pos_pintar/templates/supplier/form.html:31
 msgid "💾 Simpan"
 msgstr "💾 Save"
 
@@ -600,9 +710,9 @@ msgid "Tidak bisa diubah"
 msgstr "Cannot be changed"
 
 #: pos_pintar/templates/gizi/edit_gizi.html:20
-#: pos_pintar/templates/pembelian/konfirmasi.html:51
-#: pos_pintar/templates/pengeluaran/edit_account.html:16
-#: pos_pintar/templates/sampah/edit_sampah.html:26
+#: pos_pintar/templates/pembelian/konfirmasi.html:52
+#: pos_pintar/templates/pengeluaran/edit_account.html:18
+#: pos_pintar/templates/sampah/edit_sampah.html:27
 msgid "🔙 Batal"
 msgstr "🔙 Cancel"
 
@@ -679,57 +789,64 @@ msgid "Top 5 Supplier (Pembelian)"
 msgstr "Top 5 Suppliers (Purchase)"
 
 #: pos_pintar/templates/laporan/cybermap.html:12
-#: pos_pintar/templates/laporan/member.html:17
-#: pos_pintar/templates/laporan/member_table.html:16
-#: pos_pintar/templates/laporan/produk.html:17
-#: pos_pintar/templates/laporan/produk_table.html:18
-#: pos_pintar/templates/laporan/supplier.html:17
-#: pos_pintar/templates/laporan/supplier_detail.html:18
+#: pos_pintar/templates/laporan/dataset_member.html:50
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:45
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:47
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:36
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:36
+#: pos_pintar/templates/laporan/dataset_stok.html:36
+#: pos_pintar/templates/laporan/dataset_supplier.html:35
+#: pos_pintar/templates/laporan/member.html:19
+#: pos_pintar/templates/laporan/member_table.html:13
+#: pos_pintar/templates/laporan/produk.html:21
+#: pos_pintar/templates/laporan/produk_table.html:15
+#: pos_pintar/templates/laporan/supplier.html:21
+#: pos_pintar/templates/laporan/supplier_detail.html:22
 #: pos_pintar/templates/laporan/supplier_table.html:15
-#: pos_pintar/templates/pengeluaran/list.html:34
-#: pos_pintar/templates/penjualan/riwayat_penjualan.html:27
+#: pos_pintar/templates/pengeluaran/list.html:45
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:26
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:30
-#: pos_pintar/templates/stok/kartu_stok.html:51
-#: pos_pintar/templates/stok/proses_stok_lain_list.html:38
-#: pos_pintar/templates/stok/rekap_stok.html:33
-#: pos_pintar/templates/stok/ringkasan_stok.html:29
-#: pos_pintar/templates/stok/riwayat_stok.html:29
-#: pos_pintar/templates/stok/void_list.html:29
+#: pos_pintar/templates/stok/kartu_stok.html:55
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:42
+#: pos_pintar/templates/stok/rekap_stok.html:37
+#: pos_pintar/templates/stok/ringkasan_stok.html:35
+#: pos_pintar/templates/stok/riwayat_stok.html:32
+#: pos_pintar/templates/stok/void_list.html:30
 msgid "☰ Tampilkan"
 msgstr "☰ Show"
 
 #: pos_pintar/templates/laporan/cybermap.html:15
-#: pos_pintar/templates/laporan/member.html:20
-#: pos_pintar/templates/laporan/member_detail.html:28
-#: pos_pintar/templates/laporan/produk.html:20
-#: pos_pintar/templates/laporan/produk_detail.html:19
-#: pos_pintar/templates/laporan/produk_table.html:21
-#: pos_pintar/templates/laporan/supplier.html:20
-#: pos_pintar/templates/laporan/supplier_detail.html:21
+#: pos_pintar/templates/laporan/member.html:22
+#: pos_pintar/templates/laporan/member_detail.html:30
+#: pos_pintar/templates/laporan/produk.html:24
+#: pos_pintar/templates/laporan/produk_detail.html:20
+#: pos_pintar/templates/laporan/produk_table.html:18
+#: pos_pintar/templates/laporan/supplier.html:24
+#: pos_pintar/templates/laporan/supplier_detail.html:25
 #: pos_pintar/templates/laporan/supplier_table.html:18
-#: pos_pintar/templates/pengeluaran/list.html:37
-#: pos_pintar/templates/penjualan/riwayat_penjualan.html:30
+#: pos_pintar/templates/pengeluaran/list.html:48
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:29
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:33
 #: pos_pintar/templates/produk/log_harga.html:22
-#: pos_pintar/templates/stok/proses_stok_lain_list.html:41
-#: pos_pintar/templates/stok/riwayat_stok.html:32
-#: pos_pintar/templates/stok/void_list.html:32
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:45
+#: pos_pintar/templates/stok/riwayat_stok.html:35
+#: pos_pintar/templates/stok/void_list.html:33
 msgid "← Bulan Sebelumnya"
 msgstr "← Previous Month"
 
 #: pos_pintar/templates/laporan/cybermap.html:16
-#: pos_pintar/templates/laporan/member.html:21
-#: pos_pintar/templates/laporan/produk.html:21
-#: pos_pintar/templates/laporan/produk_table.html:22
-#: pos_pintar/templates/laporan/supplier.html:21
-#: pos_pintar/templates/laporan/supplier_detail.html:22
+#: pos_pintar/templates/laporan/member.html:23
+#: pos_pintar/templates/laporan/produk.html:25
+#: pos_pintar/templates/laporan/produk_table.html:19
+#: pos_pintar/templates/laporan/supplier.html:25
+#: pos_pintar/templates/laporan/supplier_detail.html:26
 #: pos_pintar/templates/laporan/supplier_table.html:19
-#: pos_pintar/templates/pengeluaran/list.html:38
-#: pos_pintar/templates/penjualan/riwayat_penjualan.html:31
+#: pos_pintar/templates/pengeluaran/list.html:49
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:30
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:34
-#: pos_pintar/templates/stok/proses_stok_lain_list.html:42
-#: pos_pintar/templates/stok/riwayat_stok.html:33
-#: pos_pintar/templates/stok/void_list.html:33
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:46
+#: pos_pintar/templates/stok/riwayat_stok.html:36
+#: pos_pintar/templates/stok/void_list.html:34
 msgid "Bulan Berikutnya →"
 msgstr "Next Month →"
 
@@ -764,7 +881,7 @@ msgid "Dataset Member ke Kategori Produk"
 msgstr "Member Dataset to Product Category"
 
 #: pos_pintar/templates/laporan/dataset_index.html:33
-#: pos_pintar/templates/laporan/laporan_base.html:46
+#: pos_pintar/templates/laporan/laporan_base.html:48
 msgid "💸 Pengeluaran"
 msgstr "💸 Expense"
 
@@ -798,33 +915,71 @@ msgid "💸 Stok"
 msgstr "💸 Stock"
 
 #: pos_pintar/templates/laporan/dataset_member.html:12
-msgid "📊 Dataset Member 1"
-msgstr "📊 Member Dataset 1"
+msgid "📊 Dataset Member"
+msgstr "📊 Member Dataset"
 
-#: pos_pintar/templates/laporan/dataset_member.html:22
-#: pos_pintar/templates/laporan/dataset_member_kategori.html:22
-#: pos_pintar/templates/member/import_preview.html:21
-#: pos_pintar/templates/member/list.html:95
-#: pos_pintar/templates/pembelian/form.html:70
-#: pos_pintar/templates/pembelian/konfirmasi.html:22
-#: pos_pintar/templates/produk/list.html:126
+#: pos_pintar/templates/laporan/dataset_member.html:16
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:16
+msgid "Tipe Member"
+msgstr "Member Type"
+
+#: pos_pintar/templates/laporan/dataset_member.html:18
+#: pos_pintar/templates/laporan/dataset_member.html:28
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:18
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:28
+#: pos_pintar/templates/stok/riwayat_stok.html:51
+msgid "Semua"
+msgstr "All"
+
+#: pos_pintar/templates/laporan/dataset_member.html:36
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:36
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:34
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:22
+#: pos_pintar/templates/laporan/dataset_stok.html:22
+#: pos_pintar/templates/laporan/dataset_supplier.html:22
+#: pos_pintar/templates/stok/kartu_stok.html:47
+#: pos_pintar/templates/stok/kartu_stok.html:73
+msgid "Tahun"
+msgstr "Year"
+
+#: pos_pintar/templates/laporan/dataset_member.html:66
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:62
+#: pos_pintar/templates/laporan/supplier_detail.html:12
+#: pos_pintar/templates/member/import_preview.html:22
+#: pos_pintar/templates/member/list.html:97
+#: pos_pintar/templates/pembelian/form.html:71
+#: pos_pintar/templates/pembelian/konfirmasi.html:23
+#: pos_pintar/templates/produk/import.html:21
+#: pos_pintar/templates/produk/import.html:35
+#: pos_pintar/templates/produk/import.html:84
+#: pos_pintar/templates/produk/list.html:127
 msgid "Kode"
 msgstr "Code"
 
-#: pos_pintar/templates/laporan/dataset_member.html:31
-#: pos_pintar/templates/laporan/dataset_member.html:33
+#: pos_pintar/templates/laporan/dataset_member.html:75
+#: pos_pintar/templates/laporan/dataset_member.html:77
 msgid "Belanja"
 msgstr "Shopping"
 
-#: pos_pintar/templates/laporan/dataset_member.html:31
-#: pos_pintar/templates/laporan/dataset_member.html:33
+#: pos_pintar/templates/laporan/dataset_member.html:75
+#: pos_pintar/templates/laporan/dataset_member.html:77
 msgid "Kontribusi"
 msgstr "Contribution"
 
-#: pos_pintar/templates/laporan/dataset_member.html:31
-#: pos_pintar/templates/laporan/dataset_member.html:33
+#: pos_pintar/templates/laporan/dataset_member.html:75
+#: pos_pintar/templates/laporan/dataset_member.html:77
 msgid "Luar"
 msgstr "Outside"
+
+#: pos_pintar/templates/laporan/dataset_member.html:107
+#: pos_pintar/templates/laporan/dataset_member_kategori.html:101
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:92
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:87
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:87
+#: pos_pintar/templates/laporan/dataset_stok.html:92
+#: pos_pintar/templates/laporan/dataset_supplier.html:90
+msgid "Silakan pilih filter untuk menampilkan dataset."
+msgstr "Please select a filter to display the dataset."
 
 #: pos_pintar/templates/laporan/dataset_member_kategori.html:12
 msgid "📊 Dataset Member 2"
@@ -834,46 +989,69 @@ msgstr "📊 Dataset Member 2"
 msgid "📊 Dataset Pengeluaran"
 msgstr "📊 Expense Dataset"
 
-#: pos_pintar/templates/laporan/dataset_pengeluaran.html:18
-#: pos_pintar/templates/laporan/pengeluaran.html:133
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:12
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:63
+#: pos_pintar/templates/laporan/pengeluaran.html:147
 #: pos_pintar/templates/pengeluaran/add_category.html:10
-#: pos_pintar/templates/pengeluaran/list.html:60
+#: pos_pintar/templates/pengeluaran/list.html:61
 msgid "Akun"
 msgstr "Account"
 
-#: pos_pintar/templates/laporan/dataset_pengeluaran.html:18
-#: pos_pintar/templates/laporan/pengeluaran.html:134
-#: pos_pintar/templates/pengeluaran/account_list.html:26
-#: pos_pintar/templates/pengeluaran/add_account.html:14
-#: pos_pintar/templates/pengeluaran/edit_account.html:12
-msgid "Deskripsi"
-msgstr "Description"
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:14
+msgid "-- Semua Akun --"
+msgstr "-- All Account --"
 
-#: pos_pintar/templates/laporan/dataset_pengeluaran.html:18
-#: pos_pintar/templates/laporan/pengeluaran.html:135
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:24
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:65
+#: pos_pintar/templates/laporan/pengeluaran.html:149
 #: pos_pintar/templates/pengeluaran/form.html:16
-#: pos_pintar/templates/pengeluaran/list.html:61
-#: pos_pintar/templates/produk/list.html:25
-#: pos_pintar/templates/produk/list.html:127
+#: pos_pintar/templates/pengeluaran/list.html:62
+#: pos_pintar/templates/produk/import.html:22
+#: pos_pintar/templates/produk/import.html:36
+#: pos_pintar/templates/produk/import.html:85
+#: pos_pintar/templates/produk/list.html:26
+#: pos_pintar/templates/produk/list.html:128
 msgid "Kategori"
 msgstr "Category"
+
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:26
+msgid "-- Semua Kategori --"
+msgstr "-- All Category --"
+
+#: pos_pintar/templates/laporan/dataset_pengeluaran.html:64
+#: pos_pintar/templates/laporan/pengeluaran.html:148
+#: pos_pintar/templates/pengeluaran/account_list.html:27
+#: pos_pintar/templates/pengeluaran/add_account.html:14
+#: pos_pintar/templates/pengeluaran/edit_account.html:14
+msgid "Deskripsi"
+msgstr "Description"
 
 #: pos_pintar/templates/laporan/dataset_produk_kategori.html:8
 msgid "📊 Dataset Penjualan Per Kategori Produk"
 msgstr "📊 Sales Dataset Per Product Category"
 
-#: pos_pintar/templates/laporan/dataset_produk_kategori.html:18
+#: pos_pintar/templates/laporan/dataset_produk_kategori.html:52
 msgid "Kategori Produk"
 msgstr "Category Product"
 
-#: pos_pintar/templates/laporan/dataset_produk_nama.html:18
-#: pos_pintar/templates/laporan/dataset_stok.html:18
-#: pos_pintar/templates/laporan/produk_table.html:60
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:8
+msgid "📊 Dataset Penjualan Per Nama Produk"
+msgstr "📊 Sales Dataset Per Product Name"
+
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:14
+#: pos_pintar/templates/laporan/dataset_stok.html:14
+msgid "-- Semua Produk --"
+msgstr "-- All Product --"
+
+#: pos_pintar/templates/laporan/dataset_produk_nama.html:52
+#: pos_pintar/templates/laporan/dataset_stok.html:52
+#: pos_pintar/templates/laporan/produk_table.html:57
 #: pos_pintar/templates/pembelian/detail.html:19
-#: pos_pintar/templates/pembelian/koreksi.html:30
+#: pos_pintar/templates/pembelian/koreksi.html:31
 #: pos_pintar/templates/produk/log_harga.html:81
 #: pos_pintar/templates/produk/paket_form.html:48
-#: pos_pintar/templates/stok/rekap_stok.html:79
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:27
+#: pos_pintar/templates/stok/rekap_stok.html:78
 #: pos_pintar/templates/stok/ringkasan_stok.html:52
 msgid "Nama Produk"
 msgstr "Product name"
@@ -882,56 +1060,83 @@ msgstr "Product name"
 msgid "📊 Dataset Pergerakan Stok"
 msgstr "📊 Stock Movement Dataset"
 
-#: pos_pintar/templates/laporan/dataset_stok.html:26
+#: pos_pintar/templates/laporan/dataset_stok.html:60
+#: pos_pintar/templates/stok/riwayat_stok.html:44
 msgid "Awal"
 msgstr "Initial"
 
-#: pos_pintar/templates/laporan/dataset_stok.html:27
-#: pos_pintar/templates/stok/kartu_stok.html:106
-#: pos_pintar/templates/stok/log_harian.html:61
+#: pos_pintar/templates/laporan/dataset_stok.html:61
+#: pos_pintar/templates/stok/kartu_stok.html:89
+#: pos_pintar/templates/stok/kartu_stok.html:110
+#: pos_pintar/templates/stok/log_bulanan.html:76
+#: pos_pintar/templates/stok/log_harian.html:70
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:57
 #: pos_pintar/templates/stok/proses_stok_lain_list.html:94
-#: pos_pintar/templates/stok/rekap_stok.html:81
-#: pos_pintar/templates/stok/riwayat_stok.html:83
+#: pos_pintar/templates/stok/rekap_stok.html:52
+#: pos_pintar/templates/stok/rekap_stok.html:80
+#: pos_pintar/templates/stok/riwayat_stok.html:45
+#: pos_pintar/templates/stok/riwayat_stok.html:84
 msgid "Masuk"
 msgstr "In"
 
-#: pos_pintar/templates/laporan/dataset_stok.html:28
-#: pos_pintar/templates/stok/kartu_stok.html:107
-#: pos_pintar/templates/stok/log_harian.html:63
+#: pos_pintar/templates/laporan/dataset_stok.html:62
+#: pos_pintar/templates/stok/kartu_stok.html:90
+#: pos_pintar/templates/stok/kartu_stok.html:111
+#: pos_pintar/templates/stok/log_bulanan.html:78
+#: pos_pintar/templates/stok/log_harian.html:72
 #: pos_pintar/templates/stok/proses_stok_lain_list.html:96
-#: pos_pintar/templates/stok/rekap_stok.html:82
-#: pos_pintar/templates/stok/riwayat_stok.html:85
+#: pos_pintar/templates/stok/rekap_stok.html:53
+#: pos_pintar/templates/stok/rekap_stok.html:81
+#: pos_pintar/templates/stok/riwayat_stok.html:46
+#: pos_pintar/templates/stok/riwayat_stok.html:86
 msgid "Keluar"
 msgstr "Out"
 
-#: pos_pintar/templates/laporan/dataset_stok.html:29
-#: pos_pintar/templates/stok/kartu_stok.html:108
-#: pos_pintar/templates/stok/log_harian.html:65
+#: pos_pintar/templates/laporan/dataset_stok.html:63
+#: pos_pintar/templates/stok/kartu_stok.html:91
+#: pos_pintar/templates/stok/kartu_stok.html:112
+#: pos_pintar/templates/stok/log_bulanan.html:80
+#: pos_pintar/templates/stok/log_harian.html:74
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:54
 #: pos_pintar/templates/stok/proses_stok_lain_list.html:98
-#: pos_pintar/templates/stok/rekap_stok.html:83
-#: pos_pintar/templates/stok/riwayat_stok.html:87
+#: pos_pintar/templates/stok/rekap_stok.html:54
+#: pos_pintar/templates/stok/rekap_stok.html:82
+#: pos_pintar/templates/stok/riwayat_stok.html:47
+#: pos_pintar/templates/stok/riwayat_stok.html:88
 msgid "Rusak"
 msgstr "Broken"
 
-#: pos_pintar/templates/laporan/dataset_stok.html:30
-#: pos_pintar/templates/stok/kartu_stok.html:109
-#: pos_pintar/templates/stok/log_harian.html:67
+#: pos_pintar/templates/laporan/dataset_stok.html:64
+#: pos_pintar/templates/stok/kartu_stok.html:92
+#: pos_pintar/templates/stok/kartu_stok.html:113
+#: pos_pintar/templates/stok/log_bulanan.html:82
+#: pos_pintar/templates/stok/log_harian.html:76
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:55
 #: pos_pintar/templates/stok/proses_stok_lain_list.html:100
-#: pos_pintar/templates/stok/rekap_stok.html:84
-#: pos_pintar/templates/stok/riwayat_stok.html:89
+#: pos_pintar/templates/stok/rekap_stok.html:55
+#: pos_pintar/templates/stok/rekap_stok.html:83
+#: pos_pintar/templates/stok/riwayat_stok.html:48
+#: pos_pintar/templates/stok/riwayat_stok.html:90
 msgid "Kantor"
 msgstr "Office"
 
-#: pos_pintar/templates/laporan/dataset_stok.html:31
-#: pos_pintar/templates/stok/kartu_stok.html:110
-#: pos_pintar/templates/stok/log_harian.html:69
+#: pos_pintar/templates/laporan/dataset_stok.html:65
+#: pos_pintar/templates/stok/kartu_stok.html:93
+#: pos_pintar/templates/stok/kartu_stok.html:114
+#: pos_pintar/templates/stok/log_bulanan.html:84
+#: pos_pintar/templates/stok/log_harian.html:78
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:56
 #: pos_pintar/templates/stok/proses_stok_lain_list.html:102
-#: pos_pintar/templates/stok/rekap_stok.html:85
-#: pos_pintar/templates/stok/riwayat_stok.html:91
+#: pos_pintar/templates/stok/rekap_stok.html:56
+#: pos_pintar/templates/stok/rekap_stok.html:84
+#: pos_pintar/templates/stok/riwayat_stok.html:49
+#: pos_pintar/templates/stok/riwayat_stok.html:92
+#: pos_pintar/templates/stok/void_form.html:41
+#: pos_pintar/templates/stok/void_list.html:94
 msgid "Return"
 msgstr "Return"
 
-#: pos_pintar/templates/laporan/dataset_stok.html:32
+#: pos_pintar/templates/laporan/dataset_stok.html:66
 msgid "Akhir"
 msgstr "End"
 
@@ -939,215 +1144,237 @@ msgstr "End"
 msgid "📊 Dataset Supplier"
 msgstr "📊 Supplier Dataset"
 
-#: pos_pintar/templates/laporan/dataset_supplier.html:18
+#: pos_pintar/templates/laporan/dataset_supplier.html:14
+msgid "-- Semua Supplier --"
+msgstr "-- All Supplier -- "
+
+#: pos_pintar/templates/laporan/dataset_supplier.html:51
 #: pos_pintar/templates/laporan/supplier_table.html:38
 msgid "Nama Supplier"
 msgstr "Supplier Name"
 
-#: pos_pintar/templates/laporan/gizi.html:8
+#: pos_pintar/templates/laporan/gizi.html:7
 msgid "📊 Laporan Gizi Produk"
 msgstr "📊 Product Nutrition Report"
 
-#: pos_pintar/templates/laporan/laporan_base.html:34
+#: pos_pintar/templates/laporan/laporan_base.html:36
 msgid "📊 Ringkasan"
 msgstr "📊 Summary"
 
-#: pos_pintar/templates/laporan/laporan_base.html:38
+#: pos_pintar/templates/laporan/laporan_base.html:40
 msgid "💰 Penjualan"
 msgstr "💰 Sale"
 
-#: pos_pintar/templates/laporan/laporan_base.html:42
+#: pos_pintar/templates/laporan/laporan_base.html:44
 msgid "🛒 Pembelian"
 msgstr "🛒 Procurement"
 
-#: pos_pintar/templates/laporan/laporan_base.html:50
+#: pos_pintar/templates/laporan/laporan_base.html:52
 msgid "👥 Member"
 msgstr "👥 Member"
 
-#: pos_pintar/templates/laporan/laporan_base.html:54
+#: pos_pintar/templates/laporan/laporan_base.html:56
 msgid "🎁 Produk"
 msgstr "🎁 Product"
 
-#: pos_pintar/templates/laporan/laporan_base.html:58
+#: pos_pintar/templates/laporan/laporan_base.html:60
 msgid "🏭 Supplier"
 msgstr "🏭 Supplier"
 
-#: pos_pintar/templates/laporan/laporan_base.html:62
+#: pos_pintar/templates/laporan/laporan_base.html:64
 msgid "📦 Stok"
 msgstr "📦 Stock"
 
-#: pos_pintar/templates/laporan/laporan_base.html:66
+#: pos_pintar/templates/laporan/laporan_base.html:68
 msgid "🍎 Gizi"
 msgstr "🍎 Nutrition"
 
-#: pos_pintar/templates/laporan/laporan_base.html:70
+#: pos_pintar/templates/laporan/laporan_base.html:72
 msgid "♻️ Sampah"
 msgstr "♻️ Waste"
 
-#: pos_pintar/templates/laporan/laporan_base.html:74
+#: pos_pintar/templates/laporan/laporan_base.html:77
 msgid "🧱 Dataset"
 msgstr "🧱 Dataset"
 
-#: pos_pintar/templates/laporan/laporan_base.html:78
+#: pos_pintar/templates/laporan/laporan_base.html:81
 msgid "🌍 CyberMap"
 msgstr "🌍 CyberMap"
 
-#: pos_pintar/templates/laporan/laporan_base.html:82
+#: pos_pintar/templates/laporan/laporan_base.html:85
 msgid "💠 Barchart Racing"
 msgstr "💠 Barchart Racing"
 
 #: pos_pintar/templates/laporan/member.html:11
-#: pos_pintar/templates/laporan/produk.html:11
-#: pos_pintar/templates/laporan/supplier.html:10
+msgid "Ringkasan Member"
+msgstr "Member Summary"
+
+#: pos_pintar/templates/laporan/member.html:13
+#: pos_pintar/templates/laporan/produk.html:15
+#: pos_pintar/templates/laporan/supplier.html:14
 msgid "Filter Periode"
 msgstr "Period Filter"
 
-#: pos_pintar/templates/laporan/member.html:24
+#: pos_pintar/templates/laporan/member.html:26
 msgid "📑 Lihat Table Inti Member"
 msgstr "📑 See Member Core Table"
 
-#: pos_pintar/templates/laporan/member_detail.html:9
+#: pos_pintar/templates/laporan/member.html:38
+#: pos_pintar/templates/laporan/member.html:54
+#: pos_pintar/templates/laporan/pembelian.html:27
+#: pos_pintar/templates/laporan/penjualan.html:42
+#: pos_pintar/templates/laporan/supplier.html:56
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:35
+msgid "Jumlah Transaksi"
+msgstr "Number of Transactions"
+
+#: pos_pintar/templates/laporan/member.html:39
+#: pos_pintar/templates/laporan/member.html:55
+msgid "Frekuensi"
+msgstr "Frequency"
+
+#: pos_pintar/templates/laporan/member_detail.html:11
 msgid "Kartu Laporan Member"
 msgstr "Member Report Card"
 
-#: pos_pintar/templates/laporan/member_detail.html:12
+#: pos_pintar/templates/laporan/member_detail.html:14
 msgid "Kode Member:"
-msgstr "Member Code"
+msgstr "Member Code:"
 
-#: pos_pintar/templates/laporan/member_detail.html:13
-#: pos_pintar/templates/supplier/form.html:17
+#: pos_pintar/templates/laporan/member_detail.html:15
+#: pos_pintar/templates/supplier/form.html:18
 msgid "Nama:"
 msgstr "Name:"
 
-#: pos_pintar/templates/laporan/member_detail.html:14
-#: pos_pintar/templates/supplier/form.html:21
-msgid "Alamat:"
-msgstr "Address"
-
-#: pos_pintar/templates/laporan/member_detail.html:15
-msgid "Tipe:"
-msgstr "Type"
-
 #: pos_pintar/templates/laporan/member_detail.html:16
-msgid "Ranting:"
-msgstr "Branch"
+#: pos_pintar/templates/supplier/form.html:22
+msgid "Alamat:"
+msgstr "Address:"
 
 #: pos_pintar/templates/laporan/member_detail.html:17
+msgid "Tipe:"
+msgstr "Type:"
+
+#: pos_pintar/templates/laporan/member_detail.html:18
+msgid "Ranting:"
+msgstr "Branch:"
+
+#: pos_pintar/templates/laporan/member_detail.html:19
 msgid "Influencer:"
 msgstr "Influencer:"
 
-#: pos_pintar/templates/laporan/member_detail.html:21
+#: pos_pintar/templates/laporan/member_detail.html:23
 msgid "Transaksi"
 msgstr "Transaction"
 
-#: pos_pintar/templates/laporan/member_detail.html:25
-#: pos_pintar/templates/laporan/produk_detail.html:16
+#: pos_pintar/templates/laporan/member_detail.html:27
+#: pos_pintar/templates/laporan/produk_detail.html:17
 #: pos_pintar/templates/produk/log_harga.html:27
 msgid "Pilih Bulan:"
 msgstr "Select Month:"
 
-#: pos_pintar/templates/laporan/member_detail.html:29
-#: pos_pintar/templates/laporan/produk_detail.html:20
+#: pos_pintar/templates/laporan/member_detail.html:31
+#: pos_pintar/templates/laporan/produk_detail.html:21
 #: pos_pintar/templates/produk/log_harga.html:23
 msgid "Bulan Sesudahnya →"
 msgstr "Next Month →"
 
-#: pos_pintar/templates/laporan/member_detail.html:33
+#: pos_pintar/templates/laporan/member_detail.html:35
 msgid "Grafik Jumlah Transaksi per Hari"
 msgstr "Graph of Number of Transactions per Day"
 
-#: pos_pintar/templates/laporan/member_detail.html:38
+#: pos_pintar/templates/laporan/member_detail.html:48
 msgid "Kalender Transaksi"
 msgstr "Transaction Calendar"
 
-#: pos_pintar/templates/laporan/member_detail.html:42
-#: pos_pintar/templates/laporan/pembelian.html:40
-#: pos_pintar/templates/laporan/pengeluaran.html:79
-#: pos_pintar/templates/laporan/penjualan.html:101
-#: pos_pintar/templates/laporan/produk_detail.html:30
-#: pos_pintar/templates/laporan/supplier_detail.html:35
+#: pos_pintar/templates/laporan/member_detail.html:52
+#: pos_pintar/templates/laporan/pembelian.html:85
+#: pos_pintar/templates/laporan/pengeluaran.html:93
+#: pos_pintar/templates/laporan/penjualan.html:151
+#: pos_pintar/templates/laporan/produk_detail.html:41
+#: pos_pintar/templates/laporan/supplier_detail.html:49
 msgid "Sen"
 msgstr "Mon"
 
-#: pos_pintar/templates/laporan/member_detail.html:43
-#: pos_pintar/templates/laporan/pembelian.html:41
-#: pos_pintar/templates/laporan/pengeluaran.html:80
-#: pos_pintar/templates/laporan/penjualan.html:102
-#: pos_pintar/templates/laporan/produk_detail.html:31
-#: pos_pintar/templates/laporan/supplier_detail.html:36
+#: pos_pintar/templates/laporan/member_detail.html:53
+#: pos_pintar/templates/laporan/pembelian.html:86
+#: pos_pintar/templates/laporan/pengeluaran.html:94
+#: pos_pintar/templates/laporan/penjualan.html:152
+#: pos_pintar/templates/laporan/produk_detail.html:42
+#: pos_pintar/templates/laporan/supplier_detail.html:50
 msgid "Sel"
 msgstr "Tue"
 
-#: pos_pintar/templates/laporan/member_detail.html:44
-#: pos_pintar/templates/laporan/pembelian.html:42
-#: pos_pintar/templates/laporan/pengeluaran.html:81
-#: pos_pintar/templates/laporan/penjualan.html:103
-#: pos_pintar/templates/laporan/produk_detail.html:32
-#: pos_pintar/templates/laporan/supplier_detail.html:37
+#: pos_pintar/templates/laporan/member_detail.html:54
+#: pos_pintar/templates/laporan/pembelian.html:87
+#: pos_pintar/templates/laporan/pengeluaran.html:95
+#: pos_pintar/templates/laporan/penjualan.html:153
+#: pos_pintar/templates/laporan/produk_detail.html:43
+#: pos_pintar/templates/laporan/supplier_detail.html:51
 msgid "Rab"
 msgstr "Wed"
 
-#: pos_pintar/templates/laporan/member_detail.html:45
-#: pos_pintar/templates/laporan/pembelian.html:43
-#: pos_pintar/templates/laporan/pengeluaran.html:82
-#: pos_pintar/templates/laporan/penjualan.html:104
-#: pos_pintar/templates/laporan/produk_detail.html:33
-#: pos_pintar/templates/laporan/supplier_detail.html:38
+#: pos_pintar/templates/laporan/member_detail.html:55
+#: pos_pintar/templates/laporan/pembelian.html:88
+#: pos_pintar/templates/laporan/pengeluaran.html:96
+#: pos_pintar/templates/laporan/penjualan.html:154
+#: pos_pintar/templates/laporan/produk_detail.html:44
+#: pos_pintar/templates/laporan/supplier_detail.html:52
 msgid "Kam"
 msgstr "Thu"
 
-#: pos_pintar/templates/laporan/member_detail.html:46
-#: pos_pintar/templates/laporan/pembelian.html:44
-#: pos_pintar/templates/laporan/pengeluaran.html:83
-#: pos_pintar/templates/laporan/penjualan.html:105
-#: pos_pintar/templates/laporan/produk_detail.html:34
-#: pos_pintar/templates/laporan/supplier_detail.html:39
+#: pos_pintar/templates/laporan/member_detail.html:56
+#: pos_pintar/templates/laporan/pembelian.html:89
+#: pos_pintar/templates/laporan/pengeluaran.html:97
+#: pos_pintar/templates/laporan/penjualan.html:155
+#: pos_pintar/templates/laporan/produk_detail.html:45
+#: pos_pintar/templates/laporan/supplier_detail.html:53
 msgid "Jum"
 msgstr "Fri"
 
-#: pos_pintar/templates/laporan/member_detail.html:47
-#: pos_pintar/templates/laporan/pembelian.html:45
-#: pos_pintar/templates/laporan/pengeluaran.html:84
-#: pos_pintar/templates/laporan/penjualan.html:106
-#: pos_pintar/templates/laporan/produk_detail.html:35
-#: pos_pintar/templates/laporan/supplier_detail.html:40
+#: pos_pintar/templates/laporan/member_detail.html:57
+#: pos_pintar/templates/laporan/pembelian.html:90
+#: pos_pintar/templates/laporan/pengeluaran.html:98
+#: pos_pintar/templates/laporan/penjualan.html:156
+#: pos_pintar/templates/laporan/produk_detail.html:46
+#: pos_pintar/templates/laporan/supplier_detail.html:54
 msgid "Sab"
 msgstr "Sat"
 
-#: pos_pintar/templates/laporan/member_detail.html:48
-#: pos_pintar/templates/laporan/pembelian.html:46
-#: pos_pintar/templates/laporan/pengeluaran.html:85
-#: pos_pintar/templates/laporan/penjualan.html:107
-#: pos_pintar/templates/laporan/produk_detail.html:36
-#: pos_pintar/templates/laporan/supplier_detail.html:41
+#: pos_pintar/templates/laporan/member_detail.html:58
+#: pos_pintar/templates/laporan/pembelian.html:91
+#: pos_pintar/templates/laporan/pengeluaran.html:99
+#: pos_pintar/templates/laporan/penjualan.html:157
+#: pos_pintar/templates/laporan/produk_detail.html:47
+#: pos_pintar/templates/laporan/supplier_detail.html:55
 msgid "Min"
 msgstr "Sun"
 
-#: pos_pintar/templates/laporan/member_detail.html:72
-#: pos_pintar/templates/laporan/produk_detail.html:61
-#: pos_pintar/templates/laporan/supplier_detail.html:64
-#: pos_pintar/templates/pengeluaran/list.html:53
+#: pos_pintar/templates/laporan/member_detail.html:82
+#: pos_pintar/templates/laporan/produk_detail.html:72
+#: pos_pintar/templates/laporan/supplier_detail.html:78
+#: pos_pintar/templates/pengeluaran/list.html:54
 msgid "Jumlah Transaksi:"
 msgstr "Transaction Amount:"
 
-#: pos_pintar/templates/laporan/member_detail.html:73
-#: pos_pintar/templates/laporan/produk_detail.html:62
-#: pos_pintar/templates/laporan/produk_table.html:49
-#: pos_pintar/templates/laporan/supplier_detail.html:65
+#: pos_pintar/templates/laporan/member_detail.html:83
+#: pos_pintar/templates/laporan/produk_detail.html:73
+#: pos_pintar/templates/laporan/produk_table.html:46
+#: pos_pintar/templates/laporan/supplier_detail.html:79
 #: pos_pintar/templates/laporan/supplier_table.html:28
 msgid "Total Qty:"
 msgstr "Total Qty:"
 
-#: pos_pintar/templates/laporan/member_detail.html:74
-#: pos_pintar/templates/laporan/produk_detail.html:63
-#: pos_pintar/templates/laporan/supplier_detail.html:66
+#: pos_pintar/templates/laporan/member_detail.html:84
+#: pos_pintar/templates/laporan/produk_detail.html:74
+#: pos_pintar/templates/laporan/supplier_detail.html:80
 #: pos_pintar/templates/laporan/supplier_table.html:30
 msgid "Total Transaksi:"
 msgstr "Total Transaction:"
 
-#: pos_pintar/templates/laporan/member_detail.html:77
-#: pos_pintar/templates/laporan/produk_detail.html:58
-#: pos_pintar/templates/laporan/supplier_detail.html:70
+#: pos_pintar/templates/laporan/member_detail.html:87
+#: pos_pintar/templates/laporan/produk_detail.html:69
+#: pos_pintar/templates/laporan/supplier_detail.html:84
 msgid "📑 Riwayat Transaksi"
 msgstr "📑 Transaction History"
 
@@ -1155,44 +1382,51 @@ msgstr "📑 Transaction History"
 msgid "Table Inti Member"
 msgstr "Core Member Table"
 
-#: pos_pintar/templates/laporan/member_table.html:22
+#: pos_pintar/templates/laporan/member_table.html:19
 msgid "📊 Ringkasan Grand Total"
 msgstr "📊 Grand Total Summary"
 
-#: pos_pintar/templates/laporan/member_table.html:26
+#: pos_pintar/templates/laporan/member_table.html:23
 msgid "Per Tipe"
 msgstr "Per Type"
 
-#: pos_pintar/templates/laporan/member_table.html:31
-#: pos_pintar/templates/laporan/member_table.html:61
-#: pos_pintar/templates/laporan/member_table.html:95
+#: pos_pintar/templates/laporan/member_table.html:28
+#: pos_pintar/templates/laporan/member_table.html:58
+#: pos_pintar/templates/laporan/member_table.html:92
+#: pos_pintar/templates/penjualan/preview_nota.html:27
 msgid "Total Belanja"
 msgstr "Total Shopping"
 
-#: pos_pintar/templates/laporan/member_table.html:32
-#: pos_pintar/templates/laporan/member_table.html:62
-#: pos_pintar/templates/laporan/member_table.html:96
+#: pos_pintar/templates/laporan/member_table.html:29
+#: pos_pintar/templates/laporan/member_table.html:59
+#: pos_pintar/templates/laporan/member_table.html:93
 msgid "Kontribusi (Laba)"
 msgstr "Contribution (Profit)"
 
-#: pos_pintar/templates/laporan/member_table.html:56
+#: pos_pintar/templates/laporan/member_table.html:53
 msgid "Per Ranting"
 msgstr "Per Branch"
 
-#: pos_pintar/templates/laporan/member_table.html:90
+#: pos_pintar/templates/laporan/member_table.html:87
 #: pos_pintar/templates/member/form.html:15
+#: pos_pintar/templates/member/import.html:22
+#: pos_pintar/templates/member/import.html:35
+#: pos_pintar/templates/member/import.html:81
 msgid "Kode Member"
 msgstr "Member Code"
 
-#: pos_pintar/templates/laporan/member_table.html:100
-#: pos_pintar/templates/laporan/produk_table.html:65
+#: pos_pintar/templates/laporan/member_table.html:97
+#: pos_pintar/templates/laporan/produk_table.html:62
 #: pos_pintar/templates/laporan/supplier_table.html:43
 msgid "Detail"
 msgstr "Detail"
 
-#: pos_pintar/templates/laporan/member_table.html:120
-#: pos_pintar/templates/laporan/produk_table.html:77
-#: pos_pintar/templates/pembelian/list.html:65
+#: pos_pintar/templates/laporan/member_table.html:117
+#: pos_pintar/templates/laporan/produk_table.html:74
+#: pos_pintar/templates/member/list.html:120
+#: pos_pintar/templates/pembelian/list.html:67
+#: pos_pintar/templates/produk/list.html:155
+#: pos_pintar/templates/supplier/list.html:55
 msgid "📋 Detail"
 msgstr "📋 Detail"
 
@@ -1200,108 +1434,156 @@ msgstr "📋 Detail"
 msgid "🛒 Laporan Pembelian"
 msgstr "🛒 Purchase Report"
 
-#: pos_pintar/templates/laporan/pengeluaran.html:10
+#: pos_pintar/templates/laporan/pembelian.html:35
+#: pos_pintar/templates/laporan/supplier_table.html:41
+#: pos_pintar/templates/pengeluaran/account_detail.html:30
+msgid "Total Transaksi"
+msgstr "Total Transactions"
+
+#: pos_pintar/templates/laporan/pembelian.html:43
+#: pos_pintar/templates/laporan/penjualan.html:69
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:37
+msgid "Jumlah Transaksi Void"
+msgstr "Number of Void Transaction:"
+
+#: pos_pintar/templates/laporan/pembelian.html:51
+msgid "Total Transaksi Void"
+msgstr "Total Void Transaction"
+
+#: pos_pintar/templates/laporan/pembelian.html:80
+msgid "Kalender Pembelian"
+msgstr "Procurement Calendar"
+
+#: pos_pintar/templates/laporan/pengeluaran.html:12
 msgid "💸 Laporan Pengeluaran"
 msgstr "💸 Expense Report"
 
 #: pos_pintar/templates/laporan/pengeluaran.html:24
-msgid "📈 Total Pengeluaran Harian"
-msgstr "📈 Total Daily Expenditure"
+#: pos_pintar/templates/laporan/penjualan.html:20
+#: pos_pintar/templates/ml/pembelian.html:49
+#: pos_pintar/templates/ml/penjualan.html:48
+msgid "Periode"
+msgstr "Period"
 
-#: pos_pintar/templates/laporan/pengeluaran.html:31
-msgid "📊 Total Pengeluaran Per Akun"
-msgstr "📊 Total Spending Per Account"
+#: pos_pintar/templates/laporan/pengeluaran.html:27
+msgid "Total Pengeluaran Keseluruhan dalam Rentang"
+msgstr ""
 
-#: pos_pintar/templates/laporan/pengeluaran.html:39
+#: pos_pintar/templates/laporan/pengeluaran.html:54
 msgid "Rincian Pengeluaran Per Akun"
 msgstr "Expense Details Per Account"
 
-#: pos_pintar/templates/laporan/pengeluaran.html:62
-#: pos_pintar/templates/pengeluaran/account_list.html:27
-msgid "Total Pengeluaran"
-msgstr "Total Expenditures"
+#: pos_pintar/templates/laporan/pengeluaran.html:88
+msgid "Kalender Pengeluaran"
+msgstr "Expense Calendar"
 
-#: pos_pintar/templates/laporan/pengeluaran.html:69
-msgid "Tidak ada data pengeluaran per akun."
-msgstr "There is no spending data per account."
-
-#: pos_pintar/templates/laporan/pengeluaran.html:136
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:64
+#: pos_pintar/templates/laporan/pengeluaran.html:150
+#: pos_pintar/templates/ml/logs.html:53
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:65
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:55
 msgid "Catatan"
 msgstr "Notes"
 
-#: pos_pintar/templates/laporan/penjualan.html:12
+#: pos_pintar/templates/laporan/penjualan.html:10
+#: pos_pintar/templates/laporan/penjualan.html:13
 msgid "💰 Laporan Penjualan"
 msgstr "💰 Sales Report"
 
-#: pos_pintar/templates/laporan/penjualan.html:19
-#: pos_pintar/templates/laporan/ringkasan.html:18
-msgid "Periode"
-msgstr "Period"
-
-#: pos_pintar/templates/laporan/penjualan.html:33
+#: pos_pintar/templates/laporan/penjualan.html:34
 msgid "Hari Transaksi"
 msgstr "Transaction Day"
 
-#: pos_pintar/templates/laporan/penjualan.html:41
-#: pos_pintar/templates/laporan/supplier.html:52
-msgid "Jumlah Transaksi"
-msgstr "Number of Transactions"
-
-#: pos_pintar/templates/laporan/penjualan.html:49
+#: pos_pintar/templates/laporan/penjualan.html:50
+#: pos_pintar/templates/laporan/ringkasan.html:47
+#: pos_pintar/templates/ml/penjualan.html:49
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:36
 msgid "Total Penjualan"
 msgstr "Total Sales"
 
-#: pos_pintar/templates/laporan/penjualan.html:57
-#: pos_pintar/templates/laporan/produk.html:59
-#: pos_pintar/templates/laporan/produk_table.html:64
+#: pos_pintar/templates/laporan/penjualan.html:58
+#: pos_pintar/templates/laporan/produk.html:63
+#: pos_pintar/templates/laporan/produk_table.html:61
+#: pos_pintar/templates/ml/penjualan.html:50
 msgid "Total Laba"
 msgstr "Total Profit"
 
-#: pos_pintar/templates/laporan/produk.html:8
+#: pos_pintar/templates/laporan/penjualan.html:77
+msgid "Total Jumlah Void"
+msgstr "Total Void Amount"
+
+#: pos_pintar/templates/laporan/penjualan.html:85
+#: pos_pintar/templates/penjualan/preview_nota.html:25
+msgid "Ongkir"
+msgstr "Shipping cost"
+
+#: pos_pintar/templates/laporan/penjualan.html:146
+msgid "Kalender Penjualan"
+msgstr "Sales Calendar"
+
+#: pos_pintar/templates/laporan/produk.html:12
 msgid "🎁 Laporan Produk"
 msgstr "🎁 Product Reports"
 
-#: pos_pintar/templates/laporan/produk.html:25
+#: pos_pintar/templates/laporan/produk.html:29
 msgid "📑 Lihat Tabel Inti Produk"
 msgstr "📑 View Product Core Table"
 
-#: pos_pintar/templates/laporan/produk.html:35
-#: pos_pintar/templates/laporan/produk_table.html:61
+#: pos_pintar/templates/laporan/produk.html:39
+#: pos_pintar/templates/laporan/produk_table.html:58
 msgid "Qty Terjual"
 msgstr "Qty Sold"
 
-#: pos_pintar/templates/laporan/produk.html:43
+#: pos_pintar/templates/laporan/produk.html:47
 msgid "Total Beli"
 msgstr "Total Purchase"
 
-#: pos_pintar/templates/laporan/produk.html:51
+#: pos_pintar/templates/laporan/produk.html:55
 msgid "Total Jual"
 msgstr "Total Sales"
 
-#: pos_pintar/templates/laporan/produk.html:69
-msgid "📈 Total Penjualan (Harga Jual)"
-msgstr "📈 Total Sales (Selling Price)"
+#: pos_pintar/templates/laporan/produk_detail.html:12
+msgid "📦 Detail Laporan Produk"
+msgstr "📦 Product Report Details"
 
-#: pos_pintar/templates/laporan/produk.html:76
-msgid "📊 Qty Produk Terjual"
-msgstr "📊 Product Qty Sold"
+#: pos_pintar/templates/laporan/produk_detail.html:13
+#: pos_pintar/templates/laporan/supplier_detail.html:91
+#: pos_pintar/templates/pembelian/form.html:74
+#: pos_pintar/templates/pembelian/koreksi.html:33
+#: pos_pintar/templates/produk/import.html:24
+#: pos_pintar/templates/produk/import.html:38
+#: pos_pintar/templates/produk/import.html:87
+#: pos_pintar/templates/produk/kartu_harga.html:53
+#: pos_pintar/templates/produk/list.html:130
+#: pos_pintar/templates/produk/log_harga.html:82
+#: pos_pintar/templates/produk/paket_form.html:49
+msgid "Harga Beli"
+msgstr "Purchase price"
 
-#: pos_pintar/templates/laporan/produk_detail.html:23
+#: pos_pintar/templates/laporan/produk_detail.html:14
+#: pos_pintar/templates/produk/import.html:25
+#: pos_pintar/templates/produk/import.html:39
+#: pos_pintar/templates/produk/import.html:88
+#: pos_pintar/templates/produk/kartu_harga.html:54
+#: pos_pintar/templates/produk/list.html:131
+#: pos_pintar/templates/produk/log_harga.html:83
+#: pos_pintar/templates/produk/paket_form.html:50
+msgid "Harga Jual"
+msgstr "Selling Price"
+
+#: pos_pintar/templates/laporan/produk_detail.html:24
 msgid "📈 Grafik Transaksi"
 msgstr "📈 Transaction Graph"
 
-#: pos_pintar/templates/laporan/produk_detail.html:26
-#: pos_pintar/templates/laporan/supplier_detail.html:31
+#: pos_pintar/templates/laporan/produk_detail.html:37
+#: pos_pintar/templates/laporan/supplier_detail.html:45
 msgid "📅 Kalender Transaksi"
 msgstr "📅 Transaction Calendar"
 
-#: pos_pintar/templates/laporan/produk_detail.html:59
+#: pos_pintar/templates/laporan/produk_detail.html:70
 msgid "Ringkasan Total"
 msgstr "Status Summary"
 
-#: pos_pintar/templates/laporan/produk_detail.html:71
+#: pos_pintar/templates/laporan/produk_detail.html:82
 #: pos_pintar/templates/pembelian/detail.html:21
 #: pos_pintar/templates/penjualan/penjualan_form.html:100
 msgid "Harga Satuan"
@@ -1311,74 +1593,130 @@ msgstr "Unit price"
 msgid "📦 Tabel Inti Produk"
 msgstr "📦 Product Core Table"
 
-#: pos_pintar/templates/laporan/produk_table.html:30
+#: pos_pintar/templates/laporan/produk_table.html:27
 msgid "📊 Ringkasan per Kategori Produk"
 msgstr "📊 Summary per Product Category"
 
-#: pos_pintar/templates/laporan/produk_table.html:50
+#: pos_pintar/templates/laporan/produk_table.html:35
+msgid "Beli"
+msgstr "Purchase"
+
+#: pos_pintar/templates/laporan/produk_table.html:36
+msgid "Jual"
+msgstr "Sale"
+
+#: pos_pintar/templates/laporan/produk_table.html:47
 msgid "Total Beli:"
 msgstr "Total Purchase:"
 
-#: pos_pintar/templates/laporan/produk_table.html:51
+#: pos_pintar/templates/laporan/produk_table.html:48
 msgid "Total Jual:"
 msgstr "Total Sales:"
 
-#: pos_pintar/templates/laporan/produk_table.html:52
+#: pos_pintar/templates/laporan/produk_table.html:49
 msgid "Total Laba:"
 msgstr "Total Profit:"
 
-#: pos_pintar/templates/laporan/produk_table.html:56
+#: pos_pintar/templates/laporan/produk_table.html:53
 msgid "📑 Detail Produk"
 msgstr "📑 Product Details"
 
-#: pos_pintar/templates/laporan/produk_table.html:62
-#: pos_pintar/templates/laporan/supplier.html:44
+#: pos_pintar/templates/laporan/produk_table.html:59
+#: pos_pintar/templates/laporan/supplier.html:48
 msgid "Total Harga Beli"
 msgstr "Total Purchase Price"
 
-#: pos_pintar/templates/laporan/produk_table.html:63
+#: pos_pintar/templates/laporan/produk_table.html:60
 msgid "Total Harga Jual"
 msgstr "Total Selling Price"
 
-#: pos_pintar/templates/laporan/sampah.html:7
+#: pos_pintar/templates/laporan/ringkasan.html:9
+msgid "📊 Laporan Ringkasan"
+msgstr "📊 Summary Report"
+
+#: pos_pintar/templates/laporan/ringkasan.html:32
+msgid "Ringkasan Keseluruhan"
+msgstr "Overall Summary"
+
+#: pos_pintar/templates/laporan/ringkasan.html:54
+#: pos_pintar/templates/laporan/supplier_table.html:40
+#: pos_pintar/templates/ml/pembelian.html:50
+msgid "Total Pembelian"
+msgstr "Total Procurement"
+
+#: pos_pintar/templates/laporan/ringkasan.html:61
+#: pos_pintar/templates/pengeluaran/account_list.html:28
+msgid "Total Pengeluaran"
+msgstr "Total Expenditures"
+
+#: pos_pintar/templates/laporan/ringkasan.html:67
+msgid "Ringkasan Belanja Member"
+msgstr "Member Spending Summary"
+
+#: pos_pintar/templates/laporan/ringkasan.html:88
+msgid "Ringkasan Transaksi Supplier"
+msgstr "Supplier Transaction Summary"
+
+#: pos_pintar/templates/laporan/ringkasan.html:99
+msgid "Ringkasan Penjualan Produk Per Kategori"
+msgstr "Product Sales Summary by Category"
+
+#: pos_pintar/templates/laporan/ringkasan.html:110
+msgid "Ringkasan Pengeluaran Per Akun"
+msgstr "Expense Summary Per Account"
+
+#: pos_pintar/templates/laporan/ringkasan.html:133
+msgid "Ringkasan Transaksi Void"
+msgstr "Void Transaction Summary"
+
+#: pos_pintar/templates/laporan/ringkasan.html:147
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:38
+msgid "Total Penjualan Void"
+msgstr "Total Voided Sales"
+
+#: pos_pintar/templates/laporan/ringkasan.html:154
+msgid "Total Pembelian Void"
+msgstr "Total of void purchase:"
+
+#: pos_pintar/templates/laporan/sampah.html:12
 msgid "🗑️ Laporan Sampah"
 msgstr "🗑️ Junk Report"
 
-#: pos_pintar/templates/laporan/sampah.html:11
+#: pos_pintar/templates/laporan/sampah.html:16
 msgid "Tanggal Mulai"
 msgstr "Start Date"
 
-#: pos_pintar/templates/laporan/sampah.html:15
+#: pos_pintar/templates/laporan/sampah.html:20
 msgid "Tanggal Selesai"
 msgstr "Completion Date"
 
-#: pos_pintar/templates/laporan/sampah.html:25
+#: pos_pintar/templates/laporan/sampah.html:30
 msgid "Ringkasan Total Sampah per Jenis"
 msgstr "Summary of Total Waste per Type"
 
-#: pos_pintar/templates/laporan/sampah.html:33
-#: pos_pintar/templates/sampah/edit_sampah.html:12
-#: pos_pintar/templates/sampah/sampah.html:26
+#: pos_pintar/templates/laporan/sampah.html:38
+#: pos_pintar/templates/sampah/edit_sampah.html:13
+#: pos_pintar/templates/sampah/sampah.html:27
 msgid "Jenis Sampah"
 msgstr "Waste Type"
 
-#: pos_pintar/templates/laporan/sampah.html:34
+#: pos_pintar/templates/laporan/sampah.html:39
 msgid "Total Volume"
 msgstr "Total Volume"
 
-#: pos_pintar/templates/laporan/sampah.html:47
+#: pos_pintar/templates/laporan/sampah.html:52
 msgid "Belum ada data ringkasan sampah."
 msgstr "There is no waste summary data yet."
 
-#: pos_pintar/templates/laporan/sampah.html:53
+#: pos_pintar/templates/laporan/sampah.html:58
 msgid "Top 10 Produk Penyumbang Sampah"
 msgstr "Top 10 Waste Contributing Products"
 
-#: pos_pintar/templates/laporan/sampah.html:59
+#: pos_pintar/templates/laporan/sampah.html:62
 msgid "Belum ada data produk sampah di periode ini."
 msgstr "There is no data on waste products in this period."
 
-#: pos_pintar/templates/laporan/sampah.html:66
+#: pos_pintar/templates/laporan/sampah.html:68
 msgid "Top 10 Member Penyumbang Sampah"
 msgstr "Top 10 Waste Contributing Members"
 
@@ -1386,47 +1724,41 @@ msgstr "Top 10 Waste Contributing Members"
 msgid "Belum ada data member sampah di periode ini."
 msgstr "There is no waste member data in this period."
 
-#: pos_pintar/templates/laporan/stok.html:8
+#: pos_pintar/templates/laporan/stok.html:11
 msgid "📦 Laporan Stok"
 msgstr "📦 Stock Report"
 
-#: pos_pintar/templates/laporan/supplier.html:8
+#: pos_pintar/templates/laporan/supplier.html:12
 msgid "🏭 Laporan Supplier"
 msgstr "🏭 Supplier List"
 
-#: pos_pintar/templates/laporan/supplier.html:25
+#: pos_pintar/templates/laporan/supplier.html:29
 msgid "📑 Lihat Tabel Inti Supplier"
 msgstr "📑 View Core Supplier Table"
 
-#: pos_pintar/templates/laporan/supplier.html:31
+#: pos_pintar/templates/laporan/supplier.html:35
 msgid "📊 Ringkasan Supplier"
 msgstr "🏭 Supplier List"
 
-#: pos_pintar/templates/laporan/supplier.html:36
+#: pos_pintar/templates/laporan/supplier.html:40
 msgid "Jumlah Supplier"
 msgstr "Number of Suppliers:"
 
-#: pos_pintar/templates/laporan/supplier.html:60
+#: pos_pintar/templates/laporan/supplier.html:64
 msgid "Qty Terbeli"
 msgstr "Qty Purchased"
 
-#: pos_pintar/templates/laporan/supplier_detail.html:27
+#: pos_pintar/templates/laporan/supplier_detail.html:11
+msgid "📦 Detail Supplier"
+msgstr "📦 Supplier Detail"
+
+#: pos_pintar/templates/laporan/supplier_detail.html:31
 msgid "📈 Grafik Total Pembelian"
 msgstr "📈 Total Purchase Graph"
 
-#: pos_pintar/templates/laporan/supplier_detail.html:75
+#: pos_pintar/templates/laporan/supplier_detail.html:89
 msgid "Nama Barang"
 msgstr "Name of goods"
-
-#: pos_pintar/templates/laporan/supplier_detail.html:77
-#: pos_pintar/templates/pembelian/form.html:73
-#: pos_pintar/templates/pembelian/koreksi.html:32
-#: pos_pintar/templates/produk/kartu_harga.html:53
-#: pos_pintar/templates/produk/list.html:129
-#: pos_pintar/templates/produk/log_harga.html:82
-#: pos_pintar/templates/produk/paket_form.html:49
-msgid "Harga Beli"
-msgstr "Purchase price"
 
 #: pos_pintar/templates/laporan/supplier_table.html:7
 msgid "📑 Tabel Inti Supplier"
@@ -1441,19 +1773,13 @@ msgid "Total Pembelian:"
 msgstr "Total Purchase:"
 
 #: pos_pintar/templates/laporan/supplier_table.html:31
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:64
 msgid "Total Produk:"
 msgstr "Total Product:"
 
-#: pos_pintar/templates/laporan/supplier_table.html:40
-msgid "Total Pembelian"
-msgstr "Total Procurement"
-
-#: pos_pintar/templates/laporan/supplier_table.html:41
-#: pos_pintar/templates/pengeluaran/account_detail.html:29
-msgid "Total Transaksi"
-msgstr "Total Transactions"
-
 #: pos_pintar/templates/laporan/supplier_table.html:42
+#: pos_pintar/templates/penjualan/penjualan_form.html:91
+#: pos_pintar/templates/penjualan/preview_nota.html:23
 msgid "Jumlah Produk"
 msgstr "Total Product"
 
@@ -1466,7 +1792,14 @@ msgstr "✏️ Detail"
 msgid "Edit Member"
 msgstr "Edit Member"
 
+#: pos_pintar/templates/member/form.html:11
+msgid "Tambah Member"
+msgstr "Add Member"
+
 #: pos_pintar/templates/member/form.html:24
+#: pos_pintar/templates/member/import.html:24
+#: pos_pintar/templates/member/import.html:37
+#: pos_pintar/templates/member/import.html:83
 msgid "Nomor HP"
 msgstr "Phone Number"
 
@@ -1482,12 +1815,14 @@ msgstr "Select the member that brought this member (optional)."
 #: pos_pintar/templates/pengeluaran/add_account.html:19
 #: pos_pintar/templates/pengeluaran/add_category.html:24
 #: pos_pintar/templates/pengeluaran/form.html:42
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:71
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:72
 #: pos_pintar/templates/produk/form.html:61
-#: pos_pintar/templates/produk/kategori_form.html:12
+#: pos_pintar/templates/produk/import.html:15
+#: pos_pintar/templates/produk/kategori_form.html:14
 #: pos_pintar/templates/produk/paket_form.html:75
 #: pos_pintar/templates/stok/proses_stok_lain_form.html:49
-#: pos_pintar/templates/supplier/form.html:31
+#: pos_pintar/templates/supplier/form.html:32
+#: pos_pintar/templates/supplier/import.html:18
 msgid "🔙 Kembali"
 msgstr "🔙 Back"
 
@@ -1496,94 +1831,245 @@ msgstr "🔙 Back"
 msgid "Import Member dari Excel"
 msgstr "Import Member from Excel"
 
+#: pos_pintar/templates/member/import.html:11
+#: pos_pintar/templates/supplier/import.html:13
+msgid "Pilih File (.xlsx atau .csv)"
+msgstr "Select File (.xlsx or .csv)"
+
+#: pos_pintar/templates/member/import.html:21
+#: pos_pintar/templates/produk/import.html:19
+#: pos_pintar/templates/supplier/import.html:24
+msgid "Syarat Kolom:"
+msgstr "Column Requirements:"
+
+#: pos_pintar/templates/member/import.html:28
+msgid "Opsional: Influencer"
+msgstr "Optional: Influencer"
+
+#: pos_pintar/templates/member/import.html:31
+#: pos_pintar/templates/produk/import.html:30
+#: pos_pintar/templates/supplier/import.html:32
+msgid "Contoh Format Excel"
+msgstr "Example Excel Format"
+
+#: pos_pintar/templates/member/import.html:77
+#: pos_pintar/templates/produk/import.html:79
+#: pos_pintar/templates/supplier/import.html:65
+msgid "Preview Isi File"
+msgstr "Preview File Content"
+
+#: pos_pintar/templates/member/import.html:107
+#: pos_pintar/templates/produk/import.html:111
+#: pos_pintar/templates/supplier/import.html:89
+msgid "📥 Lanjutkan Import"
+msgstr "📥 Continue Import"
+
 #: pos_pintar/templates/member/import_preview.html:3
-#: pos_pintar/templates/member/import_preview.html:17
+#: pos_pintar/templates/member/import_preview.html:18
 msgid "Preview Data Import"
 msgstr "Preview Data Import"
 
-#: pos_pintar/templates/member/import_preview.html:45
+#: pos_pintar/templates/member/import_preview.html:46
 msgid "Konfirmasi Import"
 msgstr "Import Confirmation"
 
-#: pos_pintar/templates/member/import_preview.html:46
+#: pos_pintar/templates/member/import_preview.html:47
 msgid "Batal"
 msgstr "Cancel"
 
-#: pos_pintar/templates/member/list.html:20
+#: pos_pintar/templates/member/list.html:22
 msgid "👥 Daftar Member"
 msgstr "👥 Member List"
 
-#: pos_pintar/templates/member/list.html:22
+#: pos_pintar/templates/member/list.html:24
 msgid "➕ Tambah Member"
 msgstr "➕ Add Member"
 
-#: pos_pintar/templates/member/list.html:23
+#: pos_pintar/templates/member/list.html:25
 msgid "📥 Import dari Excel"
 msgstr "📥 Import From Excel"
 
-#: pos_pintar/templates/member/list.html:24
+#: pos_pintar/templates/member/list.html:26
 msgid "📤 Export ke Excel"
 msgstr "📤 Export to Excel"
 
-#: pos_pintar/templates/member/list.html:25
+#: pos_pintar/templates/member/list.html:27
 msgid "Kelurahan"
 msgstr "Village"
 
-#: pos_pintar/templates/member/list.html:30
+#: pos_pintar/templates/member/list.html:32
 msgid "Cari"
 msgstr "Search"
 
-#: pos_pintar/templates/member/list.html:40
+#: pos_pintar/templates/member/list.html:34
+msgid "Cari nama atau no HP"
+msgstr "Search for a name or mobile number"
+
+#: pos_pintar/templates/member/list.html:42
 msgid "Semua Tipe"
 msgstr "All Type"
 
-#: pos_pintar/templates/member/list.html:51
+#: pos_pintar/templates/member/list.html:53
 msgid "Semua Ranting"
 msgstr "All Branch"
 
-#: pos_pintar/templates/member/list.html:62
+#: pos_pintar/templates/member/list.html:64
 msgid "Semua Influencer"
 msgstr "All Influencer"
 
-#: pos_pintar/templates/member/list.html:80
+#: pos_pintar/templates/member/list.html:82
 msgid "Jumlah Member: "
 msgstr "Number of Member:"
 
-#: pos_pintar/templates/member/list.html:116
-#: pos_pintar/templates/pengeluaran/account_list.html:46
-#: pos_pintar/templates/pengeluaran/list.html:76
-#: pos_pintar/templates/produk/list.html:152
-#: pos_pintar/templates/produk/paket_list.html:56
-#: pos_pintar/templates/supplier/list.html:51
+#: pos_pintar/templates/member/list.html:118
+#: pos_pintar/templates/pengeluaran/account_list.html:47
+#: pos_pintar/templates/pengeluaran/list.html:77
+#: pos_pintar/templates/produk/list.html:153
+#: pos_pintar/templates/produk/paket_list.html:57
+#: pos_pintar/templates/supplier/list.html:53
 msgid "✏️ Edit"
 msgstr "✏️ Edit"
 
-#: pos_pintar/templates/member/list.html:117
-#: pos_pintar/templates/pengeluaran/account_list.html:47
-#: pos_pintar/templates/pengeluaran/list.html:77
+#: pos_pintar/templates/member/list.html:119
+#: pos_pintar/templates/pengeluaran/account_list.html:48
+#: pos_pintar/templates/pengeluaran/list.html:78
 #: pos_pintar/templates/penjualan/penjualan_form.html:116
-#: pos_pintar/templates/produk/list.html:153
-#: pos_pintar/templates/produk/paket_list.html:58
-#: pos_pintar/templates/supplier/list.html:52
+#: pos_pintar/templates/produk/list.html:154
+#: pos_pintar/templates/produk/paket_list.html:59
+#: pos_pintar/templates/supplier/list.html:54
 msgid "🗑️ Hapus"
 msgstr "🗑️ Delete"
 
+#: pos_pintar/templates/ml/logs.html:20
+msgid "Logs Training"
+msgstr "Training Logs"
+
+#: pos_pintar/templates/ml/logs.html:24 pos_pintar/templates/ml/member.html:24
+#: pos_pintar/templates/ml/pembelian.html:24
+#: pos_pintar/templates/ml/penjualan.html:24
+#: pos_pintar/templates/ml/stok.html:24
+msgid "Bulan Kemarin"
+msgstr "Previous Month →"
+
+#: pos_pintar/templates/ml/logs.html:42 pos_pintar/templates/ml/member.html:42
+#: pos_pintar/templates/ml/pembelian.html:42
+#: pos_pintar/templates/ml/penjualan.html:42
+#: pos_pintar/templates/ml/stok.html:42
+msgid "Bulan Berikutnya"
+msgstr "Next Month →"
+
+#: pos_pintar/templates/ml/logs.html:50
+msgid "Model"
+msgstr "Model"
+
+#: pos_pintar/templates/ml/logs.html:51
+msgid "Tanggal Training"
+msgstr "Training Date"
+
+#: pos_pintar/templates/ml/member.html:20
+#: pos_pintar/templates/ml/ml_base.html:42
+msgid "Prediksi Member"
+msgstr "Member Prediction"
+
+#: pos_pintar/templates/ml/member.html:47
+msgid "Prediksi Member Belanja Minggu Depan"
+msgstr "Prediction of Member Spending Next Week"
+
+#: pos_pintar/templates/ml/member.html:54
+msgid "Status Prediksi"
+msgstr "Prediction Status"
+
+#: pos_pintar/templates/ml/member.html:67
+msgid "Tidak ada prediksi member minggu depan"
+msgstr "There are no member predictions for next week."
+
+#: pos_pintar/templates/ml/member.html:74
+msgid "Prediksi Nilai Belanja Bulan Depan"
+msgstr "Next Month's Projected Spending Amount"
+
+#: pos_pintar/templates/ml/member.html:81
+msgid "Prediksi Belanja Bulan Depan"
+msgstr "Spending Forecast for Next Month"
+
+#: pos_pintar/templates/ml/member.html:94
+msgid "Tidak ada prediksi belanja bulan depan"
+msgstr "There is no spending forecast for next month."
+
+#: pos_pintar/templates/ml/ml_base.html:8
+msgid "Dashboard ML"
+msgstr "ML Dashboard"
+
+#: pos_pintar/templates/ml/ml_base.html:30
+msgid "Prediksi Stok"
+msgstr "Stock Prediction"
+
+#: pos_pintar/templates/ml/ml_base.html:34
+#: pos_pintar/templates/ml/penjualan.html:20
+msgid "Prediksi Penjualan"
+msgstr "Sales Transactions"
+
+#: pos_pintar/templates/ml/ml_base.html:38
+#: pos_pintar/templates/ml/pembelian.html:20
+msgid "Prediksi Pembelian"
+msgstr "Procurement Procurement"
+
+#: pos_pintar/templates/ml/ml_base.html:46
+msgid "Logs"
+msgstr "Logs"
+
+#: pos_pintar/templates/ml/pembelian.html:55
+#: pos_pintar/templates/ml/penjualan.html:53
+msgid "Minggu Depan"
+msgstr "Next Week"
+
+#: pos_pintar/templates/ml/pembelian.html:59
+#: pos_pintar/templates/ml/penjualan.html:58
+msgid "Bulan Depan"
+msgstr "Next Month"
+
+#: pos_pintar/templates/ml/pembelian.html:65
+msgid "Prediksi Restock Supplier"
+msgstr "Supplier Restock Prediction"
+
+#: pos_pintar/templates/ml/pembelian.html:70
+#: pos_pintar/templates/ml/stok.html:50
+msgid "Stok Sekarang"
+msgstr "Current Stock"
+
+#: pos_pintar/templates/ml/pembelian.html:71
+msgid "Estimasi Restock"
+msgstr "Estimated Restock"
+
+#: pos_pintar/templates/ml/stok.html:20
+msgid "Prediksi Stok Semua Produk"
+msgstr "Stock Forecast for All Products"
+
+#: pos_pintar/templates/ml/stok.html:51
+msgid "Stok Habis"
+msgstr "Out of stock"
+
+#: pos_pintar/templates/ml/stok.html:52
+msgid "Perkiraan Terjual Bulan Depan"
+msgstr "Estimated Sales for Next Month"
+
 #: pos_pintar/templates/pembelian/detail.html:11
+#: pos_pintar/templates/stok/preview_void.html:23
 msgid "Supplier:"
 msgstr "Supplier"
 
 #: pos_pintar/templates/pembelian/detail.html:12
+#: pos_pintar/templates/stok/preview_void.html:22
 msgid "Tanggal:"
 msgstr "Date:"
 
 #: pos_pintar/templates/pembelian/detail.html:18
-#: pos_pintar/templates/pembelian/koreksi.html:29
+#: pos_pintar/templates/pembelian/koreksi.html:30
 msgid "Kode Produk"
 msgstr "Product Code"
 
 #: pos_pintar/templates/pembelian/detail.html:46
 #: pos_pintar/templates/penjualan/riwayat_penjualan.html:50
-#: pos_pintar/templates/stok/rekap_stok.html:72
+#: pos_pintar/templates/stok/rekap_stok.html:71
 msgid "Total Akhir"
 msgstr "Final Total"
 
@@ -1595,87 +2081,93 @@ msgstr "Copy Flat Note"
 msgid "← Kembali ke Histori"
 msgstr "← Back to History"
 
-#: pos_pintar/templates/pembelian/form.html:18
-#: pos_pintar/templates/pembelian/list.html:22
+#: pos_pintar/templates/pembelian/form.html:19
+#: pos_pintar/templates/pembelian/list.html:24
 msgid "➕ Tambah Pembelian"
 msgstr "➕ Add Procurement"
 
-#: pos_pintar/templates/pembelian/form.html:24
+#: pos_pintar/templates/pembelian/form.html:25
 msgid "Nama Supplier:"
 msgstr "Supplier Name:"
 
-#: pos_pintar/templates/pembelian/form.html:37
+#: pos_pintar/templates/pembelian/form.html:38
 #: pos_pintar/templates/produk/form.html:19
 msgid "Nama Produk:"
 msgstr "Product Name"
 
-#: pos_pintar/templates/pembelian/form.html:48
+#: pos_pintar/templates/pembelian/form.html:39
+msgid "Ketik nama produk"
+msgstr "Enter the product name"
+
+#: pos_pintar/templates/pembelian/form.html:49
 msgid "Jumlah:"
 msgstr "Amount:"
 
-#: pos_pintar/templates/pembelian/form.html:54
+#: pos_pintar/templates/pembelian/form.html:55
 #: pos_pintar/templates/produk/form.html:40
 msgid "Harga Beli:"
 msgstr "Purchase price:"
 
-#: pos_pintar/templates/pembelian/form.html:61
+#: pos_pintar/templates/pembelian/form.html:62
 msgid "🛒 Tambah"
 msgstr "🛒 Add"
 
-#: pos_pintar/templates/pembelian/form.html:83
+#: pos_pintar/templates/pembelian/form.html:84
 #, python-format
 msgid "Diskon (%%)"
 msgstr "Discount (%)"
 
-#: pos_pintar/templates/pembelian/form.html:90
+#: pos_pintar/templates/pembelian/form.html:93
 msgid "Silakan tambahkan minimal satu produk sebelum menyimpan!"
 msgstr "Please add at least one product before saving!"
 
-#: pos_pintar/templates/pembelian/form.html:93
+#: pos_pintar/templates/pembelian/form.html:96
 msgid "💾 Simpan Pembelian"
 msgstr "💾 Save Purchases"
 
-#: pos_pintar/templates/pembelian/konfirmasi.html:16
+#: pos_pintar/templates/pembelian/konfirmasi.html:17
 msgid "Konfirmasi Pembelian"
 msgstr "Confirm Purchase"
 
-#: pos_pintar/templates/pembelian/konfirmasi.html:24
+#: pos_pintar/templates/pembelian/konfirmasi.html:25
+#: pos_pintar/templates/stok/preview_void.html:15
 msgid "Harga"
 msgstr "Price"
 
-#: pos_pintar/templates/pembelian/koreksi.html:52
+#: pos_pintar/templates/pembelian/koreksi.html:53
 msgid "💾 Simpan Koreksi"
 msgstr "💾 Save Correction"
 
-#: pos_pintar/templates/pembelian/koreksi.html:53
+#: pos_pintar/templates/pembelian/koreksi.html:54
 msgid "← Batal"
 msgstr "← Cancel"
 
-#: pos_pintar/templates/pembelian/list.html:19
+#: pos_pintar/templates/pembelian/list.html:21
 msgid "🛒 Daftar Pembelian"
 msgstr "🛒 Procurement List"
 
-#: pos_pintar/templates/pembelian/list.html:32
+#: pos_pintar/templates/pembelian/list.html:34
 msgid "Jumlah Transaksi: "
 msgstr "Transaction Amount:"
 
-#: pos_pintar/templates/pembelian/list.html:33
+#: pos_pintar/templates/pembelian/list.html:35
 msgid "Total Pembelian: "
 msgstr "Total Purchase:"
 
-#: pos_pintar/templates/pembelian/list.html:34
+#: pos_pintar/templates/pembelian/list.html:36
 msgid "Jumlah Transaksi Void: "
 msgstr "Number of Void Transaction:"
 
-#: pos_pintar/templates/pembelian/list.html:35
+#: pos_pintar/templates/pembelian/list.html:37
 msgid "Total Pembelian Void: "
 msgstr "Total of void purchase:"
 
-#: pos_pintar/templates/pembelian/list.html:43
+#: pos_pintar/templates/pembelian/list.html:45
+#: pos_pintar/templates/stok/preview_void.html:9
 msgid "Total Harga"
 msgstr "Total Amount"
 
-#: pos_pintar/templates/pembelian/list.html:69
+#: pos_pintar/templates/pembelian/list.html:71
 msgid "Belum ada transaksi pembelian."
 msgstr "There are no purchase transactions yet."
 
@@ -1739,43 +2231,43 @@ msgstr ""
 msgid "💾 Simpan Pengaturan Umum"
 msgstr "💾 Save General Settings"
 
-#: pos_pintar/templates/pengeluaran/account_detail.html:21
+#: pos_pintar/templates/pengeluaran/account_detail.html:22
 msgid "Kategori dalam akun"
-msgstr ""
+msgstr "Account categories"
 
-#: pos_pintar/templates/pengeluaran/account_detail.html:28
+#: pos_pintar/templates/pengeluaran/account_detail.html:29
 #: pos_pintar/templates/pengeluaran/add_category.html:19
-#: pos_pintar/templates/produk/kategori_form.html:8
+#: pos_pintar/templates/produk/kategori_form.html:10
 msgid "Nama Kategori"
 msgstr "Category Name"
 
-#: pos_pintar/templates/pengeluaran/account_detail.html:40
+#: pos_pintar/templates/pengeluaran/account_detail.html:41
 msgid "Belum ada kategori"
 msgstr "There are no categories yet"
 
-#: pos_pintar/templates/pengeluaran/account_list.html:18
+#: pos_pintar/templates/pengeluaran/account_list.html:19
 msgid "👤 Daftar Akun Pengeluaran"
 msgstr "👤 Register a Spending Account"
 
-#: pos_pintar/templates/pengeluaran/account_list.html:19
+#: pos_pintar/templates/pengeluaran/account_list.html:20
 msgid "➕ Tambah Akun"
 msgstr "➕ Add Account"
 
-#: pos_pintar/templates/pengeluaran/account_list.html:25
+#: pos_pintar/templates/pengeluaran/account_list.html:26
 #: pos_pintar/templates/pengeluaran/add_account.html:10
-#: pos_pintar/templates/pengeluaran/edit_account.html:8
+#: pos_pintar/templates/pengeluaran/edit_account.html:10
 msgid "Nama Akun"
 msgstr "Account Name"
 
-#: pos_pintar/templates/pengeluaran/account_list.html:44
+#: pos_pintar/templates/pengeluaran/account_list.html:45
 msgid "☰ Detail"
 msgstr "☰ Detail"
 
-#: pos_pintar/templates/pengeluaran/account_list.html:45
+#: pos_pintar/templates/pengeluaran/account_list.html:46
 msgid "➕ Tambah Kategori"
 msgstr "➕ Add Category"
 
-#: pos_pintar/templates/pengeluaran/account_list.html:52
+#: pos_pintar/templates/pengeluaran/account_list.html:53
 msgid "Belum ada akun pengeluaran"
 msgstr "There is no expense account yet"
 
@@ -1791,7 +2283,7 @@ msgstr "Add Expense Category"
 msgid "-- Pilih Akun --"
 msgstr "-- Select Account --"
 
-#: pos_pintar/templates/pengeluaran/edit_account.html:4
+#: pos_pintar/templates/pengeluaran/edit_account.html:5
 msgid "Edit Akun"
 msgstr "Edit Account"
 
@@ -1808,55 +2300,62 @@ msgid "-- Pilih Kategori --"
 msgstr "-- Select Category --"
 
 #: pos_pintar/templates/pengeluaran/form.html:31
-#: pos_pintar/templates/pengeluaran/list.html:62
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:42
+#: pos_pintar/templates/pengeluaran/list.html:63
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:43
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:52
 msgid "Nominal"
 msgstr "Nominal"
 
 #: pos_pintar/templates/pengeluaran/form.html:37
-#: pos_pintar/templates/pengeluaran/list.html:63
+#: pos_pintar/templates/pengeluaran/list.html:64
+#: pos_pintar/templates/stok/preview_void.html:38
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:45
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:83
+#: pos_pintar/templates/stok/riwayat_stok.html:73
+#: pos_pintar/templates/stok/void_list.html:47
+#: pos_pintar/templates/stok/void_list.html:74
+#: pos_pintar/templates/stok/void_list.html:101
 msgid "Keterangan"
 msgstr "Information"
 
-#: pos_pintar/templates/pengeluaran/list.html:21
+#: pos_pintar/templates/pengeluaran/list.html:22
 msgid "💸 Daftar Pengeluaran"
 msgstr "💸 Expense List"
 
-#: pos_pintar/templates/pengeluaran/list.html:23
+#: pos_pintar/templates/pengeluaran/list.html:24
 msgid "➕ Tambah Pengeluaran"
 msgstr "➕ Add Expense"
 
-#: pos_pintar/templates/pengeluaran/list.html:24
+#: pos_pintar/templates/pengeluaran/list.html:25
 msgid "👤➕ Tambah Akun"
 msgstr "👤➕ Add Account"
 
-#: pos_pintar/templates/pengeluaran/list.html:25
+#: pos_pintar/templates/pengeluaran/list.html:26
 msgid "🧹➕ Tambah Kategori"
 msgstr "🧹➕ Add Category"
 
-#: pos_pintar/templates/pengeluaran/list.html:42
-#: pos_pintar/templates/produk/list.html:27
+#: pos_pintar/templates/pengeluaran/list.html:36
+#: pos_pintar/templates/produk/list.html:28
 msgid "Semua Kategori"
 msgstr "All Category"
 
-#: pos_pintar/templates/pengeluaran/list.html:53
+#: pos_pintar/templates/pengeluaran/list.html:54
 msgid "Total Pengeluaran:"
 msgstr "Total Expense:"
 
-#: pos_pintar/templates/pengeluaran/list.html:82
+#: pos_pintar/templates/pengeluaran/list.html:83
 msgid "Belum ada data pengeluaran"
 msgstr "There is no expenditure data yet"
 
-#: pos_pintar/templates/penjualan/penjualan_base.html:35
+#: pos_pintar/templates/penjualan/penjualan_base.html:37
 msgid "💰 Transaksi"
 msgstr "💰 Transactions"
 
-#: pos_pintar/templates/penjualan/penjualan_base.html:39
+#: pos_pintar/templates/penjualan/penjualan_base.html:41
 msgid "📋 Rincian"
 msgstr "📋 Details"
 
-#: pos_pintar/templates/penjualan/penjualan_base.html:43
+#: pos_pintar/templates/penjualan/penjualan_base.html:45
 msgid "💸 Lainnya"
 msgstr "💸 More"
 
@@ -1868,12 +2367,17 @@ msgstr "Sales Transactions"
 msgid "Pilih Produk"
 msgstr "Select Product"
 
+#: pos_pintar/templates/penjualan/penjualan_form.html:38
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:28
+msgid "Cari produk..."
+msgstr "Search product..."
+
 #: pos_pintar/templates/penjualan/penjualan_form.html:55
 msgid "Harga Manual (Opsional)"
 msgstr "Manual Pricing (Optional)"
 
 #: pos_pintar/templates/penjualan/penjualan_form.html:63
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:12
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:13
 msgid "Nama Member"
 msgstr "Member Name"
 
@@ -1893,58 +2397,87 @@ msgstr "💾 Save Transaction"
 msgid "Keranjang"
 msgstr "Cart"
 
+#: pos_pintar/templates/penjualan/penjualan_form.html:92
+msgid "Total Jumlah Qty"
+msgstr "Total Quantity"
+
+#: pos_pintar/templates/penjualan/penjualan_form.html:93
 #: pos_pintar/templates/penjualan/penjualan_form.html:132
 msgid "Total + Ongkir"
 msgstr "Total + Shipping Cost"
 
-#: pos_pintar/templates/penjualan/preview_nota.html:37
-msgid "⬇️ Unduh Nota sebagai Gambar"
-msgstr "⬇️ Download Notes as Images"
+#: pos_pintar/templates/penjualan/preview_nota.html:19
+msgid "Preview Nota"
+msgstr "Receipt Preview:"
 
-#: pos_pintar/templates/penjualan/riwayat_penjualan.html:20
+#: pos_pintar/templates/penjualan/preview_nota.html:22
+msgid "Ringkasan Pesanan"
+msgstr "Overall Summary"
+
+#: pos_pintar/templates/penjualan/preview_nota.html:24
+msgid "Total Qty"
+msgstr "Total Qty:"
+
+#: pos_pintar/templates/penjualan/preview_nota.html:39
+msgid "⬇️ Unduh Nota sebagai Gambar"
+msgstr "⬇️ Download Receipt as Images"
+
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:19
 msgid "Riwayat Transaksi"
 msgstr "Transaction History"
 
-#: pos_pintar/templates/penjualan/riwayat_penjualan.html:76
+#: pos_pintar/templates/penjualan/riwayat_penjualan.html:77
 msgid "📑 Lihat Nota"
 msgstr "📑 View Notes"
 
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:6
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:7
 msgid "Tambah Transaksi Luar Penjualan"
 msgstr "Add Outside Sales Transactions"
 
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:31
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:32
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:83
 msgid "Tipe Transaksi"
 msgstr "Type of Transaction"
 
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:33
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:34
 msgid "Service AC"
 msgstr "AC Service"
 
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:34
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:35
 msgid "Angsuran"
 msgstr "Installments"
 
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:35
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:36
 msgid "Iuran"
 msgstr "Dues"
 
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:36
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:37
 msgid "Investasi"
 msgstr "Invesment"
 
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:37
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:38
 msgid "Lainnya"
 msgstr "Other"
 
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:52
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:44
+msgid "Masukkan nominal"
+msgstr "Enter the amount"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:53
 msgid "Transfer Bank"
 msgstr "Bank Transfer"
 
-#: pos_pintar/templates/penjualan/transaksi_luar_form.html:57
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:58
 msgid "Laba (opsional)"
 msgstr "Profit (optional)"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:59
+msgid "Opsional"
+msgstr "Optional"
+
+#: pos_pintar/templates/penjualan/transaksi_luar_form.html:66
+msgid "Tambahkan catatan jika perlu"
+msgstr "Add a note if necessary."
 
 #: pos_pintar/templates/penjualan/transaksi_luar_list.html:20
 msgid "Transaksi Luar Penjualan"
@@ -1994,25 +2527,40 @@ msgstr "Stock"
 msgid "Berat (gram):"
 msgstr "Weight (gram)"
 
-#: pos_pintar/templates/produk/import.html:5
+#: pos_pintar/templates/produk/import.html:6
 msgid "📥 Import Produk dari Excel"
 msgstr "📥 Import Product from Excel"
 
-#: pos_pintar/templates/produk/import.html:10
+#: pos_pintar/templates/produk/import.html:11
 msgid "Pilih File Excel (.xlsx atau .csv)"
 msgstr "Select File (.xlsx or .csv)"
 
+#: pos_pintar/templates/produk/import.html:23
+#: pos_pintar/templates/produk/import.html:37
+#: pos_pintar/templates/produk/import.html:86
+#: pos_pintar/templates/produk/list.html:129
+msgid "Merk"
+msgstr "Brand"
+
+#: pos_pintar/templates/produk/import.html:27
+#: pos_pintar/templates/produk/import.html:41
+#: pos_pintar/templates/produk/import.html:90
+#: pos_pintar/templates/produk/list.html:135
+msgid "Berat"
+msgstr "Weight"
+
 #: pos_pintar/templates/produk/kartu_harga.html:3
+#: pos_pintar/templates/produk/kartu_harga.html:22
 msgid "Kartu Harga"
 msgstr "Price Card"
 
 #: pos_pintar/templates/produk/kartu_harga.html:25
 msgid "Produk:"
-msgstr "Product"
+msgstr "Product:"
 
 #: pos_pintar/templates/produk/kartu_harga.html:35
 msgid "Bulan:"
-msgstr "Month"
+msgstr "Month:"
 
 #: pos_pintar/templates/produk/kartu_harga.html:42
 #: pos_pintar/templates/produk/log_harga.html:35
@@ -2023,13 +2571,6 @@ msgstr "Year:"
 msgid "Terapkan"
 msgstr "Apply"
 
-#: pos_pintar/templates/produk/kartu_harga.html:54
-#: pos_pintar/templates/produk/list.html:130
-#: pos_pintar/templates/produk/log_harga.html:83
-#: pos_pintar/templates/produk/paket_form.html:50
-msgid "Harga Jual"
-msgstr "Selling Price"
-
 #: pos_pintar/templates/produk/kartu_harga.html:55
 #: pos_pintar/templates/produk/log_harga.html:84
 msgid "Selisih"
@@ -2037,7 +2578,7 @@ msgstr "Spread"
 
 #: pos_pintar/templates/produk/kartu_harga.html:56
 #: pos_pintar/templates/produk/log_harga.html:85
-#: pos_pintar/templates/produk/paket_list.html:28
+#: pos_pintar/templates/produk/paket_list.html:29
 #, python-format
 msgid "Margin %%"
 msgstr "Margin %"
@@ -2046,92 +2587,93 @@ msgstr "Margin %"
 msgid "Silakan pilih produk, bulan, dan tahun."
 msgstr "Please select product, month and year."
 
-#: pos_pintar/templates/produk/kategori_form.html:4
+#: pos_pintar/templates/produk/kategori_form.html:5
 msgid "Tambah Kategori"
 msgstr "Add Category"
 
-#: pos_pintar/templates/produk/list.html:21
-#: pos_pintar/templates/produk/produk_base.html:35
+#: pos_pintar/templates/produk/list.html:22
+#: pos_pintar/templates/produk/produk_base.html:37
 msgid "📦 Daftar Produk"
 msgstr "📦 Product List"
 
-#: pos_pintar/templates/produk/list.html:39
-msgid "➕ Tambah Produk"
-msgstr "➕ Add Product"
+#: pos_pintar/templates/produk/list.html:35
+msgid "Cari Nama Produk"
+msgstr "Search for Product Name"
 
 #: pos_pintar/templates/produk/list.html:40
-#: pos_pintar/templates/supplier/list.html:27
+msgid "Tambah Produk"
+msgstr "➕ Add Product"
+
+#: pos_pintar/templates/produk/list.html:41
+#: pos_pintar/templates/supplier/list.html:29
 msgid "📥 Import Excel"
 msgstr "📥 Import Excel"
 
-#: pos_pintar/templates/produk/list.html:41
-#: pos_pintar/templates/stok/rekap_stok.html:37
-#: pos_pintar/templates/supplier/list.html:28
+#: pos_pintar/templates/produk/list.html:42
+#: pos_pintar/templates/stok/rekap_stok.html:41
+#: pos_pintar/templates/supplier/list.html:30
 msgid "📤 Export Excel"
 msgstr "📤 Export Excel"
 
-#: pos_pintar/templates/produk/list.html:42
+#: pos_pintar/templates/produk/list.html:43
+#: pos_pintar/templates/produk/paket_form.html:7
 msgid "Tambah Paket"
 msgstr "Add Package"
 
-#: pos_pintar/templates/produk/list.html:43
+#: pos_pintar/templates/produk/list.html:44
 #: pos_pintar/templates/produk/paket_list.html:3
-#: pos_pintar/templates/produk/paket_list.html:18
+#: pos_pintar/templates/produk/paket_list.html:19
 msgid "Daftar Paket"
 msgstr "Package List"
 
-#: pos_pintar/templates/produk/list.html:50
+#: pos_pintar/templates/produk/list.html:51
 msgid "📦 Jumlah Produk"
 msgstr "📦 Number of Products"
 
-#: pos_pintar/templates/produk/list.html:59
+#: pos_pintar/templates/produk/list.html:60
 msgid "📊 Total Stok"
 msgstr "📊 Total Stock"
 
-#: pos_pintar/templates/produk/list.html:69
+#: pos_pintar/templates/produk/list.html:70
 msgid "💰 Nilai Beli"
 msgstr "💰 Purchase Value (Rp)"
 
-#: pos_pintar/templates/produk/list.html:79
+#: pos_pintar/templates/produk/list.html:80
 msgid "💰 Nilai Jual"
 msgstr "💰 Selling Value (Rp)"
 
-#: pos_pintar/templates/produk/list.html:89
+#: pos_pintar/templates/produk/list.html:90
 msgid "⚖️Total Selisih (Laba)"
 msgstr "⚖️Total Spread (Profit)"
 
-#: pos_pintar/templates/produk/list.html:100
+#: pos_pintar/templates/produk/list.html:101
 msgid "Total Berat (g)"
 msgstr "Total Weight (g)"
 
-#: pos_pintar/templates/produk/list.html:112
+#: pos_pintar/templates/produk/list.html:113
 msgid "Filter Kategori"
 msgstr "Category Filter"
 
-#: pos_pintar/templates/produk/list.html:128
-msgid "Merk"
-msgstr "Brand"
-
-#: pos_pintar/templates/produk/list.html:131
+#: pos_pintar/templates/produk/list.html:132
 msgid "Selisih (Laba)"
 msgstr "Spread (Profit)"
 
-#: pos_pintar/templates/produk/list.html:132
+#: pos_pintar/templates/produk/list.html:133
 #, python-format
 msgid "%% Margin"
 msgstr "% Margin"
 
-#: pos_pintar/templates/produk/list.html:134
-msgid "Berat"
-msgstr "Weight"
-
-#: pos_pintar/templates/produk/list.html:157
+#: pos_pintar/templates/produk/list.html:159
 msgid "Belum ada produk"
 msgstr "There are no products yet"
 
 #: pos_pintar/templates/produk/log_harga.html:3
 msgid "Log Harga"
 msgstr "Price Log"
+
+#: pos_pintar/templates/produk/log_harga.html:19
+msgid "Log Harga Bulan"
+msgstr "Monthly Price Log"
 
 #: pos_pintar/templates/produk/log_harga.html:105
 msgid "Tidak ada perubahan harga pada tanggal ini."
@@ -2146,32 +2688,32 @@ msgid "Edit Paket"
 msgstr "Edit Package"
 
 #: pos_pintar/templates/produk/paket_form.html:13
-#: pos_pintar/templates/produk/paket_list.html:22
+#: pos_pintar/templates/produk/paket_list.html:23
 msgid "Kode Paket"
 msgstr "Package Code"
 
 #: pos_pintar/templates/produk/paket_form.html:17
-#: pos_pintar/templates/produk/paket_list.html:23
+#: pos_pintar/templates/produk/paket_list.html:24
 msgid "Nama Paket"
 msgstr "Package Name"
 
 #: pos_pintar/templates/produk/paket_form.html:24
-#: pos_pintar/templates/produk/paket_list.html:24
+#: pos_pintar/templates/produk/paket_list.html:25
 msgid "Mode Harga"
 msgstr "Price Mode"
 
 #: pos_pintar/templates/produk/paket_form.html:26
-#: pos_pintar/templates/produk/paket_list.html:39
+#: pos_pintar/templates/produk/paket_list.html:40
 msgid "Manual"
 msgstr "Manual"
 
 #: pos_pintar/templates/produk/paket_form.html:27
-#: pos_pintar/templates/produk/paket_list.html:40
+#: pos_pintar/templates/produk/paket_list.html:41
 msgid "Hitung dari Harga Jual"
 msgstr "Calculate from the Selling Price"
 
 #: pos_pintar/templates/produk/paket_form.html:28
-#: pos_pintar/templates/produk/paket_list.html:41
+#: pos_pintar/templates/produk/paket_list.html:42
 msgid "Hitung dari Harga Beli + Markup"
 msgstr "Calculate from Purchase Price + Markup"
 
@@ -2187,31 +2729,31 @@ msgstr "Markup"
 msgid "Produk dalam Paket"
 msgstr "Products in Packages"
 
-#: pos_pintar/templates/produk/paket_list.html:25
+#: pos_pintar/templates/produk/paket_list.html:26
 msgid "Harga Paket"
 msgstr "Package Price"
 
-#: pos_pintar/templates/produk/paket_list.html:26
+#: pos_pintar/templates/produk/paket_list.html:27
 msgid "Total Harga Beli Isi"
 msgstr "Total Purchase Price Contents"
 
-#: pos_pintar/templates/produk/paket_list.html:27
+#: pos_pintar/templates/produk/paket_list.html:28
 msgid "Margin Paket"
 msgstr "Package Margin"
 
-#: pos_pintar/templates/produk/paket_list.html:29
+#: pos_pintar/templates/produk/paket_list.html:30
 msgid "Isi Produk"
 msgstr "Product Contents"
 
-#: pos_pintar/templates/produk/paket_list.html:67
+#: pos_pintar/templates/produk/paket_list.html:68
 msgid "Tambah Paket Barang Baru"
 msgstr "Add New Item Package"
 
-#: pos_pintar/templates/produk/produk_base.html:39
+#: pos_pintar/templates/produk/produk_base.html:41
 msgid "💰 Log Harga"
 msgstr "💰 Price Log"
 
-#: pos_pintar/templates/produk/produk_base.html:43
+#: pos_pintar/templates/produk/produk_base.html:45
 msgid "📇 Kartu Harga"
 msgstr "📇 Price Card"
 
@@ -2224,7 +2766,7 @@ msgid "📋 Modul Ringkasan"
 msgstr "📋 Summary Module"
 
 #: pos_pintar/templates/ringkasan/ringkasan.html:30
-#: pos_pintar/templates/stok/log_harian.html:29
+#: pos_pintar/templates/stok/log_harian.html:28
 msgid "Hari Sebelumnya"
 msgstr "Previous Day"
 
@@ -2241,150 +2783,334 @@ msgstr "Next day"
 msgid "Tidak ada transaksi di tanggal ini"
 msgstr "There are no transactions on this date"
 
-#: pos_pintar/templates/sampah/edit_sampah.html:16
-#: pos_pintar/templates/sampah/sampah.html:27
+#: pos_pintar/templates/ringkasan/ringkasan.html:176
+msgid "Total Harian"
+msgstr "Daily Total"
+
+#: pos_pintar/templates/sampah/edit_sampah.html:17
+#: pos_pintar/templates/sampah/sampah.html:28
 msgid "Volume Sampah"
 msgstr "Trash Volume"
 
-#: pos_pintar/templates/sampah/edit_sampah.html:20
+#: pos_pintar/templates/sampah/edit_sampah.html:21
 msgid "Satuan"
 msgstr "Unit"
 
-#: pos_pintar/templates/sampah/sampah.html:20
+#: pos_pintar/templates/sampah/sampah.html:21
 msgid "♻️ Modul Sampah"
 msgstr "♻️ Trash Module"
 
-#: pos_pintar/templates/sampah/sampah.html:50
+#: pos_pintar/templates/sampah/sampah.html:51
 msgid "✏️ Isi Sampah"
 msgstr "✏️ Fill Trash"
 
-#: pos_pintar/templates/sampah/sampah.html:55
+#: pos_pintar/templates/sampah/sampah.html:56
 msgid "Belum ada data produk"
 msgstr "There is no product data yet"
 
-#: pos_pintar/templates/stok/kartu_stok.html:28
+#: pos_pintar/templates/stok/kartu_stok.html:22
+msgid "Kartu Stok Produk"
+msgstr "Product Stock Card"
+
+#: pos_pintar/templates/stok/kartu_stok.html:32
 msgid "-- Pilih Barang --"
 msgstr "-- Select Item --"
 
-#: pos_pintar/templates/stok/kartu_stok.html:43
-#: pos_pintar/templates/stok/kartu_stok.html:69
-msgid "Tahun"
-msgstr "Year"
-
-#: pos_pintar/templates/stok/kartu_stok.html:77
+#: pos_pintar/templates/stok/kartu_stok.html:81
 msgid "⬇ Export Excel"
 msgstr "⬇ Export Excel"
 
-#: pos_pintar/templates/stok/kartu_stok.html:105
-#: pos_pintar/templates/stok/log_harian.html:47
-#: pos_pintar/templates/stok/rekap_stok.html:80
+#: pos_pintar/templates/stok/kartu_stok.html:87
+#: pos_pintar/templates/stok/rekap_stok.html:50
+msgid "Perhitungan Rekap Stok:"
+msgstr "Stock Summary Calculation:"
+
+#: pos_pintar/templates/stok/kartu_stok.html:88
+#: pos_pintar/templates/stok/kartu_stok.html:109
+#: pos_pintar/templates/stok/log_bulanan.html:52
+#: pos_pintar/templates/stok/log_harian.html:46
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:80
+#: pos_pintar/templates/stok/rekap_stok.html:51
+#: pos_pintar/templates/stok/rekap_stok.html:79
+#: pos_pintar/templates/stok/riwayat_stok.html:70
 msgid "Stok Awal"
 msgstr "Initial Stock"
 
-#: pos_pintar/templates/stok/kartu_stok.html:112
+#: pos_pintar/templates/stok/kartu_stok.html:88
+#: pos_pintar/templates/stok/rekap_stok.html:51
+msgid "jumlah stok sebelum periode."
+msgstr "Stock quantity prior to the period."
+
+#: pos_pintar/templates/stok/kartu_stok.html:89
+#: pos_pintar/templates/stok/rekap_stok.html:52
+msgid "barang masuk dari pembelian atau pengganti return."
+msgstr "Goods received from purchases or as replacements for returns."
+
+#: pos_pintar/templates/stok/kartu_stok.html:90
+#: pos_pintar/templates/stok/rekap_stok.html:53
+msgid "barang keluar untuk penjualan."
+msgstr "Goods released for sale."
+
+#: pos_pintar/templates/stok/kartu_stok.html:91
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:54
+#: pos_pintar/templates/stok/rekap_stok.html:54
+msgid "stok berkurang karena barang rusak."
+msgstr "Stock decreased due to damaged goods."
+
+#: pos_pintar/templates/stok/kartu_stok.html:92
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:55
+#: pos_pintar/templates/stok/rekap_stok.html:55
+msgid "stok berkurang karena dipakai internal kantor."
+msgstr "Stock has decreased due to internal office use."
+
+#: pos_pintar/templates/stok/kartu_stok.html:93
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:56
+#: pos_pintar/templates/stok/rekap_stok.html:56
+msgid "stok berkurang karena dikembalikan ke supplier."
+msgstr "Stock decreased due to returns to the supplier."
+
+#: pos_pintar/templates/stok/kartu_stok.html:94
+#: pos_pintar/templates/stok/kartu_stok.html:116
+#: pos_pintar/templates/stok/log_bulanan.html:54
 #: pos_pintar/templates/stok/log_harian.html:48
-#: pos_pintar/templates/stok/rekap_stok.html:87
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:82
+#: pos_pintar/templates/stok/rekap_stok.html:58
+#: pos_pintar/templates/stok/rekap_stok.html:86
 #: pos_pintar/templates/stok/ringkasan_stok.html:53
+#: pos_pintar/templates/stok/riwayat_stok.html:72
 msgid "Stok Akhir"
 msgstr "Ending Stock"
 
-#: pos_pintar/templates/stok/kartu_stok.html:120
+#: pos_pintar/templates/stok/kartu_stok.html:94
+msgid "Stok Awal + Masuk - (Keluar + Rusak + Kantor + Return)."
+msgstr "Opening Stock + In - (Out + Damaged + Office Use + Returns)."
+
+#: pos_pintar/templates/stok/kartu_stok.html:124
+#: pos_pintar/templates/wrapped/wrapped_report.html:22
 msgid "Hari Ini"
 msgstr "Today"
 
-#: pos_pintar/templates/stok/log_harian.html:23
-msgid "Log Stok Produk"
+#: pos_pintar/templates/stok/log_bulanan.html:23
+msgid "Log Stok Bulanan Produk"
 msgstr "Product Stock Log"
 
-#: pos_pintar/templates/stok/log_harian.html:32
-msgid "Hari Sesudahnya"
-msgstr "Next Day"
+#: pos_pintar/templates/stok/log_bulanan.html:28
+msgid "Bulan Sebelumnya"
+msgstr "← Previous Month"
 
-#: pos_pintar/templates/stok/log_harian.html:38
+#: pos_pintar/templates/stok/log_bulanan.html:31
+msgid "Bulan Sesudahnya"
+msgstr "Next Month →"
+
+#: pos_pintar/templates/stok/log_bulanan.html:41
+#: pos_pintar/templates/stok/log_harian.html:37
 msgid "📑 Lihat"
 msgstr "📑 View"
 
-#: pos_pintar/templates/stok/log_harian.html:45
+#: pos_pintar/templates/stok/log_bulanan.html:50
+#: pos_pintar/templates/stok/log_harian.html:44
 msgid "Waktu"
 msgstr "Time"
 
-#: pos_pintar/templates/stok/log_harian.html:46
+#: pos_pintar/templates/stok/log_bulanan.html:51
+#: pos_pintar/templates/stok/log_harian.html:45
 msgid "Nama Pembeli"
 msgstr "Member Name"
 
+#: pos_pintar/templates/stok/log_bulanan.html:55
 #: pos_pintar/templates/stok/log_harian.html:49
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:36
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:79
+#: pos_pintar/templates/stok/riwayat_stok.html:69
 msgid "Jenis Perubahan"
 msgstr "Type of Change"
 
-#: pos_pintar/templates/stok/log_harian.html:71
+#: pos_pintar/templates/stok/log_bulanan.html:86
+#: pos_pintar/templates/stok/log_harian.html:80
 #: pos_pintar/templates/stok/proses_stok_lain_list.html:104
-#: pos_pintar/templates/stok/riwayat_stok.html:93
+#: pos_pintar/templates/stok/riwayat_stok.html:94
 msgid "Void Penjualan"
 msgstr "Void Sales"
 
-#: pos_pintar/templates/stok/log_harian.html:73
+#: pos_pintar/templates/stok/log_bulanan.html:88
+#: pos_pintar/templates/stok/log_harian.html:82
 #: pos_pintar/templates/stok/proses_stok_lain_list.html:106
-#: pos_pintar/templates/stok/riwayat_stok.html:95
+#: pos_pintar/templates/stok/riwayat_stok.html:96
 msgid "Void Pembelian"
 msgstr "Void Procurement"
 
-#: pos_pintar/templates/stok/log_harian.html:75
+#: pos_pintar/templates/stok/log_bulanan.html:90
+#: pos_pintar/templates/stok/log_harian.html:84
 #: pos_pintar/templates/stok/proses_stok_lain_list.html:108
-#: pos_pintar/templates/stok/riwayat_stok.html:97
+#: pos_pintar/templates/stok/riwayat_stok.html:98
 msgid "Void Return"
 msgstr "Void Return"
 
-#: pos_pintar/templates/stok/log_harian.html:88
+#: pos_pintar/templates/stok/log_bulanan.html:103
+msgid "Tidak ada log stok untuk bulan ini."
+msgstr "There are no stock logs for this month."
+
+#: pos_pintar/templates/stok/log_harian.html:22
+msgid "Log Stok Produk"
+msgstr "Product Stock Log"
+
+#: pos_pintar/templates/stok/log_harian.html:31
+msgid "Hari Sesudahnya"
+msgstr "Next Day"
+
+#: pos_pintar/templates/stok/log_harian.html:97
 msgid "Tidak ada log stok untuk tanggal ini."
 msgstr "There are no stock logs for this date."
 
-#: pos_pintar/templates/stok/proses_stok_lain_list.html:43
+#: pos_pintar/templates/stok/preview_void.html:7
+msgid "Penjualan "
+msgstr "Sale"
+
+#: pos_pintar/templates/stok/preview_void.html:24
+msgid "Total Harga:"
+msgstr "Total Amount"
+
+#: pos_pintar/templates/stok/preview_void.html:27
+msgid "Harga:"
+msgstr "Price"
+
+#: pos_pintar/templates/stok/preview_void.html:34
+msgid "Return Log"
+msgstr "Return Log"
+
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:23
+msgid "Proses Stok Lain"
+msgstr "Other Stock Processes"
+
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:38
+msgid "Barang Rusak"
+msgstr "Broken"
+
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:39
+msgid "Dipakai Kantor"
+msgstr "Used by the office"
+
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:40
+msgid "Return ke Supplier"
+msgstr "Return to Supplier"
+
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:41
+msgid "Barang Masuk (Pengganti Return)"
+msgstr "Incoming Goods (Replacement for Return)"
+
+#: pos_pintar/templates/stok/proses_stok_lain_form.html:48
+msgid "Catat"
+msgstr "Notes"
+
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:31
+msgid "Catatan Proses Stok Lain"
+msgstr "Other Stock Process Notes"
+
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:47
 msgid "➕ Tambah Catatan"
 msgstr "➕ Add Notes"
 
-#: pos_pintar/templates/stok/rekap_stok.html:25
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:52
+msgid "Keterangan:"
+msgstr "Information"
+
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:53
+msgid ""
+"Perhitungan pada halaman ini hanya Transaksi di luar Penjualan dan Pembelian "
+"antara lain:"
+msgstr ""
+"The calculations on this page cover only transactions other than sales and "
+"purchases,including:"
+
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:57
+msgid "barang masuk dari pengganti return, bukan dari Pembelian"
+msgstr ""
+"The item was received as a replacement for a return, not through a purchase."
+
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:58
+msgid ""
+"Untuk Jenis Perubahan MASUK (IN) dan KELUAR (OUT) bila tidak ada jumlah (0) "
+"artinya transaksi di luar halaman ini."
+msgstr ""
+"For Change Type MASUK (IN) and OUT (OUT) if there is no amount (0) This "
+"means the transaction takes place outside this page."
+
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:65
+msgid "Total Masuk:"
+msgstr "Total Entry"
+
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:66
+msgid "Total Kantor:"
+msgstr "Total Office"
+
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:67
+msgid "Total Rusak:"
+msgstr "Total Broken"
+
+#: pos_pintar/templates/stok/proses_stok_lain_list.html:68
+msgid "Total Return:"
+msgstr "Total Return"
+
+#: pos_pintar/templates/stok/rekap_stok.html:21
+msgid "Rekap Perubahan Stok - Periode"
+msgstr "Stock Change Summary - Period"
+
+#: pos_pintar/templates/stok/rekap_stok.html:29
 msgid "Dari Tanggal"
 msgstr "From Date"
 
-#: pos_pintar/templates/stok/rekap_stok.html:29
+#: pos_pintar/templates/stok/rekap_stok.html:33
 msgid "Sampai Tanggal"
 msgstr "Until Date"
 
-#: pos_pintar/templates/stok/rekap_stok.html:64
+#: pos_pintar/templates/stok/rekap_stok.html:57
+msgid "stok kembali ke kondisi semula."
+msgstr "The stock returns to its original condition."
+
+#: pos_pintar/templates/stok/rekap_stok.html:58
+msgid "Stok Awal + Masuk - (Keluar + Rusak + Kantor + Return) -+ Void."
+msgstr "Initial Stock + In - (Out + Broken + Office + Return) -+ Void."
+
+#: pos_pintar/templates/stok/rekap_stok.html:63
+#: pos_pintar/templates/stok/riwayat_stok.html:57
 msgid "Total Produk"
 msgstr "Total Product"
 
-#: pos_pintar/templates/stok/rekap_stok.html:65
+#: pos_pintar/templates/stok/rekap_stok.html:64
 msgid "Total Stok Awal"
 msgstr "Initial Stock"
 
-#: pos_pintar/templates/stok/rekap_stok.html:66
+#: pos_pintar/templates/stok/rekap_stok.html:65
 msgid "Total Masuk"
 msgstr "Total Entry"
 
-#: pos_pintar/templates/stok/rekap_stok.html:67
+#: pos_pintar/templates/stok/rekap_stok.html:66
 msgid "Total Keluar"
 msgstr "Total Out"
 
-#: pos_pintar/templates/stok/rekap_stok.html:68
+#: pos_pintar/templates/stok/rekap_stok.html:67
 msgid "Total Rusak"
 msgstr "Total Broken"
 
-#: pos_pintar/templates/stok/rekap_stok.html:69
+#: pos_pintar/templates/stok/rekap_stok.html:68
 msgid "Total Kantor"
 msgstr "Total Office"
 
-#: pos_pintar/templates/stok/rekap_stok.html:70
+#: pos_pintar/templates/stok/rekap_stok.html:69
 msgid "Total Return"
 msgstr "Total Return"
 
-#: pos_pintar/templates/stok/rekap_stok.html:71
+#: pos_pintar/templates/stok/rekap_stok.html:70
 msgid "Total Void"
 msgstr "Total Void"
 
-#: pos_pintar/templates/stok/rekap_stok.html:109
+#: pos_pintar/templates/stok/rekap_stok.html:108
 msgid "Tidak ada data stok untuk tanggal ini"
 msgstr "There is no stock data for this date"
+
+#: pos_pintar/templates/stok/ringkasan_stok.html:23
+msgid "Menampilkan Stok Terakhir Tanggal"
+msgstr "Displaying Latest Stock Date"
 
 #: pos_pintar/templates/stok/ringkasan_stok.html:43
 msgid "Total Product"
@@ -2398,48 +3124,103 @@ msgstr "Ending Stock"
 msgid "ID Produk"
 msgstr "Product ID"
 
-#: pos_pintar/templates/stok/ringkasan_stok.html:64
+#: pos_pintar/templates/stok/ringkasan_stok.html:54
+msgid "Aksi (Harian)"
+msgstr "Action (Days)"
+
+#: pos_pintar/templates/stok/ringkasan_stok.html:55
+msgid "Aksi (Bulanan)"
+msgstr "Action (Month)"
+
+#: pos_pintar/templates/stok/ringkasan_stok.html:65
+#: pos_pintar/templates/stok/ringkasan_stok.html:68
 msgid "Audit"
 msgstr "Audit"
 
-#: pos_pintar/templates/stok/stok_base.html:34
+#: pos_pintar/templates/stok/riwayat_stok.html:23
+msgid "Riwayat Perubahan Stok"
+msgstr "Stock Change History"
+
+#: pos_pintar/templates/stok/riwayat_stok.html:58
+msgid "Jumlah Perubahan"
+msgstr "Amount of Change"
+
+#: pos_pintar/templates/stok/stok_base.html:36
 msgid "📊 Rekap Stok"
 msgstr "📊 Stock Recap"
 
-#: pos_pintar/templates/stok/stok_base.html:38
+#: pos_pintar/templates/stok/stok_base.html:40
 msgid "📋 Ringkasan"
 msgstr "📋 Summary"
 
-#: pos_pintar/templates/stok/stok_base.html:42
+#: pos_pintar/templates/stok/stok_base.html:44
 msgid "📇 Kartu Stok"
 msgstr "📇 Card Stock"
 
-#: pos_pintar/templates/stok/stok_base.html:46
+#: pos_pintar/templates/stok/stok_base.html:48
 msgid "📝 Proses Lain"
 msgstr "📝 Another Process"
 
-#: pos_pintar/templates/stok/stok_base.html:50
+#: pos_pintar/templates/stok/stok_base.html:52
 msgid "🕳️ Void"
 msgstr "🕳️ Void"
 
-#: pos_pintar/templates/stok/stok_base.html:54
+#: pos_pintar/templates/stok/stok_base.html:56
 msgid "📖 Riwayat Stok"
 msgstr "📖 Stock History"
 
-#: pos_pintar/templates/stok/void_list.html:34
+#: pos_pintar/templates/stok/void_form.html:30
+msgid "Form Void Transaksi"
+msgstr "Transaction Void Form"
+
+#: pos_pintar/templates/stok/void_form.html:36
+msgid "Jenis Transaksi"
+msgstr "Type of Transaction"
+
+#: pos_pintar/templates/stok/void_form.html:38
+msgid "-- Pilih Jenis --"
+msgstr "-- Select Type --"
+
+#: pos_pintar/templates/stok/void_form.html:46
+msgid "Nomor Transaksi / Log"
+msgstr "Transaction Numer / Log"
+
+#: pos_pintar/templates/stok/void_form.html:51
+msgid "Keterangan Void"
+msgstr "Void Note"
+
+#: pos_pintar/templates/stok/void_form.html:52
+msgid "Tuliskan alasan void..."
+msgstr "State the reason for the void..."
+
+#: pos_pintar/templates/stok/void_form.html:55
+msgid "Preview"
+msgstr "Preview"
+
+#: pos_pintar/templates/stok/void_list.html:22
+msgid "Daftar Transaksi Void"
+msgstr "List of Void Transaction:"
+
+#: pos_pintar/templates/stok/void_list.html:35
 msgid "➕ Buat Transaksi"
 msgstr "➕ Make Transaction"
 
-#: pos_pintar/templates/supplier/form.html:8
-#: pos_pintar/templates/supplier/list.html:26
+#: pos_pintar/templates/stok/void_list.html:60
+#: pos_pintar/templates/stok/void_list.html:87
+#: pos_pintar/templates/stok/void_list.html:114
+msgid "Belum ada catatan stok."
+msgstr "There are no stock records yet."
+
+#: pos_pintar/templates/supplier/form.html:9
+#: pos_pintar/templates/supplier/list.html:28
 msgid "Tambah Supplier"
 msgstr "Add Supplier"
 
-#: pos_pintar/templates/supplier/form.html:13
+#: pos_pintar/templates/supplier/form.html:14
 msgid "Kode Supplier:"
 msgstr "Supplier Code"
 
-#: pos_pintar/templates/supplier/form.html:25
+#: pos_pintar/templates/supplier/form.html:26
 msgid "No HP:"
 msgstr "Phone Number"
 
@@ -2447,244 +3228,281 @@ msgstr "Phone Number"
 msgid "Import Supplier dari Excel"
 msgstr "Import Supplier from Excel"
 
-#: pos_pintar/templates/supplier/list.html:21
+#: pos_pintar/templates/supplier/import.html:25
+#: pos_pintar/templates/supplier/import.html:36
+msgid "Kode_Supplier"
+msgstr "Supplier Code"
+
+#: pos_pintar/templates/supplier/import.html:28
+#: pos_pintar/templates/supplier/import.html:39
+msgid "No_HP"
+msgstr "Phone Number"
+
+#: pos_pintar/templates/supplier/import.html:29
+msgid "Pastikan header kolom sesuai, terutama tanda (_) serta isi angka valid."
+msgstr ""
+"Ensure the column headers are correct—especially the underscore (_) "
+"characters—and that the numerical values ​​are valid."
+
+#: pos_pintar/templates/supplier/import.html:69
+#: pos_pintar/templates/supplier/list.html:38
+msgid "Kode Supplier"
+msgstr "Supplier Code"
+
+#: pos_pintar/templates/supplier/list.html:23
 msgid "🏭 Daftar Supplier"
 msgstr "🏭 Supplier List"
 
 #: pos_pintar/templates/supplier/list.html:25
-msgid "🔄 Reset Cari"
-msgstr "🔄 Reset Search"
+msgid "Cari nama ..."
+msgstr "Search Name ..."
 
-#: pos_pintar/templates/supplier/list.html:31
+#: pos_pintar/templates/supplier/list.html:27
+msgid "Reset Cari"
+msgstr "Reset Search"
+
+#: pos_pintar/templates/supplier/list.html:33
 msgid "Jumlah Supplier: "
 msgstr "Number of Suppliers:"
 
-#: pos_pintar/templates/supplier/list.html:36
-msgid "Kode Supplier"
-msgstr "Supplier Code"
+#: pos_pintar/templates/wrapped/wrapped_report.html:19
+msgid "Wrapped Report"
+msgstr "Wrapped Report"
 
-#: pos_pintar/views/member_views.py:19
+#: pos_pintar/templates/wrapped/wrapped_report.html:23
+msgid "Bulan Ini"
+msgstr "This Month"
+
+#: pos_pintar/templates/wrapped/wrapped_report.html:24
+msgid "Tahun Ini"
+msgstr "This Year"
+
+#: pos_pintar/templates/wrapped/wrapped_report.html:53
+msgid "Hasil"
+msgstr "Result"
+
+#: pos_pintar/views/member_views.py:41
 msgid "Nama dan kode member wajib diisi."
 msgstr "Member name and code must be filled in."
 
-#: pos_pintar/views/member_views.py:23
+#: pos_pintar/views/member_views.py:45
 msgid "Kode member sudah digunakan."
 msgstr "Member code has been used."
 
-#: pos_pintar/views/member_views.py:39
+#: pos_pintar/views/member_views.py:61
 msgid "Member berhasil ditambahkan"
 msgstr "Member added successfully."
 
-#: pos_pintar/views/member_views.py:94
+#: pos_pintar/views/member_views.py:164
 msgid "Kode member sudah digunakan, silakan pilih kode lain."
 msgstr "Member code has been used, please choose another code."
 
-#: pos_pintar/views/member_views.py:106
+#: pos_pintar/views/member_views.py:177
 msgid "Data Member berhasil diperbarui."
 msgstr "Member data has been updated successfully."
 
-#: pos_pintar/views/member_views.py:106
+#: pos_pintar/views/member_views.py:178
 msgid "Member berhasil ditambahkan."
 msgstr "Member added successfully."
 
-#: pos_pintar/views/member_views.py:127 pos_pintar/views/product_views.py:71
-#: pos_pintar/views/supplier_views.py:81
+#: pos_pintar/views/member_views.py:219 pos_pintar/views/product_views.py:137
+#: pos_pintar/views/supplier_views.py:169
 msgid "Format kolom salah."
 msgstr "Incorrect column format."
 
-#: pos_pintar/views/member_views.py:153
+#: pos_pintar/views/member_views.py:249
 #, python-format
 msgid "%(count)s member berhasil diimport."
 msgstr "%(count)s member successfully imported."
 
-#: pos_pintar/views/member_views.py:161
+#: pos_pintar/views/member_views.py:270
 msgid "Member berhasil dihapus."
 msgstr "member updated successfully."
 
-#: pos_pintar/views/member_views.py:163
+#: pos_pintar/views/member_views.py:272
 #, python-format
 msgid "Gagal import: %(error)s"
 msgstr "Import failed: %(error)s"
 
-#: pos_pintar/views/member_views.py:202
+#: pos_pintar/views/member_views.py:309
 msgid "Kelurahan baru berhasil ditambahkan."
 msgstr "New subdistrict successfully added."
 
-#: pos_pintar/views/member_views.py:217
+#: pos_pintar/views/member_views.py:332
 msgid "Kelurahan berhasil diperbarui."
 msgstr "subdistrict updated successfully."
 
-#: pos_pintar/views/member_views.py:232
+#: pos_pintar/views/member_views.py:353
 msgid "Data kelurahan berhasil diimport."
 msgstr "Subdistrict data imported successfully."
 
-#: pos_pintar/views/member_views.py:243
+#: pos_pintar/views/member_views.py:368
 msgid "Data kelurahan berhasil diperbarui."
 msgstr "Subdistrict data has been successfully updated."
 
-#: pos_pintar/views/member_views.py:250
+#: pos_pintar/views/member_views.py:379
 msgid "Kelurahan berhasil dihapus."
 msgstr "The subdistrict has been successfully deleted."
 
-#: pos_pintar/views/pembelian_views.py:59
-#: pos_pintar/views/pembelian_views.py:97
+#: pos_pintar/views/pembelian_views.py:83
+#: pos_pintar/views/pembelian_views.py:136
 msgid "Pembelian berhasil disimpan."
 msgstr "Purchase successfully saved."
 
-#: pos_pintar/views/pembelian_views.py:62
-#: pos_pintar/views/pembelian_views.py:100
+#: pos_pintar/views/pembelian_views.py:87
+#: pos_pintar/views/pembelian_views.py:139
 #, python-format
 msgid "Gagal menyimpan pembelian: %(error)s"
 msgstr "Failed to save purchase: %(error)s"
 
-#: pos_pintar/views/pengaturan_views.py:89
+#: pos_pintar/views/pengaturan_views.py:123
 msgid "Pengaturan umum berhasil disimpan."
 msgstr "General settings saved successfully"
 
-#: pos_pintar/views/pengeluaran_views.py:27
+#: pos_pintar/views/pengeluaran_views.py:52
 msgid "Pengeluaran berhasil diupdate."
 msgstr "Expenses updated successfully."
 
-#: pos_pintar/views/pengeluaran_views.py:30
+#: pos_pintar/views/pengeluaran_views.py:55
 msgid "Pengeluaran berhasil ditambahkan."
 msgstr "Expense added successfully."
 
-#: pos_pintar/views/pengeluaran_views.py:34
+#: pos_pintar/views/pengeluaran_views.py:60
 #, python-format
 msgid "Gagal menyimpan: %(error)s"
 msgstr "Import to Save: %(error)s"
 
-#: pos_pintar/views/pengeluaran_views.py:95
+#: pos_pintar/views/pengeluaran_views.py:153
 msgid "Pengeluaran berhasil dihapus."
 msgstr "Expenses successfully deleted."
 
-#: pos_pintar/views/pengeluaran_views.py:115
+#: pos_pintar/views/pengeluaran_views.py:202
 msgid "Nama akun wajib diisi."
 msgstr "The account name is mandatory."
 
-#: pos_pintar/views/pengeluaran_views.py:119
+#: pos_pintar/views/pengeluaran_views.py:206
 msgid "Nama akun sudah digunakan."
 msgstr "The account name is already in use."
 
-#: pos_pintar/views/pengeluaran_views.py:142
+#: pos_pintar/views/pengeluaran_views.py:257
 msgid "Akun dan nama kategori wajib diisi."
 msgstr "Account and category name are required."
 
-#: pos_pintar/views/pengeluaran_views.py:148
+#: pos_pintar/views/pengeluaran_views.py:264
 msgid "Kategori dengan nama ini sudah ada di akun tersebut."
 msgstr "A category with this name already exists on the account."
 
-#: pos_pintar/views/pengeluaran_views.py:152
+#: pos_pintar/views/pengeluaran_views.py:268
 msgid "Kategori berhasil ditambahkan."
 msgstr "Category added successfully."
 
-#: pos_pintar/views/penjualan_views.py:132
-#: pos_pintar/views/penjualan_views.py:239
-#: pos_pintar/views/penjualan_views.py:526
+#: pos_pintar/views/penjualan_views.py:171
+#: pos_pintar/views/penjualan_views.py:296
+#: pos_pintar/views/penjualan_views.py:650
 msgid "Transaksi telah direset."
 msgstr "Transaction has been reset."
 
-#: pos_pintar/views/penjualan_views.py:157
-#: pos_pintar/views/penjualan_views.py:264
+#: pos_pintar/views/penjualan_views.py:196
+#: pos_pintar/views/penjualan_views.py:321
 msgid "Data transaksi diperbarui"
 msgstr "Transaction data updated"
 
-#: pos_pintar/views/penjualan_views.py:168
-#: pos_pintar/views/penjualan_views.py:283
+#: pos_pintar/views/penjualan_views.py:207
+#: pos_pintar/views/penjualan_views.py:340
 msgid "Paket tidak ditemukan."
 msgstr "Package Not Found."
 
-#: pos_pintar/views/penjualan_views.py:273
+#: pos_pintar/views/penjualan_views.py:330
 msgid "Jumlah harus berupa angka"
 msgstr "The amount must be a number"
 
-#: pos_pintar/views/penjualan_views.py:308 pos_pintar/views/stok_views.py:78
+#: pos_pintar/views/penjualan_views.py:365 pos_pintar/views/stok_views.py:106
 msgid "Produk tidak ditemukan."
 msgstr "Product Not Found."
 
-#: pos_pintar/views/penjualan_views.py:329
+#: pos_pintar/views/penjualan_views.py:386
 msgid "Produk/Paket ID tidak valid."
 msgstr "Product/Package ID is invalid."
 
-#: pos_pintar/views/penjualan_views.py:373
+#: pos_pintar/views/penjualan_views.py:435
 msgid "Aksi tidak dikenali."
 msgstr "Action not recognized."
 
-#: pos_pintar/views/penjualan_views.py:516
+#: pos_pintar/views/penjualan_views.py:627
 msgid "Produk dihapus dari keranjang."
 msgstr "Product removed from cart."
 
-#: pos_pintar/views/product_views.py:21
+#: pos_pintar/views/product_views.py:48
 msgid "Produk tidak ditemukan"
 msgstr "Product Not Found."
 
-#: pos_pintar/views/product_views.py:38
+#: pos_pintar/views/product_views.py:68
 #, python-format
 msgid "Pastikan semua angka valid. Detail: %(error)s"
 msgstr "Make sure all numbers are valid. Details: %(error)s"
 
-#: pos_pintar/views/product_views.py:49
+#: pos_pintar/views/product_views.py:82
 #, python-format
 msgid "Gagal menyimpan produk: %(error)s"
 msgstr "Failed to save product: %(error)s"
 
-#: pos_pintar/views/product_views.py:55
+#: pos_pintar/views/product_views.py:101
 msgid "Produk berhasil dihapus."
 msgstr "The product has been successfully deleted."
 
-#: pos_pintar/views/product_views.py:57
+#: pos_pintar/views/product_views.py:104
 #, python-format
 msgid "Gagal menghapus produk: %(error)s"
 msgstr "Failed to delete product: %(error)s"
 
-#: pos_pintar/views/product_views.py:99
+#: pos_pintar/views/product_views.py:168
 #, python-format
 msgid "%(count)s produk berhasil diimport."
 msgstr "%(count)s product successfully imported."
 
-#: pos_pintar/views/product_views.py:200
+#: pos_pintar/views/product_views.py:289
 msgid "Paket berhasil disimpan."
 msgstr "Package successfully saved."
 
-#: pos_pintar/views/stok_views.py:49
+#: pos_pintar/views/stok_views.py:75
 msgid "Bulan dan tahun wajib diisi."
 msgstr "Month and year are required."
 
-#: pos_pintar/views/stok_views.py:56
+#: pos_pintar/views/stok_views.py:82
 msgid "Format bulan/tahun tidak valid."
 msgstr "Invalid month/year format."
 
-#: pos_pintar/views/stok_views.py:64
+#: pos_pintar/views/stok_views.py:91
 msgid "Barang harus dipilih untuk menampilkan kartu stok."
 msgstr "Items must be selected to display the stock card."
 
-#: pos_pintar/views/stok_views.py:140
+#: pos_pintar/views/stok_views.py:203 pos_pintar/views/stok_views.py:252
 msgid "(Produk tidak ditemukan)"
 msgstr "(Product Not Found)"
 
-#: pos_pintar/views/stok_views.py:472
+#: pos_pintar/views/stok_views.py:585
 msgid "Catatan stok berhasil ditambahkan."
 msgstr "Stock Note added successfully."
 
-#: pos_pintar/views/supplier_views.py:38
+#: pos_pintar/views/supplier_views.py:73
 msgid "Supplier berhasil ditambahkan."
 msgstr "Supplier added successfully."
 
-#: pos_pintar/views/supplier_views.py:41
+#: pos_pintar/views/supplier_views.py:77
 #, python-format
 msgid "Gagal tambah supplier: %(error)s"
 msgstr "Failed to add supplier: %(error)s"
 
-#: pos_pintar/views/supplier_views.py:55
+#: pos_pintar/views/supplier_views.py:106
 msgid "Supplier berhasil diperbarui."
 msgstr "Supplier updated successfully."
 
-#: pos_pintar/views/supplier_views.py:58
+#: pos_pintar/views/supplier_views.py:110
 #, python-format
 msgid "Gagal edit supplier: %(error)s"
 msgstr "Failed to edit supplier: %(error)s"
 
-#: pos_pintar/views/supplier_views.py:101
+#: pos_pintar/views/supplier_views.py:190
 #, python-format
 msgid "%(count)s supplier berhasil diimport."
 msgstr "%(count)s suppliers successfully imported."
@@ -3917,11 +4735,20 @@ msgstr ""
 msgid "show this help message and exit"
 msgstr ""
 
-#~ msgid "Pilih File (.xlsx atau .csv)"
-#~ msgstr "Select File (.xlsx or .csv)"
+#~ msgid "📈 Total Pengeluaran Harian"
+#~ msgstr "📈 Total Daily Expenditure"
 
-#~ msgid "📥 Import"
-#~ msgstr "📥 Import"
+#~ msgid "📊 Total Pengeluaran Per Akun"
+#~ msgstr "📊 Total Spending Per Account"
+
+#~ msgid "Tidak ada data pengeluaran per akun."
+#~ msgstr "There is no spending data per account."
+
+#~ msgid "📈 Total Penjualan (Harga Jual)"
+#~ msgstr "📈 Total Sales (Selling Price)"
+
+#~ msgid "📊 Qty Produk Terjual"
+#~ msgstr "📊 Product Qty Sold"
 
 #~ msgid "✏️ Koreksi"
 #~ msgstr "✏️ Correction"

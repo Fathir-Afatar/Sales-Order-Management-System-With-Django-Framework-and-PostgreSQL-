@@ -1,6 +1,7 @@
 {% extends 'ml/ml_base.html' %}
 {% load static %}
 {% block content %}
+{% load i18n %}
 
 <div class="d-flex justify-content-between mb-3">
   <!-- Tombol Back -->
@@ -16,11 +17,11 @@
 
 <link rel="stylesheet" href="{% static 'css/ml_stok.css' %}">
 
-<h2>Prediksi Member</h2>
+<h2>{% trans "Prediksi Member" %}</h2>
 
 <div class="d-flex justify-content-between mb-3">
   <a href="?month={{ prev_month }}&year={{ prev_year }}" class="btn btn-outline-primary">
-    &laquo; Bulan Kemarin
+    &laquo; {% trans "Bulan Kemarin" %}
   </a>
 
   <form method="get" class="d-flex">
@@ -38,19 +39,19 @@
   </form>
 
   <a href="?month={{ next_month }}&year={{ next_year }}" class="btn btn-outline-primary">
-    Bulan Berikutnya &raquo;
+    {% trans "Bulan Berikutnya" %} &raquo;
   </a>
 </div>
 
 <!-- Bagian 1: Prediksi siapa belanja minggu depan -->
-<h3>Prediksi Member Belanja Minggu Depan</h3>
+<h3>{% trans "Prediksi Member Belanja Minggu Depan" %}</h3>
 <table class="table-prediksi">
     <thead>
         <tr>
-            <th>Nama</th>
-            <th>Tipe</th>
-            <th>Ranting</th>
-            <th>Status Prediksi</th>
+            <th>{% trans "Nama" %}</th>
+            <th>{% trans "Tipe" %}</th>
+            <th>{% trans "Ranting" %}</th>
+            <th>{% trans "Status Prediksi" %}</th>
         </tr>
     </thead>
     <tbody>
@@ -63,21 +64,21 @@
         </tr>
         {% empty %}
         <tr>
-            <td colspan="4">Tidak ada prediksi member minggu depan</td>
+            <td colspan="4">{% trans "Tidak ada prediksi member minggu depan" %}</td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
 
 <!-- Bagian 2: Prediksi nilai belanja bulan depan -->
-<h3>Prediksi Nilai Belanja Bulan Depan</h3>
+<h3>{% trans "Prediksi Nilai Belanja Bulan Depan" %}</h3>
 <table class="table-prediksi">
     <thead>
         <tr>
-            <th>Nama</th>
-            <th>Tipe</th>
-            <th>Ranting</th>
-            <th>Prediksi Belanja Bulan Depan</th>
+            <th>{% trans "Nama" %}</th>
+            <th>{% trans "Tipe" %}</th>
+            <th>{% trans "Ranting" %}</th>
+            <th>{% trans "Prediksi Belanja Bulan Depan" %}</th>
         </tr>
     </thead>
     <tbody>
@@ -86,11 +87,11 @@
             <td>{{ item.nama }}</td>
             <td>{{ item.tipe }}</td>
             <td>{{ item.ranting }}</td>
-            <td>{{ item.prediksi_bulan_depan }}</td>
+            <td>{{ pengaturan.simbol_mata_uang }} {{ item.prediksi_bulan_depan }}</td>
         </tr>
         {% empty %}
         <tr>
-            <td colspan="4">Tidak ada prediksi belanja bulan depan</td>
+            <td colspan="4">{% trans "Tidak ada prediksi belanja bulan depan" %}</td>
         </tr>
         {% endfor %}
     </tbody>
