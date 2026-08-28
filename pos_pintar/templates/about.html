@@ -4,10 +4,22 @@
 
 <link rel="stylesheet" href="{% static 'css/about.css' %}">
 
+<div class="d-flex justify-content-between mb-3">
+  <!-- Tombol Back -->
+  <a href="javascript:history.back()" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Back
+  </a>
+
+  <!-- Tombol Home -->
+  <a href="{% url 'dashboard' %}" class="btn btn-primary">
+    <i class="bi bi-house"></i> Home
+  </a>
+</div>
+
 <div class="container my-5">
     <h2 class="text-center mb-4">ℹ️ Tentang Aplikasi</h2>
     <h3 class="text-center">POS Pintar</h3>
-    <p class="text-center"><span class="version">Versi 7.0</span></p>
+    <p class="text-center"><span class="version">Versi 8.0</span></p>
     <p class="text-center">Dibuat oleh: <strong>Fathir Afatar</strong></p>
     <p class="text-center">Catatan: POS Pintar adalah aplikasi web untuk menjawab permasalahan kantor.</p>
     <div class="signature text-center">~ Fathir Afatar</div>
@@ -15,7 +27,7 @@
     <!-- Progress bar -->
     <div class="progress my-4">
         <div class="progress-bar bg-success" role="progressbar" style="width: 100%">
-            Versi 7 dari 7
+            Versi 8 dari 8
         </div>
     </div>
 
@@ -37,7 +49,7 @@
             <i class="fas fa-cogs text-secondary"></i> Versi 2
         </div>
         <div class="col-md-9">
-        Perbaikan Versi 1 dan Persiapan Migrasi Django + PostgreSQL
+        Perbaikan Versi 1, import excel, dan persiapan migrasi versi 3
         </div>
     </div>
 
@@ -55,7 +67,7 @@
             <i class="fas fa-chart-line text-info"></i> Versi 4
         </div>
         <div class="col-md-9">
-        Register Domain, Perbaikan Laporan, Penjualan, Menggunakan Sub Tab
+        Register Domain, Perbaikan Laporan, Penjualan, Pembelian, Stok
         </div>
     </div>
 
@@ -64,7 +76,7 @@
             <i class="fas fa-chart-line text-info"></i> Versi 5
         </div>
         <div class="col-md-9">
-        Pembuatan Laporan, Form Transaksi, Ringkasan, Tracking
+        Perbaikan Laporan, Form Transaksi, Ringkasan, Tracking
         </div>
     </div>
 
@@ -82,7 +94,15 @@
             <i class="fas fa-rocket text-danger"></i> Versi 7
         </div>
         <div class="col-md-9">
-        Perbaikan Stok, Transaksi Void, Prediksi
+        Perbaikan Stok, Transaksi Void, Prediksi, Pengaturan 2 bahasa dan 2 mata uang.
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-md-3 text-end fw-bold">
+            <i class="fas fa-rocket text-danger"></i> Versi 8
+        </div>
+        <div class="col-md-9">
+        Docstring, PEP, Optimisasi grafik dengan JS
         </div>
     </div>
     </div>
@@ -95,7 +115,9 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h5 class="card-title"><i class="fas fa-bolt text-warning"></i> Fitur 1</h5>
-                    <p class="card-text">Login</p>
+                    <p class="card-text">- Login</p>
+                    <p class="card-text">- 2 Bahasa, Bahasa Indonesia, Bahasa Inggris</p>
+                    <p class="card-text">- 2 Mata uang, Rp (IDR), $</p>
                 </div>
             </div>
         </div>
@@ -107,6 +129,9 @@
                 <div class="card-body">
                     <h5 class="card-title"><i class="fas fa-database text-info"></i> Fitur 2</h5>
                     <p class="card-text">Manajemen Transaksi</p>
+                    <p class="card-text">- Transaksi Penjualan</p>
+                    <p class="card-text">- Transaksi Pembelian</p>
+                    <p class="card-text">- Transaksi Pengeluaran</p>
                 </div>
             </div>
         </div>
@@ -118,6 +143,8 @@
                 <div class="card-body">
                     <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 3</h5>
                     <p class="card-text">Manajemen Member</p>
+                    <p class="card-text">- Tambah, Edit, Hapus Member</p>
+                    <p class="card-text">- Import dan Export Excel</p>
                 </div>
             </div>
         </div>
@@ -128,6 +155,8 @@
                 <div class="card-body">
                     <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 4</h5>
                     <p class="card-text">Manajemen Supplier</p>
+                    <p class="card-text">- Tambah, Edit, Hapus Supplier</p>
+                    <p class="card-text">- Export dan Import Excel</p>
                 </div>
             </div>
         </div>
@@ -138,16 +167,11 @@
                 <div class="card-body">
                     <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 5</h5>
                     <p class="card-text">Manajemen Produk</p>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row mb-3">
-        <div class="col-12">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 6</h5>
-                    <p class="card-text">Import & Export</p>
+                    <p class="card-text">- Tambah, Edit, Hapus Produk</p>
+                    <p class="card-text">- Export dan Import Excel</p>
+                    <p class="card-text">- Kartu Harga Produk</p>
+                    <p class="card-text">- Log perubahan harga produk</p>
+                    <p class="card-text">- Paket (bundling beberapa produk menjadi 1)</p>
                 </div>
             </div>
         </div>
@@ -158,6 +182,12 @@
                 <div class="card-body">
                     <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 7</h5>
                     <p class="card-text">Dataset</p>
+                    <p class="card-text">- Filter Bulan, Tahun, Kategori dll</p>
+                    <p class="card-text">- Dataset Member</p>
+                    <p class="card-text">- Dataset Produk</p>
+                    <p class="card-text">- Dataset Supplier</p>
+                    <p class="card-text">- Dataset Pengeluaran</p>
+                    <p class="card-text">- Dataset Stok</p>
                 </div>
             </div>
         </div>
@@ -168,6 +198,11 @@
                 <div class="card-body">
                     <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 8</h5>
                     <p class="card-text">Manajemen Stok</p>
+                    <p class="card-text">- Stok Masuk(Pembelian), Keluar (Penjualan), Awal (Produk awal ditambahkan)</p>
+                    <p class="card-text">- Fallback isi Stok jika VOID (transaksi salah Penjualan, Pembelian, Return)</p>
+                    <p class="card-text">- Proses Lain (Dipakai Kantor, Rusak, Return)</p>
+                    <p class="card-text">- Ringkasan, Audit harian dan bulanan, Kartu Stok per Produk</p>
+                    <p class="card-text">- Riwayat keseluruhan stok (Mutasi)</p>
                 </div>
             </div>
         </div>
@@ -178,6 +213,8 @@
                 <div class="card-body">
                     <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 9</h5>
                     <p class="card-text">Cetak Nota</p>
+                    <p class="card-text">- JSON untuk nota Penjualan</p>
+                    <p class="card-text">- Diperlukan "bridging" agar bisa dicetak</p>
                 </div>
             </div>
         </div>
@@ -187,7 +224,66 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 10</h5>
+                    <p class="card-text">Laporan</p>
+                    <p class="card-text">- Laporan Penjualan, Pembelian, Pengeluaran dalam 1 Tahun</p>
+                    <p class="card-text">- Laporan Penjualan, Laba, Jumlah Transaksi, dalam rentang tanggal</p>
+                    <p class="card-text">- Laporan Pembelian, Jumlah Transaksi, dalam rentang tanggal</p>
+                    <p class="card-text">- Laporan Pengeluaran, per akun dalam rentang tanggal</p>
+                    <p class="card-text">- Laporan Member, tabel member, detail per member</p>
+                    <p class="card-text">- Laporan Supplier, tabel supplier, detail per supplier</p>
+                    <p class="card-text">- Laporan Produk, tabel produk, detail per produk</p>
+                    <p class="card-text">- Laporan Stok</p>
+                    <p class="card-text">- Laporan Dataset (Fitur 7)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 11</h5>
+                    <p class="card-text">Prediksi</p>
+                    <p class="card-text">- Prediksi Stok habis (hari) dan perkiraan pembelian (restock)</p>
+                    <p class="card-text">- Prediksi Penjualan dan keuntungan minggu dan bulan depan</p>
+                    <p class="card-text">- Prediksi Pembelian minggu dan bulan depan</p>
+                    <p class="card-text">- Prediksi Tanggal Restock masing-masing produk</p>
+                    <p class="card-text">- Prediksi belanja member minggu dan bulan</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 12</h5>
                     <p class="card-text">Ringkasan</p>
+                    <p class="card-text">- Ringkasan Pembeli, Barang dalam 1 hari</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 13</h5>
+                    <p class="card-text">Form</p>
+                    <p class="card-text">- Status Transaksi Penjualan (DRAFT, SUKSES, VOID)</p>
+                    <p class="card-text">- Generate transaksi ke Format Excel/Google Spreadsheet</p>
+                    <p class="card-text">- Laporan Status Transaksi dan Metode Pembayaran</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-chart-line text-success"></i> Fitur 14</h5>
+                    <p class="card-text">Optimisasi</p>
+                    <p class="card-text">- Grafik Laporan dengan Javascript</p>
                 </div>
             </div>
         </div>

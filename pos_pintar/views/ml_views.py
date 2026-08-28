@@ -19,6 +19,35 @@ from pos_pintar.services.ml.pembelian import train_pembelian
 
 @login_required
 def prediksi_stok_semua(request):
+    """Predict stock depletion and next month's sales for all products.
+
+    This Django view processes inventory and sales data to predict when the
+    current stock of each product will deplete based on historical daily sales
+    averages. It also uses pre-trained machine learning models (joblib/pickle)
+    to forecast total sales units for the upcoming month.
+
+    Args:
+        request (HttpRequest): The Django HTTP request object containing optional
+            query parameters:
+            - 'month' (str/int): The target month filter (defaults to current month).
+            - 'year' (str/int): The target year filter (defaults to current year).
+
+    Returns:
+        HttpResponse: A rendered HTML page ('ml/stok.html') with a context containing:
+            - month (int): Selected filtering month.
+            - year (int): Selected filtering year.
+            - prev_month (int): Calculated previous month.
+            - prev_year (int): Calculated previous year.
+            - next_month (int): Calculated next month.
+            - next_year (int): Calculated next year.
+            - months (list): Tuple list of month numbers and Indonesian names.
+            - years (range): Range of years for dropdown selection.
+            - hasil_prediksi (list): List of dictionaries containing:
+                - 'produk' (str): Product name.
+                - 'stok_sekarang' (int): Current stock level.
+                - 'prediksi_habis' (str): Estimated days until depletion.
+                - 'prediksi_bulan_depan' (str): Forecasted units for next month.
+    """
     hasil_prediksi = []
     today = timezone.now()
     month = int(request.GET.get("month", today.month))
@@ -188,6 +217,36 @@ def prediksi_penjualan(request):
 
 @login_required
 def prediksi_pembelian(request):
+    """Predict sales revenue and profit forecasts for upcoming periods.
+
+    This Django view aggregates monthly transaction data to calculate daily
+    sales revenue and net profit. It utilizes pre-trained machine learning 
+    models (`joblib`) to forecast total revenue and profit for both the 
+    next week (7 days) and the next month (30 days).
+
+    Args:
+        request (HttpRequest): The Django HTTP request object containing optional
+            query parameters:
+            - 'month' (str/int): The target month filter (defaults to current month).
+            - 'year' (str/int): The target year filter (defaults to current year).
+
+    Returns:
+        HttpResponse: A rendered HTML page ('ml/penjualan.html') with a context containing:
+            - month (int): Selected filtering month.
+            - year (int): Selected filtering year.
+            - prev_month (int): Calculated previous month.
+            - prev_year (int): Calculated previous year.
+            - next_month (int): Calculated next month.
+            - next_year (int): Calculated next year.
+            - months (list): Tuple list of month numbers and Indonesian names.
+            - years (range): Range of years for dropdown selection.
+            - prediksi_minggu (str): Summary string of weekly forecast status.
+            - prediksi_bulan (str): Summary string of monthly forecast status.
+            - pred_penjualan_minggu (str/None): Formatted weekly revenue prediction.
+            - pred_laba_minggu (str/None): Formatted weekly profit prediction.
+            - pred_penjualan_bulan (str/None): Formatted monthly revenue prediction.
+            - pred_laba_bulan (str/None): Formatted monthly profit prediction.
+    """
     today = timezone.now()
     month = int(request.GET.get("month", today.month))
     year = int(request.GET.get("year", today.year))
@@ -256,6 +315,42 @@ def prediksi_pembelian(request):
 
 @login_required
 def prediksi_member(request):
+    """Predict member purchase behavior and spending for upcoming periods.
+
+    This Django view analyzes individual member transaction histories for a given
+    month and year. It utilizes two pre-trained machine learning models: a
+    classification model to predict whether a member will make a purchase next 
+    week, and a regression model to forecast their total spending for next month.
+
+    Args:
+        request (HttpRequest): The Django HTTP request object containing optional
+            query parameters:
+            - 'month' (str/int): The target month filter (defaults to current month).
+            - 'year' (str/int): The target year filter (defaults to current year).
+
+    Returns:
+        HttpResponse: A rendered HTML page ('ml/member.html') with a context containing:
+            - month (int): Selected filtering month.
+            - year (int): Selected filtering year.
+            - prev_month (int): Calculated previous month.
+            - prev_year (int): Calculated previous year.
+            - next_month (int): Calculated next month.
+            - next_year (int): Calculated next year.
+            - months (list): Tuple list of month numbers and Indonesian names.
+            - years (range): Range of years for dropdown selection.
+            - data_prediksi_minggu (list): List of dictionaries for members predicted 
+                to shop next week, each containing:
+                - 'nama' (str): Member's name.
+                - 'tipe' (str): Member's account type.
+                - 'ranting' (str): Member's branch office/location.
+                - 'perkiraan' (str): Fixed status string indicator.
+            - data_prediksi_bulan (list): List of dictionaries for predicted member
+                spending next month, each containing:
+                - 'nama' (str): Member's name.
+                - 'tipe' (str): Member's account type.
+                - 'ranting' (str): Member's branch office/location.
+                - 'prediksi_bulan_depan' (str): Formatted currency forecast value.
+    """
     today = timezone.now()
     month = int(request.GET.get("month", today.month))
     year = int(request.GET.get("year", today.year))
@@ -343,6 +438,30 @@ def prediksi_member(request):
 
 @login_required
 def training_logs(request):
+    """Retrieve and display machine learning model training logs.
+
+    This Django view fetches historical machine learning training logs filtered
+    by a specific month and year. The results are ordered in reverse chronological
+    order (most recent first) to keep track of model training histories and performance.
+
+    Args:
+        request (HttpRequest): The Django HTTP request object containing optional
+            query parameters:
+            - 'month' (str/int): The target month filter (defaults to current month).
+            - 'year' (str/int): The target year filter (defaults to current year).
+
+    Returns:
+        HttpResponse: A rendered HTML page ('ml/logs.html') with a context containing:
+            - logs (QuerySet): A collection of TrainingLog model instances.
+            - month (int): Selected filtering month.
+            - year (int): Selected filtering year.
+            - prev_month (int): Calculated previous month.
+            - prev_year (int): Calculated previous year.
+            - next_month (int): Calculated next month.
+            - next_year (int): Calculated next year.
+            - months (list): Tuple list of month numbers and Indonesian names.
+            - years (range): Range of years for dropdown selection.
+    """
     today = timezone.now()
     month = int(request.GET.get("month", today.month))
     year = int(request.GET.get("year", today.year))

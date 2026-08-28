@@ -2006,12 +2006,12 @@ msgstr "Stock Prediction"
 #: pos_pintar/templates/ml/ml_base.html:34
 #: pos_pintar/templates/ml/penjualan.html:20
 msgid "Prediksi Penjualan"
-msgstr "Sales Transactions"
+msgstr "Sales Prediction"
 
 #: pos_pintar/templates/ml/ml_base.html:38
 #: pos_pintar/templates/ml/pembelian.html:20
 msgid "Prediksi Pembelian"
-msgstr "Procurement Procurement"
+msgstr "Procurement Prediction"
 
 #: pos_pintar/templates/ml/ml_base.html:46
 msgid "Logs"

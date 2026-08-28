@@ -1,14 +1,28 @@
+# Standard library
+import joblib
+
+# Third-party
 import pandas as pd
 from sklearn.linear_model import LinearRegression
-from django.db.models import Sum, F
-import joblib
+
+# Django
+from django.db.models import Sum, F, ExpressionWrapper, FloatField
+from django.db.models.functions import Coalesce
+
+# Local application
 from pos_pintar.models import DetailPenjualan
 
 def train_penjualan():
-    """
-    Latih model prediksi penjualan:
-    - Prediksi total penjualan (omzet) minggu depan & bulan depan
-    - Prediksi total laba minggu & bulan depan
+    """Train the sales and profit regression models using daily transaction data.
+
+    Query daily sales details from the database, aggregate total revenue and
+    total profit, and handle missing values. An incremental day index is 
+    engineered to serve as the feature for two separate linear regression models. 
+    The trained models are then saved to the local file system.
+
+    Returns:
+        bool: True if training and file export succeed.
+        None: If no transaction data is available in the database.
     """
     # Ambil data penjualan harian
     qs = (
@@ -16,7 +30,10 @@ def train_penjualan():
         .values('transaksi__tanggal')
         .annotate(
             total_penjualan=Sum(F('jumlah') * F('harga_satuan')),
-            total_laba=Sum((F('harga_satuan') - F('produk__harga_beli')) * F('jumlah'))
+            total_laba=Sum(ExpressionWrapper(
+                  (F("harga_satuan") - Coalesce(F("harga_beli"), F("produk__harga_beli"))) * F("jumlah"),
+                  output_field=FloatField()
+              ))
         )
         .order_by('transaksi__tanggal')
     )
