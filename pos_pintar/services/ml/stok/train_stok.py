@@ -1,14 +1,31 @@
+# Standard library
+import joblib
+
+# Third-party
 import pandas as pd
 from sklearn.linear_model import LinearRegression
+
+# Django
 from django.db.models import Sum
-import joblib
+
+# Local application
 from pos_pintar.models import DetailPenjualan
 
 def train_stok(produk_id):
-    """
-    Latih model stok untuk produk tertentu:
-    - Prediksi kapan stok habis
-    - Prediksi jumlah terjual bulan depan
+    """Train a linear regression model to predict sales velocity for a specific product.
+
+    Query and aggregate daily historical sales volumes for the designated product
+    identifier. Generate a sequential time index to train a Linear Regression 
+    model for forecasting upcoming demand and depletion rates. The trained model 
+    is serialized and saved using a product-specific file path.
+
+    Args:
+        produk_id (int or str): The unique identifier of the product whose sales 
+            data is being modeled.
+
+    Returns:
+        str: The file path to the saved `.pkl` model if training succeeds.
+        None: If no transaction records are found for the given product.
     """
     # Ambil data penjualan harian dari ORM
     qs = (

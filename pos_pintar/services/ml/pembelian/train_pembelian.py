@@ -1,14 +1,28 @@
+# Standard library
+from datetime import timedelta, date
+import joblib
+
+# Third-party
 import pandas as pd
 from sklearn.linear_model import LinearRegression
+
+# Django
 from django.db.models import Sum
-import joblib
-from datetime import timedelta, date
+
+# Local application
 from pos_pintar.models import TransaksiPembelian, DetailPenjualan, Produk
 
 def train_pembelian():
-    """
-    Latih model prediksi pembelian:
-    - Prediksi total pembelian minggu depan & bulan depan
+    """Train the purchase regression model using daily procurement data.
+
+    Query daily purchase transactions from the database, aggregate total 
+    costs, and handle empty datasets. An incremental day index is engineered 
+    as the training feature for the Linear Regression model. The trained model 
+    is then saved to the local file system.
+
+    Returns:
+        bool: True if training and file export succeed.
+        None: If no purchase data is available in the database.
     """
 
     # Ambil data pembelian harian
@@ -38,9 +52,22 @@ def train_pembelian():
     return True
 
 def prediksi_restock(lead_time=3):
-    """
-    Prediksi kapan perlu restock dari supplier untuk semua produk
-    lead_time = waktu pengiriman supplier (hari)
+    """Predict the required restocking dates for all products based on sales velocity.
+
+    Calculate the average daily sales for each product using historical data to
+    estimate when current inventory will deplete. The recommended restock date
+    accounts for the supplier's lead time to prevent stockouts.
+
+    Args:
+        lead_time (int, optional): The number of days required for the supplier 
+            to deliver the products. Defaults to 3.
+
+    Returns:
+        list of dict: A list containing inventory statistics and restock schedules 
+            for each product. Each dictionary contains:
+            - 'produk' (str): The name of the product.
+            - 'stok_sekarang' (int): Current stock level.
+            - 'restock_info' (str): Recommended restock date or estimation status.
     """
     hasil = []
     for produk in Produk.objects.all():

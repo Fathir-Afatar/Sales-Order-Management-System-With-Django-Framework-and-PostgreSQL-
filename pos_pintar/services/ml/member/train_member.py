@@ -1,13 +1,29 @@
-import pandas as pd
-from sklearn.linear_model import LogisticRegression, LinearRegression
-from django.db.models import Sum, Count
+# Standard library
 import joblib
 from datetime import date, timedelta
+
+# Third-party
+import pandas as pd
+from sklearn.linear_model import LogisticRegression, LinearRegression
+
+# Django
+from django.db.models import Sum
+
+# Local application
 from pos_pintar.models import Member, TransaksiPenjualan
 
 def train_member():
-    """
-    Latih model prediksi siapa member yang akan belanja minggu depan.
+    """Train a logistic regression model to predict member churn and activity.
+
+    Extract member historical purchase behavior from the database to engineer 
+    features including total spending, purchase count, average order value, 
+    and recency. Label members based on whether they transacted within the 
+    subsequent seven days. The binary classification model is trained and saved 
+    locally, provided that both classes are present in the dataset.
+
+    Returns:
+        bool: True if the classification model is successfully trained and saved.
+        None: If the dataset is empty or contains only a single target class.
     """
     data = []
     for member in Member.objects.all():
@@ -58,8 +74,16 @@ def train_member():
     return True
 
 def train_member_spending():
-    """
-    Latih model prediksi nilai belanja per member bulan depan.
+    """Train a linear regression model to predict next month's member spending.
+
+    Process historical sales records for all registered members to construct 
+    predictive features such as purchase recency, frequencies, and past totals. 
+    The target label is defined as the member's aggregate spending during the 
+    previous calendar month. The regression model is then saved locally.
+
+    Returns:
+        bool: True if the regression model is successfully trained and saved.
+        None: If no valid transaction data is extracted from the database.
     """
     data = []
     for member in Member.objects.all():
