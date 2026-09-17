@@ -171,8 +171,7 @@ def member_form(request, id_member=None):
         
         member.kode_member = kode_member
         influencer_id = request.POST.get('influencer_id')
-        member.influencer = Member.objects.filter(
-            pk=influencer_id).order_by("nama") if influencer_id else None
+        member.influencer = Member.objects.filter(pk=influencer_id).order_by("nama").first() if influencer_id else None
         member.save()
         messages.success(request, _("Data Member berhasil diperbarui.") if 
                          id else _("Member berhasil ditambahkan."))
