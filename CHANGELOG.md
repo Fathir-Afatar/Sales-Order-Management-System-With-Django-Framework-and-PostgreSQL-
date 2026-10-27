@@ -1,80 +1,91 @@
 # Changelog
 
-Semua perubahan penting pada proyek ini didokumentasikan dalam file ini.
-
-## [6.0] 
+All significant changes to this project are documented in this file.
+## [8.0]
 ### Added
-- Copy Flat Nota
-- Generate flat nota
-- Tracking Pesanan
-- Prediksi
-- Voucher
-- Kalender style untuk laporan
-- Dataset laporan export Excel
+- Docstrings
+- PEP
+- Graph optimization with JS
+## [7.0]
+### Added
+- Stock adjustments
+- Void transactions
+- Pediction using Machine Learning
+- Support for two languages ​​
+- Support for two currencies.
+## [6.0]
+### Added
+- Copy Flat Receipt (Nota)
+- Generate Flat Receipt
+- Order Tracking
+- Predictions
+- Vouchers
+- Calendar-style view for reports
+- Report dataset export to Excel
 
 ### Fixed
-- floatformat, intcomma html
-- Minor, format tahun pada html
+- HTML `floatformat` and `intcomma` filters
+- Minor fix: year formatting in HTML
 
 ## [5.0]
 ### Added
-- Ubah Logic Laporan dan GUI Laporan
-- Ringkasan untuk transaksi per hari
-- Pencatatan stok untuk paket
-- Class untuk Pengeluaran
-- Gizi
-- Sampah
+- Updated report logic and GUI
+- Daily transaction summary
+- Stock tracking for bundles/packages
+- Class for Expenses
+- Nutritional information
+- Waste/Discard tracking
 
 ### Fixed
-- Gagal query untuk Paket
+- Query failure related to bundles/packages
 
 ## [4.0]
 ### Added
-- Export Excel untuk Member, Produk, Supplier, Stok
-- @property pada class Produk untuk selisih dan margin
-- Paket pada produk
-- Modul Form untuk pelacatakan transaksi
-- Pencatatan Stok, Kartu Stok, Rekap stok
+- Excel export for Members, Products, Suppliers, and Stock
+- `@property` methods in the Product class for calculating differences and margins
+- Bundles/packages within products
+- Form module for transaction tracking
+- Stock recording, stock cards, and stock summaries
 
 ### Fixed
 - GUI
-- HTML Laporan
-- JS untuk grafik dihilangkan beberapa, grafik ada pakai dari Python
+- Report HTML
+- Removed some JS-based charts; charts are now generated via Python
 
 ## [3.0]
-> Versi 3.0 dan seterusnya berupa Web dengan Framework Django dan Database PostgreSQL
+> Version 3.0 and later are web-based, built using the Django framework and a PostgreSQL database
 ### Added
-- Migrasi ke Database PostgreSQL
-- Migrasi dari Pyinstaller, Tkinter ke Django Framework
-- Copy Flat Nota
-- Printer Bridging, untuk mencetak nota dari VPS ke dekstop windows
-- Pengaturan untuk format nota
-- Login admin
+- Migration to a PostgreSQL database
+- Migration from PyInstaller/Tkinter to the Django framework
+- Copy Flat Receipt
+- Printer bridging (to print receipts from a VPS to a Windows desktop)
+- Receipt format settings
+- Admin login
 
 ### Fixed
-- Pencatatan Stok
-- Import dari Excel
-- Laporan
-- Proses cetak dengan printer bridging
+- Stock recording
+- Excel imports
+- Reports
+- Printing process via printer bridging
 
 ## [2.0]
-> Versi 1.0 dan 2.0 berbentuk aplikasi Dekstop
+> Versions 1.0 and 2.0 were desktop applications
 ### Added
-- Log untuk printer thermal, database
-- Pengaturan untuk format nota
-- Isi Laporan untuk Penjualan, Pembelian, Pengeluaran
-- Pencatatan Stok
+- Logs for thermal printers and the database
+- Receipt format settings
+- Report content for Sales, Purchases, and Expenses
+- Stock recording
 
 ### Fixed
-- Bug GUI
-- Bug Import Excel pada Member, Supplier, Produk
-- Isi Laporan berupa angka
-- Refactor semua modul untuk Migrasi ke Django dan PostgreSQL
+- GUI bugs
+- Excel import bugs for Members, Suppliers, and Products
+- Numerical data in reports
+- Refactored all modules for migration to Django and PostgreSQL
 
 ## [1.0]
-> Versi 1.0 dan 2.0 berbentuk aplikasi Dekstop.
+> Version Versions 1.0 and 2.0 are desktop applications.
 ### Added
-- Database SQLite3.
-- Modul Member, Supplier, Produk, Pengeluaran, Transaksi Penjualan, Transaksi Pembelian.
-- Cetak nota langsung ke printer thermal
-- 
+- SQLite3 database.
+- Modules for Members, Suppliers, Products, Expenses, Sales Transactions, and Purchase Transactions.
+- Direct printing of receipts to a thermal printer.
+-
