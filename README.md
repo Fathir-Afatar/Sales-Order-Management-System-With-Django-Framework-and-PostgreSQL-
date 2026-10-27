@@ -155,5 +155,5 @@ Contributions are open to anyone. I’d be glad if this post could help resolve 
 ## Changelog
 See [CHANGELOG.md](CHANGELOG.md) for version details and project progress.
 
-# Lisensi
+## License
 This project is freely available under the [MIT License](LICENSE) and may be used, modified, and shared, provided that the original creator, Fathir Afatar, is credited.
