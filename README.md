@@ -1,53 +1,91 @@
-# POS Pintar
+# Sales Order Management System With Django Framework and PostgreSQL
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+![Python](https://img.shields.io/badge/Python-3.x-blue.svg)
+![Django](https://img.shields.io/badge/Framework-Django-darkgreen.svg)
 
-POS Pintar adalah sistem Point of Sales modern berbasis **Django** yang dirancang untuk bisnis retail.
+> A robust, full-stack web application designed to streamline sales, inventory, and financial operations for small retail businesses.
 
-Tidak hanya mencatat transaksi, POS Pintar juga menghadirkan **laporan interaktif** dengan grafik, ringkasan data, dan tampilan kalender yang memudahkan pemilik usaha memahami data secara instan.
+---
 
+## 🚀 Overview
 
+**Sales Order Management System** is a production-ready web application built to help small retail business owners manage daily operations efficiently. Beyond standard transaction logging, the system delivers **interactive reports** featuring dynamic charts, executive summaries, and a calendar view that allows owners to interpret business data at a glance.
 
-## Fitur Utama
-- **Login**: Login untuk pengguna, bertujuan agar melindungi semua data yang ada.
-- **Manajemen Transaksi**: Penjualan, pembelian, dan pengeluaran tercatat rapi.
-- **Manajemen Member**: Daftar Member, atau pembeli sudah ada serta cukup lengkap.
-- **Manajemen Supplier**: Daftar Supplier, atau pemasok sudah ada serta cukup lengkap.
-- **Manajemen Produk**: Daftar Produk dengan rincian berat, merk, stok, nilai jual, nilai beli serta perhitungan laba.
-- **Import & Export**: Import excel pada Member, Supplier, Produk secara langsung dalam jumlah banyak, serta Export excel pada Stok, Member, Supplier, Produk dan Laporan untuk keperluan analisis.
-- **Dataset**: Laporan sudah ada Dataset untuk analisis mulai dari Penjualan, Supplier, Pengeluaran.
-- **Manajemen Stok**: Pencatatan pergerakan stok barang dilakukan secara otomatis.
-- **Manajemen Stok(2)**: Pencatatan pergerakan stok bila ada transaksi yang keliru atau salah, sehingga ada mekanisme di kembalikan
-- **Kalender Laporan**: Tampilan laporan harian dalam bentuk kalender, lengkap dengan hightligt "Hari Ini".
-- **Privasi & Transparansi**: Data pengguna dilindungi dengan masking nama dan log pelatihan model.
-- **Cetak Nota**: Didukung dengan Pos Bridge untuk cetak nota transaksi Penjualan secara langsung, tanpa proses manual.
-- **Ringkasan**: Untuk melihat transaksi dalam 1 hari secara langsung.
+Hosted on a Linux VPS with a custom domain, the application ensures secure multi-user operations and seamless local hardware integration (such as thermal receipt printers).
 
-## Fitur Lainnya
-- **Sampah, Gizi**: Tidak hanya mencatat transaksi yang berupa nilai uang, tapi juga gizi pada produk serta kontribusi member/pembeli terhadap sampah dari produk yang dibeli (Beta)
-- **Prediksi**: Prediksi terhadap kemungkinan jumlah Penjualan, Pembelian, Member, Perubahan Stok serta catatan Log training model
-- **Form**: Jika bentuk dari bisnis bukan POS(Point of Sales) melainkan SO(Sales Order), Form digunakan sebagai kontrol terhadap status transaksi, metode pembayaran, dan status akhir dari transaksi penjualan.
-- **Tracking**: Pelacakan transaksi penjualan, pemesanan oleh Member, nama member di masking untuk melindungi privasi member tersebut (Beta).
-- **Wrapped**: Bank Data, ditujukan jika diperlukan untuk membuat laporan interaktif, misal dengan Canva, atau membuat laporan dalam bentuk video presentasi.
+---
 
-## Catatan
-- POS Pintar ini berbentuk WEB apps, berjalan di server dan diakses melalui alamat WEB. Diperlukan koneksi internet dan pengaturan Server agar bisa menjalankan.
-- Untuk Cetak nota diperlukan aplikasi *Bridging*, dan aplikasi tersebut berjalan di Windows.
-- Untuk aplikasi *Bridging* tersebut akan dirilis dalam waktu dekat.
+## 🛠️ Tech Stack
 
-## Prasyarat
+* **Backend:** Python, Django Framework
+* **Database:** PostgreSQL
+* **Environment:** Linux VPS, Domain, Gunicorn, Nginx
+* **Hardware Bridge:** Printer Bridge (ESC/POS thermal printer integration)
+* **Data Processing:** Openpyxl / Pandas for Excel import and export operations
+
+---
+
+## ✨ Key Features
+
+* **Secure Authentication:** Role-based user login protecting sensitive business data and maintaining complete audit trails.
+* **Comprehensive Transaction Management:** Clean and structured tracking of sales, purchases, and operational expenses.
+* **Member & Supplier Management:** Detailed directories for customers (members) and suppliers/vendors.
+* **Advanced Product Management:** Inventory tracking featuring weight, brand, stock levels, buy/sell prices, and automated profit calculations.
+* **Bulk Import & Export:** Direct Excel file importing for members, suppliers, and products, alongside analytical data exports for stock, entities, and reports.
+* **Automated Stock Movement:** Real-time stock level updates triggered automatically by transactions.
+* **Transaction Void & Audit Mechanism:** Dedicated stock reversal workflows to securely handle erroneous or canceled transactions.
+* **Interactive Calendar Reports:** Daily transaction viewing rendered inside an intuitive calendar interface with real-time "Today" highlights.
+* **Built-in Datasets:** Pre-structured datasets covering sales, suppliers, and expenses for advanced analysis.
+* **Direct Receipt Printing:** Integrated with *Printer Bridge* to print sales receipts instantly without manual configuration.
+* **Daily Summary Dashboard:** Real-time overview of current-day business performance at a glance.
+
+---
+
+## Other Features
+* **Waste, Nutrition**: Beyond recording monetary transaction values, this feature tracks the nutritional content of products and the waste contribution associated with items purchased by members/customers (Beta).
+* **Predictions**: Forecasts for sales volume, purchase volume, member growth, and inventory changes, along with logs detailing the model training process.
+* **Forms**: Used to manage transaction status, payment methods, and the final outcome of sales transactions.
+* **Tracking**: Monitors sales transactions and member orders; member names are masked to protect their privacy (Beta).
+* **Wrapped**: A data repository designed for creating interactive reports—for instance, using tools like Canva—or for generating reports in the form of video presentations.
+
+## Notes
+- This Sales Order system is a web-based application; it runs on a server and is accessed via a web address. An internet connection and server configuration are required for it to function.
+- Printing receipts requires a *bridging* application, which runs on the Windows operating system.
+- This bridging application will be released in the near future.
+
+## Prerequisites
 - Python 3.10+
 - Django 5.x
-- PostgreSQL 14+ (digunakan sebagai database utama, bukan SQLite3 default Django)
-- Virtualenv (opsional, untuk isolasi environment)
+- PostgreSQL 14+ (used as the primary database, instead of Django's default SQLite3)
+- Virtualenv (optional, for environment isolation)
 
-> Catatan: Project ini **tidak menggunakan SQLite3**. Semua konfigurasi database dilakukan melalui file `.env` dengan variabel `DB_NAME`, `DB_USER`, `DB_PASSWORD`,  `DB_HOST`, `DB_PORT`.
+> Notes: This projects **didn't use SQLite3**. All configuration database use through file`.env` dengan variabel `DB_NAME`, `DB_USER`, `DB_PASSWORD`,  `DB_HOST`, `DB_PORT`.
 
-## Instalasi
+## 📦 Project Structure
+```
+sales_order_management/
+├── core/                  # Django project configurations & settings
+├── apps/                  # Core application modules (Sales, Inventory, Members, etc.)
+├── media/                 # Uploaded files and generated spreadsheets
+├── templates/             # HTML templates with interactive dashboards and calendars
+├── static/                # CSS, JavaScript, and images
+├── requirements.txt       # Python package dependencies
+└── README.md
+```
+## Sales Order Architecure
+![Architecure](/media/Architecture.png)
+
+## Sales Order Database ERD (Entity Relationship Diagram)
+![ERD](/media/ERD.png)
+> Note: The table name is in Indonesia Language. In the near future, we will add more explanation. (Coming Soon)
+
+## Instalation
 1. Clone repostory:
     ```bash
     https://github.com/Fathir-Afatar/pos-pintar-by-fathir-django.git
     cd pos-pintar-by-fathir-django
 
-2. Buat file .env dengan isi:
+2. Create .env file with contents:
     ```bash
     DEBUG=True
     SECRET_KEY=djang-key-xcvx
@@ -56,9 +94,10 @@ Tidak hanya mencatat transaksi, POS Pintar juga menghadirkan **laporan interakti
     DB_PASSWORD=database_password
     DB_HOST=***REMOVED***
     DB_PORT=***REMOVED***
-> catatan: Jangan pernah hard-code konfigurasi settings.py. Semua variabel sensitif harus disimpan di .env.
 
-3. Buat virtual environment:
+> note: never hard-coded configuration in settins.py. All sensitive variable must save in .env.
+
+3. Create virtual environment:
     ```bash
     python -m venv venv
     source venv/bin/activate
@@ -67,47 +106,52 @@ Tidak hanya mencatat transaksi, POS Pintar juga menghadirkan **laporan interakti
     ```bash
     pip install -r requirements.txt
 
-5. Pastikan PostgreSQL sudah berjalan dan database sesuai `.env` sudah dibuat:
+5. Make sure PostgreSQL is running and database suitable with `.env`:
     ```bash
-    sudo -u postgres createdb nama_database
+    sudo -u postgres createdb database_name
     sudo -u postgres createuser fathir --pwprompt
-> ganti nama_database dan fathir sesuai konfigurasi di .env
+> change database_name dan fathir similar wiht configuration in .env
 
-6. Migrasi database:
+6. Migrate database:
     ```bash
     python manage.py makemigrations
     python manage.py migrate
 
-7. Buat akun superuser untuk login:
+7. Create superuser account for login:
     ```bash
     python manage.py createsuperuser
->Ikuti intruksi untuk mengisi username, email, dan password
+>Follow the instruction to fill username, email, and password.
 
-8. (Opsional)Kumpulkan static files:
+8. (Optional) Collect static files:
     ```bash
     python manage.py collectstatic
 
-9. Jalankan server(development):
+9. Run server(development):
     ```bash
     python manage.py runserver
+    ```
+> (Note: This project use authentication system from Django).
 
-> (Catatan: Project ini menggukana sistem autentikasi Django. 
-Setelah server berjalan, akses http://127.0.0.1:80000/ akan menampilkan halaman login.
-    Gunakan akun superuser yang baru dibuat untuk masuk ke sistem)
-10. Jalankan server(production, contoh dengan Gunicorn):
+Once the server is running, accessing http://127.0.0.1:80000/ will display the login page.
+Use the newly created superuser account to log in to the system.
+
+10. Runserver server(production, example with Gunicorn):
+
     ```bash
     gunicorn pos_pintar.wsgi
+    ```
 
 ## Demo Fitur
-- Menu Utama POS Pintar
-- Laporan
+- Main menu Sales Order Mangement
+- Report
 - Transaksi penjualan
+> Coming Soon
 
-## Kontribusi
-Kontribusi terbuka untuk siapa saja. Senang jika POS ini bisa membantu menyelesaikan permasalahan yang ada.
+## Contribution
+Contributions are open to anyone. I’d be glad if this post could help resolve existing issues.
 
 ## Changelog
-Lihat [CHANGELOG.md](CHANGELOG.md) untuk detail versi dan perkembangan project.
+See [CHANGELOG.md](CHANGELOG.md) for version details and project progress.
 
 # Lisensi
-Proyek ini tersedia secara bebas di bawah [MIT License](LICENSE), dan dapat digunakan, dimodifikasi, serta dibagikan, selama mencantumkan pembuat asli: Fathir Afatar.
+This project is freely available under the [MIT License](LICENSE) and may be used, modified, and shared, provided that the original creator, Fathir Afatar, is credited.
