@@ -64,13 +64,15 @@ Hosted on a Linux VPS with a custom domain, the application ensures secure multi
 ## 📦 Project Structure
 ```
 sales_order_management/
-├── core/                  # Django project configurations & settings
-├── apps/                  # Core application modules (Sales, Inventory, Members, etc.)
-├── media/                 # Uploaded files and generated spreadsheets
-├── templates/             # HTML templates with interactive dashboards and calendars
-├── static/                # CSS, JavaScript, and images
+├── config/                # Django project configurations & settings
+├── locale/                # Translation (Bilingual, English and Indonesia)
+├── media/                 # Images file, .png
+├── pos_pintar/            # App Project, contains URL, migrations, templates, models, views
+├── CHANGELOG.md           # List of this Application changes
+├── LICENSE                # MIT License
+├── README.md              # This File
 ├── requirements.txt       # Python package dependencies
-└── README.md
+└── manage.py              # Python command
 ```
 ## Sales Order Architecure
 ![Architecure](/media/Architecture.png)
