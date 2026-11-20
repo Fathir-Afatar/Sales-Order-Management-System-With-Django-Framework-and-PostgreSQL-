@@ -6,7 +6,7 @@ authors:
 title: "Sales Order Management System With Django Framework and PostgreSQL"
 version: 8.0.0
 date-released: 2026-03-04
-url: "https://github.com/Fathir-Afatar/pos-pintar-by-fathir-django.git"
+url: "https://github.com/Fathir-Afatar/Sales-Order-Management-System-With-Django-Framework-and-PostgreSQL-.git"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.23644051"
