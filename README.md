@@ -84,8 +84,8 @@ sales_order_management/
 ## Instalation
 1. Clone repostory:
     ```bash
-    https://github.com/Fathir-Afatar/pos-pintar-by-fathir-django.git
-    cd pos-pintar-by-fathir-django
+    https://github.com/Fathir-Afatar/Sales-Order-Management-System-With-Django-Framework-and-PostgreSQL-.git
+    cd Sales-Order-Management-System-With-Django
 
 2. Create .env file with contents:
     ```bash
@@ -112,7 +112,10 @@ sales_order_management/
     ```bash
     sudo -u postgres createdb database_name
     sudo -u postgres createuser fathir --pwprompt
-> change database_name dan fathir similar wiht configuration in .env
+> change database_name dan fathir similar with configuration in .env
+
+Alter database owner to new existing (optional)
+ALTER DATABASE db_name OWNER TO new_owner;
 
 6. Migrate database:
     ```bash
@@ -146,7 +149,7 @@ Use the newly created superuser account to log in to the system.
 ## Demo Fitur
 - Main menu Sales Order Mangement
 - Report
-- Transaksi penjualan
+- Sales Transaction
 > Coming Soon
 
 ## Contribution
