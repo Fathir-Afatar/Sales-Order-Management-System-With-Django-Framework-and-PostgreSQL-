@@ -70,7 +70,7 @@ function renderMemberRantingChart(data, year) {
     };
   });
   Plotly.newPlot('chartMemberRanting', traces, {
-    title: { text: `Belanja Member per Tipe ${year}`, font: { size: 18 } },
+    title: { text: `Belanja Member per Ranting ${year}`, font: { size: 18 } },
     legend: {
       x: 1, y: 1,
       xanchor: 'right',

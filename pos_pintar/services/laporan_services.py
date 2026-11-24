@@ -129,17 +129,17 @@ def get_member_belanja_per_ranting(year):
     months = [calendar.month_abbr[m] for m in range(1, 13)]
     ranting_map = {}
 
-    for tipe in Member.objects.values_list("tipe", flat=True).distinct():
-        ranting_map[tipe] = []
+    for ranting in Member.objects.values_list("ranting", flat=True).distinct():
+        ranting_map[ranting] = []
         for m in range(1, 13):
             start_date = date(year, m, 1)
             end_date = date(year, m, calendar.monthrange(year, m)[1])
             total = (TransaksiPenjualan.objects
                      .filter(tanggal__range=(start_date, end_date),
-                             kode_member__tipe=tipe)
+                             kode_member__ranting=ranting)
                      .exclude(status="VOID")
                      .aggregate(Sum("total_harga"))["total_harga__sum"] or 0)
-            ranting_map[tipe].append(total)
+            ranting_map[ranting].append(total)
 
     return {"year": year, "months": months, "ranting_data": ranting_map}
 
