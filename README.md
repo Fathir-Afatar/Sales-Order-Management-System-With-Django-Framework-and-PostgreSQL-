@@ -42,16 +42,14 @@ Hosted on a Linux VPS with a custom domain, the application ensures secure multi
 ---
 
 ## Other Features
-* **Waste, Nutrition**: Beyond recording monetary transaction values, this feature tracks the nutritional content of products and the waste contribution associated with items purchased by members/customers (Beta).
 * **Predictions**: Forecasts for sales volume, purchase volume, member growth, and inventory changes, along with logs detailing the model training process.
 * **Forms**: Used to manage transaction status, payment methods, and the final outcome of sales transactions.
-* **Tracking**: Monitors sales transactions and member orders; member names are masked to protect their privacy (Beta).
 * **Wrapped**: A data repository designed for creating interactive reports—for instance, using tools like Canva—or for generating reports in the form of video presentations.
 
 ## Notes
 - This Sales Order system is a web-based application; it runs on a server and is accessed via a web address. An internet connection and server configuration are required for it to function.
 - Printing receipts requires a *bridging* application, which runs on the Windows operating system.
-- This bridging application will be released in the near future.
+- This bridging application can be accessed via the [Link](https://github.com/Fathir-Afatar/Printer-Bridge-by-Fathir-Afatar.git).
 
 ## Prerequisites
 - Python 3.10+
