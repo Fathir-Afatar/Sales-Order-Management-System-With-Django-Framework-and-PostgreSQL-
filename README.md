@@ -92,8 +92,8 @@ sales_order_management/
     DB_NAME=database_nama
     DB_USER=database_user
     DB_PASSWORD=database_password
-    DB_HOST=***REMOVED***
-    DB_PORT=***REMOVED***
+    DB_HOST=database_host
+    DB_PORT=database_port
 
 > note: never hard-coded configuration in settins.py. All sensitive variable must save in .env.
 
