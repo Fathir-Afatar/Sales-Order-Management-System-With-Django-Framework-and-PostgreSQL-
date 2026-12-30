@@ -5,6 +5,10 @@
 
 > A robust, full-stack web application designed to streamline sales, inventory, and financial operations for small retail businesses.
 
+## 📸 Preview
+
+![Main Menu](/media/dashboard.png)
+
 ---
 
 ## 🚀 Overview
